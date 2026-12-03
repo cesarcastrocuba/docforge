@@ -255,7 +255,13 @@ def _save_deterministic(doc, output_path: Path, date: datetime) -> None:
     """Save the document with fixed ZIP timestamps and stable entry ordering."""
     buffer = io.BytesIO()
     doc.save(buffer)
-    buffer.seek(0)
+    from docforge.design import current_tokens
+    from docforge.design.docx_fonts import embed_fonts
+
+    typ = current_tokens().type
+    buffer = io.BytesIO(
+        embed_fonts(buffer.getvalue(), (typ.docx_text_family, typ.docx_display_family, typ.code_family))
+    )
     zip_dt = zip_entry_datetime()
     with zipfile.ZipFile(buffer) as source, zipfile.ZipFile(output_path, "w") as target:
         for item in sorted(source.infolist(), key=lambda x: x.filename):

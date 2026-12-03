@@ -277,6 +277,39 @@ def using_tokens(tokens: Tokens):
         _ACTIVE.reset(marker)
 
 
+STANDARD_FONT_KEYS = (
+    "text_family",
+    "display_family",
+    "code_family",
+    "docx_text_family",
+    "docx_display_family",
+    "executive_family",
+    "pptx_family",
+    "body_size_pt",
+    "line_height",
+)
+
+
+def standard_fonts(tokens: Tokens) -> Tokens:
+    """Put back the key palette's fonts and metrics the platform layer changed; a brand's own stay."""
+    key, platform = builtin_data()["type"], platform_data()["type"]
+    update = {
+        name: key[name]
+        for name in STANDARD_FONT_KEYS
+        if getattr(tokens.type, name) == platform[name]
+    }
+    return tokens.model_copy(update={"type": tokens.type.model_copy(update=update)})
+
+
+def _wants_standard_fonts(ir) -> bool:
+    try:
+        from docforge.profiles import profile_for
+
+        return bool(profile_for(ir).spec.standard_fonts)
+    except Exception:  # noqa: BLE001 - no profile means the document default
+        return False
+
+
 def document_brand(function):
     """Resolve a renderer's document brand and keep nested renderers in scope."""
 
@@ -286,6 +319,8 @@ def document_brand(function):
 
         try:
             tokens = resolve_tokens(ir.frontmatter, draft=ir.source_file)
+            if _wants_standard_fonts(ir):
+                tokens = standard_fonts(tokens)
             with using_tokens(tokens):
                 return function(self, ir, output_path, template_dir)
         except TokenError as error:

@@ -6,6 +6,7 @@ recipient: false
 keep_role_date_with_next: true
 author_from_title: true
 tagged_pdf: true
+standard_fonts: true
 ats_sections_and_jobs: true
 display_title:
   es: "Currículum Vitae"
