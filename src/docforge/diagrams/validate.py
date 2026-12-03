@@ -800,6 +800,12 @@ def scene_label_problems(
                 f"border of frame '{other}'"
             )
             ids = (line.source, line.target, other)
+        elif kind == "arrow":
+            message = (
+                f"relation '{line.source}' -> '{line.target}' label covers the "
+                "arrowhead of relation '" + "' -> '".join(other.split(" -> ")) + "'"
+            )
+            ids = (line.source, line.target, *other.split(" -> "))
         elif kind == "box":
             message = (
                 f"relation '{line.source}' -> '{line.target}' label covers "

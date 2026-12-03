@@ -1717,6 +1717,22 @@ def label_problems(
         found.append(("box", line, box.id))
     for first, second in relation_label_overlaps(lines):
         found.append(("relation", second, f"{first.source} -> {first.target}"))
+    for line, other in arrow_label_overlaps(lines):
+        found.append(("arrow", line, f"{other.source} -> {other.target}"))
+    return found
+
+
+def arrow_label_overlaps(lines: List[SceneLine]) -> List[Tuple[SceneLine, SceneLine]]:
+    """Labels that cover their own line's arrowhead, as (line, line)."""
+    found = []
+    for line in lines:
+        if line.marker:
+            continue
+        rect = line_label_rect(line)
+        if rect is None:
+            continue
+        if covers_own_head(rect, line):
+            found.append((line, line))
     return found
 
 
@@ -1812,6 +1828,10 @@ def _label_is_clear(
             continue
         if _line_crosses_rect(other_line, rect):
             return False
+    # A label over its own line's arrowhead hides that line's direction (a
+    # short run between two rows is where this happens).
+    if own is not None and covers_own_head(rect, own):
+        return False
     return True
 
 
@@ -2130,6 +2150,10 @@ def _replace_clashing_labels_with_markers(
         ]
         if _label_is_clear(rect, frames, boxes, others, placed, line):
             continue
+        nudged = _label_off_own_head(line, frames, boxes, others, placed)
+        if nudged is not None:
+            placed[index] = nudged
+            continue
         chosen[index] = True
 
     number = 0
@@ -2141,6 +2165,39 @@ def _replace_clashing_labels_with_markers(
         number += 1
         result.append(_marker_for(line, number, frames, boxes, result))
     return result
+
+
+def _label_off_own_head(
+    line: SceneLine,
+    frames: List[SceneFrame],
+    boxes: List[SceneBox],
+    others: List[Tuple[float, float, float, float]],
+    placed: List[SceneLine],
+) -> Optional[SceneLine]:
+    """The label slid back along its last run until it clears its own arrowhead.
+
+    A label on a short run between two rows can cover the head at its end and
+    hide the line's direction. Sliding it towards the source keeps the text on
+    the line; ``None`` when no slide up to the run's length is clear.
+    """
+    rect = line_label_rect(line)
+    if rect is None or not covers_own_head(rect, line):
+        return None
+    points = line_points(line)
+    (px, py), (tx, ty) = points[-2], points[-1]
+    length = math.hypot(tx - px, ty - py)
+    if length == 0:
+        return None
+    ux, uy = (px - tx) / length, (py - ty) / length
+    step = 2.0
+    shift = step
+    while shift <= length:
+        moved = replace(line, label_dx=line.label_dx + ux * shift, label_dy=line.label_dy + uy * shift)
+        moved_rect = line_label_rect(moved)
+        if moved_rect is not None and _label_is_clear(moved_rect, frames, boxes, others, placed, line):
+            return moved
+        shift += step
+    return None
 
 
 def _marker_for(
@@ -2315,6 +2372,19 @@ def arrow_head_rects(line: SceneLine) -> List[Tuple[float, float, float, float]]
             (min(xs) - gap, min(ys) - gap, max(xs) - min(xs) + 2 * gap, max(ys) - min(ys) + 2 * gap)
         )
     return rects
+
+
+def covers_own_head(rect: Tuple[float, float, float, float], line: SceneLine) -> bool:
+    """Does a label rectangle cover the arrowhead itself, not just its clear space?
+
+    The pill gap around a head keeps other pills off it; a line's own label may
+    touch that gap, as the saved drawings do, but never the head.
+    """
+    gap = ARROW_PILL_GAP
+    return any(
+        rects_intersect(rect, (x + gap, y + gap, w - 2 * gap, h - 2 * gap))
+        for x, y, w, h in arrow_head_rects(line)
+    )
 
 
 def frame_border_rects(frame) -> List[Tuple[float, float, float, float]]:
@@ -3842,6 +3912,13 @@ def _frame_depths(
         ending_y_extra[end_row + 1] = max(ending_y_extra[end_row + 1], extra)
 
     x_labels = [0.0] * (column_count + 1)
+    # A horizontal relation between two neighbouring columns draws its label on
+    # the gap between them. The gap keeps room for the label and the arrowhead
+    # at each end that draws one, so the label never covers the head and never
+    # gives way to a marker for want of a few points (phase 21 review). A gap
+    # that already holds them is not touched.
+    if not relation_labels_hidden(diagram):
+        x_labels = _head_label_rooms(diagram, rows, columns, column_count)
     if reserve_relation_labels:
         positions = {
             element.id: _element_index_block(element, rows, columns)
@@ -3878,6 +3955,57 @@ def _frame_depths(
         ending_y_extra,
         x_labels,
     )
+
+
+def _head_label_rooms(diagram, rows, columns, column_count: int) -> List[float]:
+    """Per column gap, the room a neighbouring horizontal relation's label needs
+    beside its arrowheads; 0 where no such relation crosses the gap."""
+    from docforge.diagrams.model import _container_members, _containers
+
+    rooms = [0.0] * (column_count + 1)
+    if not str(getattr(diagram, "type", "")).startswith("c4-") or getattr(
+        diagram, "_plain_boundaries", False
+    ):
+        # Dataflow, swimlane and deployment layouts already leave their labels
+        # room beside the heads; only the tight C4 grid gap needs it.
+        return rooms
+    positions = {
+        element.id: _element_index_block(element, rows, columns) for element in diagram.elements
+    }
+    containers = _containers(diagram)
+    element_ids = frozenset(positions)
+    frames_of: Dict[str, frozenset] = {element_id: frozenset() for element_id in positions}
+    for container_id in containers:
+        for member in _container_members(container_id, containers, element_ids):
+            frames_of[member] = frames_of[member] | {container_id}
+    for relation in diagram.relations:
+        source = positions.get(relation.from_)
+        target = positions.get(relation.to)
+        if source is None or target is None:
+            continue
+        if source[0] != target[0] or abs(source[1] - target[1]) != 1:
+            continue
+        if not relation.label:
+            continue
+        # Placement wraps a label down to MIN_RELATION_LABEL_WIDTH before it
+        # gives up, so the gap only has to hold the label at that width.
+        lines = [SceneText(line, RELATION_SIZE) for line in wrap_text(relation.label, MIN_RELATION_LABEL_WIDTH, RELATION_SIZE)]
+        if relation.technology:
+            lines.extend(
+                SceneText(line, RELATION_TECHNOLOGY_SIZE)
+                for line in wrap_text(f"[{relation.technology}]", MIN_RELATION_LABEL_WIDTH, RELATION_TECHNOLOGY_SIZE)
+            )
+        width = max(text_width(line.text, line.size) for line in lines) + 4.0
+        heads = 2 if getattr(relation, "bidirectional", False) else 1
+        # The label slides back along the run, so it needs its width and each
+        # head: it may touch a box edge and a head's clear space, not the head. A frame border crossing the gap also
+        # keeps the label's clearance from the border.
+        room = width + heads * ARROW_LENGTH
+        if frames_of.get(relation.from_) != frames_of.get(relation.to):
+            room += 2 * LABEL_GAP_CLEARANCE
+        gap = max(source[1], target[1])
+        rooms[gap] = max(rooms[gap], room)
+    return rooms
 
 
 def visible_stroke_gap(diagram) -> float:

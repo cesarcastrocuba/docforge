@@ -116,7 +116,7 @@ def test_two_forced_overlapping_labels_are_reported_as_a_warning():
 
 
 def test_a_label_over_a_box_is_reported():
-    boxes = [box("a", 20, 20), box("b", 250, 20)]
+    boxes = [box("a", 20, 20), box("b", 266, 20)]
     scene = Scene(
         width=430,
         height=200,
@@ -158,9 +158,10 @@ def test_a_blocked_label_moves_to_the_other_side_of_its_line():
 
 
 def test_a_label_narrower_than_the_sixty_point_floor_is_the_last_wrap_before_a_marker():
-    boxes = [box("a", 20, 20), box("b", 250, 20)]
+    # The run leaves room for the arrowhead: a label may not cover its own head.
+    boxes = [box("a", 20, 20), box("b", 266, 20)]
     frames = [SceneFrame(id="zone", label="Zone", x=20, y=0, w=166, h=200)]
-    line = relation("a", "b", "Sends every order payment quickly", 180, 70, 250, 70)
+    line = relation("a", "b", "Sends every order payment quickly", 180, 70, 266, 70)
     placed = place_line_labels([line], frames, boxes)[0]
     assert placed.marker == 0
     assert len(placed.label) > 1
