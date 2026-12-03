@@ -265,9 +265,12 @@ class FontResolver:
         key = (family, bold)
         if key in self._files:
             return self._files[key]
-        path = None
+        from docforge.design import bundled_font_file
+
+        bundled = bundled_font_file(family, bold)
+        path = str(bundled) if bundled is not None else None
         fc_match = self._which("fc-match")
-        if fc_match and family:
+        if path is None and fc_match and family:
             query = f"{family}:style=Bold" if bold else family
             try:
                 result = subprocess.run(
@@ -5402,6 +5405,9 @@ def render_pdf_from_pptx(
             )
             if not slides.success:
                 return RenderResult(format="pdf", success=False, output_path=output_path, error_message=slides.error_message)
+            from docforge.design import ensure_fontconfig
+
+            ensure_fontconfig()
             subprocess.run(
                 [
                     soffice,

@@ -217,6 +217,35 @@ def font_face_css() -> str:
     )
 
 
+def bundled_font_file(family: str, bold: bool = False, italic: bool = False) -> Path | None:
+    """The bundled TTF for a document font, or None for any other family."""
+    weight = 700 if bold else 400
+    style = "italic" if italic else "normal"
+    for name, relative, font_weight, font_style in DOCUMENT_FONTS:
+        if name == family and font_weight == weight and font_style == style:
+            return FONTS_DIRECTORY / relative
+    return None
+
+
+def ensure_fontconfig() -> None:
+    """Let fontconfig tools and LibreOffice find the bundled fonts, unless the user set FONTCONFIG_FILE."""
+    import os
+    import tempfile
+
+    if os.environ.get("FONTCONFIG_FILE"):
+        return
+    system = Path("/etc/fonts/fonts.conf")
+    include = f"<include ignore_missing=\"yes\">{system}</include>" if system.is_file() else ""
+    conf = Path(tempfile.gettempdir()) / f"docforge-fonts-{os.getuid() if hasattr(os, 'getuid') else 0}.conf"
+    text = (
+        '<?xml version="1.0"?>\n<!DOCTYPE fontconfig SYSTEM "fonts.dtd">\n<fontconfig>'
+        f"{include}<dir>{FONTS_DIRECTORY}</dir></fontconfig>\n"
+    )
+    if not conf.is_file() or conf.read_text(encoding="utf-8") != text:
+        conf.write_text(text, encoding="utf-8")
+    os.environ["FONTCONFIG_FILE"] = str(conf)
+
+
 def platform_data() -> dict:
     """The default document tokens: the key palette with the Handbook look applied."""
     return deep_merge(deepcopy(builtin_data()), platform_layer())
