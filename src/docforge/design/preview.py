@@ -11,7 +11,7 @@ def create_preview(tokens: Tokens, output: Path | str) -> list[Path]:
     from weasyprint import HTML
     from docforge.diagrams import build_scene, parse_diagram, scene_to_svg
     from docforge.models.document import DocumentFrontmatter, DocumentIR
-    from docforge.profiles import get_profile
+    from docforge.profiles import deck_types, get_profile
     from docforge.renderers.docx_renderer import DocxRenderer
     from docforge.renderers.pptx_renderer import PptxRenderer
 
@@ -80,7 +80,7 @@ table {border-collapse:collapse;} td {padding:3px 10px;border:1px solid var(--df
         )
         for domain, renderer, extension in [
             ("generic", DocxRenderer(), "docx"),
-            ("presentation", PptxRenderer(), "pptx"),
+            (deck_types()[0], PptxRenderer(), "pptx"),
         ]:
             content = (
                 body

@@ -493,6 +493,11 @@ def get_profile(name: str, root: Optional[Path] = None) -> DocumentProfile:
     return profiles[key]
 
 
+def deck_types(root: Optional[Path] = None) -> List[str]:
+    """Doc types whose profile turns on ``checks.deck``: drafts written as slides."""
+    return sorted(name for name, profile in load_profiles(root).items() if profile.checks.deck)
+
+
 def profile_for(ir: DocumentIR) -> DocumentProfile:
     """Return the profile attached by the parser, or resolve it from the draft's project."""
     attached = getattr(ir, "profile", None)
