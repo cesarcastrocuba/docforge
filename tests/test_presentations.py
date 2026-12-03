@@ -11,7 +11,8 @@ from pptx import Presentation
 from typer.testing import CliRunner
 
 from docforge.cli import app
-from docforge.deck import create_deck_scaffold, parse_deck_slides
+from docforge.deck import parse_deck_slides
+from docforge.packs.presentation.authoring import create_deck_scaffold
 from docforge.ingest.extractors import compute_file_sha256
 from docforge.models.document import DocumentIR
 from docforge.project import find_project_root
