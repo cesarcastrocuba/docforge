@@ -1,0 +1,11 @@
+type: swimlane
+lanes:
+  - {id: a, label: Alpha}
+steps:
+  - {id: first, lane: a, kind: task, label: First}
+  - {id: middle, lane: a, kind: task, label: Middle}
+  - {id: last, lane: a, kind: task, label: Last}
+flows:
+  - {from: first, to: middle}
+  - {from: middle, to: last}
+  - {from: first, to: last}

@@ -1,0 +1,61 @@
+type: deployment
+title: "Library network today"
+style: cloud
+layout: grid
+relation_labels: hidden
+legend: none
+lines:
+  ingress: {label: "Staff access", tone: muted, dashed: true}
+  egress: {label: "Internet egress via the branch firewall", tone: warning}
+  private: {label: "Events over private link", tone: accent, dashed: true}
+nodes:
+  - {id: corp-users, label: "Branch staff", contains: [admins, laptops]}
+  - {id: corp-infra, label: "Branch infra", contains: [hub]}
+  - {id: hub, label: "Hub network", contains: [routing-subnet]}
+  - {id: routing-subnet, label: "Routing subnet", contains: [firewall]}
+  - {id: rg, label: "Library cloud account", technology: "NonProd", icon: generic/server, contains: [vnet, identity-box, key-vault, registry]}
+  - {id: vnet, label: "Library network", icon: generic/server, contains: [endpoint-subnet, private-subnet]}
+  - {id: endpoint-subnet, label: "Broker endpoint subnet", contains: [nsg-endpoint, pe-broker]}
+  - {id: private-subnet, label: "Private subnet", contains: [nsg-private, dns, cluster-api, scale-set, internal-lb, workloads]}
+  - {id: identity-box, label: "Identity", contains: [identity]}
+  - {id: broker, label: "Event broker", technology: "NonProd", contains: [pls, broker-api, cluster, connectors]}
+elements:
+  - {id: admins, kind: person, label: "Librarians", at: [0, 0], size: small}
+  - {id: laptops, kind: person, label: "Developer laptop", at: [1, 0], size: small}
+  - {id: catalogue, kind: system, external: true, label: "Catalogue", at: [2, 0], size: small}
+  - {id: data-sources, kind: system, external: true, label: "Book feeds", at: [3, 0], size: small}
+  - {id: firewall, kind: container, label: "Branch firewall", icon: generic/server, at: [0, 1], span: [2, 1], size: small}
+  - {id: peering, kind: container, label: "Network peering", icon: generic/server, at: [0, 2], span: [2, 1], size: small}
+  - {id: nsg-endpoint, kind: container, label: "Network rules", icon: generic/server, at: [1, 3], size: small}
+  - {id: pe-broker, kind: container, label: "Private endpoint", icon: generic/server, at: [2, 3], size: small}
+  - {id: nsg-private, kind: container, label: "Network rules", icon: generic/server, at: [0, 4], span: [3, 1], size: small}
+  - {id: cluster-api, kind: container, label: "Cluster API", icon: generic/server, at: [0, 5], size: small}
+  - {id: scale-set, kind: container, label: "Node pool", technology: "3 nodes", icon: generic/server, at: [1, 5], size: small}
+  - {id: internal-lb, kind: container, label: "Internal balancer", icon: generic/server, at: [2, 5], size: small}
+  - {id: dns, kind: container, label: "Name service", icon: generic/server, at: [0, 6], size: small}
+  - {id: workloads, kind: container, label: "Cluster", technology: "Namespaces › apps", icon: generic/server, at: [1, 6], span: [2, 1], size: small}
+  - {id: identity, kind: container, label: "Service identity", icon: generic/server, at: [0, 7], size: small}
+  - {id: key-vault, kind: container, label: "Secret store", icon: generic/server, at: [1, 7], size: small}
+  - {id: registry, kind: container, label: "Image registry", icon: generic/server, at: [2, 7], size: small}
+  - {id: pls, kind: container, label: "Private link service", icon: generic/server, at: [3, 3], size: small}
+  - {id: broker-api, kind: container, label: "Private broker API", at: [3, 2], size: small}
+  - {id: cluster, kind: queue, label: "Cluster", at: [3, 4], size: small}
+  - {id: connectors, kind: container, label: "Connectors", technology: "Shops, Billing", at: [3, 5], size: small}
+relations:
+  - {from: admins, to: firewall, label: "Administers through", technology: "HTTPS", line: ingress}
+  - {from: laptops, to: firewall, label: "Deploys through", technology: "HTTPS", line: ingress}
+  - {from: firewall, to: catalogue, label: "Reaches", technology: "HTTPS 443", line: egress}
+  - {from: firewall, to: data-sources, label: "Reaches", technology: "HTTPS 443", line: egress}
+  - {from: firewall, to: peering, label: "Routes through", technology: "Network peering", bidirectional: true}
+  - {from: peering, to: nsg-private, label: "Peers hub and application", technology: "443, 22", bidirectional: true}
+  - {from: nsg-private, to: cluster-api, label: "Cluster management", technology: "HTTPS 443"}
+  - {from: nsg-private, to: scale-set, label: "Node management", technology: "SSH 22"}
+  - {from: nsg-private, to: internal-lb, label: "Inbound", technology: "HTTPS 443"}
+  - {from: internal-lb, to: workloads, label: "Serves applications", technology: "HTTPS"}
+  - {from: workloads, to: identity, label: "Uses managed identity", technology: "Identity"}
+  - {from: workloads, to: key-vault, label: "Secrets", technology: "Private endpoint"}
+  - {from: workloads, to: registry, label: "Images", technology: "Private endpoint"}
+  - {from: nsg-private, to: nsg-endpoint, label: "Outbound events", technology: "Events 9092"}
+  - {from: nsg-endpoint, to: pe-broker, label: "Events", technology: "Events 9092"}
+  - {from: pe-broker, to: pls, label: "Events over private link", technology: "Events 9092", line: private}
+  - {from: pls, to: broker-api, label: "Private broker API", technology: "Events 9092"}

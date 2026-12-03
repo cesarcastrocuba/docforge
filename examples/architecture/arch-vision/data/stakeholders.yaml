@@ -1,0 +1,39 @@
+- name: "Logistics Steering Committee"
+  power: "high"
+  interest: "high"
+  concerns: "On-time delivery performance, capital expenditure controls, and regional regulatory compliance."
+
+- name: "Chief Financial Officer"
+  power: "high"
+  interest: "high"
+  concerns: "Return on invested capital, OPEX predictability, and licensing consolidation."
+
+- name: "Group Information Security Office"
+  power: "high"
+  interest: "low"
+  concerns: "Supply chain perimeter security, partner API authentication, and ISO 27001 auditability."
+
+- name: "Legal and Trade Compliance"
+  power: "high"
+  interest: "low"
+  concerns: "Cross-border customs regulations and automated consignment audit retention."
+
+- name: "Regional Dispatch Directors"
+  power: "low"
+  interest: "high"
+  concerns: "Fleet routing latency during peak seasons and continuous offline mobile terminal access."
+
+- name: "Warehouse Automation Leads"
+  power: "low"
+  interest: "high"
+  concerns: "Automated guided vehicle telemetry protocol standardization and edge sensor telemetry."
+
+- name: "Third-Party Logistics Partners"
+  power: "low"
+  interest: "low"
+  concerns: "Public webhook reliability, backward-compatible schemas, and standard EDI interfaces."
+
+- name: "Customer Support Representatives"
+  power: "low"
+  interest: "low"
+  concerns: "Single-pane-of-glass consignment tracking portal and shipment status resolution times."

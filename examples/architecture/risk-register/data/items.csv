@@ -1,0 +1,15 @@
+id,kind,title,description,likelihood,impact,treatment,owner,due,status,related
+R-01,risk,Migrate the billing database in a single cutover window,The new schema replaces the live billing tables in one weekend window with no dual-write period.,4,5,reduce,Data Platform Lead,2027-01-15,open,ADR-0001
+R-02,risk,Metering vendor deprecates its API before cutover,The metering vendor retires the current API version at the end of 2027-Q1 and the adapter still targets it.,3,4,reduce,Integration Lead,2026-12-20,in-progress,
+R-03,risk,Migration collides with the winter billing peak,The cutover lands in the same month as the annual peak billing run that finance will not move.,2,5,avoid,Billing Operations Manager,2027-03-01,open,
+R-04,risk,Legacy meter readings are not reconciled,Three years of readings from the retired meters disagree with the billing history and no rule exists for choosing a source.,3,5,reduce,Data Quality Lead,2027-02-01,open,ADR-0001
+R-05,risk,The two contractors who know the tariff engine leave,The tariff engine knowledge sits with two contractors whose engagement ends in 2027-Q2.,2,3,retain,Delivery Manager,2027-06-30,open,
+R-06,risk,Effort estimate assumed the retired tariff engine,The first estimate reused the effort of the 2024 tariff change and ignored the new rules.,3,3,reduce,Programme Manager,2026-10-01,closed,
+A-01,assumption,Meter data stays in the European Union,The regulator has accepted that the metering data remains in the Frankfurt region for the life of the service.,,,,Data Protection Officer,2026-12-20,open,
+A-02,assumption,The 2027 tariff grid is approved in the first quarter,The regulator publishes the grid in March and the platform can load it before the summer campaign.,,,,Regulatory Lead,2027-01-31,open,
+I-01,issue,Sandbox credentials for the metering vendor expired,The vendor rotated the sandbox credentials and integration testing stopped for two days.,,,reduce,Integration Lead,2027-01-20,in-progress,
+D-01,dependency,Payment provider certification of the new interface,The payment provider certifies the new billing interface before the first live invoice run.,,,,Payments Lead,2027-02-15,open,ADR-0002
+D-02,dependency,Network segmentation from the platform team,The platform team segments the billing subnet before the new cluster is exposed to the metering network.,,,,Platform Network Lead,2027-03-31,open,
+T-01,debt,Duplicate tariff tables in the billing database,Two generations of tariff tables are kept in step by a nightly job that no one owns.,4,3,reduce,Billing Platform Lead,2027-04-30,open,R-01
+T-02,debt,Hard-coded tax rates in the invoice renderer,Tax rates are literals in the renderer and every change ships with a release.,3,4,reduce,Billing Platform Lead,2027-05-31,open,
+T-03,debt,Manual reconciliation spreadsheets,Two spreadsheets reconcile invoices with meter readings every month and only one person maintains them.,2,3,reduce,Finance Systems Analyst,2027-04-15,in-progress,

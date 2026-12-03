@@ -1,0 +1,5 @@
+type: swimlane
+lanes:
+  - {id: a, label: Alpha}
+steps:
+  - {id: a, lane: a, kind: task, label: Same id}

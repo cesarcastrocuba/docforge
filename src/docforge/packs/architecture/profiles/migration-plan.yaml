@@ -1,0 +1,211 @@
+required_frontmatter:
+  - title
+  - program
+letter: false
+signature: false
+recipient: false
+cover_page: true
+table_of_contents: true
+toc_depth: 3
+list_of_figures: false
+list_of_tables: true
+caption_numbering: chapter
+section_numbering: true
+display_title:
+  es: "Plan de Migración"
+  en: "Migration Plan"
+file_label:
+  es: "Plan de Migración"
+  en: "Migration Plan"
+default_template: modern
+sections_check: true
+section_order: loose
+checks:
+  ats: false
+  evidence: false
+  lint: false
+  language: false
+  proposal: false
+  deck: false
+sections:
+  - id: context_and_scope
+    title: {es: "Contexto y Alcance", en: "Context and Scope"}
+    required: true
+    hint: {es: "Por qué se migra, qué entra en el programa y qué queda fuera.", en: "Why the migration happens, what the programme covers and what it leaves out."}
+  - id: baseline
+    title: {es: "Estado Actual", en: "Baseline"}
+    required: true
+    hint: {es: "Inventario de partida, costes actuales y limitaciones.", en: "Starting inventory, current costs and constraints."}
+  - id: target
+    title: {es: "Estado Objetivo", en: "Target"}
+    required: true
+    hint: {es: "Plataforma de destino, estándares y criterios de aceptación.", en: "Target platform, standards and acceptance criteria."}
+  - id: strategy_by_workload
+    title: {es: "Estrategia por Carga de Trabajo", en: "Strategy by Workload"}
+    required: true
+    hint: {es: "Una de las 7 R de AWS por carga; las tablas se generan desde data.workloads.", en: "One of the AWS 7 Rs per workload; the tables are generated from data.workloads."}
+  - id: waves_and_schedule
+    title: {es: "Oleadas y Calendario", en: "Waves and Schedule"}
+    required: true
+    hint: {es: "Agrupación en oleadas, fechas y criterio de entrada y salida de cada una.", en: "Wave grouping, dates and the entry and exit criteria of each wave."}
+  - id: dependencies
+    title: {es: "Dependencias", en: "Dependencies"}
+    required: false
+    hint: {es: "Dependencias entre cargas, equipos y proveedores.", en: "Dependencies between workloads, teams and suppliers."}
+  - id: cutover
+    title: {es: "Cutover", en: "Cutover"}
+    required: true
+    hint: {es: "Secuencia de corte, ventana, comprobaciones y criterio de marcha atrás.", en: "Cutover sequence, window, checks and the trigger to roll back."}
+  - id: rollback
+    title: {es: "Reversión", en: "Rollback"}
+    required: true
+    hint: {es: "Cómo se revierte cada oleada y cuánto se tarda.", en: "How each wave is reversed and how long it takes."}
+  - id: validation_and_acceptance
+    title: {es: "Validación y Aceptación", en: "Validation and Acceptance"}
+    required: false
+    hint: {es: "Pruebas, criterios de aceptación y responsables de la firma.", en: "Tests, acceptance criteria and who signs off."}
+  - id: decommissioning
+    title: {es: "Retirada", en: "Decommissioning"}
+    required: false
+    hint: {es: "Qué se apaga, cuándo y con qué evidencias.", en: "What is switched off, when and with what evidence."}
+  - id: risks
+    title: {es: "Riesgos", en: "Risks"}
+    required: false
+    hint: {es: "Riesgos del programa, impacto y mitigación.", en: "Programme risks, impact and mitigation."}
+  - id: communication
+    title: {es: "Comunicación", en: "Communication"}
+    required: false
+    hint: {es: "A quién se informa, cuándo y por qué canal.", en: "Who is informed, when and through which channel."}
+contact_keys:
+  - location
+  - phone
+  - email
+  - linkedin
+  - github
+ats_contact_keys:
+  - location
+  - phone
+  - email
+  - linkedin
+  - github
+required_contacts: []
+docx:
+  margin_inches: 0.75
+  styles:
+    title:
+      size: 26.0
+      bold: true
+      color: "#1A365D"
+      before: 0
+      after: 4.0
+    subtitle:
+      size: 13.0
+      bold: true
+      color: "#2B6CB0"
+      before: 0
+      after: 6.0
+    contact:
+      size: 9.0
+      color: "#4A5568"
+      before: 0
+      after: 8.0
+    h1:
+      size: 15.0
+      bold: true
+      color: "#1A365D"
+      before: 12.0
+      after: 4.0
+      keep_with_next: true
+      word_style: "Heading 1"
+    h2:
+      size: 12.0
+      bold: true
+      color: "#1A365D"
+      before: 10.0
+      after: 3.0
+      keep_with_next: true
+      word_style: "Heading 2"
+    h3:
+      size: 11.0
+      bold: true
+      color: "#1A202C"
+      before: 8.0
+      after: 2.0
+      keep_with_next: true
+      word_style: "Heading 3"
+    h4:
+      size: 10.0
+      bold: true
+      color: "#1A202C"
+      before: 6.0
+      after: 2.0
+      keep_with_next: true
+      word_style: "Heading 4"
+    h5:
+      size: 9.5
+      bold: true
+      color: "#2D3748"
+      before: 4.0
+      after: 2.0
+      keep_with_next: true
+      word_style: "Heading 5"
+    h6:
+      size: 9.0
+      bold: true
+      color: "#2D3748"
+      before: 4.0
+      after: 2.0
+      keep_with_next: true
+      word_style: "Heading 6"
+    body:
+      size: 10.0
+      color: "#2D3748"
+      before: 0
+      after: 4.0
+      line_spacing: 1.15
+    list_item:
+      size: 10.0
+      color: "#2D3748"
+      before: 0
+      after: 2.0
+      line_spacing: 1.15
+    table_header:
+      size: 9.0
+      bold: true
+      color: "#1A365D"
+      before: 2.0
+      after: 2.0
+    table_cell:
+      size: 9.0
+      color: "#2D3748"
+      before: 1.0
+      after: 1.0
+    recipient:
+      size: 10.0
+      color: "#4A5568"
+      before: 0
+      after: 2.0
+    recipient_role:
+      size: 10.0
+      bold: true
+      color: "#1A365D"
+      before: 0
+      after: 6.0
+    closing:
+      size: 10.0
+      color: "#2D3748"
+      before: 12.0
+      after: 24.0
+    signature:
+      size: 10.0
+      bold: true
+      color: "#1A365D"
+      before: 0
+      after: 0
+  themes:
+    modern: {}
+standards:
+  - name: "AWS 7 Rs migration strategies"
+    url: "https://docs.aws.amazon.com/prescriptive-guidance/latest/large-migration-guide/migration-strategies.html"
+  - name: "TOGAF Standard, 10th Edition, ADM phase F"
+    url: "https://www.opengroup.org/togaf"

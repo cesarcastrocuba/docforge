@@ -1,0 +1,60 @@
+type: c4-container
+id: trial-app
+title: "Library loans application view"
+style: classic
+layout: grid
+relation_labels: hidden
+legend: none
+elements:
+  - {id: branches, kind: system, external: true, label: "Branches", description: "One per city", at: [0, 0], span: [2, 1], size: small}
+  - {id: billing, kind: system, external: true, label: "Billing", description: "National, single", at: [3, 0], span: [2, 1], size: small}
+  - {id: branch-source, kind: container, label: "Source", technology: "Connect", at: [0, 1], size: small}
+  - {id: branch-sink, kind: container, label: "Sink", technology: "Connect", at: [1, 1], size: small}
+  - {id: http-source, kind: container, label: "HTTP source", technology: "Connect", at: [3, 1], size: small}
+  - {id: http-sink, kind: container, label: "HTTP sink", technology: "Connect", at: [4, 1], size: small}
+  - {id: source-data, kind: queue, label: "Source data", technology: "Kafka", at: [0, 2], size: small}
+  - {id: sink-data, kind: queue, label: "Sink data", technology: "Kafka", at: [1, 2], size: small}
+  - {id: catalogue-updates, kind: queue, label: "Catalogue updates", technology: "Kafka", at: [2, 2], size: small}
+  - {id: billing-source, kind: queue, label: "Billing source", technology: "Kafka", at: [3, 2], size: small}
+  - {id: billing-requests, kind: queue, label: "Billing requests", technology: "Kafka", at: [4, 2], size: small}
+  - {id: transformer, kind: container, label: "Loan Translator", technology: "Go, pod", at: [0, 3], span: [2, 1]}
+  - {id: stores-request, kind: queue, label: "Ledger request", technology: "Kafka", at: [0, 4], size: small}
+  - {id: stores-response, kind: queue, label: "Ledger response", technology: "Kafka", at: [1, 4], size: small}
+  - {id: orchestrator, kind: container, label: "Loan Workflow & Enrichment", technology: "Go, pod", at: [0, 5], span: [2, 1]}
+  - {id: client-state, kind: database, label: "Member state", technology: "Compacted", at: [0, 6], size: small}
+  - {id: task-state, kind: database, label: "Step state", technology: "Compacted", at: [1, 6], size: small}
+  - {id: provider-request, kind: queue, label: "Feed request", technology: "Kafka", at: [2, 5], size: small}
+  - {id: provider-response, kind: queue, label: "Feed response", technology: "Kafka", at: [2, 6], size: small}
+  - {id: handler, kind: container, label: "External Feed Handler", technology: "Go, pod", at: [3, 4], span: [1, 3], size: wide}
+  - {id: data-sources, kind: system, external: true, label: "Book data feeds", description: "HTTPS", at: [4, 5], size: small}
+  - {id: catalogue, kind: system, external: true, label: "Catalogue", description: "HTTPS", at: [4, 6], size: small}
+boundaries:
+  - {id: branch-connectors, label: "Branch connectors", contains: [branch-source, branch-sink]}
+  - {id: billing-connectors, label: "Billing connectors", contains: [http-source, http-sink]}
+relations:
+  - {from: branches, to: branch-source, label: "Member changes"}
+  - {from: branch-sink, to: branches, label: "Member updates"}
+  - {from: billing, to: http-source, label: "Member data"}
+  - {from: http-sink, to: billing, label: "Billing requests"}
+  - {from: branch-source, to: source-data, label: "Produces"}
+  - {from: sink-data, to: branch-sink, label: "Consumed by"}
+  - {from: http-source, to: billing-source, label: "Produces"}
+  - {from: billing-requests, to: http-sink, label: "Consumed by"}
+  - {from: source-data, to: transformer, label: "Incoming changes"}
+  - {from: transformer, to: sink-data, label: "Outgoing to Branches"}
+  - {from: catalogue-updates, to: transformer, label: "Catalogue updates"}
+  - {from: billing-source, to: transformer, label: "Incoming billing data"}
+  - {from: transformer, to: billing-requests, label: "Outgoing to Billing"}
+  - {from: transformer, to: stores-request, label: "Ledger requests"}
+  - {from: stores-request, to: orchestrator, label: "Consumed by"}
+  - {from: orchestrator, to: stores-response, label: "Ledger responses"}
+  - {from: stores-response, to: transformer, label: "Consumed by"}
+  - {from: orchestrator, to: client-state, label: "Reads and writes", bidirectional: true}
+  - {from: orchestrator, to: task-state, label: "Reads and writes", bidirectional: true}
+  - {from: orchestrator, to: provider-request, label: "Feed requests"}
+  - {from: provider-request, to: handler, label: "Consumed by"}
+  - {from: handler, to: provider-response, label: "Feed responses"}
+  - {from: provider-response, to: orchestrator, label: "Consumed by"}
+  - {from: handler, to: catalogue-updates, label: "Publishes catalogue"}
+  - {from: handler, to: data-sources, label: "Reads", bidirectional: true}
+  - {from: handler, to: catalogue, label: "Updates", bidirectional: true}

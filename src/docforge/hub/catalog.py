@@ -1,0 +1,179 @@
+"""The hub catalog (R9): released example repositories, validated by a schema."""
+
+from __future__ import annotations
+
+import json
+from datetime import date
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+import jsonschema
+
+SCHEMA_VERSION = 1
+
+_DOCUMENT = {
+    "type": "object",
+    "required": ["slug", "title", "type"],
+    "properties": {
+        "slug": {"type": "string", "minLength": 1},
+        "title": {"type": "string", "minLength": 1},
+        "type": {"type": "string", "minLength": 1},
+        "figures": {"type": "integer", "minimum": 0},
+    },
+}
+
+_CASE = {
+    "type": "object",
+    "required": ["slug", "title", "documents"],
+    "properties": {
+        "slug": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$"},
+        "title": {"type": "string", "minLength": 1},
+        "summary": {"type": "string"},
+        "download": {"type": ["string", "null"]},
+        "documents": {"type": "array", "items": _DOCUMENT},
+    },
+}
+
+ENTRY_SCHEMA: Dict[str, Any] = {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "DocForge example repository catalog entry",
+    "type": "object",
+    "required": ["name", "title", "family", "summary", "licence", "docforge", "cases", "repository", "site_url", "release"],
+    "properties": {
+        "name": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$"},
+        "title": {"type": "string", "minLength": 1},
+        "family": {"enum": ["architecture", "career", "decks"]},
+        "summary": {"type": "string", "minLength": 1},
+        "licence": {"type": "string", "minLength": 1},
+        "docforge": {"type": "string", "minLength": 1},
+        "repository": {"type": "string", "pattern": "^https://"},
+        "site_url": {"type": "string", "pattern": "^https://"},
+        "download": {"type": ["string", "null"]},
+        "release": {
+            "type": "object",
+            "required": ["version", "url", "published_at"],
+            "properties": {
+                "version": {"type": "string", "pattern": "^v?[0-9]+\\.[0-9]+\\.[0-9]+"},
+                "url": {"type": "string", "pattern": "^https://"},
+                "published_at": {"type": "string", "format": "date"},
+            },
+        },
+        "cases": {"type": "array", "items": _CASE, "minItems": 1},
+    },
+}
+
+CATALOG_SCHEMA: Dict[str, Any] = {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "docforge-hub catalog",
+    "type": "object",
+    "required": ["schema_version", "updated", "repositories"],
+    "additionalProperties": False,
+    "properties": {
+        "schema_version": {"const": SCHEMA_VERSION},
+        "updated": {"type": "string", "format": "date"},
+        "repositories": {"type": "array", "items": ENTRY_SCHEMA},
+    },
+}
+
+
+class CatalogError(ValueError):
+    """A catalog or an entry that the hub cannot accept."""
+
+
+def empty_catalog() -> Dict[str, Any]:
+    return {"schema_version": SCHEMA_VERSION, "updated": date.today().isoformat(), "repositories": []}
+
+
+def load_catalog(path: Path) -> Dict[str, Any]:
+    path = Path(path)
+    if not path.is_file():
+        return empty_catalog()
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as error:
+        raise CatalogError(f"{path}: not JSON ({error})") from error
+
+
+def _schema_problems(data: Any, schema: Dict[str, Any], where: str) -> List[str]:
+    validator = jsonschema.Draft202012Validator(schema, format_checker=jsonschema.FormatChecker())
+    problems = []
+    for error in sorted(validator.iter_errors(data), key=lambda item: list(item.absolute_path)):
+        place = "/".join(str(part) for part in error.absolute_path) or "(top)"
+        problems.append(f"{where}: {place}: {error.message}")
+    return problems
+
+
+def entry_problems(entry: Any, known_types: Optional[set] = None, where: str = "entry") -> List[str]:
+    """Why an entry cannot be listed; empty when it is a released, valid entry."""
+    problems = _schema_problems(entry, ENTRY_SCHEMA, where)
+    if problems or known_types is None:
+        return problems
+    for case in entry["cases"]:
+        for document in case["documents"]:
+            if document["type"] not in known_types:
+                problems.append(
+                    f"{where}: case '{case['slug']}' lists document type '{document['type']}', "
+                    "which this DocForge does not know"
+                )
+    return problems
+
+
+def check_catalog(path: Path, known_types: Optional[set] = None) -> List[str]:
+    """Every problem in the catalog file; an empty list means the hub may publish it."""
+    data = load_catalog(path)
+    problems = _schema_problems(data, CATALOG_SCHEMA, str(path))
+    if problems:
+        return problems
+    names: Dict[str, int] = {}
+    for index, entry in enumerate(data["repositories"]):
+        names[entry["name"]] = names.get(entry["name"], 0) + 1
+        problems.extend(entry_problems(entry, known_types, f"{path}: repositories/{index}"))
+    problems.extend(f"{path}: repository '{name}' is listed {count} times" for name, count in names.items() if count > 1)
+    return problems
+
+
+def add_entry(
+    catalog_path: Path,
+    entry_path: Path,
+    *,
+    repository: Optional[str] = None,
+    site_url: Optional[str] = None,
+    version: Optional[str] = None,
+    release_url: Optional[str] = None,
+    published_at: Optional[str] = None,
+    known_types: Optional[set] = None,
+) -> Dict[str, Any]:
+    """Add or replace one released repository's entry, then write the catalog.
+
+    The options fill what the repository's own ``catalog-entry.json`` cannot know
+    before its release: where it lives, its site and its release. An entry that
+    still fails the schema is refused, so the portal never lists unreleased work.
+    """
+    try:
+        entry = json.loads(Path(entry_path).read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as error:
+        raise CatalogError(f"{entry_path}: cannot read the entry ({error})") from error
+    if repository:
+        entry["repository"] = repository
+    if site_url:
+        entry["site_url"] = site_url
+    if version or release_url or published_at:
+        release = dict(entry.get("release") or {})
+        if version:
+            release["version"] = version
+        if release_url:
+            release["url"] = release_url
+        release["published_at"] = published_at or release.get("published_at") or date.today().isoformat()
+        entry["release"] = release
+    problems = entry_problems(entry, known_types, str(entry_path))
+    if problems:
+        raise CatalogError("\n".join(problems))
+    catalog = load_catalog(catalog_path)
+    catalog["repositories"] = [item for item in catalog.get("repositories", []) if item.get("name") != entry["name"]]
+    catalog["repositories"].append(entry)
+    catalog["repositories"].sort(key=lambda item: (item["family"], item["name"]))
+    catalog["updated"] = date.today().isoformat()
+    catalog.setdefault("schema_version", SCHEMA_VERSION)
+    Path(catalog_path).parent.mkdir(parents=True, exist_ok=True)
+    Path(catalog_path).write_text(json.dumps(catalog, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return entry

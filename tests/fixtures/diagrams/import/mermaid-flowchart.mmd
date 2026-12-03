@@ -1,0 +1,11 @@
+flowchart LR
+  %% The customer starts the flow
+  customer[Customer] -->|places order| api(Order API)
+  api --> store[(Orders DB)]
+  api -- publishes --> bus([Event bus])
+  subgraph platform [Order platform]
+    api
+    store
+    bus
+  end
+  operator((Operator)) --- api

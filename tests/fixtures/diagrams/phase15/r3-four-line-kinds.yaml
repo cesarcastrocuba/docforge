@@ -1,0 +1,30 @@
+type: deployment
+title: Parcel kinds
+style: cloud
+layout: grid
+relation_labels: hidden
+lines:
+  internet-egress:
+    label: Internet egress via the hub firewall
+    tone: warning
+  internet-ingress:
+    label: Internet ingress from partner networks
+    tone: warning
+    dash: dotted
+  internal-egress:
+    label: Internal egress through the private link
+    tone: ink
+  internal-ingress:
+    label: Internal ingress from the broker
+    tone: ink
+    dash: dotted
+elements:
+  - {id: hub, kind: container, label: Hub, technology: Firewall, at: [0, 0], size: small}
+  - {id: api, kind: container, label: API, technology: Go, at: [1, 0], size: small}
+  - {id: broker, kind: queue, label: Broker, technology: Kafka, at: [2, 0], size: small}
+  - {id: partner, kind: system, external: true, label: Partner, at: [1, 1], size: small}
+relations:
+  - {from: hub, to: api, label: Forwards calls, technology: HTTPS, line: internet-egress}
+  - {from: partner, to: api, label: Calls in, technology: HTTPS, line: internet-ingress}
+  - {from: api, to: broker, label: Publishes events, technology: Kafka, line: internal-egress}
+  - {from: broker, to: hub, label: Consumes events, technology: Kafka, line: internal-ingress}

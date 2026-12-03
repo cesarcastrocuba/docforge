@@ -1,0 +1,7 @@
+id,title,severity,quality_attribute,status,owner,due,recommendation
+AR-01,Settlement retries can duplicate ledger entries,critical,Reliability,open,Priya Raman,2026-12-15,Add an idempotency key per settlement batch
+AR-02,Payment queue backlog has no alert,critical,Reliability,mitigated,Marcus Vale,2026-12-05,Alert when queue depth exceeds 500 messages
+AR-03,Audit retention is shorter than policy,high,Security,open,Elena Roth,2027-01-31,Extend audit retention to 400 days
+AR-04,Reporting queries share the write database,high,Performance efficiency,accepted,Marcus Vale,2026-12-20,Move reporting to a read replica
+AR-05,Reconciliation runbook is outdated,medium,Maintainability,mitigated,Elena Roth,2026-12-12,Publish and review a reconciliation runbook
+AR-06,Checkout retry copy confuses customers,low,Usability,closed,Priya Raman,2026-11-30,Rewrite the retry message with the support link

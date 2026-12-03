@@ -1,0 +1,33 @@
+name: aws
+title: AWS Architecture Icons
+release: "2026-07-31"
+source_url: https://d1.awsstatic.com/onedam/marketing-channels/website/public/shared/architecture-icon-release/Icon-package_07312026.5846e92413caa21490223536cc97f1269e44fa92.zip
+archive: zip
+archive_layout: Architecture-Service-Icons_07312026/Arch_<category>/64/Arch_<name>_64.svg
+terms: >-
+  AWS customers and partners may use the AWS Architecture Icons to create
+  architecture diagrams and to put them in whitepapers, presentations, data
+  sheets and posters. The icons are AWS copyright; there is no explicit
+  permission to bundle them in a tool. Do not crop, flip, rotate or otherwise
+  modify the icons.
+groups:
+  account:
+    stroke: "#CD2264"
+    dash: false
+    icons: [account]
+  region:
+    stroke: "#00A4A6"
+    dash: true
+    icons: [region]
+  network:
+    stroke: "#8C4FFF"
+    dash: false
+    icons: [vpc]
+  subnet:
+    stroke: "#00A4A6"
+    dash: false
+    icons: [public-subnet, private-subnet]
+  cloud:
+    stroke: "#232F3E"
+    dash: false
+    icons: [cloud]

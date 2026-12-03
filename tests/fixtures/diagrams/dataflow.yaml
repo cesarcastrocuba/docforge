@@ -1,0 +1,14 @@
+type: dataflow
+title: Order payment processing (level 1)
+elements:
+  - {id: merchant, kind: external, label: Merchant, at: [0, 2]}
+  - {id: p1, kind: process, label: 1. Capture event, at: [0, 1]}
+  - {id: p2, kind: process, label: 2. Price trip, at: [1, 1]}
+  - {id: d1, kind: store, label: D1 Order payments, at: [1, 0]}
+boundaries:
+  - {id: trust, label: Company network, contains: [p1, p2, d1]}
+relations:
+  - {from: merchant, to: p1, label: settlement file}
+  - {from: p1, to: d1, label: event}
+  - {from: d1, to: p2, label: event}
+  - {from: p2, to: merchant, label: invoice}

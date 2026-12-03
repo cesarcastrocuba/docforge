@@ -1,0 +1,13 @@
+sequenceDiagram
+    actor shopper as Online shopper
+    participant api as Payments API
+    participant db as Transactions DB
+    participant merchant as Merchant
+    shopper->>api: Pays at checkout
+    api->>db: Store event
+    db-->>api: Event id
+    api->>api: Settle the order
+    api-)merchant: Send invoice
+    loop every order
+      api->>db: Settle the order again
+    end

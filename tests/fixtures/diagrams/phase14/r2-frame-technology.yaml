@@ -1,0 +1,13 @@
+type: deployment
+title: Parcel depots
+style: cloud
+layout: grid
+relation_labels: hidden
+nodes:
+  - {id: depot, label: North depot, technology: Sorting hall retired next spring, contains: [scanner]}
+  - {id: hub, label: Hub, technology: Central sorting site, contains: [sorter]}
+elements:
+  - {id: scanner, kind: container, label: Scanner, technology: Handheld, at: [0, 0], size: small}
+  - {id: sorter, kind: container, label: Sorter, technology: Conveyor, at: [0, 1], size: small}
+relations:
+  - {from: scanner, to: sorter, label: Sends scans, technology: HTTPS}

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="{{ frontmatter.language or 'en' }}">
+<head>
+    <meta charset="UTF-8">
+    {% if author %}<meta name="author" content="{{ author }}">{% endif %}
+    <title>{{ frontmatter.title }} - {% if frontmatter.language == 'es' %}Carta de Presentación{% else %}Cover Letter{% endif %}</title>
+    <style>
+        {{ brand_css | safe }}
+        @page {
+            size: A4;
+            margin: 22mm 22mm 22mm 22mm;
+            @bottom-right {
+                content: "";
+            }
+        }
+        /* A wide diagram prints on its own landscape page; the flow returns
+           to portrait after the figure. Same margins, footer and counters. */
+        @page diagram-landscape {
+            size: {{ landscape_page_size }};
+            margin: 22mm 22mm 22mm 22mm;
+            @bottom-right {
+                content: "";
+            }
+        }
+
+        
+        body {
+            font-family: var(--df-text-family);
+            color: var(--df-text);
+            line-height: 1.55;
+            font-size: var(--df-size-10-2);
+            margin: 0;
+            padding: 0;
+        }
+
+        header.letter-header {
+            border-bottom: 2px solid var(--df-heading);
+            padding-bottom: 12px;
+            margin-bottom: 22px;
+        }
+
+        h1.sender-name {
+            font-size: var(--df-size-18);
+            color: var(--df-heading);
+            margin: 0 0 4px 0;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .sender-headline {
+            font-size: var(--df-size-10-8);
+            color: var(--df-accent);
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .contact-info {
+            font-size: var(--df-size-8-8);
+            color: var(--df-muted);
+        }
+
+        .recipient-block {
+            margin-bottom: 20px;
+            font-size: var(--df-size-9-8);
+            color: var(--df-text);
+            background-color: var(--df-surface);
+            border-left: 3px solid var(--df-accent);
+            padding: 8px 12px;
+        }
+
+        .recipient-block .company-name {
+            font-weight: 700;
+            color: var(--df-heading);
+        }
+
+        .letter-content p {
+            margin: 0 0 12px 0;
+            text-align: left;
+        }
+
+        .letter-content ul {
+            margin: 6px 0 12px 20px;
+            padding: 0;
+        }
+
+        .letter-content li {
+            margin-bottom: 4px;
+        }
+
+        .signature-block {
+            margin-top: 26px;
+            page-break-inside: avoid;
+        }
+
+        .signature-name {
+            font-weight: bold;
+            color: var(--df-heading);
+            margin-top: 14px;
+            font-size: var(--df-size-10-5);
+        }
+        /* A heading directly before a diagram stays on the same page as it. */
+        h1, h2, h3, h4, h5, h6 {
+            break-after: avoid;
+            page-break-after: avoid;
+        }
+        figure.diagram { margin: 12pt 0; text-align: center; break-inside: avoid; page-break-inside: avoid; }
+        figure.diagram svg { max-width: 100%; max-height: {{ portrait_figure_height }}; height: auto; }
+        figure.diagram.landscape { page: diagram-landscape; }
+        /* A heading that introduces a wide diagram travels with it. */
+        .landscape-block {
+            page: diagram-landscape;
+            break-before: page;
+            break-after: page;
+        }
+        .landscape-block > :first-child { margin-top: 0; }
+        .landscape-block figure.diagram { break-before: auto; break-after: auto; }
+        /* On a landscape page the paper is shorter, so the drawing is fitted to
+           the landscape text height instead of the portrait one. */
+        .landscape-block figure.diagram svg { max-height: {{ landscape_figure_height }}; }
+
+    {{ brand_overrides | safe }}
+    </style>
+</head>
+<body>
+    <header class="letter-header">
+        <h1 class="sender-name">{{ frontmatter.title }}</h1>
+        {% if frontmatter.subtitle %}
+        <div class="sender-headline">{{ frontmatter.subtitle }}</div>
+        {% endif %}
+        
+        {% if frontmatter.contact %}
+        <div class="contact-info">
+            {% set items = [] %}
+            {% if frontmatter.contact.location %}{% set _ = items.append(frontmatter.contact.location) %}{% endif %}
+            {% if frontmatter.contact.phone %}{% set _ = items.append(frontmatter.contact.phone) %}{% endif %}
+            {% if frontmatter.contact.email %}{% set _ = items.append(frontmatter.contact.email) %}{% endif %}
+            {% if frontmatter.contact.linkedin %}{% set _ = items.append(frontmatter.contact.linkedin) %}{% endif %}
+            {{ items | join('  •  ') }}
+        </div>
+        {% endif %}
+    </header>
+
+    {% if frontmatter.target_company or frontmatter.target_role %}
+    <section class="recipient-block">
+        {% if frontmatter.target_company %}<div class="company-name">{{ frontmatter.target_company }}</div>{% endif %}
+        {% if frontmatter.target_role %}
+        <div>
+            <strong>{% if frontmatter.language == 'es' %}Referencia:{% else %}Re:{% endif %}</strong> {{ frontmatter.target_role }}
+        </div>
+        {% endif %}
+    </section>
+    {% endif %}
+
+    <main class="letter-content">
+        {{ body_html | safe }}
+    </main>
+
+    <div class="signature-block">
+        <div>{% if frontmatter.language == 'es' %}Atentamente,{% else %}Sincerely,{% endif %}</div>
+        <div class="signature-name">{{ frontmatter.title }}</div>
+    </div>
+</body>
+</html>

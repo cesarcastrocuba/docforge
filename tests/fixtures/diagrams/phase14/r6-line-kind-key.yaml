@@ -1,0 +1,19 @@
+type: deployment
+title: Parcel flows
+style: cloud
+layout: grid
+relation_labels: hidden
+lines:
+  muted:
+    label: Ordinary relation
+    tone: muted
+  egress:
+    label: Internet egress through the hub firewall with the long documented route
+    tone: warning
+elements:
+  - {id: scanner, kind: container, label: Scanner, technology: Barcode, at: [0, 0], size: small}
+  - {id: sorter, kind: container, label: Sorter, technology: Conveyor, at: [1, 0], size: small}
+  - {id: shops, kind: system, external: true, label: Shops, description: Receives the notices, at: [1, 1], size: small}
+relations:
+  - {from: scanner, to: sorter, label: Sends scans, technology: HTTPS, line: muted}
+  - {from: sorter, to: shops, label: Notifies, technology: HTTPS, line: egress}

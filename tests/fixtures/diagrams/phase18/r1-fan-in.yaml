@@ -1,0 +1,18 @@
+# Phase 18 R1: four depots above one ledger, their lines arriving on one side.
+type: deployment
+title: Depot ledger
+style: cloud
+layout: grid
+relation_labels: technology
+bundles: auto
+elements:
+  - {id: north, kind: container, label: North depot, technology: Container, size: small, at: [0, 0]}
+  - {id: east, kind: container, label: East depot, technology: Container, size: small, at: [0, 1]}
+  - {id: south, kind: container, label: South depot, technology: Container, size: small, at: [0, 2]}
+  - {id: west, kind: container, label: West depot, technology: Container, size: small, at: [0, 3]}
+  - {id: ledger, kind: database, label: Ledger, technology: PostgreSQL, size: small, at: [1, 1]}
+relations:
+  - {from: north, to: ledger, label: Writes counts, technology: PostgreSQL 5432}
+  - {from: east, to: ledger, label: Writes counts, technology: PostgreSQL 5432}
+  - {from: south, to: ledger, label: Writes counts, technology: PostgreSQL 5432}
+  - {from: west, to: ledger, label: Writes counts, technology: PostgreSQL 5432}

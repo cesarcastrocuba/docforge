@@ -1,0 +1,21 @@
+flowchart LR
+subgraph customer [Customer]
+  s((Start))
+  open[Opens a dispute]
+end
+subgraph support [Support]
+  check[Checks the order payment]
+  valid{Valid claim?}
+  close[Closes the case]
+  e((End))
+end
+subgraph billing [Billing]
+  refund[Issues a refund]
+end
+s --> open
+open --> check
+check --> valid
+valid -->|yes| refund
+valid -->|no| close
+refund --> close
+close --> e

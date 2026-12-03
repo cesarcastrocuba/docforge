@@ -1,0 +1,327 @@
+"""Validated semantic design tokens shared by every document renderer."""
+
+from __future__ import annotations
+
+from contextlib import contextmanager
+from contextvars import ContextVar
+from copy import deepcopy
+from functools import lru_cache, wraps
+import json
+from pathlib import Path
+from typing import Literal
+
+from jsonschema import Draft202012Validator
+from pydantic import BaseModel, ConfigDict
+
+DIRECTORY = Path(__file__).resolve().parent
+
+
+class TokenError(ValueError):
+    """All independently broken token rules, in deterministic order."""
+
+    def __init__(self, errors: list[str]):
+        self.errors = errors
+        super().__init__("\n".join(errors))
+
+
+class StrictModel(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class ColorRole(StrictModel):
+    light: str
+    print: str
+    dark: str | None = None
+
+
+class TypeTokens(StrictModel):
+    text_family: str
+    display_family: str
+    code_family: str
+    docx_text_family: str
+    docx_display_family: str
+    body_size_pt: float
+    small_size_pt: float
+    heading_scale: list[float]
+    line_height: float
+    executive_family: str = "Arial"
+    pptx_family: str = "Arial"
+
+
+class SpaceTokens(StrictModel):
+    page_margin_mm: float
+    paragraph_after_pt: float
+    section_gap_pt: float
+
+
+class ContrastPair(StrictModel):
+    foreground: str
+    background: str
+    scheme: Literal["light", "print", "dark"]
+    minimum: float
+
+
+class Tokens(StrictModel):
+    color: dict[str, ColorRole]
+    type: TypeTokens
+    space: SpaceTokens
+    diagram: dict[str, dict[str, dict[str, str]]]
+    contrast: list[ContrastPair]
+
+    def color_value(self, role: str, scheme: str = "print") -> str:
+        value = getattr(self.color[role], scheme)
+        if value is None:
+            raise TokenError([f"color.{role}.{scheme}: scheme is not defined"])
+        return value
+
+
+def deep_merge(base: dict, patch: dict) -> dict:
+    merged = deepcopy(base)
+    for key, value in patch.items():
+        merged[key] = (
+            deep_merge(merged[key], value)
+            if isinstance(value, dict) and isinstance(merged.get(key), dict)
+            else deepcopy(value)
+        )
+    return merged
+
+
+def relative_luminance(value: str) -> float:
+    channels = [int(value[i : i + 2], 16) / 255 for i in (1, 3, 5)]
+    linear = [
+        c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in channels
+    ]
+    return sum(c * weight for c, weight in zip(linear, (0.2126, 0.7152, 0.0722)))
+
+
+def contrast_ratio(foreground: str, background: str) -> float:
+    bright, dark = sorted(
+        (relative_luminance(foreground), relative_luminance(background)), reverse=True
+    )
+    return (bright + 0.05) / (dark + 0.05)
+
+
+def validate_data(data: dict) -> Tokens:
+    schema = json.loads((DIRECTORY / "tokens.schema.json").read_text(encoding="utf-8"))
+    errors = [
+        f"{'.'.join(map(str, e.absolute_path)) or '$'}: {e.message}"
+        for e in Draft202012Validator(schema).iter_errors(data)
+    ]
+    # Shape failures can make semantic checks meaningless, so report each schema
+    # rule first and inspect role references/contrast only when shape is sound.
+    if not errors:
+        for index, pair in enumerate(data["contrast"]):
+            values = []
+            for field in ("foreground", "background"):
+                role = pair[field]
+                if role not in data["color"]:
+                    errors.append(
+                        f"contrast.{index}.{field}: unknown color role {role}"
+                    )
+                elif pair["scheme"] not in data["color"][role]:
+                    errors.append(
+                        f"contrast.{index}.{field}: {role} has no {pair['scheme']} scheme"
+                    )
+                else:
+                    values.append(data["color"][role][pair["scheme"]])
+            if len(values) == 2:
+                ratio = contrast_ratio(*values)
+                if ratio + 1e-9 < pair["minimum"]:
+                    errors.append(
+                        f"contrast.{index}: {pair['foreground']} on {pair['background']} ({pair['scheme']}) is {ratio:.2f}:1; minimum {pair['minimum']}:1"
+                    )
+    if errors:
+        raise TokenError(sorted(errors))
+    return Tokens.model_validate(data)
+
+
+@lru_cache(maxsize=1)
+def builtin_data() -> dict:
+    return json.loads((DIRECTORY / "tokens.json").read_text(encoding="utf-8"))
+
+
+def load_tokens(path: Path | str | None = None) -> Tokens:
+    data = deepcopy(builtin_data())
+    if path is not None:
+        try:
+            patch = json.loads(Path(path).read_text(encoding="utf-8"))
+        except (OSError, ValueError) as error:
+            raise TokenError([f"{path}: {error}"]) from error
+        if not isinstance(patch, dict):
+            raise TokenError([f"{path}: expected a JSON object"])
+        data = deep_merge(data, patch)
+    return validate_data(data)
+
+
+def resolve_brand_path(
+    frontmatter=None, root: Path | None = None, draft: Path | None = None
+) -> Path | None:
+    if root is None and draft is not None:
+        from docforge.project import find_project_root
+
+        root = find_project_root(draft.parent)
+    brand = getattr(frontmatter, "brand", None)
+    if brand:
+        path = Path(brand)
+        return (
+            path
+            if path.is_absolute()
+            else (root or (draft.parent if draft else Path.cwd())) / path
+        )
+    candidate = root / "resources/brand/tokens.json" if root is not None else None
+    return candidate if candidate is not None and candidate.is_file() else None
+
+
+def resolve_tokens(
+    frontmatter=None, root: Path | None = None, draft: Path | None = None
+) -> Tokens:
+    return load_tokens(resolve_brand_path(frontmatter, root, draft))
+
+
+_ACTIVE: ContextVar[Tokens | None] = ContextVar("docforge_design_tokens", default=None)
+
+
+def current_tokens() -> Tokens:
+    return _ACTIVE.get() or default_tokens()
+
+
+@contextmanager
+def using_tokens(tokens: Tokens):
+    """Scope a document's brand without process globals or cross-request leakage."""
+    marker = _ACTIVE.set(tokens)
+    try:
+        yield tokens
+    finally:
+        _ACTIVE.reset(marker)
+
+
+def document_brand(function):
+    """Resolve a renderer's document brand and keep nested renderers in scope."""
+
+    @wraps(function)
+    def render(self, ir, output_path, template_dir):
+        from docforge.models.document import RenderResult
+
+        try:
+            tokens = resolve_tokens(ir.frontmatter, draft=ir.source_file)
+            with using_tokens(tokens):
+                return function(self, ir, output_path, template_dir)
+        except TokenError as error:
+            return RenderResult(
+                format=self.target_format,
+                success=False,
+                output_path=output_path,
+                error_message=str(error),
+            )
+
+    return render
+
+
+def css_variables(tokens: Tokens | None = None) -> str:
+    tokens = tokens or current_tokens()
+    declarations = [
+        f"--df-{role.replace('_', '-')}: {values.print};"
+        for role, values in tokens.color.items()
+    ]
+    typ = tokens.type
+    for role, value in (
+        ("text-family", typ.text_family),
+        ("display-family", typ.display_family),
+        ("code-family", typ.code_family),
+        ("executive-family", typ.executive_family),
+    ):
+        declarations.append(f"--df-{role}: {json.dumps(value)}, sans-serif;")
+    # Length variants preserve each template's established hierarchy while one
+    # base token changes the whole scale. No CSS calc support is required.
+    for size in (
+        7.5,
+        8,
+        8.5,
+        8.7,
+        8.8,
+        9,
+        9.2,
+        9.5,
+        9.8,
+        10,
+        10.2,
+        10.5,
+        10.8,
+        11,
+        12,
+        13,
+        14,
+        15,
+        18,
+        18.5,
+        19,
+        22,
+        26,
+    ):
+        declarations.append(
+            f"--df-size-{str(size).replace('.', '-')}: {size * typ.body_size_pt / 10:g}pt;"
+        )
+    for index, baseline in enumerate((12, 10.8, 9), 1):
+        for size in (9, 9.8, 10.2, 10.5, 10.8, 12, 14, 15):
+            declarations.append(
+                f"--df-h{index}-{str(size).replace('.', '-')}: {size * typ.heading_scale[index - 1] / baseline:g}pt;"
+            )
+    declarations += [
+        f"--df-body-size: {typ.body_size_pt:g}pt;",
+        f"--df-small-size: {typ.small_size_pt:g}pt;",
+        f"--df-line-height: {typ.line_height:g};",
+        f"--df-page-margin: {tokens.space.page_margin_mm:g}mm;",
+        f"--df-paragraph-after: {tokens.space.paragraph_after_pt:g}pt;",
+        f"--df-section-gap: {tokens.space.section_gap_pt:g}pt;",
+    ]
+    return ":root {\n" + "\n".join(declarations) + "\n}"
+
+
+def docx_values(tokens: Tokens | None = None) -> dict:
+    tokens = tokens or current_tokens()
+    return {
+        **{role: values.print for role, values in tokens.color.items()},
+        "body_font": tokens.type.docx_text_family,
+        "display_font": tokens.type.docx_display_family,
+        "code_font": tokens.type.code_family,
+    }
+
+
+def color_replacements(tokens: Tokens | None = None) -> dict[str, str]:
+    tokens = tokens or current_tokens()
+    # Equal default values can serve different roles; use the first semantic
+    # role here. Explicit surfaces such as table headers use their named role.
+    result = {}
+    for role, values in builtin_data()["color"].items():
+        result.setdefault(values["print"].upper(), tokens.color_value(role))
+    return result
+
+
+@lru_cache(maxsize=1)
+def default_tokens() -> Tokens:
+    return load_tokens()
+
+
+def css_overrides(tokens: Tokens | None = None) -> str:
+    """Apply changed metrics without flattening the built-in template variants."""
+    tokens = tokens or current_tokens()
+    defaults = builtin_data()
+    rules = []
+    if tokens.type.line_height != defaults["type"]["line_height"]:
+        rules.append(f"body {{line-height: {tokens.type.line_height:g};}}")
+    if tokens.type.small_size_pt != defaults["type"]["small_size_pt"]:
+        rules.append(
+            f".contact, .footer {{font-size: {tokens.type.small_size_pt:g}pt;}}"
+        )
+    if tokens.type.heading_scale != defaults["type"]["heading_scale"]:
+        rules.extend(
+            f"h{i} {{font-size: {size:g}pt;}}"
+            for i, size in enumerate(tokens.type.heading_scale, 1)
+        )
+    if tokens.space.page_margin_mm != defaults["space"]["page_margin_mm"]:
+        rules.append(f"@page {{margin: {tokens.space.page_margin_mm:g}mm;}}")
+    if tokens.space.paragraph_after_pt != defaults["space"]["paragraph_after_pt"]:
+        rules.append(f"p {{margin-bottom: {tokens.space.paragraph_after_pt:g}pt;}}")
+    if tokens.space.section_gap_pt != defaults["space"]["section_gap_pt"]:
+        rules.append(f"h2 {{margin-top: {tokens.space.section_gap_pt:g}pt;}}")
+    return "\n".join(rules)

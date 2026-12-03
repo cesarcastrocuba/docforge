@@ -1,0 +1,8 @@
+type: swimlane
+lanes:
+  - {id: a, label: Alpha}
+steps:
+  - {id: check, lane: a, kind: decision, label: "Fine?"}
+  - {id: work, lane: a, kind: task, label: Works}
+flows:
+  - {from: check, to: work, label: "yes"}

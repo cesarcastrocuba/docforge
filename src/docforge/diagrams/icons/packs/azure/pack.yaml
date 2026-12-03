@@ -1,0 +1,33 @@
+name: azure
+title: Azure Public Service Icons
+release: V25
+source_url: https://arch-center.azureedge.net/icons/Azure_Public_Service_Icons_V25.zip
+archive: zip
+archive_layout: Azure_Public_Service_Icons/Icons/<category>/<number>-icon-service-<name>.svg
+terms: >-
+  Microsoft permits the use of these icons in architectural diagrams, training
+  materials, or documentation. You can copy, distribute, and display the icons
+  only for the permitted use unless granted explicit permission by Microsoft.
+  Do not crop, flip, rotate, distort or change the shape; put the product name
+  near the icon.
+groups:
+  subscription:
+    stroke: "#0078D4"
+    dash: true
+    icons: [subscriptions, management-groups]
+  region:
+    stroke: "#0078D4"
+    dash: true
+    icons: [region]
+  network:
+    stroke: "#0078D4"
+    dash: false
+    icons: [virtual-networks]
+  subnet:
+    stroke: "#8A8886"
+    dash: true
+    icons: [subnet]
+  resource-group:
+    stroke: "#8A8886"
+    dash: true
+    icons: [resource-groups]

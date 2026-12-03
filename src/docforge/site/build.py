@@ -1,0 +1,628 @@
+"""``docforge site build``: documents, downloads and pages of an example repository.
+
+Platform O R2, R3 and R3b. For each case under ``cases/``:
+
+1. every document is built in every format its type supports, plus Markdown,
+   Quarto and HTML, and validated; any error stops the build;
+2. every output, every diagram (SVG, PNG, PDF, Mermaid and its YAML), each
+   case and the whole repository are written to ``site/downloads/`` as flat
+   file names, the way a GitHub release holds them, with ``downloads.json``
+   (case, document, format, size, SHA-256, DocForge version) and
+   ``SHA256SUMS``;
+3. the Quarto pages are written under ``site/``: the cases, one page per case
+   and per document with its download buttons, and an index by type.
+
+Links point to ``--release-url`` when given (the release the site is built
+for), else to the files under ``site/downloads/``.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import shutil
+import zipfile
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Dict, List, Optional
+
+import yaml
+
+SITE = "site"
+DOWNLOADS = "downloads"
+MANIFEST = "downloads.json"
+CHECKSUMS = "SHA256SUMS"
+# Folders a build writes next to a draft; never documents of their own.
+OUTPUT_FOLDERS = {"md", "qmd", "previews", "data", "model"}
+DOCUMENT_SUFFIXES = (".docx", ".pdf", ".pptx", ".txt", ".html")
+EXPORT_FORMATS = ("md", "qmd", "html")
+ZIP_DATE = (1980, 1, 1, 0, 0, 0)
+FORMAT_LABELS = {
+    "docx": "DOCX",
+    "pdf": "PDF",
+    "pptx": "PPTX",
+    "txt": "TXT",
+    "html": "HTML",
+    "md": "Markdown",
+    "qmd": "Quarto",
+    "source": "DocForge source",
+    "svg": "SVG",
+    "png": "PNG",
+    "mermaid": "Mermaid (lossy)",
+    "drawio": "draw.io",
+    "yaml": "DocForge YAML",
+    "zip": "ZIP",
+}
+# Reading order of a case when site.yaml gives none.
+TYPE_ORDER = [
+    "arch-vision", "principles", "capability-map", "app-portfolio", "reference-arch",
+    "sad", "adr", "rfc", "interface-spec", "data-architecture", "lld", "threat-model",
+    "tech-eval", "tco", "risk-register", "bcdr", "readiness", "migration-plan", "roadmap",
+    "arch-review", "arch-contract", "postmortem", "presentation",
+]
+
+
+class SiteError(RuntimeError):
+    pass
+
+
+@dataclass
+class Download:
+    file: str
+    case: str
+    document: Optional[str]
+    kind: str  # document | diagram | case | repository
+    format: str
+    label: str = ""
+    figure: Optional[int] = None
+    size: int = 0
+    sha256: str = ""
+
+
+@dataclass
+class Document:
+    case: str
+    folder: Path
+    slug: str  # unique inside the case, e.g. "adr-0001-use-a-queue"
+    title: str
+    doc_type: str
+    meta: dict
+    figures: int = 0
+    formats: List[str] = field(default_factory=list)
+    downloads: List[Download] = field(default_factory=list)
+
+    @property
+    def key(self) -> str:
+        return f"{self.case}--{self.slug}"
+
+
+@dataclass
+class Case:
+    slug: str
+    folder: Path
+    title: str
+    summary: str
+    body: str
+    documents: List[Document] = field(default_factory=list)
+    source: dict = field(default_factory=dict)
+    download: Optional[Download] = None
+
+
+def front_matter(text: str):
+    if text.startswith("---\n"):
+        end = text.find("\n---", 4)
+        if end > 0:
+            return yaml.safe_load(text[4:end]) or {}, text[end + 4 :].lstrip("\n")
+    return {}, text
+
+
+def _slug(text: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+
+
+def discover(repo: Path) -> List[Case]:
+    """Every case and its documents, in reading order."""
+    cases_dir = repo / "cases"
+    cases: List[Case] = []
+    if not cases_dir.is_dir():
+        return cases
+    for folder in sorted(p for p in cases_dir.iterdir() if p.is_dir()):
+        case_file = folder / "case.md"
+        meta, body = front_matter(case_file.read_text(encoding="utf-8")) if case_file.is_file() else ({}, "")
+        heading = re.search(r"^#\s+(.+)$", body, re.MULTILINE)
+        title = meta.get("title") or (heading.group(1).strip() if heading else folder.name)
+        case = Case(folder.name, folder, title, meta.get("summary", ""), body,
+                    source=meta.get("source") if isinstance(meta.get("source"), dict) else {})
+        for draft in sorted(folder.rglob("draft.md")):
+            relative = draft.parent.relative_to(folder)
+            if any(part in OUTPUT_FOLDERS for part in relative.parts) or not relative.parts:
+                continue
+            fm, _ = front_matter(draft.read_text(encoding="utf-8"))
+            site_meta = {}
+            if (draft.parent / "site.yaml").is_file():
+                site_meta = yaml.safe_load((draft.parent / "site.yaml").read_text(encoding="utf-8")) or {}
+            doc_type = site_meta.get("type") or fm.get("doc_type", "generic")
+            # A document inside another one (an ADR under its SAD's adr/) drops
+            # the parent's folder from its slug: "adr-0021-…", not "sad-adr-0021-…".
+            parts = list(relative.parts)
+            while len(parts) > 1 and (folder.joinpath(*relative.parts[: len(relative.parts) - len(parts) + 1]) / "draft.md").is_file():
+                parts = parts[1:]
+            case.documents.append(
+                Document(
+                    case=folder.name,
+                    folder=draft.parent,
+                    slug=_slug("-".join(parts)),
+                    title=site_meta.get("title") or fm.get("title") or relative.name,
+                    doc_type=doc_type,
+                    meta=site_meta,
+                )
+            )
+        case.documents.sort(
+            key=lambda d: (
+                d.meta.get("order", 1000),
+                TYPE_ORDER.index(d.doc_type) if d.doc_type in TYPE_ORDER else len(TYPE_ORDER),
+                d.slug,
+            )
+        )
+        cases.append(case)
+    return cases
+
+
+def _formats(document: Document) -> List[str]:
+    from docforge.renderers.base import parse_draft_markdown
+    from docforge.project import find_project_root
+
+    draft = document.folder / "draft.md"
+    ir = parse_draft_markdown(draft, root=find_project_root(document.folder))
+    formats = list(ir.profile.default_formats)
+    extra = list(EXPORT_FORMATS) + ([] if "pptx" in formats else ["txt"])
+    return formats + [fmt for fmt in extra if fmt not in formats]
+
+
+def build_documents(repo: Path, cases: List[Case], log=print) -> List[str]:
+    """Build and validate every document; return the problems that stop the site."""
+    from docforge.api import build, validate
+
+    stopping: List[str] = []
+    for case in cases:
+        for document in case.documents:
+            name = f"{case.slug}/{document.slug}"
+            document.formats = _formats(document)
+            built = build(document.folder, document.formats)
+            checked = validate(document.folder, generate_previews=False)
+            for problem in [*built.problems, *checked.problems]:
+                if problem.severity == "error":
+                    stopping.append(f"{name}: {problem.code}: {problem.message}")
+            log(f"{'ok ' if built.ok and checked.ok else 'ERR'} {name}")
+    return stopping
+
+
+def _sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1 << 16), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+SHARED_FILES = ("NOTICE.md", "LICENSE", "LICENSE-CODE", "resources/sources.yaml")
+
+
+def _shared_files(repo: Path) -> Dict[str, Path]:
+    """The licences, the attribution and the source list, under their own names."""
+    return {name: repo / name for name in SHARED_FILES if (repo / name).is_file()}
+
+
+def _zip(target: Path, entries: Dict[str, Path]) -> None:
+    """A reproducible zip: sorted entries, fixed dates."""
+    with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as archive:
+        for name in sorted(entries):
+            info = zipfile.ZipInfo(name, ZIP_DATE)
+            info.compress_type = zipfile.ZIP_DEFLATED
+            info.external_attr = 0o644 << 16
+            archive.writestr(info, entries[name].read_bytes())
+
+
+def _tree(folder: Path, prefix: str) -> Dict[str, Path]:
+    return {
+        f"{prefix}/{path.relative_to(folder).as_posix()}": path
+        for path in sorted(folder.rglob("*"))
+        if path.is_file()
+    }
+
+
+REQUIRED_FIGURE_FORMATS = ("svg", "png", "pdf")
+
+
+def _diagram_files(document: Document, scratch: Path) -> List[Dict[str, Path]]:
+    """Per drawn figure, its files by format (svg, png, pdf, mermaid, yaml…)."""
+    from docforge.api import diagram
+    from docforge.diagrams.exports import FORMATS, SUFFIXES
+    from docforge.diagrams.model import find_diagram_blocks
+
+    draft = document.folder / "draft.md"
+    out = scratch / document.key
+    figures: Dict[int, Dict[str, Path]] = {}
+    for fmt in FORMATS:
+        result = diagram(draft, check=False, output=out / fmt, to=fmt)
+        for artifact in result.artifacts:
+            match = re.search(r"-diagram-(\d+)\.[a-z]+$", artifact)
+            if match:
+                figures.setdefault(int(match.group(1)), {})[fmt] = out / fmt / Path(artifact).name
+    blocks = {block.index + 1: block for block in find_diagram_blocks(draft.read_text(encoding="utf-8"))}
+    ordered = []
+    for number in sorted(figures):
+        source = out / "yaml" / f"diagram-{number}.yaml"
+        source.parent.mkdir(parents=True, exist_ok=True)
+        source.write_text(blocks[number].source, encoding="utf-8")
+        files = figures[number]
+        files["yaml"] = source
+        # Every figure draws; an export some types lack (a units chart has no
+        # Mermaid form) is simply not offered.
+        assert all(fmt in files for fmt in REQUIRED_FIGURE_FORMATS), (document.key, number, sorted(files))
+        ordered.append(files)
+    return ordered
+
+
+def write_downloads(repo: Path, cases: List[Case], version: str) -> List[Download]:
+    """Every download under site/downloads/, its manifest and its checksums."""
+    from docforge.diagrams.exports import SUFFIXES
+
+    downloads_dir = repo / SITE / DOWNLOADS
+    if downloads_dir.exists():
+        shutil.rmtree(downloads_dir)
+    downloads_dir.mkdir(parents=True)
+    scratch = repo / SITE / ".scratch"
+    if scratch.exists():
+        shutil.rmtree(scratch)
+    every: List[Download] = []
+    repository_entries: Dict[str, Path] = {}
+
+    def add(path_or_bytes, name: str, item: Download) -> Download:
+        target = downloads_dir / name
+        if isinstance(path_or_bytes, Path):
+            shutil.copyfile(path_or_bytes, target)
+        else:
+            _zip(target, path_or_bytes)
+        item.file, item.size, item.sha256 = name, target.stat().st_size, _sha256(target)
+        every.append(item)
+        return item
+
+    for case in cases:
+        case_entries: Dict[str, Path] = {}
+        if (case.folder / "case.md").is_file():
+            case_entries[f"{case.slug}/case.md"] = case.folder / "case.md"
+        for extra in ("assumptions.yaml", "model"):
+            path = case.folder / extra
+            if path.is_file():
+                case_entries[f"{case.slug}/{extra}"] = path
+            elif path.is_dir():
+                case_entries.update(_tree(path, f"{case.slug}/{extra}"))
+        for document in case.documents:
+            folder, key = document.folder, document.key
+            inside = f"{case.slug}/{document.slug}"
+            for output in sorted(folder.iterdir()):
+                built_now = output.suffix[1:] in (document.formats or [s[1:] for s in DOCUMENT_SUFFIXES])
+                if output.is_file() and output.name.startswith("draft") and output.suffix in DOCUMENT_SUFFIXES and built_now:
+                    variant = output.name[len("draft") : -len(output.suffix)]  # "" or ".condensed"
+                    fmt = output.suffix[1:]
+                    label = FORMAT_LABELS[fmt] + (f" ({variant.strip('.')})" if variant else "")
+                    name = f"{key}{variant}{output.suffix}"
+                    document.downloads.append(add(output, name, Download(name, case.slug, document.slug, "document", fmt, label)))
+                    case_entries[f"{inside}/{document.slug}{variant}{output.suffix}"] = output
+            for fmt in ("md", "qmd"):
+                if (folder / fmt).is_dir():
+                    tree = _tree(folder / fmt, document.slug)
+                    item = Download("", case.slug, document.slug, "document", fmt, FORMAT_LABELS[fmt] + " (zip)")
+                    document.downloads.append(add(tree, f"{key}--{fmt}.zip", item))
+                    case_entries.update(_tree(folder / fmt, f"{inside}/{fmt}"))
+            source = Download("", case.slug, document.slug, "document", "source", FORMAT_LABELS["source"])
+            document.downloads.append(add(folder / "draft.md", f"{key}--source.md", source))
+            case_entries[f"{inside}/draft.md"] = folder / "draft.md"
+            for extra in sorted(folder.iterdir()):
+                if extra.is_dir() and extra.name == "data":
+                    case_entries.update(_tree(extra, f"{inside}/data"))
+            for number, files in enumerate(_diagram_files(document, scratch), 1):
+                for fmt, path in files.items():
+                    suffix = ".yaml" if fmt == "yaml" else SUFFIXES[fmt]
+                    name = f"{key}--figure-{number}{suffix}"
+                    item = Download("", case.slug, document.slug, "diagram", fmt, FORMAT_LABELS[fmt], figure=number)
+                    document.downloads.append(add(path, name, item))
+                    case_entries[f"{inside}/figures/figure-{number}{suffix}"] = path
+                document.figures = number
+        repository_entries.update(case_entries)
+        # A case travels alone: it carries the licences, the attribution and
+        # the sources its figures trace to (R5, R6).
+        for name, path in _shared_files(repo).items():
+            case_entries[name] = path
+        case.download = add(case_entries, f"{case.slug}.zip", Download("", case.slug, None, "case", "zip", "Whole case (zip)"))
+    repository_entries.update(_shared_files(repo))
+    if (repo / "README.md").is_file():
+        repository_entries["README.md"] = repo / "README.md"
+    add(repository_entries, "all-cases.zip", Download("", "", None, "repository", "zip", "All cases (zip)"))
+    shutil.rmtree(scratch, ignore_errors=True)
+    manifest = {
+        "docforge": version,
+        "files": [
+            {
+                "file": item.file,
+                "case": item.case or None,
+                "document": item.document,
+                "kind": item.kind,
+                "format": item.format,
+                "figure": item.figure,
+                "size": item.size,
+                "sha256": item.sha256,
+                "docforge": version,
+            }
+            for item in every
+        ],
+    }
+    (downloads_dir / MANIFEST).write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    (downloads_dir / CHECKSUMS).write_text(
+        "".join(f"{item.sha256}  {item.file}\n" for item in sorted(every, key=lambda i: i.file)),
+        encoding="utf-8",
+    )
+    return every
+
+
+# --- Pages -------------------------------------------------------------------
+
+
+def _link(name: str, depth: int, release_url: Optional[str]) -> str:
+    if release_url:
+        return release_url.rstrip("/") + "/" + name
+    return "../" * depth + f"{DOWNLOADS}/{name}"
+
+
+def _buttons(items: List[Download], depth: int, release_url: Optional[str]) -> str:
+    links = " ".join(
+        f"[{item.label}]({_link(item.file, depth, release_url)}){{.btn .btn-sm .btn-outline-primary}}"
+        for item in items
+    )
+    return f'::: {{.downloads}}\n{links}\n:::\n'
+
+
+def _yaml_header(values: dict) -> str:
+    return "---\n" + yaml.safe_dump(values, allow_unicode=True, sort_keys=False) + "---\n\n"
+
+
+_MD_LINK = re.compile(r"\]\(([^)\s#]+?/)?draft\.md(#[^)\s]*)?\)")
+
+
+def _page_links(body: str, document: Document, pages: Dict[Path, str]) -> str:
+    """A link to another document's draft.md becomes a link to its page."""
+
+    def swap(match):
+        folder = (document.folder / (match.group(1) or "")).resolve()
+        page = pages.get(folder)
+        return f"]({page}{match.group(2) or ''})" if page else match.group(0)
+
+    return _MD_LINK.sub(swap, body)
+
+
+def _source_line(source: dict, section=None) -> str:
+    """'Derived from <title>, section A.1.' with a link, or nothing."""
+    if not source or not source.get("title"):
+        return ""
+    title = f"*{source['title']}*"
+    if source.get("url"):
+        title = f"[{title}]({source['url']})"
+    section = section or source.get("section")
+    return f"Derived from {title}" + (f", section {section}." if section else ".")
+
+
+def _standards_line(repo: Path, document: Document) -> str:
+    """"Follows: arc42 9.1, C4 model" from the type's profile; empty for a type without one."""
+    from docforge.profiles import ProfileError, get_profile
+
+    try:
+        standards = get_profile(document.doc_type, repo).standards
+    except ProfileError:
+        return ""
+    if not standards:
+        return ""
+    names = ", ".join(f"[{item.name}]({item.url})" if item.url else item.name for item in standards)
+    return f"**Follows** {names} (alignment, not a certification)."
+
+
+def _document_page(
+    repo: Path, case: Case, document: Document, release_url: Optional[str], pages: Optional[Dict[Path, str]] = None
+) -> str:
+    qmd = document.folder / "qmd" / "draft.qmd"
+    meta, body = front_matter(qmd.read_text(encoding="utf-8"))
+    files_dir = document.folder / "qmd" / "draft_files"
+    page_files = f"{document.slug}_files"
+    if files_dir.is_dir():
+        target = repo / SITE / case.slug / page_files
+        shutil.copytree(files_dir, target, dirs_exist_ok=True)
+    body = body.replace("](draft_files/", f"]({page_files}/")
+    body = _page_links(body, document, pages or {})
+    # A row of buttons under each figure.
+    for number in range(1, document.figures + 1):
+        items = [d for d in document.downloads if d.kind == "diagram" and d.figure == number]
+        pattern = re.compile(r"^(!\[[^\n]*\]\(" + re.escape(page_files) + rf"/diagram-{number}\.svg\)[^\n]*)$", re.MULTILINE)
+        body = pattern.sub(lambda m: m.group(1) + "\n\n" + _buttons(items, 1, release_url), body, count=1)
+    header = {"title": meta.get("title", document.title)}
+    if meta.get("subtitle"):
+        header["subtitle"] = meta["subtitle"]
+    if meta.get("lang"):
+        header["lang"] = meta["lang"]
+    intro = []
+    if document.meta.get("summary"):
+        intro.append(str(document.meta["summary"]).strip())
+    shows = document.meta.get("shows")
+    if shows:
+        intro.append("**What this example shows**\n\n" + "\n".join(f"- {item}" for item in shows))
+    follows = _standards_line(repo, document)
+    if follows:
+        intro.append(follows)
+    files = [d for d in document.downloads if d.kind == "document"]
+    intro.append("**Download**\n\n" + _buttons(files, 1, release_url))
+    relative = document.folder.relative_to(repo).as_posix()
+    derived = _source_line(case.source, document.meta.get("section"))
+    if derived:
+        intro.append(derived)
+    intro.append(f"Built with `docforge build {relative}/`. [Back to the case](index.qmd)")
+    # The body's own top heading repeats the title.
+    body = re.sub(r"\A#\s+.*\n+", "", body)
+    return _yaml_header(header) + "\n\n".join(intro) + "\n\n---\n\n" + body
+
+
+def _cell(value) -> str:
+    """One table cell: a list joins with commas, a pipe or line break cannot split the row."""
+    if isinstance(value, (list, tuple)):
+        value = ", ".join(str(item) for item in value)
+    return " ".join(str(value or "").split()).replace("|", "\\|")
+
+
+def _assumptions_table(case: Case) -> str:
+    """The case's assumptions.yaml as a table, so a reader sees every invented figure."""
+    path = case.folder / "assumptions.yaml"
+    if not path.is_file():
+        return ""
+    data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    entries = data.get("assumptions") if isinstance(data, dict) else None
+    if not isinstance(entries, list) or not entries:
+        return ""
+    rows = "\n".join(
+        f"| {_cell(entry.get('value'))} | {_cell(entry.get('why'))} | {_cell(entry.get('used_in'))} |"
+        for entry in entries
+        if isinstance(entry, dict)
+    )
+    return (
+        "## Assumptions\n\nFigures the source does not give. Each one is illustrative; the documents "
+        "mark it where it appears.\n\n| Figure | Why it is assumed | Used in |\n| --- | --- | --- |\n" + rows
+    )
+
+
+def _case_page(case: Case, release_url: Optional[str]) -> str:
+    body = re.sub(r"\A#\s+.*\n+", "", case.body).strip()
+    rows = "\n".join(
+        f"| [{document.title}]({document.slug}.qmd) | `{document.doc_type}` | {document.meta.get('summary', '').strip()} |"
+        for document in case.documents
+    )
+    parts = [body] if body else []
+    derived = _source_line(case.source)
+    if derived:
+        parts.insert(0, derived)
+    parts.append("## Documents\n\nIn reading order.\n\n| Document | Type | Summary |\n| --- | --- | --- |\n" + rows)
+    assumptions = _assumptions_table(case)
+    if assumptions:
+        parts.append(assumptions)
+    if case.download:
+        parts.append("## Download\n\n" + _buttons([case.download], 1, release_url))
+    return _yaml_header({"title": case.title}) + "\n\n".join(parts) + "\n"
+
+
+def _home_page(repo: Path, cases: List[Case], everything: Optional[Download], release_url: Optional[str]) -> str:
+    entry = {}
+    if (repo / "catalog-entry.json").is_file():
+        entry = json.loads((repo / "catalog-entry.json").read_text(encoding="utf-8"))
+    rows = "\n".join(
+        f"| [{case.title}]({case.slug}/index.qmd) | {case.summary} | {len(case.documents)} |" for case in cases
+    )
+    parts = [entry.get("summary", ""), "## Cases\n\n| Case | Summary | Documents |\n| --- | --- | --- |\n" + rows]
+    if everything:
+        parts.append("## Download\n\n" + _buttons([everything], 0, release_url))
+    # The alias makes Quarto's root redirect open this home page, not the last page it found.
+    header = {"title": entry.get("title", "Examples"), "aliases": ["../index.html"]}
+    return _yaml_header(header) + "\n\n".join(p for p in parts if p) + "\n"
+
+
+def _types_page(cases: List[Case]) -> str:
+    by_type: Dict[str, List[str]] = {}
+    for case in cases:
+        for document in case.documents:
+            by_type.setdefault(document.doc_type, []).append(
+                f"[{document.title}]({case.slug}/{document.slug}.qmd) ({case.title})"
+            )
+    order = sorted(by_type, key=lambda t: (TYPE_ORDER.index(t) if t in TYPE_ORDER else 99, t))
+    rows = "\n".join(f"| `{t}` | {'<br>'.join(by_type[t])} |" for t in order)
+    return _yaml_header({"title": "By document type"}) + "| Type | Examples |\n| --- | --- |\n" + rows + "\n"
+
+
+def write_pages(repo: Path, cases: List[Case], downloads: List[Download], release_url: Optional[str]) -> List[Path]:
+    site = repo / SITE
+    written = []
+    everything = next((d for d in downloads if d.kind == "repository"), None)
+    pages = {site / "index.qmd": _home_page(repo, cases, everything, release_url), site / "types.qmd": _types_page(cases)}
+    targets = {
+        document.folder.resolve(): (f"{document.slug}.qmd", case.slug)
+        for case in cases
+        for document in case.documents
+    }
+    for case in cases:
+        pages[site / case.slug / "index.qmd"] = _case_page(case, release_url)
+        local = {
+            folder: name if owner == case.slug else f"../{owner}/{name}"
+            for folder, (name, owner) in targets.items()
+        }
+        for document in case.documents:
+            pages[site / case.slug / f"{document.slug}.qmd"] = _document_page(
+                repo, case, document, release_url, local
+            )
+    for path, text in pages.items():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+        written.append(path)
+    from docforge.design.handbook import write_quarto_theme
+
+    # R11: the site takes the Handbook Hub's look from the pinned tokens.
+    written.extend(write_quarto_theme(site / "_theme"))
+    _catalog(repo, cases, downloads, release_url)
+    return written
+
+
+def _catalog(repo: Path, cases: List[Case], downloads: List[Download], release_url: Optional[str]) -> None:
+    """The catalog entry the hub reads (R9), with the release's links."""
+    entry = {}
+    if (repo / "catalog-entry.json").is_file():
+        entry = json.loads((repo / "catalog-entry.json").read_text(encoding="utf-8"))
+    entry["cases"] = [
+        {
+            "slug": case.slug,
+            "title": case.title,
+            "summary": case.summary,
+            "download": _link(case.download.file, 0, release_url) if case.download else None,
+            "documents": [
+                {"slug": d.slug, "title": d.title, "type": d.doc_type, "figures": d.figures}
+                for d in case.documents
+            ],
+        }
+        for case in cases
+    ]
+    everything = next((d for d in downloads if d.kind == "repository"), None)
+    entry["download"] = _link(everything.file, 0, release_url) if everything else None
+    text = json.dumps(entry, indent=2) + "\n"
+    # Beside the pages, and among the release's files for the hub to read.
+    (repo / SITE / "catalog-entry.json").write_text(text, encoding="utf-8")
+    (repo / SITE / DOWNLOADS / "catalog-entry.json").write_text(text, encoding="utf-8")
+
+
+def site_build(
+    repo: Path,
+    release_url: Optional[str] = None,
+    documents_only: bool = False,
+    log=print,
+) -> dict:
+    """Build the documents, then (unless ``documents_only``) downloads and pages."""
+    from docforge.site.template import docforge_version
+
+    repo = Path(repo).resolve()
+    if not (repo / "docforge.lock").is_file():
+        raise SiteError(f"{repo} has no docforge.lock; create the repository with `docforge init-repo`")
+    cases = discover(repo)
+    stopping = build_documents(repo, cases, log=log)
+    if stopping:
+        raise SiteError("Validation errors stop the site:\n" + "\n".join(stopping))
+    summary = {"cases": len(cases), "documents": sum(len(c.documents) for c in cases)}
+    if documents_only:
+        return summary
+    # Pages and downloads of an earlier build must not survive a renamed document.
+    shutil.rmtree(repo / SITE, ignore_errors=True)
+    downloads = write_downloads(repo, cases, docforge_version())
+    pages = write_pages(repo, cases, downloads, release_url)
+    summary.update(downloads=len(downloads), pages=len(pages))
+    return summary

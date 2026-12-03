@@ -1,0 +1,21 @@
+# Phase 18 R1: the same fan-out without bundles.
+type: deployment
+title: Depot gateway
+style: cloud
+layout: grid
+relation_labels: technology
+nodes:
+  - {id: cloud, label: Depot cloud, contains: [gateway, parcels, routes, billing, notify, audit]}
+elements:
+  - {id: gateway, kind: container, label: API gateway, technology: Managed gateway, size: small, at: [0, 2]}
+  - {id: parcels, kind: container, label: Parcels, technology: Container, size: small, at: [1, 0]}
+  - {id: routes, kind: container, label: Routes, technology: Container, size: small, at: [1, 1]}
+  - {id: billing, kind: container, label: Billing, technology: Container, size: small, at: [1, 2]}
+  - {id: notify, kind: container, label: Notifier, technology: Container, size: small, at: [1, 3]}
+  - {id: audit, kind: container, label: Audit, technology: Container, size: small, at: [1, 4]}
+relations:
+  - {from: gateway, to: parcels, label: Routes parcel calls, technology: HTTPS 8443}
+  - {from: gateway, to: routes, label: Routes route calls, technology: HTTPS 8443}
+  - {from: gateway, to: billing, label: Routes billing calls, technology: HTTPS 8443}
+  - {from: gateway, to: notify, label: Routes notices, technology: HTTPS 8443}
+  - {from: gateway, to: audit, label: Logs calls, technology: HTTPS 8443}

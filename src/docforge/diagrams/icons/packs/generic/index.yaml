@@ -1,0 +1,87 @@
+pack: generic
+release: "1.0"
+icons:
+  - id: generic/user
+    file: svg/user.svg
+    title: User
+    aliases: [person, actor]
+    category: actor
+    technologies: []
+  - id: generic/browser
+    file: svg/browser.svg
+    title: Web browser
+    aliases: [web, browser]
+    category: client
+    technologies: []
+  - id: generic/phone
+    file: svg/phone.svg
+    title: Mobile app
+    aliases: [mobile, phone, app]
+    category: client
+    technologies: []
+  - id: generic/server
+    file: svg/server.svg
+    title: Server
+    aliases: [host, vm]
+    category: compute
+    technologies: []
+  - id: generic/database
+    file: svg/database.svg
+    title: Database
+    aliases: [db, store, storage]
+    category: data
+    technologies: []
+  - id: generic/queue
+    file: svg/queue.svg
+    title: Queue
+    aliases: [topic, bus, messaging, stream]
+    category: messaging
+    technologies: []
+  - id: generic/cloud
+    file: svg/cloud.svg
+    title: Cloud
+    aliases: [internet]
+    category: infrastructure
+    technologies: []
+  - id: generic/internet
+    file: svg/internet.svg
+    title: Internet
+    aliases: [world, web, public network]
+    category: infrastructure
+    technologies: []
+  - id: generic/account
+    file: svg/account.svg
+    title: Account
+    aliases: [subscription, tenant]
+    category: group
+    technologies: []
+  - id: generic/region
+    file: svg/region.svg
+    title: Region
+    aliases: [location]
+    category: group
+    technologies: []
+  - id: generic/network
+    file: svg/network.svg
+    title: Virtual network
+    aliases: [vnet, vpc, network]
+    category: group
+    technologies: []
+  - id: generic/subnet
+    file: svg/subnet.svg
+    title: Subnet
+    aliases: [subnetwork]
+    category: group
+    technologies: []
+  - id: generic/zone
+    file: svg/zone.svg
+    title: Availability zone
+    aliases: [zone, availability zone]
+    category: group
+    technologies: []
+  - id: generic/resource-group
+    file: svg/resource-group.svg
+    title: Resource group
+    aliases: [resource-group, rg]
+    category: group
+    technologies: []

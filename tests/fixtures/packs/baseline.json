@@ -1,0 +1,53 @@
+{
+  "fixtures": {
+    "cover_letter": {
+      "doc_type": "cover_letter",
+      "fixture": "cover_letter",
+      "formats": {
+        "docx": "6b540783c64a7818b1242b60e11b67219b1539cc5a52445c6621a853aff37ca9",
+        "pdf": "dd00a758c74c1d40ffd2ce165d6e6ea1dceb4ae0b36bce1f4b58b779ef44b13d"
+      }
+    },
+    "curriculum": {
+      "doc_type": "curriculum",
+      "fixture": "curriculum",
+      "formats": {
+        "docx": "bd24b03ae7e791ec43f038a45c98381b6d636ec65a1e53e678b478a20a571f34",
+        "pdf": "327b2aa75f607b024204c72d28fe1ba6fa2380d75e52d90195dd6aceae4a3e68"
+      }
+    },
+    "generic": {
+      "doc_type": "generic",
+      "fixture": "generic",
+      "formats": {
+        "docx": "b41c2e59328eb858d86c3f8e9366392a47c7bbe932fa8fe81f264c1f82b803a9",
+        "pdf": "661cf5e2a1501cb6e8dba7d74abb3308226680b7b39248d6823df3177126394d"
+      }
+    },
+    "presentation": {
+      "doc_type": "presentation",
+      "fixture": "presentation",
+      "formats": {
+        "pdf": "5ad6daf2b1ca7ad999ce9e45812ec9128373fa34471ca201a33411120b340d39",
+        "pptx": "fa9545af3df3d4465ef77cd1ba6fce20bebbb9c3fc1ec294ac082ef3b45a5346"
+      }
+    },
+    "proposal-modern": {
+      "doc_type": "proposal",
+      "fixture": "proposal-modern",
+      "formats": {
+        "docx": "c223189f83431051a53a85919ca1d4ef9a3a175f2109da54050f224c6e6d9608",
+        "pdf": "3e3caddef7c66369d9b0b1441bf6d3d3bcf67c52430b8d5b6e475f1f0d5f3509"
+      }
+    },
+    "proposal-two-column": {
+      "doc_type": "proposal",
+      "fixture": "proposal-two-column",
+      "formats": {
+        "docx": "b86cccc9638e7450198e1a4b60cde1d49d005fd32ef7cedece0ad147c3e0ad00",
+        "pdf": "2838cbef5a63ae1e2c5748f25b5da2fd2e449d6b52b1cdf01f6908eb0039c1b7"
+      }
+    }
+  },
+  "note": "Hashes of the artifacts built from tests/fixtures/packs/<fixture>/draft.md. Regenerate with scripts/generate_pack_baseline.py only when the output is meant to change."
+}

@@ -1,0 +1,252 @@
+type: c4-container
+title: Parcel tracking application view
+style: classic
+layout: grid
+relation_labels: hidden
+legend: none
+elements:
+  - id: shops
+    kind: system
+    external: true
+    label: Shops
+    at: [0, 0]
+    size: small
+  - id: carriers
+    kind: system
+    external: true
+    label: Carriers
+    at: [1, 0]
+    size: small
+  - id: shop_source
+    kind: container
+    label: Shop source
+    technology: Kafka
+    at: [0, 1]
+    size: small
+  - id: shop_sink
+    kind: container
+    label: Shop sink
+    technology: Kafka
+    at: [1, 1]
+    size: small
+  - id: carrier_source
+    kind: container
+    label: Carrier source
+    technology: HTTP
+    at: [2, 1]
+    size: small
+  - id: carrier_sink
+    kind: container
+    label: Carrier sink
+    technology: HTTP
+    at: [3, 1]
+    size: small
+  - id: scan_events
+    kind: queue
+    label: Scan events
+    technology: Kafka
+    at: [0, 2]
+    size: small
+  - id: label_requests
+    kind: queue
+    label: Label requests
+    technology: Kafka
+    at: [1, 2]
+    size: small
+  - id: address_updates
+    kind: queue
+    label: Address updates
+    technology: Kafka
+    at: [2, 2]
+    size: small
+  - id: carrier_feed
+    kind: queue
+    label: Carrier feed
+    technology: Kafka
+    at: [3, 2]
+    size: small
+  - id: carrier_bookings
+    kind: queue
+    label: Carrier bookings
+    technology: Kafka
+    at: [4, 2]
+    size: small
+  - id: normaliser
+    kind: container
+    label: Event Normaliser
+    technology: Kotlin
+    at: [0, 3]
+    size: wide
+    span: [2, 1]
+  - id: route_request
+    kind: queue
+    label: Route request
+    technology: Kafka
+    at: [2, 3]
+    size: small
+  - id: route_response
+    kind: queue
+    label: Route response
+    technology: Kafka
+    at: [3, 3]
+    size: small
+  - id: planner
+    kind: container
+    label: Route Planner
+    technology: Kotlin
+    at: [0, 4]
+    size: wide
+    span: [2, 1]
+  - id: shipment_state
+    kind: database
+    label: Shipment state
+    technology: SQL
+    at: [0, 5]
+    size: small
+  - id: task_queue_state
+    kind: database
+    label: Task state
+    technology: SQL
+    at: [1, 5]
+    size: small
+  - id: lookup_request
+    kind: queue
+    label: Lookup request
+    technology: Kafka
+    at: [2, 4]
+    size: small
+  - id: lookup_response
+    kind: queue
+    label: Lookup response
+    technology: Kafka
+    at: [2, 5]
+    size: small
+  - id: gateway
+    kind: container
+    label: Lookup Gateway
+    technology: Kotlin
+    at: [3, 4]
+    size: small
+    span: [1, 2]
+  - id: address_registry
+    kind: system
+    external: true
+    label: Address registry
+    at: [4, 4]
+    size: small
+  - id: geocoding_api
+    kind: system
+    external: true
+    label: Geocoding API
+    at: [4, 5]
+    size: small
+boundaries:
+  - id: shop_connectors
+    label: Shop connectors
+    contains: [shop_source, shop_sink]
+    kind: container
+  - id: carrier_connectors
+    label: Carrier connectors
+    contains: [carrier_source, carrier_sink]
+    kind: container
+relations:
+  - from: shops
+    to: shop_source
+    label: Sends scan events to
+    technology: Kafka
+  - from: shop_source
+    to: scan_events
+    label: Publishes scan events to
+    technology: Kafka
+  - from: shop_source
+    to: label_requests
+    label: Requests parcel labels from
+    technology: HTTPS
+  - from: label_requests
+    to: shop_sink
+    label: Delivers labels through
+    technology: Kafka
+  - from: carriers
+    to: carrier_source
+    label: Posts tracking feeds to
+    technology: HTTPS
+  - from: carrier_source
+    to: carrier_feed
+    label: Publishes carrier feeds to
+    technology: Kafka
+  - from: carrier_bookings
+    to: carrier_sink
+    label: Sends bookings through
+    technology: Kafka
+  - from: carrier_sink
+    to: carriers
+    label: Books parcels with
+    technology: HTTPS
+  - from: scan_events
+    to: normaliser
+    label: Consumes scan events from
+    technology: Kafka
+  - from: label_requests
+    to: normaliser
+    label: Consumes label requests from
+    technology: Kafka
+  - from: address_updates
+    to: normaliser
+    label: Consumes address updates from
+    technology: Kafka
+  - from: carrier_feed
+    to: normaliser
+    label: Consumes carrier feeds from
+    technology: Kafka
+  - from: carrier_bookings
+    to: normaliser
+    label: Consumes bookings from
+    technology: Kafka
+  - from: normaliser
+    to: route_request
+    label: Publishes route requests to
+    technology: Kafka
+  - from: route_request
+    to: planner
+    label: Consumes route requests from
+    technology: Kafka
+  - from: planner
+    to: route_response
+    label: Publishes route responses to
+    technology: Kafka
+  - from: route_response
+    to: normaliser
+    label: Returns routes to
+    technology: Kafka
+  - from: planner
+    to: shipment_state
+    label: Writes shipment state to
+    technology: JDBC
+  - from: planner
+    to: task_queue_state
+    label: Writes task state to
+    technology: JDBC
+  - from: planner
+    to: lookup_request
+    label: Publishes lookup requests to
+    technology: Kafka
+  - from: lookup_request
+    to: gateway
+    label: Consumes lookups from
+    technology: Kafka
+  - from: gateway
+    to: lookup_response
+    label: Publishes lookup results to
+    technology: Kafka
+  - from: lookup_response
+    to: planner
+    label: Returns lookup results to
+    technology: Kafka
+  - from: gateway
+    to: address_registry
+    label: Resolves addresses with
+    technology: HTTPS
+  - from: gateway
+    to: geocoding_api
+    label: Geocodes addresses with
+    technology: HTTPS

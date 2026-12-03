@@ -1,0 +1,21 @@
+type: deployment
+title: Parcel tracking
+style: cloud
+layout: grid
+relation_labels: hidden
+key: right
+lines:
+  egress:
+    label: Internet egress via the hub firewall
+    tone: warning
+nodes:
+  - {id: depot, label: Depot network, technology: Kept during the move, contains: [scanner, weigher, sorter]}
+elements:
+  - {id: shops, kind: system, external: true, label: Shops, description: Receives the notices, at: [0, 2], size: small}
+  - {id: scanner, kind: container, label: Scanner, technology: Barcode, description: Reads the labels, at: [0, 0], size: small}
+  - {id: weigher, kind: container, label: Weigher, technology: Load cell, description: Weighs each parcel, at: [1, 1], size: small}
+  - {id: sorter, kind: container, label: Sorter, technology: Conveyor, description: Sorts the parcels, at: [2, 2], size: small}
+relations:
+  - {from: scanner, to: weigher, label: Hands over parcels, technology: HTTPS, step: 1, line: egress}
+  - {from: weigher, to: sorter, label: Queues for sorting, technology: HTTPS, step: 2}
+  - {from: sorter, to: shops, label: Notifies, technology: HTTPS, step: 3}

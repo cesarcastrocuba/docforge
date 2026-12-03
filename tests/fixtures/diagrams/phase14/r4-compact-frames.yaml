@@ -1,0 +1,20 @@
+type: deployment
+title: Library network
+style: cloud
+layout: grid
+relation_labels: hidden
+nodes:
+  - {id: site, label: Library site, technology: Main branch, contains: [lan]}
+  - {id: lan, label: Branch LAN, contains: [desk-subnet]}
+  - {id: desk-subnet, label: Desk subnet, contains: [desk, returns, scanner, reader]}
+  - {id: archive, label: Regional archive, contains: [store]}
+elements:
+  - {id: desk, kind: container, label: Loan desk, technology: Counter, at: [0, 0], size: small}
+  - {id: returns, kind: container, label: Returns box, technology: Chute, at: [1, 0], size: small}
+  - {id: scanner, kind: container, label: Scanner, technology: Barcode, at: [2, 0], size: small}
+  - {id: reader, kind: container, label: Card reader, technology: NFC, at: [2, 1], size: small}
+  - {id: store, kind: database, label: Archive store, technology: Tape, at: [3, 0], size: small}
+relations:
+  - {from: desk, to: returns, label: Hands over, technology: HTTPS}
+  - {from: returns, to: scanner, label: Scans, technology: HTTPS}
+  - {from: scanner, to: store, label: Archives, technology: HTTPS}

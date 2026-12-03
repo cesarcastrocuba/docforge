@@ -1,0 +1,13 @@
+type: deployment
+title: Library lending
+style: cloud
+layout: grid
+relation_labels: hidden
+nodes:
+  - {id: branch, label: Branch network, contains: [kiosk]}
+  - {id: catalogue, label: Catalogue service, technology: Central region, contains: [index]}
+elements:
+  - {id: kiosk, kind: container, label: Lending kiosk, technology: Touch screen, at: [0, 0], size: small}
+  - {id: index, kind: queue, label: Loan events, technology: Kafka, at: [1, 0], size: small}
+relations:
+  - {from: kiosk, to: index, label: Publishes loans, technology: Kafka}

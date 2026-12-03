@@ -1,0 +1,43 @@
+# Phase 16 R2: a dense depot with no `at`; placement must cut the crossings.
+type: deployment
+title: Parcel depot
+style: cloud
+layout: grid
+relation_labels: hidden
+nodes:
+  - {id: depot, label: Depot LAN, contains: [scanner, dock, sorter]}
+  - {id: cloud, label: Logistics cloud, contains: [hub, routes, tracking, billing, ledger, notify]}
+elements:
+  - {id: shopper, kind: person, label: Driver, description: Delivers parcels, size: small}
+  - {id: clerk, kind: person, label: Depot clerk, description: Books returns, size: small}
+  - {id: scanner, kind: container, label: Hand scanner, technology: Android, size: small}
+  - {id: dock, kind: container, label: Dock terminal, technology: Kiosk, size: small}
+  - {id: sorter, kind: container, label: Sorter PLC, technology: PLC, size: small}
+  - {id: hub, kind: container, label: Parcel hub, technology: Container, size: small}
+  - {id: routes, kind: container, label: Route planner, technology: Container, size: small}
+  - {id: tracking, kind: container, label: Tracking API, technology: Container, size: small}
+  - {id: billing, kind: container, label: Billing, technology: Container, size: small}
+  - {id: ledger, kind: database, label: Ledger, technology: PostgreSQL, size: small}
+  - {id: notify, kind: container, label: Notifier, technology: Container, size: small}
+  - {id: carrier, kind: system, external: true, label: Carrier API, description: Hands over, size: small}
+  - {id: bank, kind: system, external: true, label: Bank, description: Takes payments, size: small}
+  - {id: sms, kind: system, external: true, label: SMS gateway, description: Sends texts, size: small}
+relations:
+  - {from: clerk, to: dock, label: Books returns}
+  - {from: shopper, to: scanner, label: Scans parcels}
+  - {from: scanner, to: hub, label: Posts scans}
+  - {from: dock, to: hub, label: Posts returns}
+  - {from: sorter, to: hub, label: Reports bins}
+  - {from: hub, to: sorter, label: Assigns bins}
+  - {from: hub, to: notify, label: Raises events}
+  - {from: hub, to: billing, label: Bills parcels}
+  - {from: hub, to: tracking, label: Updates status}
+  - {from: hub, to: routes, label: Plans routes}
+  - {from: routes, to: carrier, label: Books pickups}
+  - {from: tracking, to: carrier, label: Reads status}
+  - {from: billing, to: ledger, label: Records charges}
+  - {from: billing, to: bank, label: Takes payments}
+  - {from: notify, to: sms, label: Texts customers}
+  - {from: tracking, to: notify, label: Raises delays}
+  - {from: dock, to: tracking, label: Looks up parcels}
+  - {from: notify, to: ledger, label: Logs messages}

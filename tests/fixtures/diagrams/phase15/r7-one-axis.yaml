@@ -1,0 +1,15 @@
+type: deployment
+title: Relay sites
+style: cloud
+layout: grid
+relation_labels: hidden
+nodes:
+  - {id: north, label: North cloud, contains: [north-net]}
+  - {id: north-net, label: North network, contains: [relay]}
+  - {id: south, label: South cloud, contains: [south-hub]}
+  - {id: south-hub, label: South hub, contains: [gateway]}
+elements:
+  - {id: relay, kind: container, label: Relay, technology: MQTT, at: [0, 1], size: small}
+  - {id: gateway, kind: container, label: Gateway, technology: HTTPS, at: [1, 1], size: small}
+relations:
+  - {from: relay, to: gateway, label: Forwards}

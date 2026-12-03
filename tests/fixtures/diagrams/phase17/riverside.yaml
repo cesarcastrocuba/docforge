@@ -1,0 +1,46 @@
+# Phase 17: the "Riverside clinics" estate, described once.
+type: infra-model
+id: riverside
+title: Riverside clinics
+zones:
+  - {id: north, label: North clinic, kind: site, contains: [north-staff, north-lan]}
+  - {id: north-lan, label: North LAN, kind: network, technology: 10.1.0.0/16, contains: [north-desk]}
+  - {id: south, label: South clinic, kind: site, state: retired, contains: [south-staff, south-lan]}
+  - {id: south-lan, label: South LAN, kind: network, technology: 10.2.0.0/16, contains: [south-desk]}
+  - {id: cloud, label: Health cloud, kind: cloud, contains: [hub, spoke]}
+  - {id: hub, label: Hub network, kind: network, technology: 10.10.0.0/16, state: moved, moves_to: care-hub, contains: [firewall, vpn]}
+  - {id: spoke, label: Spoke network, kind: network, technology: 10.20.0.0/16, contains: [cluster, store, queue]}
+  - {id: cluster, label: Clinic cluster, kind: cluster, technology: Kubernetes, contains: [bookings, records, reminders]}
+  - {id: care, label: Care cloud, kind: cloud, state: new, contains: [care-hub]}
+  - {id: care-hub, label: Care hub network, kind: network, technology: 10.30.0.0/16, state: new, contains: [care-firewall, stream]}
+elements:
+  - {id: north-staff, kind: person, label: North staff}
+  - {id: north-desk, kind: workload, label: North front desk, technology: Web app}
+  - {id: south-staff, kind: person, label: South staff}
+  - {id: south-desk, kind: workload, label: South front desk, technology: Web app}
+  - {id: firewall, kind: firewall, label: Hub firewall, technology: Managed firewall}
+  - {id: vpn, kind: gateway, label: VPN gateway, technology: IPsec}
+  - {id: bookings, kind: workload, label: Bookings, technology: Container}
+  - {id: records, kind: workload, label: Records, technology: Container}
+  - {id: reminders, kind: workload, label: Reminders, technology: Container}
+  - {id: store, kind: store, label: Patient store, technology: PostgreSQL}
+  - {id: queue, kind: queue, label: Event queue, technology: RabbitMQ, state: retired, moves_to: stream}
+  - {id: care-firewall, kind: firewall, label: Care firewall, technology: Managed firewall, state: new}
+  - {id: stream, kind: queue, label: Event stream, technology: Managed Kafka, state: new}
+  - {id: insurer, kind: system, label: Insurer API, description: Checks cover}
+  - {id: sms, kind: system, label: SMS gateway, description: Sends texts}
+relations:
+  - {from: north-staff, to: north-desk, label: Books visits, technology: HTTPS 443}
+  - {from: south-staff, to: south-desk, label: Books visits, technology: HTTPS 443}
+  - {from: north-desk, to: vpn, label: Tunnels to, technology: IPsec 500}
+  - {from: south-desk, to: vpn, label: Tunnels to, technology: IPsec 500}
+  - {from: vpn, to: firewall, label: Passes traffic, technology: Any}
+  - {from: firewall, to: bookings, label: Forwards bookings, technology: HTTPS 443}
+  - {from: bookings, to: records, label: Reads records, technology: gRPC 50051}
+  - {from: bookings, to: store, label: Stores bookings, technology: PostgreSQL 5432}
+  - {from: records, to: store, label: Stores records, technology: PostgreSQL 5432}
+  - {from: bookings, to: queue, label: Publishes events, technology: AMQP 5671}
+  - {from: queue, to: reminders, label: Delivers events, technology: AMQP 5671}
+  - {from: reminders, to: sms, label: Sends texts, technology: HTTPS 443}
+  - {from: records, to: insurer, label: Checks cover, technology: HTTPS 443}
+  - {from: bookings, to: stream, label: Publishes events, technology: Kafka 9092}

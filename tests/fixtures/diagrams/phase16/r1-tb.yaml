@@ -1,0 +1,25 @@
+# Phase 16 R1: the same clinic top to bottom; inputs on top.
+type: deployment
+title: Clinic bookings
+style: cloud
+layout: grid
+direction: TB
+relation_labels: technology
+nodes:
+  - {id: lan, label: Clinic LAN, contains: [desk]}
+  - {id: cloud, label: Health cloud, contains: [api, store, worker]}
+elements:
+  - {id: staff, kind: person, label: Clinic staff, description: Books visits, size: small}
+  - {id: desk, kind: container, label: Front desk app, technology: Web app, size: small}
+  - {id: api, kind: container, label: Booking API, technology: Container, size: small}
+  - {id: store, kind: database, label: Patient store, technology: PostgreSQL, size: small}
+  - {id: worker, kind: container, label: Reminder worker, technology: Container, size: small}
+  - {id: sms, kind: system, external: true, label: SMS gateway, description: Sends texts, size: small}
+  - {id: insurer, kind: system, external: true, label: Insurer API, description: Checks cover, size: small}
+relations:
+  - {from: staff, to: desk, label: Books visits, technology: HTTPS 443}
+  - {from: desk, to: api, label: Creates bookings, technology: HTTPS 443}
+  - {from: api, to: store, label: Stores patients, technology: SQL 5432}
+  - {from: api, to: worker, label: Queues reminders, technology: AMQP 5671}
+  - {from: worker, to: sms, label: Sends texts, technology: HTTPS 443}
+  - {from: api, to: insurer, label: Checks cover, technology: HTTPS 443}

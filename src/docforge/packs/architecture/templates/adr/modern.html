@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="{{ frontmatter.language or 'en' }}">
+<head>
+    <meta charset="UTF-8">
+    {% if author %}<meta name="author" content="{{ author }}">{% endif %}
+    <title>ADR-{{ "%04d" % (frontmatter.adr_id or 0) }}: {{ frontmatter.title }}</title>
+    <style>
+        {{ brand_css | safe }}
+        @page {
+            size: A4;
+            margin: 18mm 18mm 18mm 18mm;
+            @bottom-right {
+                content: counter(page) " / " counter(pages);
+                font-family: var(--df-text-family);
+                font-size: var(--df-size-7-5);
+                color: var(--df-muted-soft);
+            }
+        }
+        @page diagram-landscape {
+            size: {{ landscape_page_size }};
+            margin: 18mm 18mm 18mm 18mm;
+            @bottom-right {
+                content: counter(page) " / " counter(pages);
+                font-family: var(--df-text-family);
+                font-size: var(--df-size-7-5);
+                color: var(--df-muted-soft);
+            }
+        }
+        figure.diagram { margin: 12pt 0; text-align: center; break-inside: avoid; page-break-inside: avoid; }
+        figure.diagram svg { max-width: 100%; max-height: {{ portrait_figure_height }}; height: auto; }
+        figure.diagram.landscape { page: diagram-landscape; }
+        .landscape-block {
+            page: diagram-landscape;
+            break-before: page;
+            break-after: page;
+        }
+        .landscape-block > :first-child { margin-top: 0; }
+        .landscape-block figure.diagram { break-before: auto; break-after: auto; }
+        .landscape-block figure.diagram svg { max-height: {{ landscape_figure_height }}; }
+        body {
+            font-family: var(--df-text-family);
+            color: var(--df-text);
+            line-height: 1.45;
+            font-size: var(--df-size-10);
+            margin: 0;
+            padding: 0;
+        }
+        header.adr-header {
+            border-bottom: 2px solid var(--df-heading);
+            padding-bottom: 12px;
+            margin-bottom: 18px;
+        }
+        .adr-meta-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+        .adr-number {
+            font-size: var(--df-size-11);
+            font-weight: 700;
+            color: var(--df-accent);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .adr-badge {
+            display: inline-block;
+            font-size: var(--df-size-8);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 3px 10px;
+            border-radius: 4px;
+            color: var(--df-on-solid);
+        }
+        .adr-status-proposed {
+            background-color: var(--df-accent);
+        }
+        .adr-status-accepted {
+            background-color: var(--df-executive);
+        }
+        .adr-status-rejected {
+            background-color: var(--df-strong);
+        }
+        .adr-status-deprecated {
+            background-color: var(--df-muted);
+        }
+        .adr-status-superseded {
+            background-color: var(--df-muted-soft);
+        }
+        h1.adr-title {
+            font-family: var(--df-display-family);
+            font-size: var(--df-size-18);
+            color: var(--df-heading);
+            margin: 4px 0 10px 0;
+            line-height: 1.25;
+        }
+        .adr-details {
+            display: table;
+            width: 100%;
+            margin-top: 8px;
+            font-size: var(--df-size-8-8);
+            color: var(--df-muted);
+            border-collapse: collapse;
+        }
+        .adr-details-row {
+            display: table-row;
+        }
+        .adr-details-label {
+            display: table-cell;
+            font-weight: 600;
+            width: 110px;
+            padding: 2px 0;
+            color: var(--df-text);
+        }
+        .adr-details-value {
+            display: table-cell;
+            padding: 2px 0;
+        }
+        h1, h2, h3, h4, h5, h6 {
+            font-family: var(--df-display-family);
+            color: var(--df-heading);
+            page-break-after: avoid;
+            break-after: avoid;
+        }
+        h1 {
+            font-size: var(--df-size-13);
+            border-bottom: 1px solid var(--df-rule);
+            padding-bottom: 3px;
+            margin-top: 18px;
+            margin-bottom: 8px;
+        }
+        h2 {
+            font-size: var(--df-size-11);
+            margin-top: 14px;
+            margin-bottom: 6px;
+        }
+        h3 {
+            font-size: var(--df-size-10-5);
+            margin-top: 10px;
+            margin-bottom: 4px;
+        }
+        p {
+            margin: 0 0 8px 0;
+        }
+        ul, ol {
+            margin: 0 0 10px 0;
+            padding-left: 20px;
+        }
+        li {
+            margin-bottom: 3px;
+        }
+        code {
+            font-family: var(--df-code-family);
+            font-size: 0.9em;
+            background-color: var(--df-code);
+            padding: 1px 4px;
+            border-radius: 2px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 12px 0;
+            font-size: var(--df-size-9);
+        }
+        th, td {
+            border: 1px solid var(--df-border);
+            padding: 6px 8px;
+            text-align: left;
+        }
+        th {
+            background-color: var(--df-surface);
+            font-weight: 600;
+            color: var(--df-heading);
+        }
+        a {
+            color: var(--df-accent);
+            text-decoration: none;
+        }
+        a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <header class="adr-header">
+        <div class="adr-meta-top">
+            <span class="adr-number">ADR-{{ "%04d" % (frontmatter.adr_id or 0) }}</span>
+            <span class="adr-badge adr-status-{{ (frontmatter.status or 'proposed') | lower }}">
+                {{ frontmatter.status or "PROPOSED" }}
+            </span>
+        </div>
+        <h1 class="adr-title">{{ frontmatter.title }}</h1>
+        <div class="adr-details">
+            {% if frontmatter.date %}
+            <div class="adr-details-row">
+                <span class="adr-details-label">{{ "Fecha" if is_spanish else "Date" }}:</span>
+                <span class="adr-details-value">{{ frontmatter.date }}</span>
+            </div>
+            {% endif %}
+            {% for key, es_label, en_label in [
+                ("decision_makers", "Responsables de la decisión", "Decision makers"),
+                ("consulted", "Consultados", "Consulted"),
+                ("informed", "Informados", "Informed"),
+            ] %}
+            {% set people = frontmatter[key] %}
+            {% if people %}
+            <div class="adr-details-row">
+                <span class="adr-details-label">{{ es_label if is_spanish else en_label }}:</span>
+                <span class="adr-details-value">{{ people if people is string else people | join(', ') }}</span>
+            </div>
+            {% endif %}
+            {% endfor %}
+            {% if frontmatter.tags %}
+            <div class="adr-details-row">
+                <span class="adr-details-label">{{ "Etiquetas" if is_spanish else "Tags" }}:</span>
+                <span class="adr-details-value">
+                    {% if frontmatter.tags is string %}
+                        {{ frontmatter.tags }}
+                    {% else %}
+                        {{ frontmatter.tags | join(', ') }}
+                    {% endif %}
+                </span>
+            </div>
+            {% endif %}
+            {% if frontmatter.supersedes %}
+            <div class="adr-details-row">
+                <span class="adr-details-label">{{ "Sustituye a" if is_spanish else "Supersedes" }}:</span>
+                <span class="adr-details-value">
+                    {% if frontmatter.supersedes is iterable and frontmatter.supersedes is not string %}
+                        {% for s in frontmatter.supersedes %}ADR-{{ "%04d" % (s | int) }}{% if not loop.last %}, {% endif %}{% endfor %}
+                    {% else %}
+                        ADR-{{ "%04d" % (frontmatter.supersedes | int) }}
+                    {% endif %}
+                </span>
+            </div>
+            {% endif %}
+            {% if frontmatter.superseded_by %}
+            <div class="adr-details-row">
+                <span class="adr-details-label">{{ "Sustituido por" if is_spanish else "Superseded by" }}:</span>
+                <span class="adr-details-value">
+                    {% if frontmatter.superseded_by is iterable and frontmatter.superseded_by is not string %}
+                        {% for s in frontmatter.superseded_by %}ADR-{{ "%04d" % (s | int) }}{% if not loop.last %}, {% endif %}{% endfor %}
+                    {% else %}
+                        ADR-{{ "%04d" % (frontmatter.superseded_by | int) }}
+                    {% endif %}
+                </span>
+            </div>
+            {% endif %}
+        </div>
+    </header>
+
+    <main class="adr-body">
+        {{ body_html | safe }}
+    </main>
+</body>
+</html>

@@ -1,0 +1,13 @@
+type: deployment
+title: Regional move
+style: cloud
+layout: grid
+relation_labels: hidden
+nodes:
+  - {id: north, label: North cloud, icon: gcp/cloud, contains: [svc]}
+  - {id: south, label: South cloud, technology: Retained during the move, icon: azure/region, contains: [fw]}
+elements:
+  - {id: svc, kind: container, label: Relay service, technology: Go, at: [0, 0]}
+  - {id: fw, kind: container, label: Firewall, technology: FortiOS, at: [1, 0]}
+relations:
+  - {from: svc, to: fw, label: Forwards calls, technology: HTTPS}

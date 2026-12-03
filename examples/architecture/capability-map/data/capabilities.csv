@@ -1,0 +1,19 @@
+id,name,level,parent,heat,owner,applications
+customer-experience,Customer experience,1,,3,Ana Torres,CRM; Contact Centre
+customer-insight,Customer insight,2,customer-experience,3,Ana Torres,CRM
+customer-service,Customer service,2,customer-experience,4,Marta Silva,Contact Centre; Case Manager
+customer-segmentation,Customer segmentation,3,customer-insight,3,Ana Torres,CRM
+complaint-handling,Complaint handling,3,customer-service,4,Marta Silva,Case Manager
+product-and-merchandising,Product and merchandising,1,,2,Liam Chen,PIM; ERP
+catalog-management,Catalog management,2,product-and-merchandising,2,Liam Chen,PIM
+pricing,Pricing,2,product-and-merchandising,3,Noah Patel,Pricing Engine
+product-onboarding,Product onboarding,3,catalog-management,2,Liam Chen,PIM
+markdown-rules,Markdown rules,3,pricing,3,Noah Patel,Pricing Engine
+order-to-cash,Order to cash,1,,4,Priya Nair,OMS; ERP; Billing
+order-capture,Order capture,2,order-to-cash,4,Priya Nair,OMS; Web Store
+fulfilment,Fulfilment,2,order-to-cash,3,Sofia Rossi,WMS
+billing-and-payments,Billing and payments,2,order-to-cash,5,Ethan Brooks,Billing Engine; Payment Gateway
+cart-checkout,Cart and checkout,3,order-capture,4,Priya Nair,Web Store
+pick-and-pack,Pick and pack,3,fulfilment,3,Sofia Rossi,WMS
+invoice-issuing,Invoice issuing,3,billing-and-payments,5,Ethan Brooks,Billing Engine
+payment-collection,Payment collection,3,billing-and-payments,4,Ethan Brooks,Payment Gateway

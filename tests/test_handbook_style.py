@@ -1,0 +1,45 @@
+"""R11: the platform's web style comes from the pinned Handbook Hub tokens."""
+
+from __future__ import annotations
+
+from docforge.design.handbook import (
+    TOKENS_FILE,
+    contrast_problems,
+    handbook_tokens,
+    quarto_scss,
+    write_quarto_theme,
+)
+from docforge.site.template import QUARTO
+
+
+def test_every_pair_meets_wcag_aa_in_light_and_dark():
+    assert contrast_problems() == []
+
+
+def test_a_pair_under_its_minimum_is_named():
+    tokens = handbook_tokens()
+    tokens["color"]["muted"]["dark"] = tokens["color"]["canvas"]["dark"]
+    problems = contrast_problems(tokens)
+    assert any(problem.startswith("muted on canvas (dark)") for problem in problems)
+
+
+def test_the_theme_uses_the_hub_roles_for_each_scheme():
+    tokens = handbook_tokens()
+    light, dark = quarto_scss("light"), quarto_scss("dark")
+    assert f"$body-bg: {tokens['color']['canvas']['light']};" in light
+    assert f"$link-color: {tokens['color']['accent']['dark']};" in dark
+    assert light.startswith("/*-- scss:defaults --*/")
+
+
+def test_the_copy_records_where_it_comes_from(tmp_path):
+    provenance = (TOKENS_FILE.parent / "PROVENANCE.md").read_text(encoding="utf-8")
+    assert "handbooks-hub" in provenance and "MIT" in provenance and "Commit" in provenance
+    written = write_quarto_theme(tmp_path / "_theme")
+    assert [path.name for path in written] == ["light.scss", "dark.scss"]
+
+
+def test_example_sites_and_the_hub_load_the_theme():
+    from docforge.hub.build import QUARTO as HUB
+
+    for text in (QUARTO, HUB):
+        assert "site/_theme/light.scss" in text and "site/_theme/dark.scss" in text

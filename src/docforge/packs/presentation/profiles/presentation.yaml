@@ -1,0 +1,162 @@
+required_frontmatter:
+  - title
+letter: false
+signature: false
+recipient: false
+cover_page: false
+table_of_contents: false
+section_numbering: false
+keep_role_date_with_next: false
+author_from_title: false
+tagged_pdf: false
+ats_sections_and_jobs: false
+display_title:
+  es: "Presentación"
+  en: "Presentation"
+file_label:
+  es: "Presentación"
+  en: "Presentation"
+closing: {}
+default_template: modern
+default_formats:
+  - pptx
+  - pdf
+base_pptx: templates/presentation/base.pptx
+checks:
+  ats: false
+  evidence: false
+  lint: false
+  language: false
+  proposal: false
+  deck: true
+evidence_mode: warn
+contact_keys:
+  - location
+  - phone
+  - email
+  - linkedin
+  - github
+ats_contact_keys:
+  - location
+  - phone
+  - email
+  - linkedin
+  - github
+required_contacts: []
+docx:
+  margin_inches: 0.75
+  styles:
+    title:
+      size: 22
+      bold: true
+      color: "#1A365D"
+      before: 0
+      after: 6
+    subtitle:
+      size: 13
+      bold: true
+      color: "#2B6CB0"
+      before: 0
+      after: 12
+    contact:
+      size: 9
+      color: "#4A5568"
+      before: 0
+      after: 6
+    h1:
+      size: 14
+      bold: true
+      color: "#1A365D"
+      before: 12
+      after: 4
+      keep_with_next: true
+      word_style: "Heading 1"
+    h2:
+      size: 12
+      bold: true
+      color: "#1A365D"
+      before: 9
+      after: 3
+      line_spacing: 1.08
+      keep_with_next: true
+      word_style: "Heading 2"
+    h3:
+      size: 10.5
+      bold: true
+      color: "#2D3748"
+      before: 6
+      after: 2
+      line_spacing: 1.08
+      keep_with_next: true
+      word_style: "Heading 3"
+    h4:
+      size: 10
+      bold: true
+      color: "#2D3748"
+      before: 5
+      after: 2
+      keep_with_next: true
+      word_style: "Heading 4"
+    h5:
+      size: 9.5
+      bold: true
+      color: "#2D3748"
+      before: 4
+      after: 2
+      keep_with_next: true
+      word_style: "Heading 5"
+    h6:
+      size: 9
+      bold: true
+      color: "#2D3748"
+      before: 4
+      after: 2
+      keep_with_next: true
+      word_style: "Heading 6"
+    body:
+      size: 10
+      color: "#2D3748"
+      before: 0
+      after: 4
+      line_spacing: 1.15
+    list_item:
+      size: 10
+      color: "#2D3748"
+      before: 0
+      after: 2
+      line_spacing: 1.15
+    table_header:
+      size: 9.5
+      bold: true
+      color: "#1A365D"
+      before: 2
+      after: 2
+    table_cell:
+      size: 9.5
+      color: "#2D3748"
+      before: 1
+      after: 1
+    recipient:
+      size: 10
+      color: "#4A5568"
+      before: 0
+      after: 2
+    recipient_role:
+      size: 10
+      bold: true
+      color: "#1A365D"
+      before: 0
+      after: 6
+    closing:
+      size: 10
+      color: "#2D3748"
+      before: 12
+      after: 24
+    signature:
+      size: 10
+      bold: true
+      color: "#1A365D"
+      before: 0
+      after: 0
+  themes:
+    modern: {}

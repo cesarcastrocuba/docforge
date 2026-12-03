@@ -1,0 +1,40 @@
+type: c4-container
+layout: auto
+direction: LR
+elements:
+  - id: customer
+    kind: person
+    label: Online shopper
+  - id: operator
+    kind: person
+    label: Card network
+  - id: api
+    kind: container
+    label: Payments API
+  - id: db
+    kind: database
+    label: Transactions DB
+  - id: bus
+    kind: queue
+    label: Event bus
+boundaries:
+  - id: platform
+    label: Payments platform
+    contains: [api, db, bus]
+relations:
+  - from: customer
+    to: api
+    label: uses
+  - from: api
+    to: db
+    label: reads and writes
+  - from: api
+    to: bus
+    label: publishes to
+  - from: operator
+    to: api
+    label: reviewed by
+  - from: bus
+    to: db
+    label: synchronises
+    bidirectional: true

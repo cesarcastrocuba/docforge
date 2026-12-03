@@ -1,0 +1,4 @@
+type: dataflow
+elements:
+  - {id: p1, kind: process, label: 1. One, at: [0, 0]}
+  - {id: p2, kind: process, label: 2. Two, at: [0, 0]}

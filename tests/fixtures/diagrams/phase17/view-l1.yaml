@@ -1,0 +1,6 @@
+# Phase 17: a view of the Riverside model.
+type: deployment
+style: cloud
+relation_labels: technology
+model: riverside.yaml
+view: {level: 1}

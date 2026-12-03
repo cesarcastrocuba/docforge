@@ -1,0 +1,9 @@
+service,tier,mtpd,rto,rpo,strategy,depends_on,last_test,test_result
+Customer billing portal,1,4h,2h,15m,warm-standby,Identity and access,2026-09-17,pass
+Identity and access,1,2h,1h,5m,multi-site,,2026-10-01,pass
+Meter data collection,1,8h,4h,1h,warm-standby,Identity and access,2026-07-22,partial
+Field work scheduling,2,24h,12h,4h,pilot-light,Identity and access,2026-06-11,pass
+Leak alerts,1,2h,1h,5m,multi-site,Identity and access,2026-05-14,partial
+Payment settlement,1,4h,2h,15m,warm-standby,Customer billing portal,2026-08-30,pass
+Historical reporting,3,5d,2d,1d,backup-restore,,2026-02-19,pass
+Supplier portal,2,24h,8h,2h,pilot-light,Identity and access,2026-01-15,fail

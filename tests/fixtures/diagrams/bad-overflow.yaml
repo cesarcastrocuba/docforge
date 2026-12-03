@@ -1,0 +1,6 @@
+type: c4-context
+elements:
+  - id: api
+    kind: system
+    label: This label is deliberately far too long to fit in one element box even after wrapping
+    at: [0, 0]

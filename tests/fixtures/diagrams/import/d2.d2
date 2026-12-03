@@ -1,0 +1,19 @@
+direction: right
+# Payments platform, D2 subset
+customer: Online shopper
+customer.shape: person
+operator: Card network
+operator.shape: person
+platform: Payments platform {
+  api: Payments API
+  db: Transactions DB
+  bus: Event bus
+}
+db.shape: cylinder
+bus.shape: queue
+api.tooltip: Receives order payments and settles them
+customer -> platform.api: uses
+platform.api -> platform.db: reads and writes
+platform.api -> platform.bus: publishes to
+platform.api <- operator: reviewed by
+platform.bus <-> platform.db: synchronises

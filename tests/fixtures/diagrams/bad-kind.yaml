@@ -1,0 +1,6 @@
+type: c4-context
+elements:
+  - id: api
+    kind: container
+    label: Not allowed in a context diagram
+    at: [0, 0]

@@ -1,0 +1,7 @@
+id,requirement,design_element,test
+R-01,"Every accepted order must receive a unique, immutable order identifier before the caller is acknowledged.","Order Intake Adapter, Order Ledger (OrderId generator)","IT-ORDER-ID-DUPLICATE: 10 000 concurrent submissions, zero duplicate identifiers"
+R-02,"An order must be rejected when a product line is unavailable, with the unavailable line named in the response.","Domain Rules (Availability Rule)","UT-AVAILABILITY-01: one unavailable line, reject with its line number"
+R-03,"The component must publish an OrderAccepted event at most once and never lose an accepted order.","Outbox Publisher, Order Ledger (outbox table)","IT-OUTBOX-REPLAY: broker outage for 15 minutes, every order published once after recovery"
+R-04,"A caller must not wait more than 400 ms at the 95th percentile while the broker is unavailable.","Outbox Publisher (asynchronous dispatch)","PT-LATENCY-BROKER-DOWN: p95 under 400 ms with the broker stopped"
+R-05,"Order state changes must be traceable to the command that caused them.","Order Ledger (state journal)","IT-JOURNAL-01: every transition carries its command identifier"
+R-06,"A duplicate submission with the same idempotency key must return the original order instead of creating a second one.","Order Intake Adapter, Idempotency Store","IT-IDEMPOTENCY-01: retried submission returns the original order identifier"

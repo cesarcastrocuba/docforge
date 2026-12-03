@@ -1,0 +1,687 @@
+pack: gcp
+release: legacy-2026-11
+icons:
+  - id: gcp/compute-engine
+    file: compute_engine/compute_engine.svg
+    title: Compute Engine
+    aliases: [gce, vm, vms]
+    category: compute
+    technologies: [Linux, Windows]
+  - id: gcp/gke
+    file: google_kubernetes_engine/google_kubernetes_engine.svg
+    title: Google Kubernetes Engine
+    aliases: [gke, kubernetes, k8s]
+    category: compute
+    technologies: [Kubernetes]
+  - id: gcp/gke-on-prem
+    file: gke_on-prem/gke_on-prem.svg
+    title: GKE on-prem
+    aliases: [anthos kubernetes]
+    category: compute
+    technologies: [Kubernetes]
+  - id: gcp/cloud-run
+    file: cloud_run/cloud_run.svg
+    title: Cloud Run
+    aliases: [cloudrun, serverless containers]
+    category: compute
+    technologies: [Docker]
+  - id: gcp/cloud-run-for-anthos
+    file: cloud_run_for_anthos/cloud_run_for_anthos.svg
+    title: Cloud Run for Anthos
+    aliases: [cloudrun anthos]
+    category: compute
+    technologies: [Kubernetes]
+  - id: gcp/app-engine
+    file: app_engine/app_engine.svg
+    title: App Engine
+    aliases: [appengine, gae]
+    category: compute
+    technologies: []
+  - id: gcp/cloud-functions
+    file: cloud_functions/cloud_functions.svg
+    title: Cloud Functions
+    aliases: [functions, serverless]
+    category: compute
+    technologies: [Serverless]
+  - id: gcp/cloud-gpu
+    file: cloud_gpu/cloud_gpu.svg
+    title: Cloud GPU
+    aliases: [gpu]
+    category: compute
+    technologies: []
+  - id: gcp/cloud-tpu
+    file: cloud_tpu/cloud_tpu.svg
+    title: Cloud TPU
+    aliases: [tpu]
+    category: compute
+    technologies: []
+  - id: gcp/bare-metal
+    file: bare_metal_solutions/bare_metal_solutions.svg
+    title: Bare Metal Solution
+    aliases: [bare metal]
+    category: compute
+    technologies: []
+  - id: gcp/batch
+    file: batch/batch.svg
+    title: Batch
+    aliases: [batch jobs]
+    category: compute
+    technologies: [HPC]
+  - id: gcp/cloud-scheduler
+    file: cloud_scheduler/cloud_scheduler.svg
+    title: Cloud Scheduler
+    aliases: [scheduler, cron]
+    category: compute
+    technologies: []
+  - id: gcp/cloud-storage
+    file: cloud_storage/cloud_storage.svg
+    title: Cloud Storage
+    aliases: [gcs, bucket, object storage]
+    category: storage
+    technologies: [GCS]
+  - id: gcp/persistent-disk
+    file: persistent_disk/persistent_disk.svg
+    title: Persistent Disk
+    aliases: [disk, pd]
+    category: storage
+    technologies: []
+  - id: gcp/local-ssd
+    file: local_ssd/local_ssd.svg
+    title: Local SSD
+    aliases: [ssd]
+    category: storage
+    technologies: []
+  - id: gcp/filestore
+    file: filestore/filestore.svg
+    title: Filestore
+    aliases: [file storage, nfs]
+    category: storage
+    technologies: [NFS]
+  - id: gcp/storage-transfer-service
+    file: transfer/transfer.svg
+    title: Storage Transfer Service
+    aliases: [transfer]
+    category: storage
+    technologies: []
+  - id: gcp/transfer-appliance
+    file: transfer_appliance/transfer_appliance.svg
+    title: Transfer Appliance
+    aliases: [appliance]
+    category: storage
+    technologies: []
+  - id: gcp/cloud-sql
+    file: cloud_sql/cloud_sql.svg
+    title: Cloud SQL
+    aliases: [sql, mysql, postgresql]
+    category: databases
+    technologies: [MySQL, PostgreSQL, SQL Server]
+  - id: gcp/cloud-spanner
+    file: cloud_spanner/cloud_spanner.svg
+    title: Cloud Spanner
+    aliases: [spanner]
+    category: databases
+    technologies: [SQL]
+  - id: gcp/bigtable
+    file: bigtable/bigtable.svg
+    title: Cloud Bigtable
+    aliases: [bigtable]
+    category: databases
+    technologies: [NoSQL]
+  - id: gcp/firestore
+    file: firestore/firestore.svg
+    title: Firestore
+    aliases: [firestore]
+    category: databases
+    technologies: [NoSQL]
+  - id: gcp/datastore
+    file: datastore/datastore.svg
+    title: Datastore
+    aliases: [datastore]
+    category: databases
+    technologies: [NoSQL]
+  - id: gcp/memorystore
+    file: memorystore/memorystore.svg
+    title: Memorystore
+    aliases: [redis, memcached, cache]
+    category: databases
+    technologies: [Redis]
+  - id: gcp/bigquery
+    file: bigquery/bigquery.svg
+    title: BigQuery
+    aliases: [bq, warehouse]
+    category: databases
+    technologies: [SQL]
+  - id: gcp/database-migration-service
+    file: database_migration_service/database_migration_service.svg
+    title: Database Migration Service
+    aliases: [dms, migration]
+    category: databases
+    technologies: []
+  - id: gcp/datastream
+    file: datastream/datastream.svg
+    title: Datastream
+    aliases: [cdc, replication]
+    category: databases
+    technologies: []
+  - id: gcp/virtual-private-cloud
+    file: virtual_private_cloud/virtual_private_cloud.svg
+    title: Virtual Private Cloud
+    aliases: [vpc, network]
+    category: networking
+    technologies: [VPC]
+  - id: gcp/cloud-load-balancing
+    file: cloud_load_balancing/cloud_load_balancing.svg
+    title: Cloud Load Balancing
+    aliases: [load balancer, lb]
+    category: networking
+    technologies: []
+  - id: gcp/cloud-dns
+    file: cloud_dns/cloud_dns.svg
+    title: Cloud DNS
+    aliases: [dns]
+    category: networking
+    technologies: [DNS]
+  - id: gcp/cloud-cdn
+    file: cloud_cdn/cloud_cdn.svg
+    title: Cloud CDN
+    aliases: [cdn]
+    category: networking
+    technologies: []
+  - id: gcp/cloud-nat
+    file: cloud_nat/cloud_nat.svg
+    title: Cloud NAT
+    aliases: [nat]
+    category: networking
+    technologies: []
+  - id: gcp/cloud-router
+    file: cloud_router/cloud_router.svg
+    title: Cloud Router
+    aliases: [router, bgp]
+    category: networking
+    technologies: [BGP]
+  - id: gcp/cloud-vpn
+    file: cloud_vpn/cloud_vpn.svg
+    title: Cloud VPN
+    aliases: [vpn]
+    category: networking
+    technologies: [IPsec]
+  - id: gcp/cloud-interconnect
+    file: cloud_interconnect/cloud_interconnect.svg
+    title: Cloud Interconnect
+    aliases: [interconnect]
+    category: networking
+    technologies: []
+  - id: gcp/partner-interconnect
+    file: partner_interconnect/partner_interconnect.svg
+    title: Partner Interconnect
+    aliases: [partner interconnect]
+    category: networking
+    technologies: []
+  - id: gcp/private-service-connect
+    file: private_service_connect/private_service_connect.svg
+    title: Private Service Connect
+    aliases: [psc, private endpoint]
+    category: networking
+    technologies: []
+  - id: gcp/network-connectivity-center
+    file: network_connectivity_center/network_connectivity_center.svg
+    title: Network Connectivity Center
+    aliases: [ncc, hub]
+    category: networking
+    technologies: []
+  - id: gcp/network-intelligence-center
+    file: network_intelligence_center/network_intelligence_center.svg
+    title: Network Intelligence Center
+    aliases: [network monitoring]
+    category: networking
+    technologies: []
+  - id: gcp/network-topology
+    file: network_topology/network_topology.svg
+    title: Network Topology
+    aliases: [topology]
+    category: networking
+    technologies: []
+  - id: gcp/traffic-director
+    file: traffic_director/traffic_director.svg
+    title: Traffic Director
+    aliases: [traffic director]
+    category: networking
+    technologies: []
+  - id: gcp/cloud-armor
+    file: cloud_armor/cloud_armor.svg
+    title: Cloud Armor
+    aliases: [armor, waf]
+    category: networking
+    technologies: [Firewall]
+  - id: gcp/cloud-firewall-rules
+    file: cloud_firewall_rules/cloud_firewall_rules.svg
+    title: Cloud Firewall Rules
+    aliases: [firewall]
+    category: networking
+    technologies: [Firewall]
+  - id: gcp/cloud-external-ip-addresses
+    file: cloud_external_ip_addresses/cloud_external_ip_addresses.svg
+    title: Cloud External IP Addresses
+    aliases: [public ip]
+    category: networking
+    technologies: []
+  - id: gcp/cloud-network
+    file: cloud_network/cloud_network.svg
+    title: Cloud Network
+    aliases: [network]
+    category: networking
+    technologies: []
+  - id: gcp/identity-and-access-management
+    file: identity_and_access_management/identity_and_access_management.svg
+    title: Identity and Access Management
+    aliases: [iam]
+    category: identity
+    technologies: []
+  - id: gcp/identity-aware-proxy
+    file: identity-aware_proxy/identity-aware_proxy.svg
+    title: Identity-Aware Proxy
+    aliases: [iap]
+    category: identity
+    technologies: []
+  - id: gcp/identity-platform
+    file: identity_platform/identity_platform.svg
+    title: Identity Platform
+    aliases: [identity, ciam]
+    category: identity
+    technologies: []
+  - id: gcp/security-command-center
+    file: security_command_center/security_command_center.svg
+    title: Security Command Center
+    aliases: [scc, security]
+    category: security
+    technologies: []
+  - id: gcp/cloud-asset-inventory
+    file: cloud_asset_inventory/cloud_asset_inventory.svg
+    title: Cloud Asset Inventory
+    aliases: [asset inventory]
+    category: security
+    technologies: []
+  - id: gcp/certificate-authority-service
+    file: certificate_authority_service/certificate_authority_service.svg
+    title: Certificate Authority Service
+    aliases: [ca, certificates]
+    category: security
+    technologies: [TLS]
+  - id: gcp/key-management-service
+    file: key_management_service/key_management_service.svg
+    title: Cloud KMS
+    aliases: [kms, key management]
+    category: security
+    technologies: []
+  - id: gcp/secret-manager
+    file: secret_manager/secret_manager.svg
+    title: Secret Manager
+    aliases: [secrets]
+    category: security
+    technologies: []
+  - id: gcp/cloud-hsm
+    file: cloud_hsm/cloud_hsm.svg
+    title: Cloud HSM
+    aliases: [hsm]
+    category: security
+    technologies: []
+  - id: gcp/cloud-ekm
+    file: cloud_ekm/cloud_ekm.svg
+    title: Cloud EKM
+    aliases: [ekm, external key manager]
+    category: security
+    technologies: []
+  - id: gcp/data-loss-prevention
+    file: data_loss_prevention_api/data_loss_prevention_api.svg
+    title: Sensitive Data Protection
+    aliases: [dlp, data loss prevention]
+    category: security
+    technologies: []
+  - id: gcp/beyondcorp
+    file: beyondcorp/beyondcorp.svg
+    title: BeyondCorp
+    aliases: [zero trust]
+    category: security
+    technologies: []
+  - id: gcp/binary-authorization
+    file: binary_authorization/binary_authorization.svg
+    title: Binary Authorization
+    aliases: [binary auth]
+    category: security
+    technologies: []
+  - id: gcp/access-context-manager
+    file: access_context_manager/access_context_manager.svg
+    title: Access Context Manager
+    aliases: [acm]
+    category: security
+    technologies: []
+  - id: gcp/risk-manager
+    file: risk_manager/risk_manager.svg
+    title: Risk Manager
+    aliases: [risk]
+    category: security
+    technologies: []
+  - id: gcp/policy-analyzer
+    file: policy_analyzer/policy_analyzer.svg
+    title: Policy Analyzer
+    aliases: [policy]
+    category: security
+    technologies: []
+  - id: gcp/cloud-monitoring
+    file: cloud_monitoring/cloud_monitoring.svg
+    title: Cloud Monitoring
+    aliases: [monitoring]
+    category: monitoring
+    technologies: []
+  - id: gcp/cloud-logging
+    file: cloud_logging/cloud_logging.svg
+    title: Cloud Logging
+    aliases: [logging]
+    category: monitoring
+    technologies: []
+  - id: gcp/cloud-trace
+    file: trace/trace.svg
+    title: Cloud Trace
+    aliases: [trace, tracing]
+    category: monitoring
+    technologies: []
+  - id: gcp/error-reporting
+    file: error_reporting/error_reporting.svg
+    title: Error Reporting
+    aliases: [errors]
+    category: monitoring
+    technologies: []
+  - id: gcp/cloud-ops
+    file: cloud_ops/cloud_ops.svg
+    title: Cloud Ops
+    aliases: [operations]
+    category: monitoring
+    technologies: []
+  - id: gcp/cloud-debugger
+    file: debugger/debugger.svg
+    title: Cloud Debugger
+    aliases: [debugger]
+    category: monitoring
+    technologies: []
+  - id: gcp/profiler
+    file: profiler/profiler.svg
+    title: Cloud Profiler
+    aliases: [profiler]
+    category: monitoring
+    technologies: []
+  - id: gcp/vertex-ai
+    file: vertexai/vertexai.svg
+    title: Vertex AI
+    aliases: [vertex, ai platform, ml]
+    category: ai
+    technologies: [Python]
+  - id: gcp/ai-platform
+    file: ai_platform/ai_platform.svg
+    title: AI Platform
+    aliases: [aiplatform]
+    category: ai
+    technologies: []
+  - id: gcp/ai-hub
+    file: ai_hub/ai_hub.svg
+    title: AI Hub
+    aliases: [ai hub]
+    category: ai
+    technologies: []
+  - id: gcp/automl
+    file: automl/automl.svg
+    title: AutoML
+    aliases: [automl]
+    category: ai
+    technologies: []
+  - id: gcp/automl-natural-language
+    file: automl_natural_language/automl_natural_language.svg
+    title: AutoML Natural Language
+    aliases: [automl nlp]
+    category: ai
+    technologies: []
+  - id: gcp/automl-tables
+    file: automl_tables/automl_tables.svg
+    title: AutoML Tables
+    aliases: [automl tables]
+    category: ai
+    technologies: []
+  - id: gcp/automl-translation
+    file: automl_translation/automl_translation.svg
+    title: AutoML Translation
+    aliases: [automl translate]
+    category: ai
+    technologies: []
+  - id: gcp/automl-video-intelligence
+    file: automl_video_intelligence/automl_video_intelligence.svg
+    title: AutoML Video Intelligence
+    aliases: [automl video]
+    category: ai
+    technologies: []
+  - id: gcp/automl-vision
+    file: automl_vision/automl_vision.svg
+    title: AutoML Vision
+    aliases: [automl vision]
+    category: ai
+    technologies: []
+  - id: gcp/natural-language-api
+    file: cloud_natural_language_api/cloud_natural_language_api.svg
+    title: Cloud Natural Language
+    aliases: [nlp, natural language]
+    category: ai
+    technologies: []
+  - id: gcp/translation-api
+    file: cloud_translation_api/cloud_translation_api.svg
+    title: Cloud Translation
+    aliases: [translate, translation]
+    category: ai
+    technologies: []
+  - id: gcp/vision-api
+    file: cloud_vision_api/cloud_vision_api.svg
+    title: Cloud Vision
+    aliases: [vision, ocr]
+    category: ai
+    technologies: []
+  - id: gcp/speech-to-text
+    file: speech-to-text/speech-to-text.svg
+    title: Speech-to-Text
+    aliases: [stt, speech]
+    category: ai
+    technologies: []
+  - id: gcp/text-to-speech
+    file: text-to-speech/text-to-speech.svg
+    title: Text-to-Speech
+    aliases: [tts, speech]
+    category: ai
+    technologies: []
+  - id: gcp/video-intelligence-api
+    file: video_intelligence_api/video_intelligence_api.svg
+    title: Video Intelligence API
+    aliases: [video intelligence]
+    category: ai
+    technologies: []
+  - id: gcp/dialogflow
+    file: dialogflow/dialogflow.svg
+    title: Dialogflow
+    aliases: [dialogflow, chatbot]
+    category: ai
+    technologies: []
+  - id: gcp/dialogflow-cx
+    file: dialogflow_cx/dialogflow_cx.svg
+    title: Dialogflow CX
+    aliases: [dialogflow cx]
+    category: ai
+    technologies: []
+  - id: gcp/document-ai
+    file: document_ai/document_ai.svg
+    title: Document AI
+    aliases: [document ai, ocr]
+    category: ai
+    technologies: []
+  - id: gcp/recommendations-ai
+    file: recommendations_ai/recommendations_ai.svg
+    title: Recommendations AI
+    aliases: [recommendations]
+    category: ai
+    technologies: []
+  - id: gcp/retail-api
+    file: retail_api/retail_api.svg
+    title: Retail API
+    aliases: [retail]
+    category: ai
+    technologies: []
+  - id: gcp/contact-center-ai
+    file: contact_center_ai/contact_center_ai.svg
+    title: Contact Center AI
+    aliases: [ccaip, contact center]
+    category: ai
+    technologies: []
+  - id: gcp/pubsub
+    file: pubsub/pubsub.svg
+    title: Pub/Sub
+    aliases: [pubsub, pub sub, queue]
+    category: integration
+    technologies: [Kafka]
+  - id: gcp/cloud-tasks
+    file: cloud_tasks/cloud_tasks.svg
+    title: Cloud Tasks
+    aliases: [tasks, queue]
+    category: integration
+    technologies: []
+  - id: gcp/eventarc
+    file: eventarc/eventarc.svg
+    title: Eventarc
+    aliases: [events]
+    category: integration
+    technologies: []
+  - id: gcp/cloud-composer
+    file: cloud_composer/cloud_composer.svg
+    title: Cloud Composer
+    aliases: [composer, airflow]
+    category: integration
+    technologies: [Airflow]
+  - id: gcp/cloud-data-fusion
+    file: cloud_data_fusion/cloud_data_fusion.svg
+    title: Cloud Data Fusion
+    aliases: [data fusion, etl]
+    category: integration
+    technologies: []
+  - id: gcp/dataproc
+    file: dataproc/dataproc.svg
+    title: Dataproc
+    aliases: [dataproc, spark, hadoop]
+    category: integration
+    technologies: [Spark]
+  - id: gcp/dataflow
+    file: dataflow/dataflow.svg
+    title: Dataflow
+    aliases: [dataflow, beam]
+    category: integration
+    technologies: [Apache Beam]
+  - id: gcp/dataprep
+    file: dataprep/dataprep.svg
+    title: Dataprep
+    aliases: [dataprep]
+    category: integration
+    technologies: []
+  - id: gcp/dataplex
+    file: dataplex/dataplex.svg
+    title: Dataplex
+    aliases: [dataplex, lakehouse]
+    category: integration
+    technologies: []
+  - id: gcp/data-catalog
+    file: data_catalog/data_catalog.svg
+    title: Data Catalog
+    aliases: [data catalog]
+    category: integration
+    technologies: []
+  - id: gcp/cloud-build
+    file: cloud_build/cloud_build.svg
+    title: Cloud Build
+    aliases: [build, ci]
+    category: devops
+    technologies: []
+  - id: gcp/cloud-deploy
+    file: cloud_deploy/cloud_deploy.svg
+    title: Cloud Deploy
+    aliases: [deploy, cd]
+    category: devops
+    technologies: []
+  - id: gcp/artifact-registry
+    file: artifact_registry/artifact_registry.svg
+    title: Artifact Registry
+    aliases: [artifact registry, registry]
+    category: devops
+    technologies: [Docker]
+  - id: gcp/container-registry
+    file: container_registry/container_registry.svg
+    title: Container Registry
+    aliases: [gcr, registry]
+    category: devops
+    technologies: [Docker]
+  - id: gcp/anthos
+    file: anthos/anthos.svg
+    title: Anthos
+    aliases: [anthos]
+    category: hybrid
+    technologies: [Kubernetes]
+  - id: gcp/anthos-config-management
+    file: anthos_config_management/anthos_config_management.svg
+    title: Anthos Config Management
+    aliases: [config management, gitops]
+    category: hybrid
+    technologies: [Kubernetes]
+  - id: gcp/anthos-service-mesh
+    file: anthos_service_mesh/anthos_service_mesh.svg
+    title: Anthos Service Mesh
+    aliases: [service mesh, istio]
+    category: hybrid
+    technologies: [Kubernetes]
+  - id: gcp/migrate-for-anthos
+    file: migrate_for_anthos/migrate_for_anthos.svg
+    title: Migrate to Containers
+    aliases: [migrate anthos]
+    category: hybrid
+    technologies: [Kubernetes]
+  - id: gcp/migrate-for-compute-engine
+    file: migrate_for_compute_engine/migrate_for_compute_engine.svg
+    title: Migrate to Virtual Machines
+    aliases: [migrate vms]
+    category: hybrid
+    technologies: []
+  - id: gcp/vmware-engine
+    file: vmware_engine/vmware_engine.svg
+    title: Google Cloud VMware Engine
+    aliases: [vmware]
+    category: hybrid
+    technologies: []
+  - id: gcp/cloud-ids
+    file: cloud_ids/cloud_ids.svg
+    title: Cloud IDS
+    aliases: [ids, intrusion detection]
+    category: security
+    technologies: []
+  - id: gcp/cloud-security-scanner
+    file: cloud_security_scanner/cloud_security_scanner.svg
+    title: Web Security Scanner
+    aliases: [scanner]
+    category: security
+    technologies: []
+  - id: gcp/security-health-advisor
+    file: security_health_advisor/security_health_advisor.svg
+    title: Security Health Analytics
+    aliases: [security health]
+    category: security
+    technologies: []
+  - id: gcp/project
+    file: project/project.svg
+    title: Project
+    aliases: [project, tenant]
+    category: general
+    technologies: []
+  - id: gcp/cloud
+    file: cloud_generic/cloud_generic.svg
+    title: Google Cloud
+    aliases: [cloud]
+    category: general
+    technologies: []

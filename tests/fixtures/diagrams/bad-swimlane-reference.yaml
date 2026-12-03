@@ -1,0 +1,7 @@
+type: swimlane
+lanes:
+  - {id: a, label: Alpha}
+steps:
+  - {id: one, lane: missing, kind: task, label: One}
+flows:
+  - {from: one, to: nowhere}

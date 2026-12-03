@@ -1,0 +1,34 @@
+# Principles for the Lumen Grid customer data platform.
+# Every entry follows the TOGAF template: name, statement, rationale, implications.
+
+- id: "P-02"
+  name: "Customer data is owned by the customer domain"
+  domain: "data"
+  statement: "Each customer attribute has exactly one authoritative source and every other system reads it through an interface."
+  rationale: "Duplicate ownership produces conflicting records, and the cost of reconciling them appears in every downstream report."
+  implications: "New services register their customer attributes with the data catalogue and consume shared attributes through the customer data API instead of copying them."
+  status: "Approved"
+
+- id: "P-01"
+  name: "Build once for the whole programme"
+  domain: "business"
+  statement: "A capability needed by two programme teams is delivered once as a shared service with a named product owner."
+  rationale: "Four teams solving the same problem produce four support burdens and four answers to the same customer question."
+  implications: "Teams fund a shared service before their own delivery and accept the shared roadmap; the review board arbitrates when priorities conflict."
+  status: "Approved"
+
+- id: "P-03"
+  name: "Interfaces are contracts published before code"
+  domain: "application"
+  statement: "Every cross-domain interface is described in a machine-readable contract and reviewed before either side writes implementation code."
+  rationale: "A contract reviewed first turns an integration surprise into a design conversation, when a change is still cheap."
+  implications: "Teams publish OpenAPI or AsyncAPI contracts in the interface catalogue and treat a breaking change as a major version with a migration note."
+  status: "Approved"
+
+- id: "P-04"
+  name: "Run on the approved cloud landing zone"
+  domain: "technology"
+  statement: "Every workload runs on the approved cloud landing zone unless the review board grants a documented exception."
+  rationale: "A single landing zone keeps identity, network inspection, logging and cost allocation under one control set."
+  implications: "Teams use the platform pipeline and accepted runtimes; a workload that needs another runtime requests a waiver with its security and cost assessment."
+  status: "Proposed"

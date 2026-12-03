@@ -1,0 +1,26 @@
+# Phase 16 R6: `length: long` gives the lines down to the externals room for their pills.
+type: deployment
+title: Orchard services
+style: cloud
+layout: grid
+relation_labels: technology
+nodes:
+  - {id: farm, label: Farm network, contains: [gateway, valves]}
+  - {id: cloud, label: Orchard cloud, contains: [api, planner, store]}
+elements:
+  - {id: gateway, kind: container, label: Field gateway, technology: Edge box, size: small, at: [0, 0]}
+  - {id: valves, kind: container, label: Valve bank, technology: PLC, size: small, at: [1, 0]}
+  - {id: api, kind: container, label: Orchard API, technology: Container, size: small, at: [0, 1]}
+  - {id: planner, kind: container, label: Irrigation planner, technology: Container, size: small, at: [0, 2]}
+  - {id: store, kind: database, label: Sensor store, technology: PostgreSQL, size: small, at: [1, 1]}
+  - {id: weather, kind: system, external: true, label: Weather feed, description: Forecasts, size: small, at: [2, 0]}
+  - {id: market, kind: system, external: true, label: Fruit market, description: Prices, size: small, at: [2, 1]}
+  - {id: water, kind: system, external: true, label: Water board, description: Quotas, size: small, at: [2, 2]}
+relations:
+  - {from: gateway, to: api, label: Posts readings, technology: MQTT 8883}
+  - {from: gateway, to: valves, label: Opens, technology: Modbus 502}
+  - {from: api, to: planner, label: Asks for a plan, technology: gRPC 50051}
+  - {from: api, to: store, label: Stores readings, technology: PostgreSQL 5432}
+  - {from: valves, to: weather, label: Reads forecasts, technology: HTTPS 443, length: long}
+  - {from: store, to: market, label: Shares yields, technology: HTTPS 443, length: long}
+  - {from: planner, to: water, label: Reads quotas, technology: HTTPS 443, length: long}

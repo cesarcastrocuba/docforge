@@ -1,0 +1,32 @@
+type: deployment
+title: Production, West Europe
+nodes:
+  - id: azure
+    label: Microsoft Azure
+    technology: West Europe
+    contains: [aks, sql]
+  - id: aks
+    label: AKS cluster
+    technology: Kubernetes 1.29
+    contains: [api]
+  - id: sql
+    label: Azure SQL
+    technology: Business Critical
+    contains: [db]
+elements:
+  - id: api
+    kind: container
+    label: Payments API
+    technology: Java
+    description: Receives order payments
+    at: [0, 0]
+  - id: db
+    kind: database
+    label: Transactions DB
+    technology: Azure SQL
+    at: [0, 1]
+relations:
+  - from: api
+    to: db
+    label: Reads and writes
+    technology: JDBC

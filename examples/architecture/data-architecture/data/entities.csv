@@ -1,0 +1,10 @@
+entity,domain,owner,steward,classification,system_of_record,retention,quality_dimensions
+Customer,Customer,Customer Domain Owner,Customer Platform Team,confidential,CRM Suite,7 years,"Accuracy; Completeness; Uniqueness"
+Customer address,Customer,Customer Domain Owner,Customer Platform Team,restricted,CRM Suite,7 years,"Accuracy; Completeness"
+Shipment,Logistics,Transport Domain Owner,Transport Systems Team,internal,Transport Management System,10 years,"Completeness; Timeliness"
+Shipment event,Logistics,Transport Domain Owner,Transport Systems Team,internal,Transport Management System,10 years,"Timeliness; Accuracy"
+Carrier,Logistics,Transport Domain Owner,Procurement Team,internal,Vendor Master,Life of the relationship plus 2 years,"Accuracy; Uniqueness"
+Invoice,Finance,Finance Domain Owner,Finance Systems Team,confidential,Billing Engine,7 years,"Accuracy; Completeness"
+Payment,Finance,Finance Domain Owner,Finance Systems Team,restricted,Billing Engine,10 years,"Accuracy; Uniqueness"
+Product,Product,Commercial Domain Owner,Product Information Team,public,PIM,5 years,"Accuracy; Completeness"
+Supplier,Procurement,Procurement Domain Owner,Vendor Master Team,internal,Vendor Master,10 years,"Accuracy; Timeliness"

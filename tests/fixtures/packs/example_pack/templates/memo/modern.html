@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="{{ frontmatter.language or 'en' }}">
+<head>
+    <meta charset="UTF-8">
+    {% if author %}<meta name="author" content="{{ author }}">{% endif %}
+    <title>{{ frontmatter.title }}</title>
+    <style>
+        {{ brand_css | safe }}
+        @page {
+            size: A4;
+            margin: 18mm 18mm 18mm 18mm;
+            @bottom-right {
+                content: counter(page) " / " counter(pages);
+                font-family: var(--df-text-family);
+                font-size: var(--df-size-7-5);
+                color: var(--df-muted-soft);
+            }
+        }
+        /* A wide diagram prints on its own landscape page; the flow returns
+           to portrait after the figure. Same margins, footer and counters. */
+        @page diagram-landscape {
+            size: {{ landscape_page_size }};
+            margin: 18mm 18mm 18mm 18mm;
+            @bottom-right {
+                content: counter(page) " / " counter(pages);
+                font-family: var(--df-text-family);
+                font-size: var(--df-size-7-5);
+                color: var(--df-muted-soft);
+            }
+        }
+
+
+        body {
+            font-family: var(--df-text-family);
+            color: var(--df-text);
+            line-height: 1.45;
+            font-size: var(--df-size-10);
+            margin: 0;
+            padding: 0;
+        }
+
+        header.generic-header {
+            border-bottom: 2px solid var(--df-heading);
+            padding-bottom: 10px;
+            margin-bottom: 16px;
+        }
+
+        h1.document-title {
+            font-size: var(--df-size-19);
+            color: var(--df-heading);
+            margin: 0 0 4px 0;
+            letter-spacing: 0.3px;
+        }
+
+        .document-subtitle {
+            font-size: var(--df-size-11);
+            color: var(--df-accent);
+            font-weight: 600;
+        }
+
+        .contact-info {
+            font-size: var(--df-size-8-8);
+            color: var(--df-muted);
+            margin-top: 6px;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: var(--df-display-family);
+            color: var(--df-heading);
+            page-break-after: avoid;
+        }
+
+        h2 {
+            font-family: var(--df-display-family);
+            font-size: var(--df-size-12);
+            border-bottom: 1px solid var(--df-rule);
+            padding-bottom: 2px;
+            margin-top: 16px;
+            margin-bottom: 7px;
+        }
+
+        h3 {
+            font-family: var(--df-display-family);
+            font-size: var(--df-size-10-8);
+            margin-top: 12px;
+            margin-bottom: 4px;
+        }
+
+        p {
+            margin: 0 0 7px 0;
+        }
+
+        ul, ol {
+            margin: 0 0 8px 0;
+            padding-left: 20px;
+        }
+
+        li {
+            margin-bottom: 3px;
+        }
+
+        blockquote {
+            margin: 8px 0;
+            padding-left: 12px;
+            border-left: 3px solid var(--df-rule);
+            color: var(--df-muted);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 8px 0;
+            font-size: var(--df-size-9);
+        }
+
+        th, td {
+            border: 1px solid var(--df-rule);
+            padding: 4px 6px;
+            text-align: left;
+        }
+
+        th {
+            background-color: var(--df-code);
+            color: var(--df-heading);
+            font-weight: 600;
+        }
+
+        pre {
+            background-color: var(--df-surface);
+            border: 1px solid var(--df-border);
+            padding: 8px;
+            overflow-wrap: anywhere;
+            font-family: var(--df-code-family);
+            font-size: var(--df-size-8-5);
+        }
+
+        code {
+            font-family: var(--df-code-family);
+            font-size: 0.92em;
+        }
+
+        a {
+            color: var(--df-accent);
+        }
+        figure.diagram { margin: 12pt 0; text-align: center; break-inside: avoid; page-break-inside: avoid; }
+        figure.diagram svg { max-width: 100%; max-height: 660pt; height: auto; }
+        figure.diagram.landscape { page: diagram-landscape; }
+        /* A heading that introduces a wide diagram travels with it. */
+        .landscape-block {
+            page: diagram-landscape;
+            break-before: page;
+            break-after: page;
+        }
+        .landscape-block > :first-child { margin-top: 0; }
+        .landscape-block figure.diagram { break-before: auto; break-after: auto; }
+        /* On a landscape page the paper is shorter, so the drawing is fitted to
+           the landscape text height instead of the portrait one. */
+        .landscape-block figure.diagram svg { max-height: {{ landscape_figure_height }}; }
+
+    {{ brand_overrides | safe }}
+    </style>
+</head>
+<body>
+    <header class="generic-header">
+        <h1 class="document-title">{{ frontmatter.title }}</h1>
+        {% if frontmatter.subtitle %}
+        <div class="document-subtitle">{{ frontmatter.subtitle }}</div>
+        {% endif %}
+        {% if frontmatter.contact %}
+        <div class="contact-info">
+            {% set items = [] %}
+            {% if frontmatter.contact.location %}{% set _ = items.append(frontmatter.contact.location) %}{% endif %}
+            {% if frontmatter.contact.phone %}{% set _ = items.append(frontmatter.contact.phone) %}{% endif %}
+            {% if frontmatter.contact.email %}{% set _ = items.append(frontmatter.contact.email) %}{% endif %}
+            {% if frontmatter.contact.linkedin %}{% set _ = items.append(frontmatter.contact.linkedin) %}{% endif %}
+            {% if frontmatter.contact.github %}{% set _ = items.append(frontmatter.contact.github) %}{% endif %}
+            {{ items | join('  •  ') }}
+        </div>
+        {% endif %}
+    </header>
+
+    <main class="content-body">
+        {{ body_html | safe }}
+    </main>
+</body>
+</html>

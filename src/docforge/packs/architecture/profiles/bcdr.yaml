@@ -1,0 +1,194 @@
+required_frontmatter:
+  - title
+letter: false
+signature: false
+recipient: false
+cover_page: true
+table_of_contents: true
+toc_depth: 3
+list_of_figures: false
+list_of_tables: true
+caption_numbering: chapter
+section_numbering: true
+display_title:
+  es: "Plan de Continuidad de Negocio y Recuperación ante Desastres"
+  en: "Business Continuity and Disaster Recovery Plan"
+file_label:
+  es: "Plan BCDR"
+  en: "BCDR Plan"
+default_template: modern
+sections_check: true
+section_order: loose
+checks:
+  ats: false
+  evidence: false
+  lint: false
+  language: false
+  proposal: false
+  deck: false
+sections:
+  - id: scope_and_context
+    title: {es: "Alcance y Contexto", en: "Scope and Context"}
+    required: true
+    hint: {es: "Organización o sistema protegido, alcance, supuestos y exclusiones.", en: "Protected organisation or system, scope, assumptions and exclusions."}
+  - id: business_impact_analysis
+    title: {es: "Análisis de Impacto en el Negocio", en: "Business Impact Analysis"}
+    required: true
+    hint: {es: "Servicios, niveles, MTPD, RTO y RPO; la tabla se genera desde data.services.", en: "Services, tiers, MTPD, RTO and RPO; the table is generated from data.services."}
+  - id: risk_assessment
+    title: {es: "Evaluación de Riesgos", en: "Risk Assessment"}
+    required: true
+    hint: {es: "Amenazas, vulnerabilidades y riesgo para cada servicio crítico.", en: "Threats, vulnerabilities and risk for each critical service."}
+  - id: continuity_strategies
+    title: {es: "Estrategias de Continuidad", en: "Continuity Strategies"}
+    required: true
+    hint: {es: "Copia y restauración, sitio piloto, standby cálido o multisitio por servicio.", en: "Backup and restore, pilot light, warm standby or multi-site per service."}
+  - id: recovery_procedures
+    title: {es: "Procedimientos de Recuperación", en: "Recovery Procedures"}
+    required: true
+    hint: {es: "Pasos de declaración, recuperación y vuelta a la normalidad.", en: "Declaration, recovery and return-to-normal steps."}
+  - id: roles_and_communication
+    title: {es: "Roles y Comunicación", en: "Roles and Communication"}
+    required: true
+    hint: {es: "Quién decide, quién ejecuta y cómo se comunica la crisis.", en: "Who decides, who executes and how the crisis is communicated."}
+  - id: exercising_and_testing
+    title: {es: "Pruebas y Simulacros", en: "Exercising and Testing"}
+    required: true
+    hint: {es: "Calendario de pruebas y resultado de la última de cada servicio.", en: "Exercise calendar and the latest result per service."}
+  - id: maintenance_and_review
+    title: {es: "Mantenimiento y Revisión", en: "Maintenance and Review"}
+    required: false
+    hint: {es: "Revisión periódica, cambios que obligan a actualizar el plan y evidencias.", en: "Periodic review, changes that force an update and the evidence kept."}
+contact_keys:
+  - location
+  - phone
+  - email
+  - linkedin
+  - github
+ats_contact_keys:
+  - location
+  - phone
+  - email
+  - linkedin
+  - github
+required_contacts: []
+docx:
+  margin_inches: 0.75
+  styles:
+    title:
+      size: 26.0
+      bold: true
+      color: "#1A365D"
+      before: 0
+      after: 4.0
+    subtitle:
+      size: 13.0
+      bold: true
+      color: "#2B6CB0"
+      before: 0
+      after: 6.0
+    contact:
+      size: 9.0
+      color: "#4A5568"
+      before: 0
+      after: 8.0
+    h1:
+      size: 15.0
+      bold: true
+      color: "#1A365D"
+      before: 12.0
+      after: 4.0
+      keep_with_next: true
+      word_style: "Heading 1"
+    h2:
+      size: 12.0
+      bold: true
+      color: "#1A365D"
+      before: 10.0
+      after: 3.0
+      keep_with_next: true
+      word_style: "Heading 2"
+    h3:
+      size: 11.0
+      bold: true
+      color: "#1A202C"
+      before: 8.0
+      after: 2.0
+      keep_with_next: true
+      word_style: "Heading 3"
+    h4:
+      size: 10.0
+      bold: true
+      color: "#1A202C"
+      before: 6.0
+      after: 2.0
+      keep_with_next: true
+      word_style: "Heading 4"
+    h5:
+      size: 9.5
+      bold: true
+      color: "#2D3748"
+      before: 4.0
+      after: 2.0
+      keep_with_next: true
+      word_style: "Heading 5"
+    h6:
+      size: 9.0
+      bold: true
+      color: "#2D3748"
+      before: 4.0
+      after: 2.0
+      keep_with_next: true
+      word_style: "Heading 6"
+    body:
+      size: 10.0
+      color: "#2D3748"
+      before: 0
+      after: 4.0
+      line_spacing: 1.15
+    list_item:
+      size: 10.0
+      color: "#2D3748"
+      before: 0
+      after: 2.0
+      line_spacing: 1.15
+    table_header:
+      size: 9.0
+      bold: true
+      color: "#1A365D"
+      before: 2.0
+      after: 2.0
+    table_cell:
+      size: 9.0
+      color: "#2D3748"
+      before: 1.0
+      after: 1.0
+    recipient:
+      size: 10.0
+      color: "#4A5568"
+      before: 0
+      after: 2.0
+    recipient_role:
+      size: 10.0
+      bold: true
+      color: "#1A365D"
+      before: 0
+      after: 6.0
+    closing:
+      size: 10.0
+      color: "#2D3748"
+      before: 12.0
+      after: 24.0
+    signature:
+      size: 10.0
+      bold: true
+      color: "#1A365D"
+      before: 0
+      after: 0
+  themes:
+    modern: {}
+standards:
+  - name: "ISO 22301:2019"
+    url: "https://www.iso.org/standard/75106.html"
+  - name: "ISO/TS 22317:2021"
+    url: "https://www.iso.org/standard/79073.html"

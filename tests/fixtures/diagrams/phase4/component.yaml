@@ -1,0 +1,42 @@
+type: c4-component
+title: Components of the payments API
+elements:
+  - id: gateway
+    kind: component
+    label: HTTP gateway
+    technology: Spring MVC
+    description: Routes each request
+    at: [0, 0]
+  - id: pricing
+    kind: component
+    label: Pricing engine
+    technology: Java
+    description: Prices every order payment
+    at: [0, 1]
+  - id: db
+    kind: database
+    label: Transactions DB
+    technology: Azure SQL
+    at: [1, 1]
+  - id: bus
+    kind: queue
+    label: Event bus
+    technology: Kafka
+    at: [0, 2]
+boundaries:
+  - id: api
+    label: Payments API
+    contains: [gateway, pricing, db]
+relations:
+  - from: gateway
+    to: pricing
+    label: Passes each event to
+    technology: in-process
+  - from: pricing
+    to: db
+    label: Reads and writes
+    technology: JDBC
+  - from: pricing
+    to: bus
+    label: Publishes to
+    technology: Kafka

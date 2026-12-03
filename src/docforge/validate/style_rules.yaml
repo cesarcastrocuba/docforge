@@ -1,0 +1,124 @@
+# Writing habits that 'docforge lint' points out. It only warns.
+# Thresholds under "defaults" apply until resources/voice.md calibrates them.
+
+defaults:
+  dashes_per_1000_words: 2.0
+  min_sentence_stdev: 4.0
+  triads_per_sentence: 0.34
+  min_triads: 3
+  min_sentences_for_rhythm: 6
+  same_opener_bullets: 3
+
+en:
+  crutches:
+    - leverage
+    - leveraging
+    - synergy
+    - synergies
+    - passionate
+    - results-driven
+    - results-oriented
+    - proven track record
+    - track record of
+    - dynamic team
+    - fast-paced environment
+    - cutting-edge
+    - state-of-the-art
+    - best-in-class
+    - world-class
+    - game-changing
+    - seamless
+    - seamlessly
+    - robust solutions
+    - holistic
+    - spearheaded
+    - delve
+    - i am excited to
+    - i am thrilled
+    - in today's
+    - ever-evolving
+    - it is worth noting
+    - plays a crucial role
+    - unique opportunity
+    - think outside the box
+    - go-getter
+    - team player
+  metaphors:
+    - tapestry
+    - journey
+    - landscape of possibilities
+    - north star
+    - at the heart of
+    - bridge the gap
+    - unlock the potential
+    - unlock value
+    - pave the way
+    - paving the way
+    - beacon
+    - symphony
+    - ecosystem of
+    - navigate the complexities
+    - driving force
+  contrast:
+    - '\bnot (?:only|just|merely)\b[^.!?]*\bbut\b'
+    - "\\b(?:it's|it is|this is) not\\b[^.!?]*[,;] (?:it's|it is|but)\\b"
+    - '\bmore than just\b'
+  result_cues: [reduced, reduce, cut, increased, improved, delivered, saved, grew, launched, migrated, secured, eliminated, achieved, shipped, maintained, completed]
+  triad_join: '(?:and|or)'
+  stopwords: [a, an, i, in, of, to, 'on', at, as, is, am, be, by, or, it, my, we, the, and, for, that, with, this, from, have, has, had, are, was, were, been, will, would, can, could, not, but, you, your, our, their, its, into, about, more, than, also, which, who, when, where, what, how, all, any, each, such, some, these, those, they, them, there, very, while, through, over, between, both]
+
+es:
+  crutches:
+    - sinergia
+    - sinergias
+    - apasionado por
+    - apasionada por
+    - orientado a resultados
+    - orientada a resultados
+    - amplia trayectoria
+    - dilatada experiencia
+    - dilatada trayectoria
+    - equipo dinámico
+    - entorno dinámico
+    - de vanguardia
+    - última generación
+    - de primer nivel
+    - de clase mundial
+    - sin fisuras
+    - holístico
+    - holística
+    - me entusiasma
+    - en el mundo actual
+    - en constante evolución
+    - cabe destacar
+    - cabe señalar
+    - es importante destacar
+    - desempeña un papel
+    - juega un papel
+    - oportunidad única
+    - valor añadido
+    - proactivo
+    - proactiva
+  metaphors:
+    - tapiz
+    - hoja de ruta personal
+    - viaje profesional
+    - estrella polar
+    - en el corazón de
+    - tender puentes
+    - desbloquear el potencial
+    - allanar el camino
+    - allanando el camino
+    - faro
+    - sinfonía
+    - motor de cambio
+    - fuerza impulsora
+    - abrir las puertas
+    - navegar la complejidad
+  contrast:
+    - '\bno (?:solo|sólo|solamente|únicamente)\b[^.!?]*\bsino\b'
+    - '\bno se trata de\b[^.!?]*\bsino\b'
+    - '\bmás que (?:un|una)\b[^.!?]*[,;] (?:es|son)\b'
+  result_cues: [reduje, reducción, redujo, reduciendo, aumenté, aumento, incrementé, mejoré, mejora, entregué, ahorré, ahorro, lancé, migré, logré, conseguí, eliminé, mantuve, completé]
+  triad_join: '(?:y|e|o|u)'
+  stopwords: [a, de, el, la, en, y, o, e, u, un, al, lo, se, su, mi, me, 'no', es, ha, que, los, las, del, por, para, con, una, uno, unos, unas, como, más, pero, sus, este, esta, estos, estas, ese, esa, esos, esas, entre, sobre, desde, hasta, cuando, donde, muy, también, porque, según, sin, hay, han, fue, son, ser, está, están, tiene, tienen, cada, todo, toda, todos, todas]

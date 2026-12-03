@@ -1,0 +1,9 @@
+glossary:
+  - term: "ACID"
+    definition: "Atomicity, Consistency, Isolation, and Durability - properties guaranteeing reliable database transactions."
+  - term: "C4 Model"
+    definition: "A hierarchical framework for visualizing software architecture across Context, Containers, Components, and Code."
+  - term: "Event-Driven Architecture"
+    definition: "A software architecture paradigm where decoupled components produce, detect, and consume state change events."
+  - term: "Saga Pattern"
+    definition: "A design pattern managing distributed transactions through a sequence of local transactions and compensating actions."

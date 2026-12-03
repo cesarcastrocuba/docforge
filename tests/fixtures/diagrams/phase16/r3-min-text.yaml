@@ -1,0 +1,40 @@
+# Phase 16 R3: a wide depot view that prints under 7 pt on a content slide.
+type: deployment
+title: Regional depots
+style: cloud
+layout: grid
+relation_labels: technology
+min_text: 7
+nodes:
+  - {id: north, label: North depot network, contains: [n-scan, n-dock, n-sort]}
+  - {id: south, label: South depot network, contains: [s-scan, s-dock, s-sort]}
+  - {id: cloud, label: Logistics cloud, contains: [hub, routes, tracking, billing, notify, ledger]}
+elements:
+  - {id: n-scan, kind: container, label: North scanner, technology: Android, size: small, at: [0, 0]}
+  - {id: n-dock, kind: container, label: North dock, technology: Kiosk, size: small, at: [0, 1]}
+  - {id: n-sort, kind: container, label: North sorter, technology: PLC, size: small, at: [0, 2]}
+  - {id: s-scan, kind: container, label: South scanner, technology: Android, size: small, at: [2, 0]}
+  - {id: s-dock, kind: container, label: South dock, technology: Kiosk, size: small, at: [2, 1]}
+  - {id: s-sort, kind: container, label: South sorter, technology: PLC, size: small, at: [2, 2]}
+  - {id: hub, kind: container, label: Parcel hub, technology: Container, size: small, at: [1, 4]}
+  - {id: routes, kind: container, label: Route planner, technology: Container, size: small, at: [0, 5]}
+  - {id: tracking, kind: container, label: Tracking API, technology: Container, size: small, at: [1, 5]}
+  - {id: billing, kind: container, label: Billing, technology: Container, size: small, at: [2, 5]}
+  - {id: notify, kind: container, label: Notifier, technology: Container, size: small, at: [1, 6]}
+  - {id: ledger, kind: database, label: Ledger, technology: PostgreSQL, size: small, at: [2, 6]}
+  - {id: carrier, kind: system, external: true, label: Carrier API, description: Hands over, size: small, at: [3, 5]}
+  - {id: sms, kind: system, external: true, label: SMS gateway, description: Sends texts, size: small, at: [3, 6]}
+relations:
+  - {from: n-scan, to: n-dock, label: Hands scans, technology: Bluetooth LE}
+  - {from: n-dock, to: hub, label: Posts scans, technology: HTTPS 443}
+  - {from: n-sort, to: hub, label: Reports bins, technology: MQTT 8883}
+  - {from: s-scan, to: s-dock, label: Hands scans, technology: Bluetooth LE}
+  - {from: s-dock, to: hub, label: Posts scans, technology: HTTPS 443}
+  - {from: s-sort, to: hub, label: Reports bins, technology: MQTT 8883}
+  - {from: hub, to: routes, label: Plans routes, technology: gRPC 50051}
+  - {from: hub, to: tracking, label: Updates status, technology: HTTPS 443}
+  - {from: hub, to: billing, label: Bills parcels, technology: HTTPS 443}
+  - {from: tracking, to: notify, label: Raises delays, technology: AMQP 5671}
+  - {from: billing, to: ledger, label: Records charges, technology: PostgreSQL 5432}
+  - {from: routes, to: carrier, label: Books pickups, technology: HTTPS 443}
+  - {from: notify, to: sms, label: Texts customers, technology: HTTPS 443}

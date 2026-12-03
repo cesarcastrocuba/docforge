@@ -1,0 +1,167 @@
+required_frontmatter:
+  - title
+letter: false
+signature: false
+recipient: false
+keep_role_date_with_next: true
+author_from_title: true
+tagged_pdf: true
+ats_sections_and_jobs: true
+display_title:
+  es: "Currículum Vitae"
+  en: "Curriculum Vitae"
+file_label:
+  es: "CV"
+  en: "CV"
+closing: {}
+default_template: modern
+checks:
+  ats: true
+  evidence: true
+  lint: true
+  language: true
+contact_keys:
+  - location
+  - phone
+  - email
+  - linkedin
+  - github
+ats_contact_keys:
+  - location
+  - phone
+  - email
+  - linkedin
+  - github
+required_contacts:
+  - email
+  - phone
+docx:
+  margin_inches: 0.55
+  styles:
+    title:
+      size: 17.5
+      bold: true
+      color: "#1A365D"
+      before: 0
+      after: 1.5
+    subtitle:
+      size: 10.8
+      bold: true
+      color: "#2B6CB0"
+      before: 0
+      after: 2
+    contact:
+      size: 8.8
+      color: "#4A5568"
+      before: 0
+      after: 6
+    h1:
+      size: 12.5
+      bold: true
+      color: "#1A365D"
+      before: 9
+      after: 2.5
+      keep_with_next: true
+      word_style: "Heading 1"
+    h2:
+      size: 10.8
+      bold: true
+      color: "#1A365D"
+      before: 7
+      after: 2
+      line_spacing: 1.08
+      keep_with_next: true
+      word_style: "Heading 1"
+      upper: true
+    h3:
+      size: 9.8
+      bold: true
+      color: "#1A202C"
+      before: 5
+      after: 1
+      line_spacing: 1.08
+      keep_with_next: true
+      word_style: "Heading 2"
+    h4:
+      size: 9.8
+      bold: true
+      color: "#1A202C"
+      before: 5
+      after: 1
+      line_spacing: 1.08
+      keep_with_next: true
+      word_style: "Heading 3"
+    h5:
+      size: 9.8
+      bold: true
+      color: "#1A202C"
+      before: 5
+      after: 1
+      line_spacing: 1.08
+      keep_with_next: true
+      word_style: "Heading 4"
+    h6:
+      size: 9.8
+      bold: true
+      color: "#1A202C"
+      before: 5
+      after: 1
+      line_spacing: 1.08
+      keep_with_next: true
+      word_style: "Heading 5"
+    body:
+      size: 9.1
+      color: "#2D3748"
+      before: 0
+      after: 2.5
+      line_spacing: 1.08
+    list_item:
+      size: 9.1
+      color: "#2D3748"
+      before: 0
+      after: 1.5
+      line_spacing: 1.08
+    table_header:
+      size: 8.6
+      bold: true
+      color: "#1A365D"
+      before: 1
+      after: 1.5
+      line_spacing: 1.05
+    table_cell:
+      size: 8.6
+      color: "#2D3748"
+      before: 1
+      after: 1.5
+      line_spacing: 1.05
+    recipient:
+      size: 10
+      bold: true
+      color: "#1A365D"
+      after: 10
+    recipient_role:
+      size: 10
+      bold: true
+      color: null
+    closing:
+      size: 10.2
+      color: null
+      before: 14
+    signature:
+      size: 10.5
+      bold: true
+      color: "#1A365D"
+  themes:
+    modern: {}
+    executive:
+      # Keeps the base navy and blue styles so the Word file matches executive.html.
+      font: "Arial"
+      overrides:
+        title:
+          size: 18.5
+        body:
+          size: 9.5
+        list_item:
+          size: 9.5
+        h2:
+          size: 11.2

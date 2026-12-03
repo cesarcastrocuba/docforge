@@ -1,0 +1,20 @@
+type: deployment
+title: Reading room network
+style: cloud
+layout: grid
+relation_labels: hidden
+legend: none
+nodes:
+  - {id: site, label: Library site, technology: Main branch, icon: generic/server, contains: [lan]}
+  - {id: lan, label: Branch LAN, icon: generic/server, contains: [desk-subnet]}
+  - {id: desk-subnet, label: Desk subnet, icon: generic/server, contains: [desk, returns, reader]}
+  - {id: archive, label: Regional archive, technology: Retained, icon: generic/server, contains: [store]}
+elements:
+  - {id: desk, kind: container, label: Loan desk, at: [0, 0], size: small}
+  - {id: returns, kind: container, label: Returns box, at: [1, 0], size: small}
+  - {id: reader, kind: container, label: Card reader, at: [2, 0], size: small}
+  - {id: store, kind: database, label: Archive store, at: [3, 0], size: small}
+relations:
+  - {from: desk, to: returns, label: Hands over, technology: HTTPS}
+  - {from: returns, to: reader, label: Scans, technology: HTTPS}
+  - {from: reader, to: store, label: Archives, technology: HTTPS}

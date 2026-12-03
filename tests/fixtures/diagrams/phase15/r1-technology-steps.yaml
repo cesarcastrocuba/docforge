@@ -1,0 +1,16 @@
+type: deployment
+title: Packing line
+style: cloud
+layout: grid
+relation_labels: technology
+nodes:
+  - {id: line, label: Packing line, contains: [scanner, printer]}
+elements:
+  - {id: holds, kind: container, label: Order holds, technology: Postgres, at: [0, 0], size: small}
+  - {id: scanner, kind: container, label: Scanner, technology: Barcode, at: [0, 1], size: small}
+  - {id: printer, kind: container, label: Label printer, technology: ZPL, at: [0, 2], size: small}
+  - {id: shop, kind: system, external: true, label: Shops, at: [0, 3], size: small}
+relations:
+  - {from: scanner, to: holds, label: Sends scans, technology: MQTT 1883, step: 1}
+  - {from: printer, to: shop, label: Notifies dispatch, technology: HTTPS 443, step: 2}
+  - {from: scanner, to: printer, label: Prints label, technology: ZPL 9100, pill: false}

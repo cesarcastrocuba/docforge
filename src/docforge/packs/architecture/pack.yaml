@@ -1,0 +1,31 @@
+name: architecture
+version: 1.0.0
+description: Architecture Decision Records (ADRs), Software Architecture Documents (SAD), architecture reviews and threat models
+doc_types:
+  - adr
+  - sad
+  - rfc
+  - tech-eval
+  - interface-spec
+  - principles
+  - arch-review
+  - threat-model
+  - capability-map
+  - tco
+  - roadmap
+  - lld
+  - readiness
+  - arch-vision
+  - arch-contract
+  - migration-plan
+  - bcdr
+  - app-portfolio
+  - data-architecture
+  - postmortem
+  - reference-arch
+  - risk-register
+default_doc_type: sad
+numbered:
+  adr: adr_id
+  rfc: rfc_id
+resources: resources/architecture

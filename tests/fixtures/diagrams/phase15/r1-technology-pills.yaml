@@ -1,0 +1,18 @@
+type: deployment
+title: Orchard irrigation
+style: cloud
+layout: grid
+relation_labels: technology
+nodes:
+  - {id: farm, label: Farm network, contains: [gate, pump, valve]}
+elements:
+  - {id: office, kind: person, label: Farm office, at: [0, 0], size: small}
+  - {id: gate, kind: container, label: Field gateway, at: [0, 1], size: small}
+  - {id: pump, kind: container, label: Pump controller, at: [0, 2], size: small}
+  - {id: valve, kind: container, label: Valve bank, at: [1, 2], size: small}
+  - {id: weather, kind: system, external: true, label: Weather feed, at: [1, 0], size: small}
+relations:
+  - {from: office, to: gate, label: Operates, technology: HTTPS 443}
+  - {from: gate, to: pump, label: Commands, technology: MQTT 8883}
+  - {from: gate, to: valve, label: Opens, technology: Modbus 502}
+  - {from: gate, to: weather, label: Reads, technology: HTTPS 443}

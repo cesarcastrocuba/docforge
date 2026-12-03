@@ -1,0 +1,6 @@
+# Equivalences used only by `docforge match`, never by the evidence gate.
+groups:
+  - [CI/CD, integración continua, continuous integration, continuous delivery, entrega continua]
+  - [Azure DevOps, AzureDevOps, Azure DevOps Services, ADO]
+  - [solution architecture, solutions architecture, arquitectura de soluciones]
+  - [microservices, microservicios]

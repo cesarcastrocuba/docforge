@@ -1,0 +1,10 @@
+name: generic
+title: DocForge generic icons
+release: "1.0"
+source_url: ""
+archive: none
+archive_layout: svg/<name>.svg
+committed: true
+terms: >-
+  These icons were drawn for DocForge and are covered by the repository licence.
+  They are original simple strokes and circles, not vendor artwork.

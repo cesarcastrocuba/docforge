@@ -1,0 +1,10 @@
+type: c4-context
+elements:
+  - id: api
+    kind: system
+    label: API
+    at: [0, 0]
+relations:
+  - from: api
+    to: missing
+    label: Calls

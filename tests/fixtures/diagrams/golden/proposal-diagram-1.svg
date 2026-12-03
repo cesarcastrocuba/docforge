@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430.0 536.0" width="430.0pt" height="536.0pt" role="img">
+<title>Container diagram: Online shop payments platform</title>
+<desc>Elements: Online shopper (person), Payments API (container), Transactions DB (database), Merchant systems (system, external). Boundaries: Payments platform. Relations: Sends order payments to [HTTPS]; Reads and writes [JDBC]; Sends invoices to [HTTPS/JSON].</desc>
+<g font-family="Liberation Sans, Arial, Helvetica, sans-serif">
+<rect x="2.0" y="152.0" width="196.0" height="298.0" fill="none" stroke="#444444" stroke-width="1" stroke-dasharray="5 3"/>
+<line x1="100.0" y1="120.0" x2="100.0" y2="170.0" stroke="#707070" stroke-width="1"/>
+<polygon points="100.0,170.0 96.0,162.0 104.0,162.0" fill="#707070"/>
+<line x1="100.0" y1="270.0" x2="100.0" y2="320.0" stroke="#707070" stroke-width="1"/>
+<polygon points="100.0,320.0 96.0,312.0 104.0,312.0" fill="#707070"/>
+<line x1="180.0" y1="220.0" x2="250.0" y2="220.0" stroke="#707070" stroke-width="1"/>
+<polygon points="250.0,220.0 242.0,224.0 242.0,216.0" fill="#707070"/>
+<rect x="20.0" y="48.0" width="160.0" height="72.0" rx="6" ry="6" fill="#08427B" stroke="#08427B" stroke-width="1"/>
+<text x="100.0" y="71.2" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">Online shopper</text>
+<text x="100.0" y="83.0" font-size="9.0" text-anchor="middle" fill="#FFFFFF">[Person]</text>
+<text x="100.0" y="94.2" font-size="9.0" text-anchor="middle" fill="#FFFFFF">Buys goods from the online</text>
+<text x="100.0" y="105.5" font-size="9.0" text-anchor="middle" fill="#FFFFFF">shop</text>
+<rect x="20.0" y="170.0" width="160.0" height="100.0" rx="6" ry="6" fill="#438DD5" stroke="#438DD5" stroke-width="1"/>
+<text x="100.0" y="207.2" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">Payments API</text>
+<text x="100.0" y="219.0" font-size="9.0" text-anchor="middle" fill="#FFFFFF">[Container: Java, Spring Boot]</text>
+<text x="100.0" y="230.2" font-size="9.0" text-anchor="middle" fill="#FFFFFF">Receives order payments and</text>
+<text x="100.0" y="241.5" font-size="9.0" text-anchor="middle" fill="#FFFFFF">settles them</text>
+<path d="M 20.0,332.0 L 20.0,408.0 A 80.0,12.0 0 0 0 180.0,408.0 L 180.0,332.0 Z" fill="#438DD5" stroke="#438DD5" stroke-width="1"/>
+<ellipse cx="100.0" cy="332.0" rx="80.0" ry="12.0" fill="#438DD5" stroke="#438DD5" stroke-width="1"/>
+<text x="100.0" y="368.5" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">Transactions DB</text>
+<text x="100.0" y="380.2" font-size="9.0" text-anchor="middle" fill="#FFFFFF">[Database: Azure SQL]</text>
+<rect x="250.0" y="170.0" width="160.0" height="100.0" rx="6" ry="6" fill="#999999" stroke="#999999" stroke-width="1"/>
+<text x="330.0" y="212.9" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">Merchant systems</text>
+<text x="330.0" y="224.6" font-size="9.0" text-anchor="middle" fill="#FFFFFF">[Software System]</text>
+<text x="330.0" y="235.9" font-size="9.0" text-anchor="middle" fill="#FFFFFF">Receives the daily invoices</text>
+<circle cx="100.0" cy="34.0" r="14.0" fill="#08427B" stroke="#08427B" stroke-width="1"/>
+<rect x="47.4" y="126.0" width="105.2" height="20.0" fill="#FFFFFF"/>
+<text x="100.0" y="135.0" font-size="8.0" text-anchor="middle" fill="#444444">Sends order payments to</text>
+<text x="100.0" y="143.4" font-size="6.4" text-anchor="middle" fill="#444444">[HTTPS]</text>
+<rect x="62.8" y="285.0" width="74.4" height="20.0" fill="#FFFFFF"/>
+<text x="100.0" y="294.0" font-size="8.0" text-anchor="middle" fill="#444444">Reads and writes</text>
+<text x="100.0" y="302.4" font-size="6.4" text-anchor="middle" fill="#444444">[JDBC]</text>
+<rect x="197.8" y="205.0" width="52.4" height="30.0" fill="#FFFFFF"/>
+<text x="224.0" y="214.0" font-size="8.0" text-anchor="middle" fill="#444444">Sends</text>
+<text x="224.0" y="224.0" font-size="8.0" text-anchor="middle" fill="#444444">invoices to</text>
+<text x="224.0" y="232.4" font-size="6.4" text-anchor="middle" fill="#444444">[HTTPS/JSON]</text>
+<rect x="6.0" y="421.8" width="88.2" height="23.2" fill="#FFFFFF"/>
+<text x="8.0" y="434.0" font-size="9.0" text-anchor="start" fill="#444444">Payments platform</text>
+<text x="8.0" y="444.0" font-size="8.0" text-anchor="start" fill="#444444">[Software System]</text>
+<g class="diagram-legend">
+<rect x="20.0" y="464.0" width="26.0" height="8.0" rx="6" ry="6" fill="#08427B" stroke="#08427B" stroke-width="1"/>
+<circle cx="33.0" cy="460.5" r="2.5" fill="#08427B" stroke="#08427B" stroke-width="1"/>
+<text x="51.0" y="468.0" font-size="8.0" text-anchor="start" fill="#444444">Person</text>
+<rect x="93.4" y="458.0" width="26.0" height="14.0" rx="6" ry="6" fill="#438DD5" stroke="#438DD5" stroke-width="1"/>
+<text x="124.4" y="468.0" font-size="8.0" text-anchor="start" fill="#444444">Container</text>
+<path d="M 180.0,461.5 L 180.0,468.5 A 13.0,3.5 0 0 0 206.0,468.5 L 206.0,461.5 Z" fill="#438DD5" stroke="#438DD5" stroke-width="1"/>
+<ellipse cx="193.0" cy="461.5" rx="13.0" ry="3.5" fill="#438DD5" stroke="#438DD5" stroke-width="1"/>
+<text x="211.0" y="468.0" font-size="8.0" text-anchor="start" fill="#444444">Database</text>
+<rect x="262.2" y="458.0" width="26.0" height="14.0" rx="6" ry="6" fill="#999999" stroke="#999999" stroke-width="1"/>
+<text x="293.2" y="468.0" font-size="8.0" text-anchor="start" fill="#444444">External Software System</text>
+<rect x="20.0" y="479.0" width="26.0" height="12.0" fill="none" stroke="#444444" stroke-width="1" stroke-dasharray="5 3"/>
+<text x="51.0" y="488.0" font-size="8.0" text-anchor="start" fill="#444444">Boundary</text>
+<line x1="102.2" y1="485.0" x2="128.2" y2="485.0" stroke="#707070" stroke-width="1"/>
+<polygon points="128.2,485.0 120.2,489.0 120.2,481.0" fill="#707070"/>
+<text x="133.2" y="488.0" font-size="8.0" text-anchor="start" fill="#444444">Relationship</text>
+</g>
+<text x="215.0" y="528.0" font-size="10.0" font-weight="bold" text-anchor="middle" fill="#444444">Container diagram: Online shop payments platform</text>
+</g>
+</svg>

@@ -1,0 +1,15 @@
+# Phase 18 R2: a request and its reply drawn as one line from the side that starts it.
+type: deployment
+title: Clinic records
+style: cloud
+layout: grid
+relation_labels: technology
+merge_reverse: true
+elements:
+  - {id: desk, kind: container, label: Front desk, technology: Web app, size: small, at: [0, 0]}
+  - {id: records, kind: container, label: Records, technology: Container, size: small, at: [0, 1]}
+  - {id: insurer, kind: system, external: true, label: Insurer API, description: Checks cover, size: small, at: [0, 2]}
+relations:
+  - {from: desk, to: records, label: Asks for a record, technology: HTTPS 443}
+  - {from: records, to: desk, label: Pushes updates, technology: WSS 8443}
+  - {from: records, to: insurer, label: Checks cover, technology: HTTPS 443}

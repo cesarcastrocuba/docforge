@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DocForge initiative assumptions register",
+  "description": "The assumptions a package rests on and what confirmed or corrected them.",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["id", "statement", "status", "owner", "date"],
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^A-\\d{2,}$"
+      },
+      "statement": {
+        "type": "string",
+        "minLength": 1
+      },
+      "status": {
+        "type": "string",
+        "enum": ["assumed", "confirmed", "corrected", "retired"]
+      },
+      "owner": {
+        "type": "string",
+        "minLength": 1
+      },
+      "source": {
+        "type": "string",
+        "minLength": 1
+      },
+      "date": {
+        "type": "string",
+        "format": "date"
+      },
+      "correction": {
+        "type": "string",
+        "minLength": 1
+      },
+      "affects": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "allOf": [
+      {
+        "if": {
+          "properties": {
+            "status": {
+              "const": "assumed"
+            }
+          }
+        },
+        "else": {
+          "required": ["source"]
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "status": {
+              "const": "corrected"
+            }
+          }
+        },
+        "then": {
+          "required": ["correction"]
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+type: dataflow
+elements:
+  - {id: e1, kind: external, label: Caller, at: [2, 0]}
+  - {id: p1, kind: process, label: 1. Works, at: [0, 1]}
+  - {id: d1, kind: store, label: D1 Rows, at: [1, 0]}
+  - {id: p2, kind: process, label: 2. Also works, at: [1, 1]}
+relations:
+  - {from: e1, to: p1, label: input}
+  - {from: p1, to: d1, label: rows}
+  - {from: d1, to: p2, label: rows}
+  - {from: p2, to: e1, label: report}

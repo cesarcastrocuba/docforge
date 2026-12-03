@@ -1,0 +1,7 @@
+name: proposal
+version: 1.0.0
+description: Commercial and technical proposals
+doc_types:
+  - proposal
+default_doc_type: proposal
+resources: resources/proposal

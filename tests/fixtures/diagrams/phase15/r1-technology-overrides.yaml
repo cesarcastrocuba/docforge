@@ -1,0 +1,14 @@
+type: c4-container
+title: Map tiles
+layout: grid
+relation_labels: technology
+elements:
+  - {id: browser, kind: person, label: Visitor, at: [0, 0], size: small}
+  - {id: gateway, kind: container, label: Tile gateway, technology: Go, at: [1, 0], size: small}
+  - {id: cache, kind: database, label: Tile cache, technology: Redis, at: [1, 1], size: small}
+  - {id: origin, kind: system, external: true, label: Origin, at: [2, 0], size: small}
+relations:
+  - {from: browser, to: gateway, label: Requests tiles, technology: HTTPS, pill: "TLS 1.3"}
+  - {from: gateway, to: cache, label: Reads one tile, technology: RESP, pill: false}
+  - {from: cache, to: origin, label: Refreshes missing tiles, technology: HTTPS}
+  - {from: gateway, to: origin, label: Proxies uncached tiles, technology: HTTP/2, pill: "h2 :443"}

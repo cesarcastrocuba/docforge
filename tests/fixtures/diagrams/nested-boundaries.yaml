@@ -1,0 +1,26 @@
+type: c4-component
+title: Nested boundaries
+elements:
+  - id: app
+    kind: component
+    label: App
+    technology: Go
+    description: Serves requests
+    at: [0, 0]
+  - id: ui
+    kind: container
+    label: Operator UI
+    technology: React
+    description: Reviews order payments
+    at: [0, 2]
+boundaries:
+  - id: outer
+    label: Payments platform
+    contains: [inner, ui]
+  - id: inner
+    label: Payments API
+    contains: [app]
+relations:
+  - from: ui
+    to: app
+    label: Calls into

@@ -1,0 +1,703 @@
+pack: aws
+release: "2026-07-31"
+icons:
+  - id: aws/ec2
+    file: Architecture-Service-Icons_07312026/Arch_Compute/64/Arch_Amazon-EC2_64.svg
+    title: Amazon EC2
+    aliases: [ec2, virtual machine]
+    category: compute
+    technologies: [Linux, Windows]
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.ec2;fillColor=#ED7100;strokeColor=#ffffff"
+  - id: aws/lambda
+    file: Architecture-Service-Icons_07312026/Arch_Compute/64/Arch_AWS-Lambda_64.svg
+    title: AWS Lambda
+    aliases: [lambda, functions]
+    category: compute
+    technologies: [Serverless]
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.lambda;fillColor=#ED7100;strokeColor=#ffffff"
+  - id: aws/ecs
+    file: Architecture-Service-Icons_07312026/Arch_Containers/64/Arch_Amazon-Elastic-Container-Service_64.svg
+    title: Amazon ECS
+    aliases: [ecs, elastic container service]
+    category: containers
+    technologies: [Docker]
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.ecs;fillColor=#ED7100;strokeColor=#ffffff"
+  - id: aws/ecs-anywhere
+    file: Architecture-Service-Icons_07312026/Arch_Containers/64/Arch_Amazon-ECS-Anywhere_64.svg
+    title: Amazon ECS Anywhere
+    aliases: [ecs anywhere]
+    category: containers
+    technologies: [Docker]
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.ecs_anywhere;fillColor=#ED7100;strokeColor=#ffffff"
+  - id: aws/eks
+    file: Architecture-Service-Icons_07312026/Arch_Containers/64/Arch_Amazon-Elastic-Kubernetes-Service_64.svg
+    title: Amazon EKS
+    aliases: [eks, kubernetes, k8s]
+    category: containers
+    technologies: [Kubernetes]
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.eks;fillColor=#ED7100;strokeColor=#ffffff"
+  - id: aws/eks-anywhere
+    file: Architecture-Service-Icons_07312026/Arch_Containers/64/Arch_Amazon-EKS-Anywhere_64.svg
+    title: Amazon EKS Anywhere
+    aliases: [eks anywhere]
+    category: containers
+    technologies: [Kubernetes]
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.eks_anywhere;fillColor=#ED7100;strokeColor=#ffffff"
+  - id: aws/eks-distro
+    file: Architecture-Service-Icons_07312026/Arch_Containers/64/Arch_Amazon-EKS-Distro_64.svg
+    title: Amazon EKS Distro
+    aliases: [eks distro]
+    category: containers
+    technologies: [Kubernetes]
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.eks_distro;fillColor=#ED7100;strokeColor=#ffffff"
+  - id: aws/fargate
+    file: Architecture-Service-Icons_07312026/Arch_Containers/64/Arch_AWS-Fargate_64.svg
+    title: AWS Fargate
+    aliases: [fargate]
+    category: containers
+    technologies: [Docker]
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.fargate;fillColor=#ED7100;strokeColor=#ffffff"
+  - id: aws/batch
+    file: Architecture-Service-Icons_07312026/Arch_Compute/64/Arch_AWS-Batch_64.svg
+    title: AWS Batch
+    aliases: [batch]
+    category: compute
+    technologies: [HPC]
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.batch;fillColor=#ED7100;strokeColor=#ffffff"
+  - id: aws/lightsail
+    file: Architecture-Service-Icons_07312026/Arch_Compute/64/Arch_Amazon-Lightsail_64.svg
+    title: Amazon Lightsail
+    aliases: [lightsail]
+    category: compute
+    technologies: []
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.lightsail;fillColor=#ED7100;strokeColor=#ffffff"
+  - id: aws/app-runner
+    file: Architecture-Service-Icons_07312026/Arch_Compute/64/Arch_AWS-App-Runner_64.svg
+    title: AWS App Runner
+    aliases: [app runner]
+    category: compute
+    technologies: [Docker]
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.app_runner;fillColor=#ED7100;strokeColor=#ffffff"
+  - id: aws/outposts
+    file: Architecture-Service-Icons_07312026/Arch_Compute/64/Arch_AWS-Outposts-family_64.svg
+    title: AWS Outposts
+    aliases: [outposts]
+    category: compute
+    technologies: []
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.outposts;fillColor=#ED7100;strokeColor=#ffffff"
+  - id: aws/elastic-beanstalk
+    file: Architecture-Service-Icons_07312026/Arch_Compute/64/Arch_AWS-Elastic-Beanstalk_64.svg
+    title: AWS Elastic Beanstalk
+    aliases: [beanstalk]
+    category: compute
+    technologies: []
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.elastic_beanstalk;fillColor=#ED7100;strokeColor=#ffffff"
+  - id: aws/ec2-auto-scaling
+    file: Architecture-Service-Icons_07312026/Arch_Compute/64/Arch_Amazon-EC2-Auto-Scaling_64.svg
+    title: EC2 Auto Scaling
+    aliases: [auto scaling, asg]
+    category: compute
+    technologies: []
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.auto_scaling2;fillColor=#ED7100;strokeColor=#ffffff"
+  - id: aws/ecr
+    file: Architecture-Service-Icons_07312026/Arch_Containers/64/Arch_Amazon-Elastic-Container-Registry_64.svg
+    title: Amazon ECR
+    aliases: [ecr, registry]
+    category: containers
+    technologies: [Docker]
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.ecr;fillColor=#ED7100;strokeColor=#ffffff"
+  - id: aws/s3
+    file: Architecture-Service-Icons_07312026/Arch_Storage/64/Arch_Amazon-Simple-Storage-Service_64.svg
+    title: Amazon S3
+    aliases: [s3, bucket, object storage]
+    category: storage
+    technologies: [S3]
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.s3;fillColor=#7AA116;strokeColor=#ffffff"
+  - id: aws/ebs
+    file: Architecture-Service-Icons_07312026/Arch_Storage/64/Arch_Amazon-Elastic-Block-Store_64.svg
+    title: Amazon EBS
+    aliases: [ebs, block storage]
+    category: storage
+    technologies: []
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.elastic_block_store;fillColor=#7AA116;strokeColor=#ffffff"
+  - id: aws/efs
+    file: Architecture-Service-Icons_07312026/Arch_Storage/64/Arch_Amazon-EFS_64.svg
+    title: Amazon EFS
+    aliases: [efs, file system]
+    category: storage
+    technologies: [NFS]
+  - id: aws/fsx
+    file: Architecture-Service-Icons_07312026/Arch_Storage/64/Arch_Amazon-FSx_64.svg
+    title: Amazon FSx
+    aliases: [fsx]
+    category: storage
+    technologies: []
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.fsx;fillColor=#7AA116;strokeColor=#ffffff"
+  - id: aws/glacier
+    file: Architecture-Service-Icons_07312026/Arch_Storage/64/Arch_Amazon-Simple-Storage-Service-Glacier_64.svg
+    title: Amazon S3 Glacier
+    aliases: [glacier, archive]
+    category: storage
+    technologies: []
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.glacier;fillColor=#7AA116;strokeColor=#ffffff"
+  - id: aws/storage-gateway
+    file: Architecture-Service-Icons_07312026/Arch_Storage/64/Arch_AWS-Storage-Gateway_64.svg
+    title: AWS Storage Gateway
+    aliases: [storage gateway]
+    category: storage
+    technologies: []
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.storage_gateway;fillColor=#7AA116;strokeColor=#ffffff"
+  - id: aws/backup
+    file: Architecture-Service-Icons_07312026/Arch_Storage/64/Arch_AWS-Backup_64.svg
+    title: AWS Backup
+    aliases: [backup]
+    category: storage
+    technologies: []
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.backup;fillColor=#7AA116;strokeColor=#ffffff"
+  - id: aws/snowball
+    file: Architecture-Service-Icons_07312026/Arch_Storage/64/Arch_AWS-Snowball_64.svg
+    title: AWS Snowball
+    aliases: [snowball]
+    category: storage
+    technologies: []
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.snowball;fillColor=#01A88D;strokeColor=#ffffff"
+  - id: aws/rds
+    file: Architecture-Service-Icons_07312026/Arch_Databases/64/Arch_Amazon-RDS_64.svg
+    title: Amazon RDS
+    aliases: [rds, relational database]
+    category: databases
+    technologies: [SQL]
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.rds;fillColor=#C925D1;strokeColor=#ffffff"
+  - id: aws/aurora
+    file: Architecture-Service-Icons_07312026/Arch_Databases/64/Arch_Amazon-Aurora_64.svg
+    title: Amazon Aurora
+    aliases: [aurora]
+    category: databases
+    technologies: [MySQL, PostgreSQL]
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.aurora;fillColor=#C925D1;strokeColor=#ffffff"
+  - id: aws/dynamodb
+    file: Architecture-Service-Icons_07312026/Arch_Databases/64/Arch_Amazon-DynamoDB_64.svg
+    title: Amazon DynamoDB
+    aliases: [dynamodb, dynamo]
+    category: databases
+    technologies: [NoSQL]
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.dynamodb;fillColor=#C925D1;strokeColor=#ffffff"
+  - id: aws/elasticache
+    file: Architecture-Service-Icons_07312026/Arch_Databases/64/Arch_Amazon-ElastiCache_64.svg
+    title: Amazon ElastiCache
+    aliases: [elasticache, cache]
+    category: databases
+    technologies: [Redis]
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.elasticache;fillColor=#C925D1;strokeColor=#ffffff"
+  - id: aws/redshift
+    file: Architecture-Service-Icons_07312026/Arch_Analytics/64/Arch_Amazon-Redshift_64.svg
+    title: Amazon Redshift
+    aliases: [redshift]
+    category: databases
+    technologies: [SQL]
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.redshift;fillColor=#8C4FFF;strokeColor=#ffffff"
+  - id: aws/documentdb
+    file: Architecture-Service-Icons_07312026/Arch_Databases/64/Arch_Amazon-DocumentDB_64.svg
+    title: Amazon DocumentDB
+    aliases: [documentdb]
+    category: databases
+    technologies: [MongoDB]
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.documentdb_with_mongodb_compatibility;fillColor=#C925D1;strokeColor=#ffffff"
+  - id: aws/neptune
+    file: Architecture-Service-Icons_07312026/Arch_Databases/64/Arch_Amazon-Neptune_64.svg
+    title: Amazon Neptune
+    aliases: [neptune, graph database]
+    category: databases
+    technologies: []
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.neptune;fillColor=#C925D1;strokeColor=#ffffff"
+  - id: aws/timestream
+    file: Architecture-Service-Icons_07312026/Arch_Databases/64/Arch_Amazon-Timestream_64.svg
+    title: Amazon Timestream
+    aliases: [timestream]
+    category: databases
+    technologies: []
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.timestream;fillColor=#C925D1;strokeColor=#ffffff"
+  - id: aws/opensearch
+    file: Architecture-Service-Icons_07312026/Arch_Analytics/64/Arch_Amazon-OpenSearch-Service_64.svg
+    title: Amazon OpenSearch Service
+    aliases: [opensearch, elasticsearch]
+    category: analytics
+    technologies: []
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.elasticsearch_service;fillColor=#8C4FFF;strokeColor=#ffffff"
+  - id: aws/cloudfront
+    file: Architecture-Service-Icons_07312026/Arch_Networking-Content-Delivery/64/Arch_Amazon-CloudFront_64.svg
+    title: Amazon CloudFront
+    aliases: [cloudfront, cdn]
+    category: networking
+    technologies: []
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.cloudfront;fillColor=#8C4FFF;strokeColor=#ffffff"
+  - id: aws/route-53
+    file: Architecture-Service-Icons_07312026/Arch_Networking-Content-Delivery/64/Arch_Amazon-Route-53_64.svg
+    title: Amazon Route 53
+    aliases: [route53, dns]
+    category: networking
+    technologies: [DNS]
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.route_53;fillColor=#8C4FFF;strokeColor=#ffffff"
+  - id: aws/api-gateway
+    file: Architecture-Service-Icons_07312026/Arch_Networking-Content-Delivery/64/Arch_Amazon-API-Gateway_64.svg
+    title: Amazon API Gateway
+    aliases: [api gateway, apigw]
+    category: networking
+    technologies: [REST]
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.api_gateway;fillColor=#E7157B;strokeColor=#ffffff"
+  - id: aws/direct-connect
+    file: Architecture-Service-Icons_07312026/Arch_Networking-Content-Delivery/64/Arch_AWS-Direct-Connect_64.svg
+    title: AWS Direct Connect
+    aliases: [direct connect]
+    category: networking
+    technologies: [BGP]
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.direct_connect;fillColor=#8C4FFF;strokeColor=#ffffff"
+  - id: aws/transit-gateway
+    file: Architecture-Service-Icons_07312026/Arch_Networking-Content-Delivery/64/Arch_AWS-Transit-Gateway_64.svg
+    title: AWS Transit Gateway
+    aliases: [transit gateway, tgw]
+    category: networking
+    technologies: []
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.transit_gateway;fillColor=#8C4FFF;strokeColor=#ffffff"
+  - id: aws/vpn
+    file: Architecture-Service-Icons_07312026/Arch_Networking-Content-Delivery/64/Arch_AWS-Site-to-Site-VPN_64.svg
+    title: AWS Site-to-Site VPN
+    aliases: [vpn]
+    category: networking
+    technologies: [IPsec]
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.site_to_site_vpn;fillColor=#8C4FFF;strokeColor=#ffffff"
+  - id: aws/network-firewall
+    file: Architecture-Service-Icons_07312026/Arch_Security-Identity/64/Arch_AWS-Network-Firewall_64.svg
+    title: AWS Network Firewall
+    aliases: [network firewall]
+    category: security-identity
+    technologies: [Firewall]
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.network_firewall;fillColor=#DD344C;strokeColor=#ffffff"
+  - id: aws/elastic-load-balancing
+    file: Architecture-Service-Icons_07312026/Arch_Networking-Content-Delivery/64/Arch_Elastic-Load-Balancing_64.svg
+    title: Elastic Load Balancing
+    aliases: [elb, alb, nlb, load balancer]
+    category: networking
+    technologies: []
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.elastic_load_balancing;fillColor=#ED7100;strokeColor=#ffffff"
+  - id: aws/privatelink
+    file: Architecture-Service-Icons_07312026/Arch_Networking-Content-Delivery/64/Arch_AWS-PrivateLink_64.svg
+    title: AWS PrivateLink
+    aliases: [private link, private endpoint]
+    category: networking
+    technologies: []
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.vpc_privatelink;fillColor=#8C4FFF;strokeColor=#ffffff"
+  - id: aws/global-accelerator
+    file: Architecture-Service-Icons_07312026/Arch_Networking-Content-Delivery/64/Arch_AWS-Global-Accelerator_64.svg
+    title: AWS Global Accelerator
+    aliases: [global accelerator]
+    category: networking
+    technologies: []
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.global_accelerator;fillColor=#8C4FFF;strokeColor=#ffffff"
+  - id: aws/cloud-wan
+    file: Architecture-Service-Icons_07312026/Arch_Networking-Content-Delivery/64/Arch_AWS-Cloud-WAN_64.svg
+    title: AWS Cloud WAN
+    aliases: [cloud wan]
+    category: networking
+    technologies: []
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.cloud_wan;fillColor=#8C4FFF;strokeColor=#ffffff"
+  - id: aws/app-mesh
+    file: Architecture-Service-Icons_07312026/Arch_Networking-Content-Delivery/64/Arch_AWS-App-Mesh_64.svg
+    title: AWS App Mesh
+    aliases: [app mesh, service mesh]
+    category: networking
+    technologies: []
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.app_mesh;fillColor=#8C4FFF;strokeColor=#ffffff"
+  - id: aws/iam
+    file: Architecture-Service-Icons_07312026/Arch_Security-Identity/64/Arch_AWS-Identity-and-Access-Management_64.svg
+    title: AWS Identity and Access Management
+    aliases: [iam]
+    category: security-identity
+    technologies: []
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.identity_and_access_management;fillColor=#DD344C;strokeColor=#ffffff"
+  - id: aws/cognito
+    file: Architecture-Service-Icons_07312026/Arch_Security-Identity/64/Arch_Amazon-Cognito_64.svg
+    title: Amazon Cognito
+    aliases: [cognito, identity]
+    category: security-identity
+    technologies: []
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.cognito;fillColor=#DD344C;strokeColor=#ffffff"
+  - id: aws/kms
+    file: Architecture-Service-Icons_07312026/Arch_Security-Identity/64/Arch_AWS-Key-Management-Service_64.svg
+    title: AWS Key Management Service
+    aliases: [kms, key management]
+    category: security-identity
+    technologies: []
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.key_management_service;fillColor=#DD344C;strokeColor=#ffffff"
+  - id: aws/secrets-manager
+    file: Architecture-Service-Icons_07312026/Arch_Security-Identity/64/Arch_AWS-Secrets-Manager_64.svg
+    title: AWS Secrets Manager
+    aliases: [secrets manager, secrets]
+    category: security-identity
+    technologies: []
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.secrets_manager;fillColor=#DD344C;strokeColor=#ffffff"
+  - id: aws/waf
+    file: Architecture-Service-Icons_07312026/Arch_Security-Identity/64/Arch_AWS-WAF_64.svg
+    title: AWS WAF
+    aliases: [waf, web application firewall]
+    category: security-identity
+    technologies: [Firewall]
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.waf;fillColor=#DD344C;strokeColor=#ffffff"
+  - id: aws/shield
+    file: Architecture-Service-Icons_07312026/Arch_Security-Identity/64/Arch_AWS-Shield_64.svg
+    title: AWS Shield
+    aliases: [shield, ddos]
+    category: security-identity
+    technologies: []
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.shield;fillColor=#DD344C;strokeColor=#ffffff"
+  - id: aws/guardduty
+    file: Architecture-Service-Icons_07312026/Arch_Security-Identity/64/Arch_Amazon-GuardDuty_64.svg
+    title: Amazon GuardDuty
+    aliases: [guardduty]
+    category: security-identity
+    technologies: []
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.guardduty;fillColor=#DD344C;strokeColor=#ffffff"
+  - id: aws/inspector
+    file: Architecture-Service-Icons_07312026/Arch_Security-Identity/64/Arch_Amazon-Inspector_64.svg
+    title: Amazon Inspector
+    aliases: [inspector]
+    category: security-identity
+    technologies: []
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.inspector;fillColor=#DD344C;strokeColor=#ffffff"
+  - id: aws/security-hub
+    file: Architecture-Service-Icons_07312026/Arch_Security-Identity/64/Arch_AWS-Security-Hub_64.svg
+    title: AWS Security Hub
+    aliases: [security hub]
+    category: security-identity
+    technologies: []
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.security_hub;fillColor=#DD344C;strokeColor=#ffffff"
+  - id: aws/macie
+    file: Architecture-Service-Icons_07312026/Arch_Security-Identity/64/Arch_Amazon-Macie_64.svg
+    title: Amazon Macie
+    aliases: [macie]
+    category: security-identity
+    technologies: []
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.macie;fillColor=#DD344C;strokeColor=#ffffff"
+  - id: aws/certificate-manager
+    file: Architecture-Service-Icons_07312026/Arch_Security-Identity/64/Arch_AWS-Certificate-Manager_64.svg
+    title: AWS Certificate Manager
+    aliases: [acm, certificate]
+    category: security-identity
+    technologies: [TLS]
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.certificate_manager_3;fillColor=#DD344C;strokeColor=#ffffff"
+  - id: aws/directory-service
+    file: Architecture-Service-Icons_07312026/Arch_Security-Identity/64/Arch_AWS-Directory-Service_64.svg
+    title: AWS Directory Service
+    aliases: [directory service, active directory]
+    category: security-identity
+    technologies: [Active Directory]
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.directory_service;fillColor=#DD344C;strokeColor=#ffffff"
+  - id: aws/organizations
+    file: Architecture-Service-Icons_07312026/Arch_Management-Tools/64/Arch_AWS-Organizations_64.svg
+    title: AWS Organizations
+    aliases: [organizations, org]
+    category: management
+    technologies: []
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.organizations;fillColor=#E7157B;strokeColor=#ffffff"
+  - id: aws/sso
+    file: Architecture-Service-Icons_07312026/Arch_Security-Identity/64/Arch_AWS-IAM-Identity-Center_64.svg
+    title: AWS IAM Identity Center
+    aliases: [sso, identity center]
+    category: security-identity
+    technologies: []
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.single_sign_on;fillColor=#DD344C;strokeColor=#ffffff"
+  - id: aws/sqs
+    file: Architecture-Service-Icons_07312026/Arch_Application-Integration/64/Arch_Amazon-Simple-Queue-Service_64.svg
+    title: Amazon SQS
+    aliases: [sqs, queue]
+    category: integration
+    technologies: [AMQP]
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.sqs;fillColor=#E7157B;strokeColor=#ffffff"
+  - id: aws/sns
+    file: Architecture-Service-Icons_07312026/Arch_Application-Integration/64/Arch_Amazon-Simple-Notification-Service_64.svg
+    title: Amazon SNS
+    aliases: [sns, notifications]
+    category: integration
+    technologies: []
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.sns;fillColor=#E7157B;strokeColor=#ffffff"
+  - id: aws/eventbridge
+    file: Architecture-Service-Icons_07312026/Arch_Application-Integration/64/Arch_Amazon-EventBridge_64.svg
+    title: Amazon EventBridge
+    aliases: [eventbridge, event bus]
+    category: integration
+    technologies: []
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.eventbridge;fillColor=#E7157B;strokeColor=#ffffff"
+  - id: aws/step-functions
+    file: Architecture-Service-Icons_07312026/Arch_Application-Integration/64/Arch_AWS-Step-Functions_64.svg
+    title: AWS Step Functions
+    aliases: [step functions, workflow]
+    category: integration
+    technologies: []
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.step_functions;fillColor=#E7157B;strokeColor=#ffffff"
+  - id: aws/appflow
+    file: Architecture-Service-Icons_07312026/Arch_Application-Integration/64/Arch_Amazon-AppFlow_64.svg
+    title: Amazon AppFlow
+    aliases: [appflow]
+    category: integration
+    technologies: []
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.appflow;fillColor=#E7157B;strokeColor=#ffffff"
+  - id: aws/mq
+    file: Architecture-Service-Icons_07312026/Arch_Application-Integration/64/Arch_Amazon-MQ_64.svg
+    title: Amazon MQ
+    aliases: [mq, activemq, rabbitmq]
+    category: integration
+    technologies: [AMQP]
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.mq;fillColor=#E7157B;strokeColor=#ffffff"
+  - id: aws/kinesis
+    file: Architecture-Service-Icons_07312026/Arch_Analytics/64/Arch_Amazon-Kinesis_64.svg
+    title: Amazon Kinesis
+    aliases: [kinesis, streaming]
+    category: analytics
+    technologies: [Kafka]
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.kinesis;fillColor=#8C4FFF;strokeColor=#ffffff"
+  - id: aws/msk
+    file: Architecture-Service-Icons_07312026/Arch_Analytics/64/Arch_Amazon-Managed-Streaming-for-Apache-Kafka_64.svg
+    title: Amazon MSK
+    aliases: [msk, kafka]
+    category: analytics
+    technologies: [Kafka]
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.managed_streaming_for_kafka;fillColor=#8C4FFF;strokeColor=#ffffff"
+  - id: aws/glue
+    file: Architecture-Service-Icons_07312026/Arch_Analytics/64/Arch_AWS-Glue_64.svg
+    title: AWS Glue
+    aliases: [glue, etl]
+    category: analytics
+    technologies: []
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.glue;fillColor=#8C4FFF;strokeColor=#ffffff"
+  - id: aws/athena
+    file: Architecture-Service-Icons_07312026/Arch_Analytics/64/Arch_Amazon-Athena_64.svg
+    title: Amazon Athena
+    aliases: [athena]
+    category: analytics
+    technologies: [SQL]
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.athena;fillColor=#8C4FFF;strokeColor=#ffffff"
+  - id: aws/emr
+    file: Architecture-Service-Icons_07312026/Arch_Analytics/64/Arch_Amazon-EMR_64.svg
+    title: Amazon EMR
+    aliases: [emr, hadoop, spark]
+    category: analytics
+    technologies: [Spark]
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.emr;fillColor=#8C4FFF;strokeColor=#ffffff"
+  - id: aws/quicksight
+    file: Architecture-Service-Icons_07312026/Arch_Business-Applications/64/Arch_Amazon-Quick_64.svg
+    title: Amazon Quick
+    aliases: [quicksight, bi]
+    category: business-applications
+    technologies: []
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.quick_suite;fillColor=#DD344C;strokeColor=#ffffff"
+  - id: aws/lake-formation
+    file: Architecture-Service-Icons_07312026/Arch_Analytics/64/Arch_AWS-Lake-Formation_64.svg
+    title: AWS Lake Formation
+    aliases: [lake formation, lakehouse]
+    category: analytics
+    technologies: []
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.lake_formation;fillColor=#8C4FFF;strokeColor=#ffffff"
+  - id: aws/data-firehose
+    file: Architecture-Service-Icons_07312026/Arch_Analytics/64/Arch_Amazon-Data-Firehose_64.svg
+    title: Amazon Data Firehose
+    aliases: [firehose]
+    category: analytics
+    technologies: []
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.kinesis_data_firehose;fillColor=#8C4FFF;strokeColor=#ffffff"
+  - id: aws/cloudwatch
+    file: Architecture-Service-Icons_07312026/Arch_Management-Tools/64/Arch_Amazon-CloudWatch_64.svg
+    title: Amazon CloudWatch
+    aliases: [cloudwatch, monitoring]
+    category: management
+    technologies: []
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.cloudwatch_2;fillColor=#E7157B;strokeColor=#ffffff"
+  - id: aws/cloudformation
+    file: Architecture-Service-Icons_07312026/Arch_Management-Tools/64/Arch_AWS-CloudFormation_64.svg
+    title: AWS CloudFormation
+    aliases: [cloudformation, iac]
+    category: management
+    technologies: []
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.cloudformation;fillColor=#E7157B;strokeColor=#ffffff"
+  - id: aws/cloudtrail
+    file: Architecture-Service-Icons_07312026/Arch_Management-Tools/64/Arch_AWS-CloudTrail_64.svg
+    title: AWS CloudTrail
+    aliases: [cloudtrail, audit]
+    category: management
+    technologies: []
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.cloudtrail;fillColor=#E7157B;strokeColor=#ffffff"
+  - id: aws/config
+    file: Architecture-Service-Icons_07312026/Arch_Management-Tools/64/Arch_AWS-Config_64.svg
+    title: AWS Config
+    aliases: [config, compliance]
+    category: management
+    technologies: []
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.config;fillColor=#E7157B;strokeColor=#ffffff"
+  - id: aws/systems-manager
+    file: Architecture-Service-Icons_07312026/Arch_Management-Tools/64/Arch_AWS-Systems-Manager_64.svg
+    title: AWS Systems Manager
+    aliases: [ssm, systems manager]
+    category: management
+    technologies: []
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.systems_manager;fillColor=#E7157B;strokeColor=#ffffff"
+  - id: aws/trusted-advisor
+    file: Architecture-Service-Icons_07312026/Arch_Management-Tools/64/Arch_AWS-Trusted-Advisor_64.svg
+    title: AWS Trusted Advisor
+    aliases: [trusted advisor]
+    category: management
+    technologies: []
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.trusted_advisor;fillColor=#E7157B;strokeColor=#ffffff"
+  - id: aws/control-tower
+    file: Architecture-Service-Icons_07312026/Arch_Management-Tools/64/Arch_AWS-Control-Tower_64.svg
+    title: AWS Control Tower
+    aliases: [control tower, landing zone]
+    category: management
+    technologies: []
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.control_tower;fillColor=#E7157B;strokeColor=#ffffff"
+  - id: aws/service-catalog
+    file: Architecture-Service-Icons_07312026/Arch_Management-Tools/64/Arch_AWS-Service-Catalog_64.svg
+    title: AWS Service Catalog
+    aliases: [service catalog]
+    category: management
+    technologies: []
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.service_catalog;fillColor=#E7157B;strokeColor=#ffffff"
+  - id: aws/well-architected-tool
+    file: Architecture-Service-Icons_07312026/Arch_Management-Tools/64/Arch_AWS-Well-Architected-Tool_64.svg
+    title: AWS Well-Architected Tool
+    aliases: [well architected]
+    category: management
+    technologies: []
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.well_architect_tool;fillColor=#E7157B;strokeColor=#ffffff"
+  - id: aws/cost-explorer
+    file: Architecture-Service-Icons_07312026/Arch_Cloud-Financial-Management/64/Arch_AWS-Cost-Explorer_64.svg
+    title: AWS Cost Explorer
+    aliases: [cost explorer, cost]
+    category: management
+    technologies: []
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.cost_explorer;fillColor=#7AA116;strokeColor=#ffffff"
+  - id: aws/budgets
+    file: Architecture-Service-Icons_07312026/Arch_Cloud-Financial-Management/64/Arch_AWS-Budgets_64.svg
+    title: AWS Budgets
+    aliases: [budgets, budget]
+    category: management
+    technologies: []
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.budgets_2;fillColor=#7AA116;strokeColor=#ffffff"
+  - id: aws/sagemaker
+    file: Architecture-Service-Icons_07312026/Arch_Analytics/64/Arch_Amazon-SageMaker_64.svg
+    title: Amazon SageMaker
+    aliases: [sagemaker, ml]
+    category: ai
+    technologies: [Python]
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.sagemaker_2;fillColor=#8C4FFF;strokeColor=#ffffff"
+  - id: aws/bedrock
+    file: Architecture-Service-Icons_07312026/Arch_Artificial-Intelligence/64/Arch_Amazon-Bedrock_64.svg
+    title: Amazon Bedrock
+    aliases: [bedrock, llm]
+    category: ai
+    technologies: []
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.bedrock;fillColor=#01A88D;strokeColor=#ffffff"
+  - id: aws/comprehend
+    file: Architecture-Service-Icons_07312026/Arch_Artificial-Intelligence/64/Arch_Amazon-Comprehend_64.svg
+    title: Amazon Comprehend
+    aliases: [comprehend, nlp]
+    category: ai
+    technologies: []
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.comprehend;fillColor=#01A88D;strokeColor=#ffffff"
+  - id: aws/rekognition
+    file: Architecture-Service-Icons_07312026/Arch_Artificial-Intelligence/64/Arch_Amazon-Rekognition_64.svg
+    title: Amazon Rekognition
+    aliases: [rekognition, vision]
+    category: ai
+    technologies: []
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.rekognition_2;fillColor=#01A88D;strokeColor=#ffffff"
+  - id: aws/textract
+    file: Architecture-Service-Icons_07312026/Arch_Artificial-Intelligence/64/Arch_Amazon-Textract_64.svg
+    title: Amazon Textract
+    aliases: [textract, ocr]
+    category: ai
+    technologies: []
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.textract;fillColor=#01A88D;strokeColor=#ffffff"
+  - id: aws/transcribe
+    file: Architecture-Service-Icons_07312026/Arch_Artificial-Intelligence/64/Arch_Amazon-Transcribe_64.svg
+    title: Amazon Transcribe
+    aliases: [transcribe, stt]
+    category: ai
+    technologies: []
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.transcribe;fillColor=#01A88D;strokeColor=#ffffff"
+  - id: aws/translate
+    file: Architecture-Service-Icons_07312026/Arch_Artificial-Intelligence/64/Arch_Amazon-Translate_64.svg
+    title: Amazon Translate
+    aliases: [translate, translation]
+    category: ai
+    technologies: []
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.translate;fillColor=#01A88D;strokeColor=#ffffff"
+  - id: aws/polly
+    file: Architecture-Service-Icons_07312026/Arch_Artificial-Intelligence/64/Arch_Amazon-Polly_64.svg
+    title: Amazon Polly
+    aliases: [polly, tts]
+    category: ai
+    technologies: []
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.polly;fillColor=#01A88D;strokeColor=#ffffff"
+  - id: aws/lex
+    file: Architecture-Service-Icons_07312026/Arch_Artificial-Intelligence/64/Arch_Amazon-Lex_64.svg
+    title: Amazon Lex
+    aliases: [lex, chatbot]
+    category: ai
+    technologies: []
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.lex;fillColor=#01A88D;strokeColor=#ffffff"
+  - id: aws/workspaces
+    file: Architecture-Service-Icons_07312026/Arch_End-User-Computing/64/Arch_Amazon-WorkSpaces_64.svg
+    title: Amazon WorkSpaces
+    aliases: [workspaces, vdi]
+    category: end-user-computing
+    technologies: []
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.workspaces;fillColor=#01A88D;strokeColor=#ffffff"
+  - id: aws/connect
+    file: Architecture-Service-Icons_07312026/Arch_Business-Applications/64/Arch_Amazon-Connect_64.svg
+    title: Amazon Connect
+    aliases: [connect, contact center]
+    category: business-applications
+    technologies: []
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.connect;fillColor=#DD344C;strokeColor=#ffffff"
+  - id: aws/account
+    file: Architecture-Group-Icons_07312026/AWS-Account_32.svg
+    title: AWS Account
+    aliases: [account, organization]
+    category: group
+    technologies: []
+  - id: aws/region
+    file: Architecture-Group-Icons_07312026/Region_32.svg
+    title: Region
+    aliases: [region, location, availability zone, az]
+    category: group
+    technologies: []
+  - id: aws/vpc
+    file: Architecture-Group-Icons_07312026/Virtual-private-cloud-VPC_32.svg
+    title: Virtual Private Cloud
+    aliases: [vpc, network]
+    category: group
+    technologies: [VPC]
+    drawio: "shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.vpc;fillColor=#8C4FFF;strokeColor=#ffffff"
+  - id: aws/public-subnet
+    file: Architecture-Group-Icons_07312026/Public-subnet_32.svg
+    title: Public Subnet
+    aliases: [public subnet]
+    category: group
+    technologies: []
+  - id: aws/private-subnet
+    file: Architecture-Group-Icons_07312026/Private-subnet_32.svg
+    title: Private Subnet
+    aliases: [private subnet]
+    category: group
+    technologies: []
+  - id: aws/auto-scaling-group
+    file: Architecture-Group-Icons_07312026/Auto-Scaling-group_32.svg
+    title: Auto Scaling Group
+    aliases: [auto scaling group]
+    category: group
+    technologies: []
+  - id: aws/cloud
+    file: Architecture-Group-Icons_07312026/AWS-Cloud_32.svg
+    title: AWS Cloud
+    aliases: [cloud]
+    category: group
+    technologies: []

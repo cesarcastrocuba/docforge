@@ -1,0 +1,9 @@
+id,name,plateau,start,end,depends_on,owner
+WP-01,Domain discovery,P0 Baseline,2026-Q1,2026-Q1,,Architecture Guild
+WP-02,Data foundation,P1 Data plateau,2026-Q2,2026-Q2,WP-01,Data Platform Team
+WP-03,Order service extraction,P2 Order plateau,2026-Q3,2026-Q3,WP-02,Order Domain Team
+WP-04,Catalogue split,P2 Order plateau,2026-Q3,2026-Q4,WP-02,Catalogue Domain Team
+WP-05,Checkout cutover,P3 Checkout plateau,2026-Q4,2027-Q1,"WP-03, WP-04",Checkout Domain Team
+WP-06,Legacy shutdown,P4 Target plateau,2027-Q2,2027-Q3,"WP-04, WP-05",Platform Engineering
+WP-07,Observability rollout,P3 Checkout plateau,2027-Q1,2027-Q2,WP-02,Site Reliability
+WP-08,FinOps rollout,P4 Target plateau,2027-Q3,2027-Q4,WP-06,FinOps Guild

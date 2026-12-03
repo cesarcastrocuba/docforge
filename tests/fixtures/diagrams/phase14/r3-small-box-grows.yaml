@@ -1,0 +1,11 @@
+type: deployment
+title: Parcel tracking
+style: cloud
+layout: grid
+nodes:
+  - {id: cloud, label: Public cloud, technology: EU region, contains: [tracker]}
+elements:
+  - {id: tracker, kind: container, label: Three tracking services, technology: "Managed Kubernetes, same images", icon: generic/server, at: [0, 0], size: small, description: Owns every scan and delivery}
+  - {id: shops, kind: system, external: true, label: Shops, description: Allowlist the new IPs, at: [0, 1], size: small}
+relations:
+  - {from: tracker, to: shops, label: Notifies, technology: HTTPS}

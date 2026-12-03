@@ -1,0 +1,14 @@
+type: deployment
+title: Parcel tracking
+style: cloud
+layout: grid
+relation_labels: hidden
+nodes:
+  - {id: depot, label: Depot network, technology: Kept during the move, contains: [scanner, sorter]}
+elements:
+  - {id: shops, kind: system, external: true, label: Shops, description: Keeps the old address, at: [1, 0], size: small}
+  - {id: scanner, kind: container, label: Scanner, technology: Barcode, at: [0, 1], size: small}
+  - {id: sorter, kind: container, label: Sorter, technology: Conveyor, at: [1, 1], size: small}
+relations:
+  - {from: scanner, to: sorter, label: Hands over parcels with a long description, technology: HTTPS and Kafka, step: 1}
+  - {from: sorter, to: shops, label: Notifies, technology: HTTPS, step: 2}

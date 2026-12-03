@@ -1,0 +1,59 @@
+type: c4-container
+title: Container diagram for the payments platform
+layout: auto
+elements:
+  - id: customer
+    kind: person
+    label: Online shopper
+    description: Buys goods from the online shop
+  - id: operator
+    kind: person
+    label: Card network
+    description: Reviews disputed order payments
+    external: true
+  - id: api
+    kind: container
+    label: Payments API
+    technology: Java, Spring Boot
+    description: Receives order payments and settles them
+  - id: db
+    kind: database
+    label: Transactions DB
+    technology: Azure SQL
+    description: Stores priced order payments
+  - id: bus
+    kind: queue
+    label: Event bus
+    technology: Kafka
+    description: Carries order payments between containers
+  - id: merchant
+    kind: system
+    label: Merchant systems
+    description: Bills the merchant
+    external: true
+boundaries:
+  - id: platform
+    label: Payments platform
+    contains: [api, db, bus]
+    kind: system
+relations:
+  - from: customer
+    to: api
+    label: Sends order payments to
+    technology: HTTPS
+  - from: api
+    to: db
+    label: Reads and writes
+    technology: JDBC
+  - from: api
+    to: bus
+    label: Publishes to
+    technology: Kafka
+  - from: api
+    to: merchant
+    label: Sends invoices to
+    technology: HTTPS/JSON
+  - from: operator
+    to: customer
+    label: Coordinates with
+    bidirectional: true

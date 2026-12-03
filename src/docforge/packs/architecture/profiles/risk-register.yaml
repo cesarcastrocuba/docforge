@@ -1,0 +1,203 @@
+required_frontmatter:
+  - title
+  - initiative
+letter: false
+signature: false
+recipient: false
+cover_page: true
+table_of_contents: true
+toc_depth: 3
+list_of_figures: false
+list_of_tables: true
+caption_numbering: chapter
+section_numbering: true
+display_title:
+  es: "Registro de Riesgos"
+  en: "Risk Register"
+file_label:
+  es: "Registro de riesgos"
+  en: "Risk register"
+default_template: modern
+sections_check: true
+section_order: loose
+checks:
+  ats: false
+  evidence: false
+  lint: false
+  language: false
+  proposal: false
+  deck: false
+sections:
+  # ISO 31000:2018 does not fix a document order; this list follows its process:
+  # 6.3 scope, context and criteria, 6.4 assessment, 6.5 treatment, 6.6 and 6.7.
+  - id: context_and_scope
+    title: {es: "Contexto y Alcance", en: "Context and Scope"}
+    required: true
+    hint: {es: "Iniciativa, objetivos y límites del registro (ISO 31000:2018, 6.3.2 y 6.3.3).", en: "Initiative, objectives and the bounds of the register (ISO 31000:2018, 6.3.2 and 6.3.3)."}
+  - id: risk_criteria
+    title: {es: "Criterios de Riesgo", en: "Risk Criteria"}
+    required: true
+    hint: {es: "Escala, bandas y apetito de riesgo declarados; solo se puntúan los riesgos y la deuda técnica (ISO 31000:2018, 6.3.4).", en: "Declared scale, bands and risk appetite; only risks and technical debt are scored (ISO 31000:2018, 6.3.4)."}
+  - id: register_summary
+    title: {es: "Resumen del Registro", en: "Register Summary"}
+    required: true
+    hint: {es: "Recuento por tipo y por banda, abiertos y cerrados; la tabla se genera desde data.items.", en: "Count per kind and per band, open and closed; the table is generated from data.items."}
+  - id: risks
+    title: {es: "Riesgos", en: "Risks"}
+    required: false
+    hint: {es: "Matriz de probabilidad × impacto y registro de riesgos ordenado por puntuación (6.4.2 a 6.4.4).", en: "Likelihood × impact matrix and the register ordered by score (6.4.2 to 6.4.4)."}
+  - id: assumptions
+    title: {es: "Supuestos", en: "Assumptions"}
+    required: false
+    hint: {es: "Qué se da por cierto sin prueba, y qué ocurre si no se cumple.", en: "What is taken as true without proof, and what happens if it does not hold."}
+  - id: issues
+    title: {es: "Incidencias", en: "Issues"}
+    required: false
+    hint: {es: "Problemas ya materializados y su resolución.", en: "Problems that have already materialised and their resolution."}
+  - id: dependencies
+    title: {es: "Dependencias", en: "Dependencies"}
+    required: false
+    hint: {es: "Equipos, proveedores o sistemas externos de los que depende la iniciativa.", en: "Teams, suppliers or external systems the initiative depends on."}
+  - id: technical_debt
+    title: {es: "Deuda Técnica", en: "Technical Debt"}
+    required: false
+    hint: {es: "Deuda puntuada con el mismo producto de probabilidad e impacto; es una decisión de DocForge.", en: "Debt scored with the same likelihood × impact product; this is DocForge's choice."}
+  - id: treatment_plan
+    title: {es: "Plan de Tratamiento", en: "Treatment Plan"}
+    required: true
+    hint: {es: "Opción elegida por elemento (evitar, reducir, compartir, retener o aprovechar una oportunidad), responsable, fecha y criterio de eficacia (ISO 31000:2018, 6.5.2 y 6.5.3).", en: "Option per item (avoid, reduce, share, retain or pursue), owner, date and effectiveness measure (ISO 31000:2018, 6.5.2 and 6.5.3)."}
+  - id: monitoring_and_review
+    title: {es: "Seguimiento y Revisión", en: "Monitoring and Review"}
+    required: true
+    hint: {es: "Frecuencia de revisión, indicadores y quién informa a quién (ISO 31000:2018, 6.6 y 6.7).", en: "Review cadence, indicators and who reports to whom (ISO 31000:2018, 6.6 and 6.7)."}
+contact_keys:
+  - location
+  - phone
+  - email
+  - linkedin
+  - github
+ats_contact_keys:
+  - location
+  - phone
+  - email
+  - linkedin
+  - github
+required_contacts: []
+docx:
+  margin_inches: 0.75
+  styles:
+    title:
+      size: 26.0
+      bold: true
+      color: "#1A365D"
+      before: 0
+      after: 4.0
+    subtitle:
+      size: 13.0
+      bold: true
+      color: "#2B6CB0"
+      before: 0
+      after: 6.0
+    contact:
+      size: 9.0
+      color: "#4A5568"
+      before: 0
+      after: 8.0
+    h1:
+      size: 15.0
+      bold: true
+      color: "#1A365D"
+      before: 12.0
+      after: 4.0
+      keep_with_next: true
+      word_style: "Heading 1"
+    h2:
+      size: 12.0
+      bold: true
+      color: "#1A365D"
+      before: 10.0
+      after: 3.0
+      keep_with_next: true
+      word_style: "Heading 2"
+    h3:
+      size: 11.0
+      bold: true
+      color: "#1A202C"
+      before: 8.0
+      after: 2.0
+      keep_with_next: true
+      word_style: "Heading 3"
+    h4:
+      size: 10.0
+      bold: true
+      color: "#1A202C"
+      before: 6.0
+      after: 2.0
+      keep_with_next: true
+      word_style: "Heading 4"
+    h5:
+      size: 9.5
+      bold: true
+      color: "#2D3748"
+      before: 4.0
+      after: 2.0
+      keep_with_next: true
+      word_style: "Heading 5"
+    h6:
+      size: 9.0
+      bold: true
+      color: "#2D3748"
+      before: 4.0
+      after: 2.0
+      keep_with_next: true
+      word_style: "Heading 6"
+    body:
+      size: 10.0
+      color: "#2D3748"
+      before: 0
+      after: 4.0
+      line_spacing: 1.15
+    list_item:
+      size: 10.0
+      color: "#2D3748"
+      before: 0
+      after: 2.0
+      line_spacing: 1.15
+    table_header:
+      size: 9.0
+      bold: true
+      color: "#1A365D"
+      before: 2.0
+      after: 2.0
+    table_cell:
+      size: 9.0
+      color: "#2D3748"
+      before: 1.0
+      after: 1.0
+    recipient:
+      size: 10.0
+      color: "#4A5568"
+      before: 0
+      after: 2.0
+    recipient_role:
+      size: 10.0
+      bold: true
+      color: "#1A365D"
+      before: 0
+      after: 6.0
+    closing:
+      size: 10.0
+      color: "#2D3748"
+      before: 12.0
+      after: 24.0
+    signature:
+      size: 10.0
+      bold: true
+      color: "#1A365D"
+      before: 0
+      after: 0
+  themes:
+    modern: {}
+standards:
+  - name: "ISO 31000:2018"
+    url: "https://www.iso.org/standard/65694.html"

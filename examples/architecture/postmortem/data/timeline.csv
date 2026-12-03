@@ -1,0 +1,11 @@
+time,event,source
+2026-11-18T09:12:00+00:00,Deployment of pricing-cache 3.4.1 completes and checkout p99 latency begins to rise,deploy log
+2026-11-18T09:24:00+00:00,Checkout error-budget burn alert fires,alert
+2026-11-18T09:31:00+00:00,On-call engineer acknowledges the alert and opens the incident channel,chat
+2026-11-18T09:38:00+00:00,Incident commander approves the rollback of pricing-cache 3.4.1,chat
+2026-11-18T09:47:00+00:00,Rollback starts on both checkout clusters,deploy log
+2026-11-18T10:05:00+00:00,Checkout p99 latency returns below 400 ms and user impact ends,alert
+2026-11-18T10:22:00+00:00,Pricing team reproduces the cold-cache stampede in staging,log
+2026-11-18T10:58:00+00:00,Cache warm-up job passes its staging test,log
+2026-11-18T11:12:00+00:00,Warm-up job deployed as a canary to eu-west-1,deploy log
+2026-11-18T11:40:00+00:00,Incident closed after the warm-up canary ran for 28 minutes without errors,chat

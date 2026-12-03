@@ -1,0 +1,210 @@
+required_frontmatter:
+  - title
+  - rfc_id
+  - status
+  - authors
+  - created
+letter: false
+signature: false
+recipient: false
+cover_page: true
+table_of_contents: true
+toc_depth: 3
+list_of_figures: true
+list_of_tables: true
+caption_numbering: chapter
+section_numbering: true
+display_title:
+  es: "Propuesta de Diseño de Arquitectura (RFC)"
+  en: "Architecture Request for Comments (RFC)"
+file_label:
+  es: "RFC"
+  en: "RFC"
+default_template: modern
+sections_check: true
+section_order: loose
+checks:
+  ats: false
+  evidence: false
+  lint: false
+  language: false
+  proposal: false
+  deck: false
+sections:
+  - id: summary
+    title: {es: "Resumen", en: "Summary"}
+    required: true
+    hint: {es: "Resumen ejecutivo de la propuesta de diseño y su impacto.", en: "High-level executive summary of the design proposal."}
+  - id: motivation
+    title: {es: "Motivación", en: "Motivation"}
+    required: true
+    hint: {es: "Contexto del problema y razones que motivan el cambio.", en: "Problem statement and technical rationale for change."}
+  - id: proposal
+    title: {es: "Propuesta y Diseño Detallado", en: "Proposal and Detailed Design"}
+    required: true
+    hint: {es: "Especificación técnica detallada de la solución. Los requisitos usan MUST, SHOULD, MAY.", en: "Detailed technical specification. Requirements MUST use uppercase keywords."}
+  - id: alternatives_considered
+    title: {es: "Alternativas Consideradas", en: "Alternatives Considered"}
+    required: true
+    hint: {es: "Otras opciones técnicas evaluadas y motivos de descarte.", en: "Other technical options evaluated and why they were not chosen."}
+  - id: drawbacks_and_risks
+    title: {es: "Inconvenientes y Riesgos", en: "Drawbacks and Risks"}
+    required: false
+    hint: {es: "Compromisos, costes e impactos negativos de la solución.", en: "Trade-offs, limitations, and operational risks."}
+  - id: migration_and_rollout
+    title: {es: "Migración y Despliegue", en: "Migration and Rollout"}
+    required: false
+    hint: {es: "Estrategia de migración de datos y plan de despliegue progresivo.", en: "Data migration strategy and progressive rollout plan."}
+  - id: security_and_privacy
+    title: {es: "Seguridad y Privacidad", en: "Security and Privacy"}
+    required: false
+    hint: {es: "Consideraciones de autenticación, autorización y privacidad.", en: "Security architecture, access control, and privacy aspects."}
+  - id: open_questions
+    title: {es: "Preguntas Abiertas", en: "Open Questions"}
+    required: false
+    hint: {es: "Aspectos pendientes de resolver antes de cerrar la propuesta.", en: "Unresolved points and topics needing further discussion."}
+  - id: decision_record
+    title: {es: "Registro de Decisión", en: "Decision Record"}
+    required: false
+    hint: {es: "Resultado del proceso de revisión y ADR asociado.", en: "Outcome of the review process and associated ADR."}
+  - id: references
+    title: {es: "Referencias", en: "References"}
+    required: false
+    hint: {es: "Documentación, especificaciones y enlaces de interés.", en: "External specifications, related documents, and citations."}
+contact_keys:
+  - location
+  - phone
+  - email
+  - linkedin
+  - github
+ats_contact_keys:
+  - location
+  - phone
+  - email
+  - linkedin
+  - github
+required_contacts: []
+docx:
+  margin_inches: 0.75
+  styles:
+    title:
+      size: 26.0
+      bold: true
+      color: "#1A365D"
+      before: 0
+      after: 4.0
+    subtitle:
+      size: 13.0
+      bold: true
+      color: "#2B6CB0"
+      before: 0
+      after: 6.0
+    contact:
+      size: 9.0
+      color: "#4A5568"
+      before: 0
+      after: 8.0
+    h1:
+      size: 15.0
+      bold: true
+      color: "#1A365D"
+      before: 12.0
+      after: 4.0
+      keep_with_next: true
+      word_style: "Heading 1"
+    h2:
+      size: 12.0
+      bold: true
+      color: "#1A365D"
+      before: 10.0
+      after: 3.0
+      keep_with_next: true
+      word_style: "Heading 2"
+    h3:
+      size: 11.0
+      bold: true
+      color: "#1A202C"
+      before: 8.0
+      after: 2.0
+      keep_with_next: true
+      word_style: "Heading 3"
+    h4:
+      size: 10.0
+      bold: true
+      color: "#1A202C"
+      before: 6.0
+      after: 2.0
+      keep_with_next: true
+      word_style: "Heading 4"
+    h5:
+      size: 9.5
+      bold: true
+      color: "#2D3748"
+      before: 4.0
+      after: 2.0
+      keep_with_next: true
+      word_style: "Heading 5"
+    h6:
+      size: 9.0
+      bold: true
+      color: "#2D3748"
+      before: 4.0
+      after: 2.0
+      keep_with_next: true
+      word_style: "Heading 6"
+    body:
+      size: 10.0
+      color: "#2D3748"
+      before: 0
+      after: 4.0
+      line_spacing: 1.15
+    list_item:
+      size: 10.0
+      color: "#2D3748"
+      before: 0
+      after: 2.0
+      line_spacing: 1.15
+    table_header:
+      size: 9.0
+      bold: true
+      color: "#1A365D"
+      before: 2.0
+      after: 2.0
+    table_cell:
+      size: 9.0
+      color: "#2D3748"
+      before: 1.0
+      after: 1.0
+    recipient:
+      size: 10.0
+      color: "#4A5568"
+      before: 0
+      after: 2.0
+    recipient_role:
+      size: 10.0
+      bold: true
+      color: "#1A365D"
+      before: 0
+      after: 6.0
+    closing:
+      size: 10.0
+      color: "#2D3748"
+      before: 12.0
+      after: 24.0
+    signature:
+      size: 10.0
+      bold: true
+      color: "#1A365D"
+      before: 0
+      after: 0
+  themes:
+    modern: {}
+standards:
+  - name: "IETF RFC structure"
+    url: "https://www.ietf.org/standards/rfcs/"
+  - name: "PEP 1 proposal lifecycle"
+    url: "https://peps.python.org/pep-0001/"
+  - name: "RFC 2119"
+    url: "https://www.rfc-editor.org/rfc/rfc2119"
+  - name: "RFC 8174"
+    url: "https://www.rfc-editor.org/rfc/rfc8174"

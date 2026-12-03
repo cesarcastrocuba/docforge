@@ -1,0 +1,36 @@
+type: c4-container
+layout: auto
+direction: LR
+elements:
+  - id: customer
+    kind: container
+    label: Customer
+  - id: api
+    kind: container
+    label: Order API
+  - id: store
+    kind: database
+    label: Orders DB
+  - id: bus
+    kind: container
+    label: Event bus
+  - id: operator
+    kind: person
+    label: Operator
+boundaries:
+  - id: platform
+    label: Order platform
+    contains: [api, store, bus]
+relations:
+  - from: customer
+    to: api
+    label: places order
+  - from: api
+    to: store
+    label: uses
+  - from: api
+    to: bus
+    label: publishes
+  - from: operator
+    to: api
+    label: uses

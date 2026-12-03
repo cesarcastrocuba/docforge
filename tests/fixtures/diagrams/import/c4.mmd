@@ -1,0 +1,15 @@
+C4Container
+title Online shop payments platform
+Person(shopper, "Online shopper", "Buys goods from the online shop")
+System_Ext(merchant, "Merchant systems", "Receives invoices")
+Container_Boundary(platform, "Payments platform") {
+  Container(api, "Payments API", "Java, Spring Boot", "Receives order payments and settles them")
+  ContainerDb(db, "Transactions DB", "Azure SQL")
+  ContainerQueue(bus, "Events", "Service Bus")
+  Container(pricing, "Pricing engine", "Java", "Prices each event")
+}
+Rel(shopper, api, "Sends order payments to", "HTTPS")
+Rel(api, db, "Reads and writes", "JDBC")
+Rel(api, bus, "Publishes")
+Rel(bus, pricing, "Feeds")
+BiRel(api, merchant, "Invoices", "HTTPS/JSON")

@@ -1,0 +1,5 @@
+type: swimlane
+lanes:
+  - {id: a, label: Alpha}
+steps:
+  - {id: work, lane: a, kind: task, label: "A label so long that it cannot possibly fit inside one small task box"}

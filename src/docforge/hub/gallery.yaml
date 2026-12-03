@@ -1,0 +1,151 @@
+# The hub's diagram gallery (R8): one card per diagram feature, with the YAML
+# beside the drawing. Every system here is invented; the hub test checks that
+# each card parses and has no diagram error.
+cards:
+  - id: c4-context
+    title: System context
+    feature: "`c4-context`: the system, its people and the systems around it, with generic shapes."
+    source: |
+      type: c4-context
+      title: "Library loans"
+      alt: "Members borrow through the loans system, which sends reminders through an email service."
+      elements:
+        - {id: member, kind: person, label: "Member", description: "Borrows books", at: [0, 0]}
+        - {id: loans, kind: system, label: "Loans system", description: "Records loans and returns", at: [0, 1]}
+        - {id: mail, kind: system, external: true, label: "Email service", description: "Sends reminders", at: [0, 2]}
+      relations:
+        - {from: member, to: loans, label: "Borrows and returns", technology: "HTTPS"}
+        - {from: loans, to: mail, label: "Sends reminders", technology: "SMTP"}
+  - id: c4-container
+    title: Containers in a boundary
+    feature: "`c4-container` with a boundary: the building blocks of one system and the technology on each line."
+    source: |
+      type: c4-container
+      title: "Loans system containers"
+      alt: "Inside the loans system, the web app calls the loans API, which stores loans in a database."
+      boundaries:
+        - {id: loans, label: "Loans system", contains: [web, api, db]}
+      elements:
+        - {id: member, kind: person, label: "Member", description: "Borrows books", at: [0, 0]}
+        - {id: web, kind: container, label: "Web app", technology: "TypeScript", description: "Search and loans", at: [0, 1]}
+        - {id: api, kind: container, label: "Loans API", technology: "Python", description: "Loan rules", at: [0, 2]}
+        - {id: db, kind: database, label: "Loans database", technology: "PostgreSQL", description: "Loans and copies", at: [0, 3]}
+      relations:
+        - {from: member, to: web, label: "Borrows", technology: "HTTPS"}
+        - {from: web, to: api, label: "Sends loan requests", technology: "JSON"}
+        - {from: api, to: db, label: "Reads and writes", technology: "SQL"}
+  - id: deployment
+    title: Deployment nodes
+    feature: "`deployment`: nested nodes for regions, networks and runtimes."
+    source: |
+      type: deployment
+      title: "Loans system in one region"
+      alt: "In one cloud region, a private network holds the API and its database."
+      elements:
+        - {id: api, kind: container, label: "Loans API", technology: "Container", description: "Loan rules", at: [0, 0]}
+        - {id: db, kind: database, label: "Loans database", technology: "Managed PostgreSQL", description: "Loans", at: [0, 1]}
+      nodes:
+        - {id: region, label: "Cloud region", contains: [net]}
+        - {id: net, label: "Private network", contains: [api, db]}
+      relations:
+        - {from: api, to: db, label: "Reads and writes", technology: "SQL"}
+  - id: sequence
+    title: Sequence
+    feature: "`sequence`: the messages of one scenario, in time order."
+    source: |
+      type: sequence
+      title: "Borrow a book"
+      alt: "The member asks the web app to borrow; the web app asks the API, which records the loan and confirms."
+      participants:
+        - {id: member, label: "Member", kind: person}
+        - {id: web, label: "Web app", kind: container}
+        - {id: api, label: "Loans API", kind: container}
+      messages:
+        - {from: member, to: web, label: "Borrow copy 42"}
+        - {from: web, to: api, label: "POST /loans"}
+        - {from: api, to: web, label: "201 Created", kind: reply}
+        - {from: web, to: member, label: "Due in 21 days", kind: reply}
+  - id: dataflow
+    title: Data flow
+    feature: "`dataflow`: processes, stores and external entities, as a threat model needs them."
+    source: |
+      type: dataflow
+      title: "Loan data flow"
+      alt: "The member sends a request to the loan process, which writes the loan store."
+      elements:
+        - {id: member, kind: external, label: "Member", at: [0, 0]}
+        - {id: loan, kind: process, label: "1. Record loan", at: [0, 1]}
+        - {id: store, kind: store, label: "Loans", at: [0, 2]}
+      boundaries:
+        - {id: system, label: "Loans system", contains: [loan, store]}
+      relations:
+        - {from: member, to: loan, label: "loan request"}
+        - {from: loan, to: store, label: "loan record"}
+  - id: swimlane
+    title: Swimlane
+    feature: "`swimlane`: who does each step of a process, with decisions."
+    source: |
+      type: swimlane
+      title: "Late return"
+      alt: "The system flags a late loan; staff decide whether to waive the fee; the member pays or the case closes."
+      lanes:
+        - {id: system, label: "Loans system"}
+        - {id: staff, label: "Staff"}
+        - {id: member, label: "Member"}
+      steps:
+        - {id: s, lane: system, kind: start}
+        - {id: flag, lane: system, kind: task, label: "Flags the late loan"}
+        - {id: waive, lane: staff, kind: decision, label: "Waive the fee?"}
+        - {id: pay, lane: member, kind: task, label: "Pays the fee"}
+        - {id: close, lane: staff, kind: task, label: "Closes the case"}
+        - {id: e, lane: staff, kind: end}
+      flows:
+        - {from: s, to: flag}
+        - {from: flag, to: waive}
+        - {from: waive, to: pay, label: "no"}
+        - {from: waive, to: close, label: "yes"}
+        - {from: pay, to: close}
+        - {from: close, to: e}
+  - id: capability-map
+    title: Capability map
+    feature: "`capability-map`: capabilities in levels, coloured by a heat scale."
+    source: |
+      type: capability-map
+      title: "Library capabilities by maturity"
+      alt: "Two level 1 capabilities: lending is managed, collection care is initial."
+      heat_scale: maturity
+      capabilities:
+        - {id: lending, name: "Lending", level: 1, heat: 3}
+        - {id: loans, name: "Loans", level: 2, parent: lending, heat: 4}
+        - {id: fees, name: "Fees", level: 2, parent: lending, heat: 2}
+        - {id: care, name: "Collection care", level: 1, heat: 1}
+        - {id: repair, name: "Repair", level: 2, parent: care, heat: 1}
+  - id: units
+    title: Unit chart
+    feature: "`units`: counts of one unit across steps, such as instances moving between platforms."
+    source: |
+      type: units
+      title: "Servers per site at each step"
+      alt: "Four servers move from the old site to the new one, one per step."
+      unit: "one server"
+      note: "illustrative"
+      steps: ["0 start", "1", "2", "3", "4 done"]
+      series:
+        - {label: "Old site", counts: [4, 3, 2, 1, 0]}
+        - {label: "New site", counts: [0, 1, 2, 3, 4]}
+  - id: contrast
+    title: Accessible contrast and a dated caption
+    feature: "`contrast: aa` deepens any text and fill pair under WCAG AA; `version`, `updated` and `author` print after the caption."
+    source: |
+      type: c4-container
+      title: "Loans API and its store"
+      alt: "The loans API reads and writes the loans database."
+      contrast: aa
+      version: "1.2"
+      updated: "2026-12-03"
+      author: "Platform team"
+      elements:
+        - {id: api, kind: container, label: "Loans API", technology: "Python", description: "Loan rules", at: [0, 0]}
+        - {id: db, kind: database, label: "Loans database", technology: "PostgreSQL", description: "Loans and copies", at: [0, 1]}
+      relations:
+        - {from: api, to: db, label: "Reads and writes loans", technology: "SQL"}

@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# CI runs on GitHub-hosted runners only: a public repository must not run
+# pull requests from forks on a self-hosted machine.
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install system tools (PDF, Office, OCR, fonts)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            poppler-utils libpango-1.0-0 libpangocairo-1.0-0 libpangoft2-1.0-0 libcairo2 \
+            libgdk-pixbuf-2.0-0 shared-mime-info \
+            libreoffice-writer-nogui libreoffice-impress-nogui \
+            fonts-liberation fonts-dejavu-core \
+            tesseract-ocr tesseract-ocr-spa tesseract-ocr-eng \
+            hunspell-en-us hunspell-es
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: uv sync --locked --extra dev
+
+      - name: Check the environment
+        run: uv run docforge doctor
+
+      - name: Run tests
+        run: uv run pytest -q
+
+  sensitive-data:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install pdftotext
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends poppler-utils
+
+      - name: Scan changed files for national identifiers
+        if: github.event_name == 'pull_request'
+        run: python3 scripts/pii_scan.py --since "origin/${{ github.base_ref }}"
+
+      - name: Scan the pushed commits
+        if: github.event_name == 'push' && github.event.before != '0000000000000000000000000000000000000000'
+        run: python3 scripts/pii_scan.py --since "${{ github.event.before }}"

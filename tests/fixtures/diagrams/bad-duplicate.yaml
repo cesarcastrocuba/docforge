@@ -1,0 +1,10 @@
+type: c4-context
+elements:
+  - id: api
+    kind: system
+    label: First
+    at: [0, 0]
+  - id: api
+    kind: system
+    label: Second
+    at: [0, 1]

@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="{{ frontmatter.language or 'en' }}">
+<head>
+    <meta charset="UTF-8">
+    {% if author %}<meta name="author" content="{{ author }}">{% endif %}
+    <title>{{ frontmatter.title }} - {{ frontmatter.subtitle or 'Curriculum Vitae' }}</title>
+    <style>
+        {{ brand_css | safe }}
+        @page {
+            size: A4;
+            margin: 14mm 15mm 14mm 15mm;
+            @bottom-right {
+                content: counter(page) " / " counter(pages);
+                font-family: var(--df-text-family);
+                font-size: var(--df-size-7-5);
+                color: var(--df-muted-soft);
+            }
+        }
+        /* A wide diagram prints on its own landscape page; the flow returns
+           to portrait after the figure. Same margins, footer and counters. */
+        @page diagram-landscape {
+            size: {{ landscape_page_size }};
+            margin: 14mm 15mm 14mm 15mm;
+            @bottom-right {
+                content: counter(page) " / " counter(pages);
+                font-family: var(--df-text-family);
+                font-size: var(--df-size-7-5);
+                color: var(--df-muted-soft);
+            }
+        }
+
+        
+        body {
+            font-family: var(--df-text-family);
+            color: var(--df-text);
+            line-height: 1.38;
+            font-size: var(--df-size-9-2);
+            margin: 0;
+            padding: 0;
+        }
+
+        header.cv-header {
+            border-bottom: 2px solid var(--df-heading);
+            padding-bottom: 9px;
+            margin-bottom: 11px;
+        }
+
+        h1.applicant-name {
+            font-size: var(--df-size-18-5);
+            color: var(--df-heading);
+            margin: 0 0 3px 0;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+
+        .headline {
+            font-size: var(--df-size-10-8);
+            color: var(--df-accent);
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .contact-bar {
+            font-size: var(--df-size-8-5);
+            color: var(--df-muted);
+        }
+
+        h2 {
+            font-family: var(--df-display-family);
+            font-size: var(--df-size-10-8);
+            color: var(--df-heading);
+            border-bottom: 1px solid var(--df-rule);
+            padding-bottom: 2px;
+            margin-top: 11px;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            page-break-after: avoid;
+        }
+
+        h3 {
+            font-family: var(--df-display-family);
+            font-size: var(--df-size-9-8);
+            color: var(--df-strong);
+            margin-top: 8px;
+            margin-bottom: 2px;
+            page-break-after: avoid;
+        }
+
+        p {
+            margin: 0 0 5px 0;
+        }
+
+        em {
+            color: var(--df-muted);
+        }
+
+        ul {
+            margin: 3px 0 7px 16px;
+            padding: 0;
+        }
+
+        li {
+            margin-bottom: 2.5px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 6px 0 8px 0;
+        }
+
+        th, td {
+            border: 1px solid var(--df-border);
+            padding: 4.5px 8px;
+            text-align: left;
+            font-size: var(--df-size-8-7);
+            vertical-align: top;
+        }
+
+        th {
+            background-color: var(--df-code);
+            color: var(--df-heading);
+            font-weight: 600;
+        }
+        /* A heading directly before a diagram stays on the same page as it. */
+        h1, h2, h3, h4, h5, h6 {
+            break-after: avoid;
+            page-break-after: avoid;
+        }
+        figure.diagram { margin: 12pt 0; text-align: center; break-inside: avoid; page-break-inside: avoid; }
+        figure.diagram svg { max-width: 100%; max-height: {{ portrait_figure_height }}; height: auto; }
+        figure.diagram.landscape { page: diagram-landscape; }
+        /* A heading that introduces a wide diagram travels with it. */
+        .landscape-block {
+            page: diagram-landscape;
+            break-before: page;
+            break-after: page;
+        }
+        .landscape-block > :first-child { margin-top: 0; }
+        .landscape-block figure.diagram { break-before: auto; break-after: auto; }
+        /* On a landscape page the paper is shorter, so the drawing is fitted to
+           the landscape text height instead of the portrait one. */
+        .landscape-block figure.diagram svg { max-height: {{ landscape_figure_height }}; }
+
+    {{ brand_overrides | safe }}
+    </style>
+</head>
+<body>
+    <header class="cv-header">
+        <h1 class="applicant-name">{{ frontmatter.title }}</h1>
+        {% if frontmatter.subtitle %}
+        <div class="headline">{{ frontmatter.subtitle }}</div>
+        {% endif %}
+        
+        {% if frontmatter.contact %}
+        <div class="contact-bar">
+            {% set items = [] %}
+            {% if frontmatter.contact.location %}{% set _ = items.append(frontmatter.contact.location) %}{% endif %}
+            {% if frontmatter.contact.phone %}{% set _ = items.append(frontmatter.contact.phone) %}{% endif %}
+            {% if frontmatter.contact.email %}{% set _ = items.append(frontmatter.contact.email) %}{% endif %}
+            {% if frontmatter.contact.linkedin %}{% set _ = items.append(frontmatter.contact.linkedin) %}{% endif %}
+            {% if frontmatter.contact.github %}{% set _ = items.append(frontmatter.contact.github) %}{% endif %}
+            {{ items | join('  •  ') }}
+        </div>
+        {% endif %}
+    </header>
+
+    <main class="content-body">
+        {{ body_html | safe }}
+    </main>
+</body>
+</html>

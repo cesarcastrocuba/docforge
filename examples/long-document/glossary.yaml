@@ -1,0 +1,8 @@
+- term: "Kafka"
+  definition: "Plataforma distribuida de transmisión de eventos de alto rendimiento."
+- term: "Flink"
+  definition: "Motor de procesamiento de flujos para computación sobre datos en tiempo real."
+- term: "MQTT"
+  definition: "Protocolo de mensajería para sensores y dispositivos conectados."
+- term: "NVMe"
+  definition: "Interfaz de comunicación optimizada para unidades de estado sólido de alta velocidad."

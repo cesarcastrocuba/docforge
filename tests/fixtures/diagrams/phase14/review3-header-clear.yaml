@@ -1,0 +1,15 @@
+type: deployment
+title: Parcel sites
+style: cloud
+layout: grid
+relation_labels: hidden
+nodes:
+  - {id: site, label: Northern regional depot site, technology: Leased hall with a long technology text, contains: [lan]}
+  - {id: lan, label: Branch LAN segment, technology: Ten gigabit switched network, contains: [a, b]}
+elements:
+  - {id: top, kind: container, label: Upstream, technology: HTTPS, at: [0, 0]}
+  - {id: a, kind: container, label: Scanner, technology: Barcode, at: [1, 0]}
+  - {id: b, kind: container, label: Sorter, technology: Conveyor, at: [1, 1]}
+relations:
+  - {from: top, to: a, label: Sends}
+  - {from: a, to: b, label: Hands}

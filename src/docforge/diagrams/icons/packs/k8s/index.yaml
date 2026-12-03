@@ -1,0 +1,207 @@
+pack: k8s
+release: main
+icons:
+  - id: k8s/pod
+    file: community-main/icons/svg/resources/unlabeled/pod.svg
+    title: Pod
+    aliases: [pod, pods]
+    category: resources
+    technologies: [Kubernetes]
+  - id: k8s/deployment
+    file: community-main/icons/svg/resources/unlabeled/deploy.svg
+    title: Deployment
+    aliases: [deploy, deployment]
+    category: resources
+    technologies: [Kubernetes]
+  - id: k8s/service
+    file: community-main/icons/svg/resources/unlabeled/svc.svg
+    title: Service
+    aliases: [svc, service]
+    category: resources
+    technologies: [Kubernetes]
+  - id: k8s/ingress
+    file: community-main/icons/svg/resources/unlabeled/ing.svg
+    title: Ingress
+    aliases: [ing, ingress]
+    category: resources
+    technologies: [Kubernetes]
+  - id: k8s/config-map
+    file: community-main/icons/svg/resources/unlabeled/cm.svg
+    title: ConfigMap
+    aliases: [configmap, cm]
+    category: resources
+    technologies: [Kubernetes]
+  - id: k8s/secret
+    file: community-main/icons/svg/resources/unlabeled/secret.svg
+    title: Secret
+    aliases: [secret]
+    category: resources
+    technologies: [Kubernetes]
+  - id: k8s/service-account
+    file: community-main/icons/svg/resources/unlabeled/sa.svg
+    title: ServiceAccount
+    aliases: [serviceaccount, sa]
+    category: resources
+    technologies: [Kubernetes]
+  - id: k8s/role
+    file: community-main/icons/svg/resources/unlabeled/role.svg
+    title: Role
+    aliases: [role, rbac]
+    category: resources
+    technologies: [Kubernetes]
+  - id: k8s/cluster-role
+    file: community-main/icons/svg/resources/unlabeled/c-role.svg
+    title: ClusterRole
+    aliases: [clusterrole, rbac]
+    category: resources
+    technologies: [Kubernetes]
+  - id: k8s/role-binding
+    file: community-main/icons/svg/resources/unlabeled/rb.svg
+    title: RoleBinding
+    aliases: [rolebinding, rbac]
+    category: resources
+    technologies: [Kubernetes]
+  - id: k8s/cluster-role-binding
+    file: community-main/icons/svg/resources/unlabeled/crb.svg
+    title: ClusterRoleBinding
+    aliases: [clusterrolebinding, rbac]
+    category: resources
+    technologies: [Kubernetes]
+  - id: k8s/namespace
+    file: community-main/icons/svg/resources/unlabeled/ns.svg
+    title: Namespace
+    aliases: [ns, namespace]
+    category: resources
+    technologies: [Kubernetes]
+  - id: k8s/persistent-volume
+    file: community-main/icons/svg/resources/unlabeled/pv.svg
+    title: PersistentVolume
+    aliases: [pv, persistent volume]
+    category: resources
+    technologies: [Kubernetes]
+  - id: k8s/persistent-volume-claim
+    file: community-main/icons/svg/resources/unlabeled/pvc.svg
+    title: PersistentVolumeClaim
+    aliases: [pvc, persistent volume claim]
+    category: resources
+    technologies: [Kubernetes]
+  - id: k8s/storage-class
+    file: community-main/icons/svg/resources/unlabeled/sc.svg
+    title: StorageClass
+    aliases: [storageclass, sc]
+    category: resources
+    technologies: [Kubernetes]
+  - id: k8s/daemon-set
+    file: community-main/icons/svg/resources/unlabeled/ds.svg
+    title: DaemonSet
+    aliases: [daemonset, ds]
+    category: resources
+    technologies: [Kubernetes]
+  - id: k8s/stateful-set
+    file: community-main/icons/svg/resources/unlabeled/sts.svg
+    title: StatefulSet
+    aliases: [statefulset, sts]
+    category: resources
+    technologies: [Kubernetes]
+  - id: k8s/replica-set
+    file: community-main/icons/svg/resources/unlabeled/rs.svg
+    title: ReplicaSet
+    aliases: [replicaset, rs]
+    category: resources
+    technologies: [Kubernetes]
+  - id: k8s/job
+    file: community-main/icons/svg/resources/unlabeled/job.svg
+    title: Job
+    aliases: [job]
+    category: resources
+    technologies: [Kubernetes]
+  - id: k8s/cron-job
+    file: community-main/icons/svg/resources/unlabeled/cronjob.svg
+    title: CronJob
+    aliases: [cronjob, cron]
+    category: resources
+    technologies: [Kubernetes]
+  - id: k8s/horizontal-pod-autoscaler
+    file: community-main/icons/svg/resources/unlabeled/hpa.svg
+    title: HorizontalPodAutoscaler
+    aliases: [hpa, autoscaler]
+    category: resources
+    technologies: [Kubernetes]
+  - id: k8s/vertical-pod-autoscaler
+    file: community-main/icons/svg/resources/unlabeled/vpa.svg
+    title: VerticalPodAutoscaler
+    aliases: [vpa, autoscaler]
+    category: resources
+    technologies: [Kubernetes]
+  - id: k8s/network-policy
+    file: community-main/icons/svg/resources/unlabeled/netpol.svg
+    title: NetworkPolicy
+    aliases: [netpol, network policy]
+    category: resources
+    technologies: [Kubernetes]
+  - id: k8s/resource-quota
+    file: community-main/icons/svg/resources/unlabeled/quota.svg
+    title: ResourceQuota
+    aliases: [quota, resource quota]
+    category: resources
+    technologies: [Kubernetes]
+  - id: k8s/limit-range
+    file: community-main/icons/svg/resources/unlabeled/limits.svg
+    title: LimitRange
+    aliases: [limits, limit range]
+    category: resources
+    technologies: [Kubernetes]
+  - id: k8s/endpoint
+    file: community-main/icons/svg/resources/unlabeled/ep.svg
+    title: Endpoint
+    aliases: [endpoint, ep]
+    category: resources
+    technologies: [Kubernetes]
+  - id: k8s/custom-resource-definition
+    file: community-main/icons/svg/resources/unlabeled/crd.svg
+    title: CustomResourceDefinition
+    aliases: [crd, custom resource]
+    category: resources
+    technologies: [Kubernetes]
+  - id: k8s/group
+    file: community-main/icons/svg/resources/unlabeled/group.svg
+    title: Group
+    aliases: [group]
+    category: resources
+    technologies: [Kubernetes]
+  - id: k8s/user
+    file: community-main/icons/svg/resources/unlabeled/user.svg
+    title: User
+    aliases: [user]
+    category: resources
+    technologies: [Kubernetes]
+  - id: k8s/volume
+    file: community-main/icons/svg/resources/unlabeled/vol.svg
+    title: Volume
+    aliases: [vol, volume]
+    category: resources
+    technologies: [Kubernetes]
+  - id: k8s/node
+    file: community-main/icons/svg/infrastructure_components/unlabeled/node.svg
+    title: Node
+    aliases: [node, worker]
+    category: infrastructure_components
+    technologies: [Kubernetes]
+  - id: k8s/control-plane
+    file: community-main/icons/svg/infrastructure_components/unlabeled/control-plane.svg
+    title: Control Plane
+    aliases: [control plane, master]
+    category: infrastructure_components
+    technologies: [Kubernetes]
+  - id: k8s/etcd
+    file: community-main/icons/svg/infrastructure_components/unlabeled/etcd.svg
+    title: etcd
+    aliases: [etcd]
+    category: infrastructure_components
+    technologies: [Kubernetes]
+  - id: k8s/certificate-authority
+    file: community-main/icons/svg/infrastructure_components/unlabeled/ca.svg
+    title: Certificate Authority
+    aliases: [ca, certificate]
+    category: infrastructure_components
+    technologies: [Kubernetes]

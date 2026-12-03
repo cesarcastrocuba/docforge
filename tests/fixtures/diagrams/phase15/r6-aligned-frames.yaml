@@ -1,0 +1,21 @@
+type: deployment
+title: Two clouds
+style: cloud
+layout: grid
+relation_labels: hidden
+nodes:
+  - {id: north, label: North cloud, columns: [0, 2], rows: [0, 0], contains: [relay, queue]}
+  - {id: south, label: South cloud, columns: [0, 2], rows: [1, 1], contains: [gateway, store]}
+  - {id: plant, label: Plant, columns: [0, 2], rows: [2, 2], contains: [press]}
+  - {id: hub, label: Message hub, columns: [1, 2], rows: [3, 3], contains: [broker]}
+elements:
+  - {id: relay, kind: container, label: Relay, technology: Go, at: [0, 0], size: small}
+  - {id: queue, kind: queue, label: Events, technology: Kafka, at: [0, 2], size: small}
+  - {id: gateway, kind: container, label: Gateway, technology: Go, at: [1, 0], size: small}
+  - {id: store, kind: database, label: Store, technology: Postgres, at: [1, 2], size: small}
+  - {id: press, kind: container, label: Press, technology: PLC, at: [2, 0], size: small}
+  - {id: broker, kind: queue, label: Broker, technology: Kafka, at: [3, 2], size: small}
+relations:
+  - {from: relay, to: queue, label: Publishes}
+  - {from: gateway, to: store, label: Writes}
+  - {from: press, to: broker, label: Sends}

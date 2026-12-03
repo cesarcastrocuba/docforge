@@ -1,0 +1,175 @@
+type: deployment
+title: Parcel tracking platform deployment
+style: cloud
+layout: grid
+relation_labels: hidden
+lines:
+  egress:
+    label: Internet egress via the hub firewall
+    tone: warning
+  private:
+    label: Kafka over private link
+    tone: accent
+    dashed: true
+elements:
+  - id: operators
+    kind: person
+    label: Operations team
+    at: [0, 0]
+    size: small
+  - id: laptops
+    kind: person
+    label: Developer laptops
+    at: [1, 0]
+    size: small
+  - id: address_registry
+    kind: system
+    external: true
+    label: Address registry
+    at: [2, 0]
+    size: small
+  - id: geocoding_api
+    kind: system
+    external: true
+    label: Geocoding API
+    at: [3, 0]
+    size: small
+  - id: egress_firewall
+    kind: container
+    label: Egress firewall
+    at: [0, 1]
+    size: small
+  - id: network_peering
+    kind: container
+    label: Network peering
+    at: [1, 1]
+    size: small
+  - id: cluster
+    kind: container
+    label: Tracking cluster
+    at: [0, 2]
+    size: small
+    span: [2, 1]
+  - id: internal_lb
+    kind: container
+    label: Internal load balancer
+    at: [2, 2]
+    size: small
+  - id: private_dns
+    kind: container
+    label: Private DNS
+    at: [3, 2]
+    size: small
+  - id: private_endpoint
+    kind: container
+    label: Broker private endpoint
+    at: [0, 3]
+    size: wide
+  - id: broker_cluster
+    kind: container
+    label: Broker cluster
+    at: [2, 4]
+    size: small
+  - id: broker_connectors
+    kind: container
+    label: Broker connectors
+    at: [3, 4]
+    size: small
+  - id: identity
+    kind: container
+    label: Identity
+    at: [0, 5]
+    size: small
+  - id: key_vault
+    kind: container
+    label: Key vault
+    at: [1, 5]
+    size: small
+  - id: registry
+    kind: container
+    label: Registry
+    at: [2, 5]
+    size: small
+nodes:
+  - id: head_office
+    label: Head office LAN
+    technology: Corporate
+    contains: [operators, laptops]
+  - id: public_cloud
+    label: Public cloud
+    technology: One region
+    contains:
+      - hub_network
+      - application_network
+      - identity
+      - key_vault
+      - registry
+      - event_broker
+  - id: hub_network
+    label: Hub network
+    contains: [egress_firewall, network_peering]
+  - id: application_network
+    label: Application network
+    contains: [private_subnet, broker_endpoint_subnet]
+  - id: private_subnet
+    label: Private subnet
+    contains: [cluster, internal_lb, private_dns]
+  - id: broker_endpoint_subnet
+    label: Broker endpoint subnet
+    contains: [private_endpoint]
+  - id: event_broker
+    label: Event broker
+    contains: [broker_cluster, broker_connectors]
+relations:
+  - from: operators
+    to: egress_firewall
+    label: Reaches the platform through
+    technology: HTTPS
+  - from: laptops
+    to: egress_firewall
+    label: Deploys through
+    technology: HTTPS
+  - from: egress_firewall
+    to: address_registry
+    label: Reaches the address registry
+    technology: HTTPS
+    line: egress
+  - from: egress_firewall
+    to: geocoding_api
+    label: Reaches the geocoding API
+    technology: HTTPS
+    line: egress
+  - from: network_peering
+    to: cluster
+    label: Peers with
+    technology: VNet peering
+    bidirectional: true
+  - from: cluster
+    to: internal_lb
+    label: Receives requests from
+    technology: HTTPS
+  - from: internal_lb
+    to: key_vault
+    label: Reads secrets from
+    technology: HTTPS
+  - from: internal_lb
+    to: registry
+    label: Pulls images from
+    technology: HTTPS
+  - from: cluster
+    to: identity
+    label: Authenticates with
+    technology: OIDC
+  - from: cluster
+    to: private_dns
+    label: Resolves names with
+    technology: DNS
+  - from: private_endpoint
+    to: broker_cluster
+    label: Consumes events from
+    technology: Kafka
+    line: private
+  - from: broker_cluster
+    to: broker_connectors
+    label: Hands events to
+    technology: Kafka

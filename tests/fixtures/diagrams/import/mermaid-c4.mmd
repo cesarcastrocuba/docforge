@@ -1,0 +1,16 @@
+C4Container
+title Container diagram for the payments platform
+Person(customer, "Online shopper", "Buys goods from the online shop")
+Person_Ext(operator, "Card network", "Reviews disputed order payments")
+System_Boundary(platform, "Payments platform") {
+  Container(api, "Payments API", "Java, Spring Boot", "Receives order payments and settles them")
+  ContainerDb(db, "Transactions DB", "Azure SQL", "Stores priced order payments")
+  ContainerQueue(bus, "Event bus", "Kafka", "Carries order payments between containers")
+}
+System_Ext(merchant, "Merchant systems", "Bills the merchant")
+Rel(customer, api, "Sends order payments to", "HTTPS")
+Rel(api, db, "Reads and writes", "JDBC")
+Rel(api, bus, "Publishes to", "Kafka")
+Rel(api, merchant, "Sends invoices to", "HTTPS/JSON")
+BiRel(operator, customer, "Coordinates with")
+UpdateElementStyle(customer, $bgColor="#08427B")

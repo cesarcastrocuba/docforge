@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 890.0 186.0" width="890.0pt" height="186.0pt" role="img">
+<title>System Context diagram</title>
+<desc>Elements: Alpha (system), Beta (system), Gamma (system), Delta (system).</desc>
+<g font-family="Liberation Sans, Arial, Helvetica, sans-serif">
+<rect x="20.0" y="20.0" width="160.0" height="100.0" rx="6" ry="6" fill="#1168BD" stroke="#1168BD" stroke-width="1"/>
+<text x="100.0" y="62.9" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">Alpha</text>
+<text x="100.0" y="74.6" font-size="9.0" text-anchor="middle" fill="#FFFFFF">[Software System]</text>
+<text x="100.0" y="85.9" font-size="9.0" text-anchor="middle" fill="#FFFFFF">Holds the shared data</text>
+<rect x="250.0" y="20.0" width="160.0" height="100.0" rx="6" ry="6" fill="#1168BD" stroke="#1168BD" stroke-width="1"/>
+<text x="330.0" y="62.9" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">Beta</text>
+<text x="330.0" y="74.6" font-size="9.0" text-anchor="middle" fill="#FFFFFF">[Software System]</text>
+<text x="330.0" y="85.9" font-size="9.0" text-anchor="middle" fill="#FFFFFF">Serves the public API</text>
+<rect x="480.0" y="20.0" width="160.0" height="100.0" rx="6" ry="6" fill="#1168BD" stroke="#1168BD" stroke-width="1"/>
+<text x="560.0" y="62.9" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">Gamma</text>
+<text x="560.0" y="74.6" font-size="9.0" text-anchor="middle" fill="#FFFFFF">[Software System]</text>
+<text x="560.0" y="85.9" font-size="9.0" text-anchor="middle" fill="#FFFFFF">Prices each event</text>
+<rect x="710.0" y="20.0" width="160.0" height="100.0" rx="6" ry="6" fill="#1168BD" stroke="#1168BD" stroke-width="1"/>
+<text x="790.0" y="62.9" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">Delta</text>
+<text x="790.0" y="74.6" font-size="9.0" text-anchor="middle" fill="#FFFFFF">[Software System]</text>
+<text x="790.0" y="85.9" font-size="9.0" text-anchor="middle" fill="#FFFFFF">Sends the invoices</text>
+<g class="diagram-legend">
+<rect x="20.0" y="128.0" width="26.0" height="14.0" rx="6" ry="6" fill="#1168BD" stroke="#1168BD" stroke-width="1"/>
+<text x="51.0" y="138.0" font-size="8.0" text-anchor="start" fill="#444444">Software System</text>
+</g>
+<text x="445.0" y="178.0" font-size="10.0" font-weight="bold" text-anchor="middle" fill="#444444">System Context diagram</text>
+</g>
+</svg>

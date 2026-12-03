@@ -1,0 +1,72 @@
+type: deployment
+title: Harbour berth telemetry
+style: cloud
+layout: grid
+relation_labels: technology
+nodes:
+  - id: cloud
+    label: Harbour cloud
+    technology: Primary region
+    contains: [vpc, vault]
+  - id: vpc
+    label: Telemetry network
+    technology: Private subnet
+    contains: [ingest, worker, store]
+elements:
+  - id: buoy
+    kind: system
+    external: true
+    label: Berth sensors
+    technology: MQTT gateway
+    description: Sends live mooring and tide telemetry
+    at: [0, 0]
+    size: small
+  - id: ingest
+    kind: container
+    label: Telemetry API
+    technology: Go
+    description: Terminates sensor connections
+    icon: aws/api-gateway
+    at: [0, 1]
+    size: small
+  - id: worker
+    kind: container
+    label: Tide processor
+    technology: Python
+    description: Aggregates sensor batches
+    icon: azure/aks
+    at: [1, 1]
+    size: small
+  - id: store
+    kind: database
+    label: Readings DB
+    technology: PostgreSQL
+    description: Stores historical berth readings
+    icon: gcp/cloud-sql
+    at: [1, 2]
+    size: small
+  - id: vault
+    kind: container
+    label: Key archive
+    technology: Hardware keys
+    description: Holds sensor signing keys
+    icon: generic/server
+    at: [0, 3]
+    size: small
+relations:
+  - from: buoy
+    to: ingest
+    label: Streams berth frames
+    technology: TLS 8883
+  - from: ingest
+    to: worker
+    label: Dispatches batches
+    technology: gRPC 9090
+  - from: worker
+    to: store
+    label: Appends readings
+    technology: SQL 5432
+  - from: ingest
+    to: vault
+    label: Verifies device keys
+    technology: HTTPS 443

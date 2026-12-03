@@ -1,0 +1,11 @@
+id,name,kind,domain,realises,description,standard,lifecycle,owner
+ABB-APP-01,API Gateway Capability,abb,application,,Ingress traffic management and rate limiting,OpenAPI 3.1,current,Platform Team
+ABB-APP-02,Event Streaming Fabric,abb,application,,Durable publish-subscribe event broker,CloudEvents 1.0,current,Messaging Team
+ABB-APP-03,Domain Service Runtime,abb,application,,Stateless containerized service runtime,,current,Core Services Team
+ABB-DATA-01,Transactional Store,abb,data,,ACID relational transactional data persistence,SQL:2023,current,Data Management Team
+ABB-TECH-01,Container Orchestration,abb,technology,,Declarative workload scheduling and autoscaling,,current,Cloud Infrastructure Team
+SBB-KONG,Kong Enterprise Gateway,sbb,application,ABB-APP-01,API gateway with JWT validation and rate limiting,OpenAPI 3.1 / RFC 7519,current,Platform Team
+SBB-KAFKA,Apache Kafka Cluster,sbb,application,ABB-APP-02,Distributed partitioned event streaming cluster,Kafka Protocol / CloudEvents,current,Messaging Team
+SBB-DOTNET,.NET Core Service Host,sbb,application,ABB-APP-03,ASP.NET Core containerized service runtime,POSIX / OCI Image Spec 1.1,current,Core Services Team
+SBB-PGSQL,Managed PostgreSQL,sbb,data,ABB-DATA-01,High-availability relational database cluster,PostgreSQL Wire Protocol,current,Data Management Team
+SBB-K8S,Amazon EKS Cluster,sbb,technology,ABB-TECH-01,Multi-AZ managed Kubernetes container platform,Kubernetes 1.30 / OCI,current,Cloud Infrastructure Team

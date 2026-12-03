@@ -1,0 +1,225 @@
+required_frontmatter:
+  - title
+  - system
+  - component
+  - version
+  - status
+letter: false
+signature: false
+recipient: false
+cover_page: true
+table_of_contents: true
+toc_depth: 3
+list_of_figures: true
+list_of_tables: true
+caption_numbering: chapter
+section_numbering: true
+display_title:
+  es: "Diseño de Bajo Nivel"
+  en: "Low-Level Design"
+file_label:
+  es: "LLD"
+  en: "LLD"
+default_template: modern
+sections_check: true
+section_order: strict
+checks:
+  ats: false
+  evidence: false
+  lint: false
+  language: false
+  proposal: false
+  deck: false
+sections:
+  # IEEE Std 1016-2009 design viewpoints, in the order the standard presents
+  # them, with the design-description front matter around them.
+  - id: introduction
+    title: {es: "Introducción", en: "Introduction"}
+    required: true
+    hint: {es: "Propósito, alcance y referencias del diseño (front matter de la descripción de diseño de IEEE 1016-2009, que no es un punto de vista).", en: "Purpose, scope and references of the design (IEEE 1016-2009 design-description front matter, which is not a design viewpoint)."}
+  - id: stakeholders
+    title: {es: "Interesados del Diseño y sus Preocupaciones", en: "Design Stakeholders and Concerns"}
+    required: true
+    hint: {es: "Quién lee este diseño y qué preocupaciones debe responder cada vista (cláusula 4.3 de IEEE 1016-2009, alineada con IEEE 1471-2000).", en: "Who reads this design and which concerns each view must answer (IEEE 1016-2009 clause 4.3, aligned with IEEE 1471-2000)."}
+  - id: context
+    title: {es: "Contexto", en: "Context"}
+    required: true
+    hint: {es: "Punto de vista de Contexto de IEEE 1016-2009: los vecinos del componente, sus entradas y salidas.", en: "IEEE 1016-2009 Context viewpoint: the component's neighbours, their inputs and outputs."}
+  - id: composition
+    title: {es: "Composición", en: "Composition"}
+    required: true
+    hint: {es: "Punto de vista de Composición de IEEE 1016-2009: el componente como caja blanca en un diagrama c4-component.", en: "IEEE 1016-2009 Composition viewpoint: the component as a white box in a c4-component diagram."}
+  - id: logical_structure
+    title: {es: "Estructura Lógica", en: "Logical Structure"}
+    required: true
+    hint: {es: "Punto de vista Lógico y de Dependencia de IEEE 1016-2009: módulos o clases, sus responsabilidades y sus relaciones de uso.", en: "IEEE 1016-2009 Logical and Dependency viewpoints: modules or classes, their responsibilities and their uses relations."}
+  - id: interfaces
+    title: {es: "Interfaces", en: "Interfaces"}
+    required: true
+    hint: {es: "Punto de vista de Interfaces de IEEE 1016-2009: operaciones, entradas, salidas y errores; enlaza la especificación de interfaz cuando exista.", en: "IEEE 1016-2009 Interface viewpoint: operations, inputs, outputs and errors; link the interface specification when one exists."}
+  - id: information
+    title: {es: "Información", en: "Information"}
+    required: true
+    hint: {es: "Punto de vista de Información de IEEE 1016-2009: entidades, atributos, relaciones y persistencia.", en: "IEEE 1016-2009 Information viewpoint: entities, attributes, relations and persistence."}
+  - id: interaction
+    title: {es: "Interacción", en: "Interaction"}
+    required: true
+    hint: {es: "Punto de vista de Interacción de IEEE 1016-2009: un diagrama de secuencia por escenario clave.", en: "IEEE 1016-2009 Interaction viewpoint: one sequence diagram per key scenario."}
+  - id: state_dynamics
+    title: {es: "Dinámica de Estados", en: "State Dynamics"}
+    required: true
+    hint: {es: "Punto de vista de Dinámica de Estados de IEEE 1016-2009: estados, eventos y transiciones en una tabla.", en: "IEEE 1016-2009 State Dynamics viewpoint: states, events and transitions in a table."}
+  - id: algorithms
+    title: {es: "Algoritmos", en: "Algorithms"}
+    required: true
+    hint: {es: "Punto de vista de Algoritmos de IEEE 1016-2009: lógica no obvia, reglas y cálculos que el código debe respetar.", en: "IEEE 1016-2009 Algorithm viewpoint: non-obvious logic, rules and calculations the code must respect."}
+  - id: resources
+    title: {es: "Recursos", en: "Resources"}
+    required: true
+    hint: {es: "Punto de vista de Recursos de IEEE 1016-2009: límites, capacidad, concurrencia y consumo del componente.", en: "IEEE 1016-2009 Resource viewpoint: limits, capacity, concurrency and consumption of the component."}
+  - id: error_handling
+    title: {es: "Gestión de Errores", en: "Error Handling"}
+    required: true
+    hint: {es: "Los fallos que IEEE 1016-2009 reparte entre Interacción y Dinámica de Estados, reunidos aquí con su detección, respuesta y registro.", en: "The failures IEEE 1016-2009 spreads between Interaction and State Dynamics, gathered here with their detection, response and logging."}
+  - id: configuration
+    title: {es: "Configuración", en: "Configuration"}
+    required: true
+    hint: {es: "Parámetros, valores por defecto y entornos del componente; IEEE 1016-2009 no le da un punto de vista propio.", en: "Parameters, defaults and environments of the component; IEEE 1016-2009 gives it no viewpoint of its own."}
+  - id: test_approach
+    title: {es: "Enfoque de Pruebas", en: "Test Approach"}
+    required: true
+    hint: {es: "Cómo se verifica cada elemento del diseño; IEEE 1016-2009 lo deja fuera de los puntos de vista y aquí cierra la trazabilidad.", en: "How each design element is verified; IEEE 1016-2009 leaves it outside the viewpoints and it closes traceability here."}
+  - id: traceability
+    title: {es: "Trazabilidad", en: "Traceability"}
+    required: true
+    hint: {es: "Requisitos, elemento de diseño y prueba en una tabla generada desde el fichero `requirements` en el marcador `lld-traceability`.", en: "Requirements, design element and test in a table generated from the `requirements` file at the `lld-traceability` marker."}
+contact_keys:
+  - location
+  - phone
+  - email
+  - linkedin
+  - github
+ats_contact_keys:
+  - location
+  - phone
+  - email
+  - linkedin
+  - github
+required_contacts: []
+docx:
+  margin_inches: 0.75
+  styles:
+    title:
+      size: 26.0
+      bold: true
+      color: "#1A365D"
+      before: 0
+      after: 4.0
+    subtitle:
+      size: 13.0
+      bold: true
+      color: "#2B6CB0"
+      before: 0
+      after: 6.0
+    contact:
+      size: 9.0
+      color: "#4A5568"
+      before: 0
+      after: 8.0
+    h1:
+      size: 15.0
+      bold: true
+      color: "#1A365D"
+      before: 12.0
+      after: 4.0
+      keep_with_next: true
+      word_style: "Heading 1"
+    h2:
+      size: 12.0
+      bold: true
+      color: "#1A365D"
+      before: 10.0
+      after: 3.0
+      keep_with_next: true
+      word_style: "Heading 2"
+    h3:
+      size: 11.0
+      bold: true
+      color: "#1A202C"
+      before: 8.0
+      after: 2.0
+      keep_with_next: true
+      word_style: "Heading 3"
+    h4:
+      size: 10.0
+      bold: true
+      color: "#1A202C"
+      before: 6.0
+      after: 2.0
+      keep_with_next: true
+      word_style: "Heading 4"
+    h5:
+      size: 9.5
+      bold: true
+      color: "#2D3748"
+      before: 4.0
+      after: 2.0
+      keep_with_next: true
+      word_style: "Heading 5"
+    h6:
+      size: 9.0
+      bold: true
+      color: "#2D3748"
+      before: 4.0
+      after: 2.0
+      keep_with_next: true
+      word_style: "Heading 6"
+    body:
+      size: 10.0
+      color: "#2D3748"
+      before: 0
+      after: 4.0
+      line_spacing: 1.15
+    list_item:
+      size: 10.0
+      color: "#2D3748"
+      before: 0
+      after: 2.0
+      line_spacing: 1.15
+    table_header:
+      size: 9.0
+      bold: true
+      color: "#1A365D"
+      before: 2.0
+      after: 2.0
+    table_cell:
+      size: 9.0
+      color: "#2D3748"
+      before: 1.0
+      after: 1.0
+    recipient:
+      size: 10.0
+      color: "#4A5568"
+      before: 0
+      after: 2.0
+    recipient_role:
+      size: 10.0
+      bold: true
+      color: "#1A365D"
+      before: 0
+      after: 6.0
+    closing:
+      size: 10.0
+      color: "#2D3748"
+      before: 12.0
+      after: 24.0
+    signature:
+      size: 10.0
+      bold: true
+      color: "#1A365D"
+      before: 0
+      after: 0
+  themes:
+    modern: {}
+standards:
+  - name: "IEEE Std 1016-2009"

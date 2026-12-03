@@ -1,0 +1,13 @@
+id,name,strategy,wave,depends_on,complexity,owner,target
+WL-01,Customer price list reports,retire,1,,low,Finance Systems,Retired with no replacement
+WL-02,Supplier invoice archive,retain,1,,low,Finance Systems,On-premises archive until 2029
+WL-03,Landing zone and network,rehost,1,,high,Platform Engineering,AWS eu-west-2
+WL-04,Identity and access management,repurchase,2,WL-03,medium,Security Engineering,Managed identity service
+WL-05,Order capture service,replatform,2,"WL-03, WL-04",high,Order Domain,Managed containers with PostgreSQL
+WL-06,Warehouse barcode gateway,relocate,2,WL-03,medium,Fulfilment Engineering,VMware Cloud on AWS
+WL-07,Checkout orchestration,refactor,3,WL-05,high,Checkout Domain,Serverless workflow
+WL-08,Catalogue search,replatform,3,WL-03,medium,Catalogue Domain,Managed search service
+WL-09,Carrier label service,rehost,3,WL-05,low,Fulfilment Engineering,Virtual machines in the landing zone
+WL-10,Finance reconciliation,refactor,4,"WL-07, WL-09",high,Finance Systems,Event-driven reconciliation service
+WL-11,Legacy order database,retire,4,WL-10,medium,Data Platform,Decommissioned after the final cutover
+WL-12,Batch pricing engine,retain,4,WL-09,low,Pricing Team,On-premises until the 2028 review

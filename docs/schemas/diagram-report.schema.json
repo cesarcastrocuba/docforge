@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://docforge.local/schemas/diagram-report.schema.json",
+  "title": "docforge diagram --report --json (data)",
+  "description": "The data of one diagram quality report: one entry per diagram block, version 1.",
+  "type": "object",
+  "required": ["version", "file", "diagrams"],
+  "properties": {
+    "version": {"const": 1},
+    "file": {"type": "string"},
+    "diagrams": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "type", "region", "line"],
+        "properties": {
+          "id": {"type": ["string", "null"]},
+          "type": {"type": "string"},
+          "region": {"enum": ["page", "slide"]},
+          "line": {"type": ["integer", "null"]},
+          "model": {"const": true},
+          "smallest_text": {"type": ["number", "null"], "minimum": 0},
+          "crossings": {"type": "integer", "minimum": 0},
+          "bends_total": {"type": "integer", "minimum": 0},
+          "bends_max": {"type": "integer", "minimum": 0},
+          "line_length": {"type": "number", "minimum": 0},
+          "pills_hidden": {"type": "integer", "minimum": 0},
+          "pills_shortened": {"type": "integer", "minimum": 0},
+          "whitespace_balance": {"type": ["number", "null"], "minimum": 1},
+          "steps": {"type": "array", "items": {"type": "string"}},
+          "delta": {
+            "type": "object",
+            "additionalProperties": {"type": "number"}
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

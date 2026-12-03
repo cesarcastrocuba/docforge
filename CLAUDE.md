@@ -1,0 +1,36 @@
+# Claude Code Configuration & Guidelines
+
+Please refer to universal agent instructions in [AGENTS.md](./AGENTS.md).
+
+Render draft diagrams with `uv run docforge diagram <draft.md>` (add `--check` to validate only).
+
+## Fast Workflow for Claude Code
+
+When the user asks to tailor or produce documents:
+1. Run `uv run docforge doctor` if testing the environment.
+2. Ingest raw CV materials: `uv run docforge ingest --domain curriculum`. If it warns that `resources/curriculum/profile.md` is out of date, update the profile before drafting.
+3. Read only `resources/curriculum/profile.md` and the offer at `workspace/curriculum/<job-offer-slug>/offer.md`. Do not load all of `resources/curriculum/normalized/`; consult a raw original only when a specific fact is missing.
+4. Create/Edit `workspace/curriculum/<job-offer-slug>/draft.md`, following the Writing Rules in [AGENTS.md](./AGENTS.md). Before a cover letter, ask the user for a real episode and why this company; never invent either.
+5. Run `uv run docforge build workspace/curriculum/<job-offer-slug>/`.
+6. Run `uv run docforge validate workspace/curriculum/<job-offer-slug>/`. Fix any placeholder or evidence errors, then run `uv run docforge lint workspace/curriculum/<job-offer-slug>/` and review its suggestions.
+7. Run `uv run docforge publish workspace/curriculum/<job-offer-slug>/`.
+
+## Fast Workflow for Presentations (`presentation`)
+
+When creating or modifying presentations:
+1. Scaffold: `uv run docforge deck <slug> --topic "..." [--from file1 ...] [--lang es] [--slides N]`.
+2. Read `brief.md` and `material/` (if present).
+   - With material: use only what the material substantiates.
+   - With a topic only: research before authoring, cite sources on slides with `Source:`, and do not invent figures, dates, names, or quotes.
+3. Author `draft.md`: one idea per slide, conclusion-driven titles, detail in speaker notes (`Note:`), and select layout (`<!-- layout: title|section|content|two-column|image|closing -->`). A `content` slide may hold one diagram block, alone on the slide. Add `variants: [full, condensed]` to build the dense one-sheet-per-part version (`draft.condensed.pptx`/`.pdf`) from the same draft.
+4. Build: `uv run docforge build workspace/presentation/<slug>/` (compiles PPTX and PDF via LibreOffice).
+5. Validate: `uv run docforge validate workspace/presentation/<slug>/` to check overflow, evidence, and generate previews.
+6. Review previews under `workspace/presentation/<slug>/previews/` and ensure no text clipping.
+7. Publish: `uv run docforge publish workspace/presentation/<slug>/`.
+
+## Fast Workflow for Architecture Documents
+
+1. Scaffold with `uv run docforge new <slug> --type <type>`. Types: `adr`, `sad`, `rfc`, `tech-eval`, `tco`, `roadmap`, `arch-review`, `threat-model`, `interface-spec`, `principles`, `capability-map`, `lld`, `readiness`, `migration-plan`, `bcdr`, `arch-vision`, `arch-contract`, `app-portfolio`, `data-architecture`, `postmortem`, `reference-arch`, `risk-register`. `adr` and `rfc` get numbered folders (`workspace/<type>/NNNN-<slug>/`).
+2. Fill in the sections. An ADR's decision outcome must name one of its considered options. An ADR follows MADR 4.0.0. A SAD follows the twelve arc42 sections in order: the system context goes in section 3 as a `c4-context` diagram, the level 1 building blocks in section 5 as a `c4-container` diagram, and `<!-- adr-index -->` in section 9 expands to the table of ADRs.
+3. Types with generated tables (`tech-eval`, `tco`, `roadmap`, `arch-review`, `threat-model`, `capability-map`, `principles`, `interface-spec`, `lld`, `readiness`, `migration-plan`, `bcdr`, `arch-vision`, `arch-contract`, `app-portfolio`, `data-architecture`, `postmortem`, `reference-arch`, `risk-register`) read a data file or contract named in the frontmatter; fill it with real figures from the user or their sources, never invented ones.
+4. Build, then validate, then publish the folder, as in the other workflows. See [docs/packs/architecture.md](docs/packs/architecture.md) and [docs/long-documents.md](docs/long-documents.md).

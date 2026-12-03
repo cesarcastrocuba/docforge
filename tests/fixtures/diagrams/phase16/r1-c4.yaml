@@ -1,0 +1,17 @@
+# Phase 16 R1: a C4 container diagram with a boundary and no `at`.
+type: c4-container
+title: Library lending
+layout: grid
+boundaries:
+  - {id: lending, label: Lending system, kind: system, contains: [web, api, db]}
+elements:
+  - {id: member, kind: person, label: Member, description: Borrows books}
+  - {id: web, kind: container, label: Web app, technology: TypeScript, description: Lets members borrow}
+  - {id: api, kind: container, label: Loans API, technology: Python, description: Records loans}
+  - {id: db, kind: database, label: Loans store, technology: PostgreSQL, description: Holds loans}
+  - {id: mail, kind: system, external: true, label: Mail service, description: Sends reminders}
+relations:
+  - {from: member, to: web, label: Borrows with, technology: HTTPS}
+  - {from: web, to: api, label: Requests loans from, technology: JSON/HTTPS}
+  - {from: api, to: db, label: Reads and writes, technology: SQL}
+  - {from: api, to: mail, label: Sends reminders with, technology: SMTP}

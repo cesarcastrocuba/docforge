@@ -1,0 +1,8 @@
+type: dataflow
+elements:
+  - {id: p1, kind: process, label: 1. Reads, at: [0, 0]}
+  - {id: d1, kind: store, label: D1 One, at: [0, 1]}
+  - {id: d2, kind: store, label: D2 Two, at: [1, 1]}
+relations:
+  - {from: p1, to: d1, label: rows}
+  - {from: d1, to: d2, label: copies}

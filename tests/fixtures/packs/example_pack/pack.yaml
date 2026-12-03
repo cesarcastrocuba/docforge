@@ -1,0 +1,6 @@
+name: memo
+version: 0.1.0
+description: A minimal third-party pack used to prove that new domains need no core edits
+doc_types:
+  - memo
+default_doc_type: memo

@@ -1,0 +1,23 @@
+type: swimlane
+title: Payment dispute handling
+direction: LR
+lanes:
+  - {id: customer, label: Customer}
+  - {id: support, label: Support}
+  - {id: billing, label: Billing}
+steps:
+  - {id: s, lane: customer, kind: start}
+  - {id: open, lane: customer, kind: task, label: Opens a dispute}
+  - {id: check, lane: support, kind: task, label: Checks the order payment}
+  - {id: valid, lane: support, kind: decision, label: "Valid claim?"}
+  - {id: refund, lane: billing, kind: task, label: Issues a refund}
+  - {id: close, lane: support, kind: task, label: Closes the case}
+  - {id: e, lane: support, kind: end}
+flows:
+  - {from: s, to: open}
+  - {from: open, to: check}
+  - {from: check, to: valid}
+  - {from: valid, to: refund, label: "yes"}
+  - {from: valid, to: close, label: "no"}
+  - {from: refund, to: close}
+  - {from: close, to: e}

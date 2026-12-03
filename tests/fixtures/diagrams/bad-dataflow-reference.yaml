@@ -1,0 +1,5 @@
+type: dataflow
+elements:
+  - {id: p1, kind: process, label: 1. Works, at: [0, 0]}
+relations:
+  - {from: p1, to: missing, label: data}

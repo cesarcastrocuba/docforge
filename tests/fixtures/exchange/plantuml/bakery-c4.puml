@@ -1,0 +1,16 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+LAYOUT_LEFT_RIGHT()
+title Invented bakery orders
+' A comment the import skips
+Person(baker, "Baker", "Bakes the bread")
+System_Boundary(shop, "Bakery shop") {
+  Container(orderApi, "Order API", "Python", "Takes bread orders")
+  ContainerDb(orderDb, "Orders", "SQLite", "Keeps the orders", $tags="db")
+}
+System_Ext(mill, "Mill", "Sells flour")
+Rel(baker, orderApi, "Orders bread", "HTTPS")
+Rel_R(orderApi, orderDb, "Stores", "SQL")
+Rel(orderApi, mill, "Buys flour")
+SHOW_LEGEND()
+@enduml

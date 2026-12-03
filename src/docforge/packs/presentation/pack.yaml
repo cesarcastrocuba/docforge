@@ -1,0 +1,7 @@
+name: presentation
+version: 1.0.0
+description: Slide decks built from Markdown and a PowerPoint base template
+doc_types:
+  - presentation
+default_doc_type: presentation
+resources: resources/presentation

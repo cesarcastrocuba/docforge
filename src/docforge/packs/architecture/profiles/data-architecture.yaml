@@ -1,0 +1,201 @@
+required_frontmatter:
+  - title
+letter: false
+signature: false
+recipient: false
+cover_page: true
+table_of_contents: true
+toc_depth: 3
+list_of_figures: true
+list_of_tables: true
+caption_numbering: chapter
+section_numbering: true
+display_title:
+  es: "Arquitectura de Datos"
+  en: "Data Architecture"
+file_label:
+  es: "Arquitectura de datos"
+  en: "Data architecture"
+default_template: modern
+sections_check: true
+section_order: loose
+checks:
+  ats: false
+  evidence: false
+  lint: false
+  language: false
+  proposal: false
+  deck: false
+sections:
+  # DAMA-DMBOK 2nd Edition (revised 2024) knowledge areas, in a practical
+  # reading order. The standard defines the knowledge areas, not a document order.
+  - id: scope
+    title: {es: "Alcance", en: "Scope"}
+    required: true
+    hint: {es: "Qué organización o sistema cubre la arquitectura y qué queda fuera.", en: "Which organisation or system the architecture covers, and what it leaves out."}
+  - id: data_domains_and_ownership
+    title: {es: "Dominios de Datos y Propiedad", en: "Data Domains and Ownership"}
+    required: true
+    hint: {es: "Dominios, propietarios y custodios; tabla generada desde data.entities.", en: "Domains, owners and stewards; table generated from data.entities."}
+  - id: conceptual_model
+    title: {es: "Modelo Conceptual", en: "Conceptual Model"}
+    required: false
+    hint: {es: "Entidades, relaciones y catálogo (gobernanza, clasificación y ciclo de vida).", en: "Entities, relationships and the catalog (governance, classification and lifecycle)."}
+  - id: data_flows_and_lineage
+    title: {es: "Flujos de Datos y Linaje", en: "Data Flows and Lineage"}
+    required: false
+    hint: {es: "Origen, transformaciones y destino, con un diagrama dataflow.", en: "Origin, transformations and destination, with a dataflow diagram."}
+  - id: master_and_reference_data
+    title: {es: "Datos Maestros y de Referencia", en: "Master and Reference Data"}
+    required: false
+    hint: {es: "Qué datos maestros y de referencia existen y quién los gobierna.", en: "Which master and reference data exists and who governs it."}
+  - id: data_quality
+    title: {es: "Calidad de Datos", en: "Data Quality"}
+    required: false
+    hint: {es: "Dimensiones de calidad, medidas y umbrales (DAMA-DMBOK, calidad).", en: "Quality dimensions, measures and thresholds (DAMA-DMBOK, quality)."}
+  - id: metadata
+    title: {es: "Metadatos", en: "Metadata"}
+    required: false
+    hint: {es: "Metadatos técnicos y de negocio, y su catálogo.", en: "Technical and business metadata, and its catalog."}
+  - id: security_and_classification
+    title: {es: "Seguridad y Clasificación", en: "Security and Classification"}
+    required: false
+    hint: {es: "Clasificación public, internal, confidential o restricted y sus controles.", en: "Classification public, internal, confidential or restricted, and its controls."}
+  - id: retention_and_lifecycle
+    title: {es: "Retención y Ciclo de Vida", en: "Retention and Lifecycle"}
+    required: false
+    hint: {es: "Plazos de retención, archivo y borrado (DAMA-DMBOK, ciclo de vida).", en: "Retention periods, archiving and deletion (DAMA-DMBOK, lifecycle)."}
+  - id: integration_and_interoperability
+    title: {es: "Integración e Interoperabilidad", en: "Integration and Interoperability"}
+    required: false
+    hint: {es: "Interfaces, formatos y contratos entre sistemas.", en: "Interfaces, formats and contracts between systems."}
+contact_keys:
+  - location
+  - phone
+  - email
+  - linkedin
+  - github
+ats_contact_keys:
+  - location
+  - phone
+  - email
+  - linkedin
+  - github
+required_contacts: []
+docx:
+  margin_inches: 0.75
+  styles:
+    title:
+      size: 26.0
+      bold: true
+      color: "#1A365D"
+      before: 0
+      after: 4.0
+    subtitle:
+      size: 13.0
+      bold: true
+      color: "#2B6CB0"
+      before: 0
+      after: 6.0
+    contact:
+      size: 9.0
+      color: "#4A5568"
+      before: 0
+      after: 8.0
+    h1:
+      size: 15.0
+      bold: true
+      color: "#1A365D"
+      before: 12.0
+      after: 4.0
+      keep_with_next: true
+      word_style: "Heading 1"
+    h2:
+      size: 12.0
+      bold: true
+      color: "#1A365D"
+      before: 10.0
+      after: 3.0
+      keep_with_next: true
+      word_style: "Heading 2"
+    h3:
+      size: 11.0
+      bold: true
+      color: "#1A202C"
+      before: 8.0
+      after: 2.0
+      keep_with_next: true
+      word_style: "Heading 3"
+    h4:
+      size: 10.0
+      bold: true
+      color: "#1A202C"
+      before: 6.0
+      after: 2.0
+      keep_with_next: true
+      word_style: "Heading 4"
+    h5:
+      size: 9.5
+      bold: true
+      color: "#2D3748"
+      before: 4.0
+      after: 2.0
+      keep_with_next: true
+      word_style: "Heading 5"
+    h6:
+      size: 9.0
+      bold: true
+      color: "#2D3748"
+      before: 4.0
+      after: 2.0
+      keep_with_next: true
+      word_style: "Heading 6"
+    body:
+      size: 10.0
+      color: "#2D3748"
+      before: 0
+      after: 4.0
+      line_spacing: 1.15
+    list_item:
+      size: 10.0
+      color: "#2D3748"
+      before: 0
+      after: 2.0
+      line_spacing: 1.15
+    table_header:
+      size: 9.0
+      bold: true
+      color: "#1A365D"
+      before: 2.0
+      after: 2.0
+    table_cell:
+      size: 9.0
+      color: "#2D3748"
+      before: 1.0
+      after: 1.0
+    recipient:
+      size: 10.0
+      color: "#4A5568"
+      before: 0
+      after: 2.0
+    recipient_role:
+      size: 10.0
+      bold: true
+      color: "#1A365D"
+      before: 0
+      after: 6.0
+    closing:
+      size: 10.0
+      color: "#2D3748"
+      before: 12.0
+      after: 24.0
+    signature:
+      size: 10.0
+      bold: true
+      color: "#1A365D"
+      before: 0
+      after: 0
+  themes:
+    modern: {}
+standards:
+  - name: "DAMA-DMBOK, 2nd edition (revised 2024)"

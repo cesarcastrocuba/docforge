@@ -1,0 +1,10 @@
+id,name,owner,capability,business_value,technical_fit,annual_cost,users,time,lifecycle
+crm-suite,CRM Suite,Customer Platform Team,customer-insight,5,4,120000.00,1400,,active
+billing-engine,Billing Engine,Finance Systems Team,billing-and-payments,5,4,95000.00,320,,active
+pricing-engine,Pricing Engine,Commercial Systems Team,pricing,4,2,48000.00,90,,retiring
+route-planner,Route Planner,Transport Systems Team,route-planning,4,2,36000.00,210,,retiring
+contact-centre,Contact Centre,Customer Operations Team,customer-service,2,4,54000.00,600,,active
+document-archive,Document Archive,Records Management Team,records-management,2,3,12000.00,950,,active
+timesheet-tool,Timesheet Tool,People Systems Team,time-recording,1,2,8000.00,250,,retiring
+fax-gateway,Fax Gateway,Integration Team,document-exchange,1,1,3000.00,15,,retired
+data-warehouse,Data Warehouse,Data Platform Team,reporting,3,3,88000.00,1100,Invest,planned

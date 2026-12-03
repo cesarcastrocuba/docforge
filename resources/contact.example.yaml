@@ -1,0 +1,8 @@
+# Copy this file to resources/contact.yaml and replace the fictional values
+# with your own. `docforge new` reads that file to fill every new draft.
+name: "Jane Doe"
+email: "jane.doe@example.com"
+phone: "+34 600 000 000"
+location: "Madrid, Spain (Remote)"
+linkedin: "linkedin.com/in/janedoe"
+github: "github.com/janedoe"

@@ -1,0 +1,19 @@
+id,pillar,question,status,risk,evidence,owner,due
+OE-01,operational-excellence,Is the service covered by a runbook with an on-call rotation?,met,low,"Runbook ORD-12 v3, rotation in PagerDuty",Order Platform Team,
+OE-02,operational-excellence,Are dashboards and alerts defined for every critical signal?,met,medium,"Grafana board ORD-INTAKE, five alert rules","Site Reliability",""
+OE-03,operational-excellence,Has the deployment pipeline been exercised in the last 30 days?,met,low,"Pipeline run 8841, 2026-11-05","Order Platform Team",""
+OE-04,operational-excellence,Is a rollback rehearsal scheduled before launch?,partial,medium,"Rehearsal planned, not executed","Order Platform Team",2026-11-27
+SEC-01,security,Are all endpoints authenticated and authorised?,met,high,"API gateway policy ORD-API-7","Security Engineering",""
+SEC-02,security,Are secrets stored outside the repository and rotated?,met,high,"Vault path order-intake/prod, rotation every 90 days","Security Engineering",""
+SEC-03,security,Has a threat model been reviewed for this release?,partial,high,"Threat model draft, review pending","Security Engineering",2026-11-26
+REL-01,reliability,Does the service have a tested recovery objective?,met,high,"Failover test 2026-10-28, RTO 15 minutes","Site Reliability",""
+REL-02,reliability,Is the outbox publisher idempotent under broker failure?,met,high,"IT-OUTBOX-REPLAY passed in release 2.0.3","Order Platform Team",""
+REL-03,reliability,Is a load test at twice the forecast peak recorded?,partial,medium,"Load test at 1.4x peak, 2x pending","Performance Engineering",2026-11-28
+PERF-01,performance-efficiency,Is the p95 latency within the agreed objective?,met,medium,"k6 report 2026-11-12, p95 312 ms of 400 ms","Performance Engineering",""
+PERF-02,performance-efficiency,Are database queries reviewed for missing indexes?,not-met,medium,"Two queries on order_lines lack an index","Order Platform Team",2026-11-29
+COST-01,cost-optimization,Is the monthly cost forecast recorded and approved?,met,low,"FinOps forecast 2026-11, EUR 4,120 per month","Finance Business Partner",""
+COST-02,cost-optimization,Are non-production environments shut down outside working hours?,met,low,"Scheduler policy NP-HOURS, active since 2026-09","Platform Engineering",""
+COST-03,cost-optimization,Is there an owner for the cost anomaly alert?,partial,low,"Alert exists, owner not confirmed","Finance Business Partner",2026-11-30
+SUS-01,sustainability,Is the workload region chosen with a low-carbon energy mix?,met,low,"West Europe region, 2026 carbon intensity report","Platform Engineering",""
+SUS-02,sustainability,Is the retention of order events justified and documented?,not-met,low,"Retention still set to the platform default","Data Steward",2026-12-01
+SUS-03,sustainability,Has the instance family been right-sized from measured utilisation?,met,low,"Right-sizing review 2026-11-08, two sizes reduced","Platform Engineering",""

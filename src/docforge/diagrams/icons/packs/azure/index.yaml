@@ -1,0 +1,884 @@
+pack: azure
+release: V25
+icons:
+  - id: azure/virtual-machines
+    file: Azure_Public_Service_Icons/Icons/compute/10021-icon-service-Virtual-Machine.svg
+    title: Virtual Machines
+    aliases: [vm, vms]
+    category: compute
+    technologies: [Linux, Windows]
+    drawio: "image=img/lib/azure2/compute/Virtual_Machine.svg"
+  - id: azure/vm-scale-sets
+    file: Azure_Public_Service_Icons/Icons/compute/10034-icon-service-VM-Scale-Sets.svg
+    title: Virtual Machine Scale Sets
+    aliases: [vmss, scale set]
+    category: compute
+    technologies: []
+    drawio: "image=img/lib/azure2/compute/VM_Scale_Sets.svg"
+  - id: azure/app-services
+    file: Azure_Public_Service_Icons/Icons/compute/10035-icon-service-App-Services.svg
+    title: App Service
+    aliases: [web app, web apps]
+    category: compute
+    technologies: [.NET, Java, Node.js]
+    drawio: "image=img/lib/azure2/app_services/App_Services.svg"
+  - id: azure/function-apps
+    file: Azure_Public_Service_Icons/Icons/compute/10029-icon-service-Function-Apps.svg
+    title: Azure Functions
+    aliases: [functions, azure functions]
+    category: compute
+    technologies: [Serverless]
+    drawio: "image=img/lib/azure2/compute/Function_Apps.svg"
+  - id: azure/container-instances
+    file: Azure_Public_Service_Icons/Icons/containers/10104-icon-service-Container-Instances.svg
+    title: Container Instances
+    aliases: [aci]
+    category: containers
+    technologies: [Docker]
+    drawio: "image=img/lib/azure2/compute/Container_Instances.svg"
+  - id: azure/batch
+    file: Azure_Public_Service_Icons/Icons/compute/10031-icon-service-Batch-Accounts.svg
+    title: Azure Batch
+    aliases: [batch accounts]
+    category: compute
+    technologies: [HPC]
+    drawio: "image=img/lib/azure2/compute/Batch_Accounts.svg"
+  - id: azure/azure-spring-apps
+    file: Azure_Public_Service_Icons/Icons/compute/10370-icon-service-Azure-Spring-Apps.svg
+    title: Azure Spring Apps
+    aliases: [spring apps]
+    category: compute
+    technologies: [Java, Spring]
+  - id: azure/disks
+    file: Azure_Public_Service_Icons/Icons/compute/10032-icon-service-Disks.svg
+    title: Managed Disks
+    aliases: [disk, azure disk]
+    category: compute
+    technologies: []
+    drawio: "image=img/lib/azure2/compute/Disks.svg"
+  - id: azure/availability-sets
+    file: Azure_Public_Service_Icons/Icons/compute/10025-icon-service-Availability-Sets.svg
+    title: Availability Sets
+    aliases: [availability set]
+    category: compute
+    technologies: []
+    drawio: "image=img/lib/azure2/compute/Availability_Sets.svg"
+  - id: azure/azure-linux
+    file: Azure_Public_Service_Icons/Icons/compute/03645-icon-service-Azure-Linux.svg
+    title: Azure Linux
+    aliases: [linux]
+    category: compute
+    technologies: [Linux]
+    drawio: "image=img/lib/azure2/compute/Azure_Linux.svg"
+  - id: azure/aks
+    file: Azure_Public_Service_Icons/Icons/containers/10023-icon-service-Kubernetes-Services.svg
+    title: Azure Kubernetes Service
+    aliases: [aks, kubernetes, k8s]
+    category: containers
+    technologies: [Kubernetes]
+    drawio: "image=img/lib/azure2/compute/Kubernetes_Services.svg"
+  - id: azure/container-registries
+    file: Azure_Public_Service_Icons/Icons/containers/10105-icon-service-Container-Registries.svg
+    title: Container Registry
+    aliases: [acr, registry]
+    category: containers
+    technologies: [Docker]
+    drawio: "image=img/lib/azure2/containers/Container_Registries.svg"
+  - id: azure/azure-red-hat-openshift
+    file: Azure_Public_Service_Icons/Icons/containers/03331-icon-service-Azure-Red-Hat-OpenShift.svg
+    title: Azure Red Hat OpenShift
+    aliases: [openshift, aro]
+    category: containers
+    technologies: [Kubernetes, OpenShift]
+    drawio: "image=img/lib/azure2/containers/Azure_Red_Hat_OpenShift.svg"
+  - id: azure/kubernetes-hub
+    file: Azure_Public_Service_Icons/Icons/containers/033545113-icon-service-Kubernetes-Hub.svg
+    title: Kubernetes Hub
+    aliases: [fleet]
+    category: containers
+    technologies: [Kubernetes]
+    drawio: "image=img/lib/azure2/containers/Kubernetes_Hub.svg"
+  - id: azure/service-fabric-clusters
+    file: Azure_Public_Service_Icons/Icons/containers/10036-icon-service-Service-Fabric-Clusters.svg
+    title: Service Fabric Cluster
+    aliases: [service fabric]
+    category: containers
+    technologies: []
+    drawio: "image=img/lib/azure2/compute/Service_Fabric_Clusters.svg"
+  - id: azure/azure-sql
+    file: Azure_Public_Service_Icons/Icons/databases/02390-icon-service-Azure-SQL.svg
+    title: Azure SQL Database
+    aliases: [sql database, sqldb]
+    category: databases
+    technologies: [SQL Server]
+    drawio: "image=img/lib/azure2/databases/Azure_SQL.svg"
+  - id: azure/sql-managed-instance
+    file: Azure_Public_Service_Icons/Icons/databases/10136-icon-service-SQL-Managed-Instance.svg
+    title: SQL Managed Instance
+    aliases: [sql mi]
+    category: databases
+    technologies: [SQL Server]
+    drawio: "image=img/lib/azure2/databases/SQL_Managed_Instance.svg"
+  - id: azure/azure-database-mysql-server
+    file: Azure_Public_Service_Icons/Icons/databases/10122-icon-service-Azure-Database-MySQL-Server.svg
+    title: Azure Database for MySQL
+    aliases: [mysql]
+    category: databases
+    technologies: [MySQL]
+    drawio: "image=img/lib/azure2/databases/Azure_Database_MySQL_Server.svg"
+  - id: azure/azure-database-postgresql-server
+    file: Azure_Public_Service_Icons/Icons/databases/10131-icon-service-Azure-Database-PostgreSQL-Server.svg
+    title: Azure Database for PostgreSQL
+    aliases: [postgres, postgresql]
+    category: databases
+    technologies: [PostgreSQL]
+    drawio: "image=img/lib/azure2/databases/Azure_Database_PostgreSQL_Server.svg"
+  - id: azure/azure-managed-redis
+    file: Azure_Public_Service_Icons/Icons/databases/03675-icon-service-Azure-Managed-Redis.svg
+    title: Azure Managed Redis
+    aliases: [redis, cache]
+    category: databases
+    technologies: [Redis]
+    drawio: "image=img/lib/azure2/databases/Azure_Managed_Redis.svg"
+  - id: azure/azure-cosmos-db
+    file: Azure_Public_Service_Icons/Icons/databases/10121-icon-service-Azure-Cosmos-DB.svg
+    title: Azure Cosmos DB
+    aliases: [cosmos, cosmosdb]
+    category: databases
+    technologies: [NoSQL]
+    drawio: "image=img/lib/azure2/databases/Azure_Cosmos_DB.svg"
+  - id: azure/azure-data-explorer
+    file: Azure_Public_Service_Icons/Icons/databases/10145-icon-service-Azure-Data-Explorer-Clusters.svg
+    title: Azure Data Explorer
+    aliases: [adx, kusto]
+    category: databases
+    technologies: [Kusto]
+    drawio: "image=img/lib/azure2/databases/Azure_Data_Explorer_Clusters.svg"
+  - id: azure/sql-elastic-pools
+    file: Azure_Public_Service_Icons/Icons/databases/10134-icon-service-SQL-Elastic-Pools.svg
+    title: SQL Elastic Pools
+    aliases: [elastic pool]
+    category: databases
+    technologies: [SQL Server]
+    drawio: "image=img/lib/azure2/databases/SQL_Elastic_Pools.svg"
+  - id: azure/azure-synapse-analytics
+    file: Azure_Public_Service_Icons/Icons/databases/00606-icon-service-Azure-Synapse-Analytics.svg
+    title: Azure Synapse Analytics
+    aliases: [synapse]
+    category: databases
+    technologies: [SQL]
+    drawio: "image=img/lib/azure2/analytics/Azure_Synapse_Analytics.svg"
+  - id: azure/oracle-database
+    file: Azure_Public_Service_Icons/Icons/databases/03490-icon-service-Oracle-Database.svg
+    title: Oracle Database
+    aliases: [oracle]
+    category: databases
+    technologies: [Oracle]
+    drawio: "image=img/lib/azure2/databases/Oracle_Database.svg"
+  - id: azure/storage-accounts
+    file: Azure_Public_Service_Icons/Icons/storage/10086-icon-service-Storage-Accounts.svg
+    title: Storage Account
+    aliases: [storage, blob]
+    category: storage
+    technologies: [Blob Storage]
+    drawio: "image=img/lib/azure2/storage/Storage_Accounts.svg"
+  - id: azure/azure-fileshares
+    file: Azure_Public_Service_Icons/Icons/storage/10400-icon-service-Azure-Fileshares.svg
+    title: Azure Files
+    aliases: [files, file share]
+    category: storage
+    technologies: [SMB]
+  - id: azure/azure-netapp-files
+    file: Azure_Public_Service_Icons/Icons/storage/10096-icon-service-Azure-NetApp-Files.svg
+    title: Azure NetApp Files
+    aliases: [netapp]
+    category: storage
+    technologies: [NFS]
+    drawio: "image=img/lib/azure2/storage/Azure_NetApp_Files.svg"
+  - id: azure/data-lake-storage-gen1
+    file: Azure_Public_Service_Icons/Icons/storage/10090-icon-service-Data-Lake-Storage-Gen1.svg
+    title: Data Lake Storage Gen1
+    aliases: [adls]
+    category: storage
+    technologies: []
+    drawio: "image=img/lib/azure2/storage/Data_Lake_Storage_Gen1.svg"
+  - id: azure/import-export-jobs
+    file: Azure_Public_Service_Icons/Icons/storage/10100-icon-service-Import-Export-Jobs.svg
+    title: Import/Export Jobs
+    aliases: [import export]
+    category: storage
+    technologies: []
+    drawio: "image=img/lib/azure2/storage/Import_Export_Jobs.svg"
+  - id: azure/storage-sync-services
+    file: Azure_Public_Service_Icons/Icons/storage/10093-icon-service-Storage-Sync-Services.svg
+    title: Storage Sync Services
+    aliases: [file sync]
+    category: storage
+    technologies: []
+    drawio: "image=img/lib/azure2/storage/Storage_Sync_Services.svg"
+  - id: azure/azure-hcp-cache
+    file: Azure_Public_Service_Icons/Icons/storage/00776-icon-service-Azure-HCP-Cache.svg
+    title: Azure HPC Cache
+    aliases: [hpc cache]
+    category: storage
+    technologies: [NFS]
+    drawio: "image=img/lib/azure2/storage/Azure_HCP_Cache.svg"
+  - id: azure/virtual-networks
+    file: Azure_Public_Service_Icons/Icons/networking/10061-icon-service-Virtual-Networks.svg
+    title: Virtual Network
+    aliases: [vnet, vnets]
+    category: networking
+    technologies: [VNet]
+    drawio: "image=img/lib/azure2/networking/Virtual_Networks.svg"
+  - id: azure/subnet
+    file: Azure_Public_Service_Icons/Icons/networking/02742-icon-service-Subnet.svg
+    title: Subnet
+    aliases: [subnets]
+    category: networking
+    technologies: [VNet]
+    drawio: "image=img/lib/azure2/networking/Subnet.svg"
+  - id: azure/network-security-groups
+    file: Azure_Public_Service_Icons/Icons/networking/10067-icon-service-Network-Security-Groups.svg
+    title: Network Security Group
+    aliases: [nsg, nsgs]
+    category: networking
+    technologies: [Firewall]
+    drawio: "image=img/lib/azure2/networking/Network_Security_Groups.svg"
+  - id: azure/load-balancers
+    file: Azure_Public_Service_Icons/Icons/networking/10062-icon-service-Load-Balancers.svg
+    title: Load Balancer
+    aliases: [lb]
+    category: networking
+    technologies: []
+    drawio: "image=img/lib/azure2/networking/Load_Balancers.svg"
+  - id: azure/application-gateways
+    file: Azure_Public_Service_Icons/Icons/networking/10076-icon-service-Application-Gateways.svg
+    title: Application Gateway
+    aliases: [app gateway, agw]
+    category: networking
+    technologies: [WAF]
+    drawio: "image=img/lib/azure2/networking/Application_Gateways.svg"
+  - id: azure/front-door-and-cdn-profiles
+    file: Azure_Public_Service_Icons/Icons/networking/10073-icon-service-Front-Door-and-CDN-Profiles.svg
+    title: Front Door and CDN Profiles
+    aliases: [front door, afd, cdn]
+    category: networking
+    technologies: []
+  - id: azure/cdn-profiles
+    file: Azure_Public_Service_Icons/Icons/app services/00056-icon-service-CDN-Profiles.svg
+    title: CDN Profile
+    aliases: [cdn]
+    category: app services
+    technologies: []
+    drawio: "image=img/lib/azure2/app_services/CDN_Profiles.svg"
+  - id: azure/firewalls
+    file: Azure_Public_Service_Icons/Icons/networking/10084-icon-service-Firewalls.svg
+    title: Azure Firewall
+    aliases: [firewall]
+    category: networking
+    technologies: [Firewall]
+    drawio: "image=img/lib/azure2/networking/Firewalls.svg"
+  - id: azure/azure-firewall-policy
+    file: Azure_Public_Service_Icons/Icons/networking/00272-icon-service-Azure-Firewall-Policy.svg
+    title: Azure Firewall Policy
+    aliases: [firewall policy]
+    category: networking
+    technologies: [Firewall]
+    drawio: "image=img/lib/azure2/networking/Azure_Firewall_Policy.svg"
+  - id: azure/vpn-gateways
+    file: Azure_Public_Service_Icons/Icons/networking/10063-icon-service-Virtual-Network-Gateways.svg
+    title: VPN Gateway
+    aliases: [vpn]
+    category: networking
+    technologies: [IPsec]
+    drawio: "image=img/lib/azure2/networking/Virtual_Network_Gateways.svg"
+  - id: azure/expressroute-circuits
+    file: Azure_Public_Service_Icons/Icons/networking/10079-icon-service-ExpressRoute-Circuits.svg
+    title: ExpressRoute Circuit
+    aliases: [expressroute, er]
+    category: networking
+    technologies: [BGP]
+    drawio: "image=img/lib/azure2/networking/ExpressRoute_Circuits.svg"
+  - id: azure/dns-zones
+    file: Azure_Public_Service_Icons/Icons/networking/10064-icon-service-DNS-Zones.svg
+    title: DNS Zone
+    aliases: [dns]
+    category: networking
+    technologies: [DNS]
+    drawio: "image=img/lib/azure2/networking/DNS_Zones.svg"
+  - id: azure/private-link
+    file: Azure_Public_Service_Icons/Icons/networking/00427-icon-service-Private-Link.svg
+    title: Private Link
+    aliases: [private endpoint, privatelink]
+    category: networking
+    technologies: []
+    drawio: "image=img/lib/azure2/networking/Private_Link.svg"
+  - id: azure/private-link-service
+    file: Azure_Public_Service_Icons/Icons/networking/01105-icon-service-Private-Link-Service.svg
+    title: Private Link Service
+    aliases: [privatelink service]
+    category: networking
+    technologies: []
+    drawio: "image=img/lib/azure2/networking/Private_Link_Service.svg"
+  - id: azure/azure-bastion
+    file: Azure_Public_Service_Icons/Icons/networking/02422-icon-service-Bastions.svg
+    title: Azure Bastion
+    aliases: [bastion]
+    category: networking
+    technologies: []
+    drawio: "image=img/lib/azure2/networking/Bastions.svg"
+  - id: azure/nat-gateway
+    file: Azure_Public_Service_Icons/Icons/networking/10310-icon-service-NAT.svg
+    title: NAT Gateway
+    aliases: [nat]
+    category: networking
+    technologies: []
+    drawio: "image=img/lib/azure2/networking/NAT.svg"
+  - id: azure/traffic-manager-profiles
+    file: Azure_Public_Service_Icons/Icons/networking/10065-icon-service-Traffic-Manager-Profiles.svg
+    title: Traffic Manager Profile
+    aliases: [traffic manager]
+    category: networking
+    technologies: [DNS]
+    drawio: "image=img/lib/azure2/networking/Traffic_Manager_Profiles.svg"
+  - id: azure/ddos-protection-plans
+    file: Azure_Public_Service_Icons/Icons/networking/10072-icon-service-DDoS-Protection-Plans.svg
+    title: DDoS Protection Plan
+    aliases: [ddos]
+    category: networking
+    technologies: []
+    drawio: "image=img/lib/azure2/networking/DDoS_Protection_Plans.svg"
+  - id: azure/network-watcher
+    file: Azure_Public_Service_Icons/Icons/networking/10066-icon-service-Network-Watcher.svg
+    title: Network Watcher
+    aliases: [watcher]
+    category: networking
+    technologies: []
+    drawio: "image=img/lib/azure2/networking/Network_Watcher.svg"
+  - id: azure/public-ip-addresses
+    file: Azure_Public_Service_Icons/Icons/networking/10069-icon-service-Public-IP-Addresses.svg
+    title: Public IP Address
+    aliases: [public ip, pip]
+    category: networking
+    technologies: []
+    drawio: "image=img/lib/azure2/networking/Public_IP_Addresses.svg"
+  - id: azure/virtual-wan
+    file: Azure_Public_Service_Icons/Icons/networking/10353-icon-service-Virtual-WANs.svg
+    title: Virtual WAN
+    aliases: [vwan, wan]
+    category: networking
+    technologies: []
+    drawio: "image=img/lib/azure2/networking/Virtual_WANs.svg"
+  - id: azure/route-tables
+    file: Azure_Public_Service_Icons/Icons/networking/10082-icon-service-Route-Tables.svg
+    title: Route Table
+    aliases: [routing, udr]
+    category: networking
+    technologies: []
+    drawio: "image=img/lib/azure2/networking/Route_Tables.svg"
+  - id: azure/application-gateway-for-containers
+    file: Azure_Public_Service_Icons/Icons/networking/03328-icon-service-Application-Gateway-Containers.svg
+    title: Application Gateway for Containers
+    aliases: [agc]
+    category: networking
+    technologies: [Kubernetes]
+    drawio: "image=img/lib/azure2/networking/Application_Gateway_Containers.svg"
+  - id: azure/entra-managed-identities
+    file: Azure_Public_Service_Icons/Icons/identity/10227-icon-service-Entra-Managed-Identities.svg
+    title: Entra Managed Identities
+    aliases: [managed identity]
+    category: identity
+    technologies: []
+    drawio: "image=img/lib/azure2/identity/Entra_Managed_Identities.svg"
+  - id: azure/managed-identities
+    file: Azure_Public_Service_Icons/Icons/identity/10227-icon-service-Managed-Identities.svg
+    title: Managed Identities
+    aliases: [msi]
+    category: identity
+    technologies: []
+    drawio: "image=img/lib/azure2/identity/Managed_Identities.svg"
+  - id: azure/entra-domain-services
+    file: Azure_Public_Service_Icons/Icons/identity/10222-icon-service-Entra-Domain-Services.svg
+    title: Entra Domain Services
+    aliases: [adds, domain services]
+    category: identity
+    technologies: [Active Directory]
+    drawio: "image=img/lib/azure2/identity/Entra_Domain_Services.svg"
+  - id: azure/entra-connect
+    file: Azure_Public_Service_Icons/Icons/identity/02854-icon-service-Entra-Connect.svg
+    title: Entra Connect
+    aliases: [azure ad connect]
+    category: identity
+    technologies: []
+    drawio: "image=img/lib/azure2/identity/Entra_Connect.svg"
+  - id: azure/app-registrations
+    file: Azure_Public_Service_Icons/Icons/identity/10232-icon-service-App-Registrations.svg
+    title: App Registrations
+    aliases: [app registration]
+    category: identity
+    technologies: []
+    drawio: "image=img/lib/azure2/identity/App_Registrations.svg"
+  - id: azure/external-identities
+    file: Azure_Public_Service_Icons/Icons/identity/03338-icon-service-External-Identities.svg
+    title: External Identities
+    aliases: [b2b, b2c]
+    category: identity
+    technologies: []
+    drawio: "image=img/lib/azure2/identity/External_Identities.svg"
+  - id: azure/entra-id-protection
+    file: Azure_Public_Service_Icons/Icons/identity/10231-icon-service-Entra-ID-Protection.svg
+    title: Entra ID Protection
+    aliases: [identity protection]
+    category: identity
+    technologies: []
+    drawio: "image=img/lib/azure2/identity/Entra_ID_Protection.svg"
+  - id: azure/groups
+    file: Azure_Public_Service_Icons/Icons/identity/10223-icon-service-Groups.svg
+    title: Groups
+    aliases: [group]
+    category: identity
+    technologies: []
+    drawio: "image=img/lib/azure2/identity/Groups.svg"
+  - id: azure/users
+    file: Azure_Public_Service_Icons/Icons/identity/10230-icon-service-Users.svg
+    title: Users
+    aliases: [user]
+    category: identity
+    technologies: []
+    drawio: "image=img/lib/azure2/identity/Users.svg"
+  - id: azure/enterprise-applications
+    file: Azure_Public_Service_Icons/Icons/identity/10225-icon-service-Enterprise-Applications.svg
+    title: Enterprise Applications
+    aliases: [enterprise app]
+    category: identity
+    technologies: []
+    drawio: "image=img/lib/azure2/identity/Enterprise_Applications.svg"
+  - id: azure/key-vaults
+    file: Azure_Public_Service_Icons/Icons/security/10245-icon-service-Key-Vaults.svg
+    title: Key Vault
+    aliases: [key vault, kv]
+    category: security
+    technologies: []
+    drawio: "image=img/lib/azure2/security/Key_Vaults.svg"
+  - id: azure/azure-sentinel
+    file: Azure_Public_Service_Icons/Icons/security/10248-icon-service-Azure-Sentinel.svg
+    title: Microsoft Sentinel
+    aliases: [sentinel, siem]
+    category: security
+    technologies: []
+    drawio: "image=img/lib/azure2/security/Azure_Sentinel.svg"
+  - id: azure/microsoft-defender-for-cloud
+    file: Azure_Public_Service_Icons/Icons/security/10241-icon-service-Microsoft-Defender-for-Cloud.svg
+    title: Microsoft Defender for Cloud
+    aliases: [defender, security center]
+    category: security
+    technologies: []
+  - id: azure/conditional-access
+    file: Azure_Public_Service_Icons/Icons/security/10233-icon-service-Conditional-Access.svg
+    title: Conditional Access
+    aliases: [ca]
+    category: security
+    technologies: []
+    drawio: "image=img/lib/azure2/security/Conditional_Access.svg"
+  - id: azure/application-security-groups
+    file: Azure_Public_Service_Icons/Icons/security/10244-icon-service-Application-Security-Groups.svg
+    title: Application Security Groups
+    aliases: [asg]
+    category: security
+    technologies: []
+    drawio: "image=img/lib/azure2/security/Application_Security_Groups.svg"
+  - id: azure/service-bus
+    file: Azure_Public_Service_Icons/Icons/integration/10836-icon-service-Azure-Service-Bus.svg
+    title: Service Bus
+    aliases: [servicebus, queue]
+    category: integration
+    technologies: [AMQP]
+  - id: azure/event-grid-topics
+    file: Azure_Public_Service_Icons/Icons/integration/10206-icon-service-Event-Grid-Topics.svg
+    title: Event Grid Topic
+    aliases: [event grid, eventgrid]
+    category: integration
+    technologies: []
+    drawio: "image=img/lib/azure2/integration/Event_Grid_Topics.svg"
+  - id: azure/logic-apps
+    file: Azure_Public_Service_Icons/Icons/integration/02631-icon-service-Logic-Apps.svg
+    title: Logic Apps
+    aliases: [logic app, workflows]
+    category: integration
+    technologies: []
+    drawio: "image=img/lib/azure2/integration/Logic_Apps.svg"
+  - id: azure/api-management
+    file: Azure_Public_Service_Icons/Icons/integration/10042-icon-service-API-Management-Services.svg
+    title: API Management
+    aliases: [apim]
+    category: integration
+    technologies: [REST]
+    drawio: "image=img/lib/azure2/app_services/API_Management_Services.svg"
+  - id: azure/app-configuration
+    file: Azure_Public_Service_Icons/Icons/integration/10219-icon-service-App-Configuration.svg
+    title: App Configuration
+    aliases: [app config]
+    category: integration
+    technologies: []
+    drawio: "image=img/lib/azure2/integration/App_Configuration.svg"
+  - id: azure/relays
+    file: Azure_Public_Service_Icons/Icons/integration/10209-icon-service-Relays.svg
+    title: Relay
+    aliases: [relay, hybrid connection]
+    category: integration
+    technologies: []
+    drawio: "image=img/lib/azure2/integration/Relays.svg"
+  - id: azure/integration-accounts
+    file: Azure_Public_Service_Icons/Icons/integration/10218-icon-service-Integration-Accounts.svg
+    title: Integration Account
+    aliases: [integration account]
+    category: integration
+    technologies: []
+    drawio: "image=img/lib/azure2/integration/Integration_Accounts.svg"
+  - id: azure/notification-hubs
+    file: Azure_Public_Service_Icons/Icons/app services/10045-icon-service-Notification-Hubs.svg
+    title: Notification Hubs
+    aliases: [push notifications]
+    category: app services
+    technologies: []
+    drawio: "image=img/lib/azure2/app_services/Notification_Hubs.svg"
+  - id: azure/event-hubs
+    file: Azure_Public_Service_Icons/Icons/analytics/00039-icon-service-Event-Hubs.svg
+    title: Event Hubs
+    aliases: [event hub, kafka]
+    category: analytics
+    technologies: [Kafka]
+    drawio: "image=img/lib/azure2/analytics/Event_Hubs.svg"
+  - id: azure/stream-analytics-jobs
+    file: Azure_Public_Service_Icons/Icons/analytics/00042-icon-service-Stream-Analytics-Jobs.svg
+    title: Stream Analytics Job
+    aliases: [stream analytics]
+    category: analytics
+    technologies: []
+    drawio: "image=img/lib/azure2/analytics/Stream_Analytics_Jobs.svg"
+  - id: azure/data-factories
+    file: Azure_Public_Service_Icons/Icons/analytics/10126-icon-service-Data-Factories.svg
+    title: Data Factory
+    aliases: [adf, data factory]
+    category: analytics
+    technologies: []
+  - id: azure/azure-databricks
+    file: Azure_Public_Service_Icons/Icons/analytics/10787-icon-service-Azure-Databricks.svg
+    title: Azure Databricks
+    aliases: [databricks]
+    category: analytics
+    technologies: [Spark]
+    drawio: "image=img/lib/azure2/analytics/Azure_Databricks.svg"
+  - id: azure/log-analytics-workspaces
+    file: Azure_Public_Service_Icons/Icons/analytics/00009-icon-service-Log-Analytics-Workspaces.svg
+    title: Log Analytics Workspace
+    aliases: [log analytics, law]
+    category: analytics
+    technologies: []
+    drawio: "image=img/lib/azure2/analytics/Log_Analytics_Workspaces.svg"
+  - id: azure/power-bi-embedded
+    file: Azure_Public_Service_Icons/Icons/analytics/03332-icon-service-Power-BI-Embedded.svg
+    title: Power BI Embedded
+    aliases: [power bi]
+    category: analytics
+    technologies: []
+    drawio: "image=img/lib/azure2/analytics/Power_BI_Embedded.svg"
+  - id: azure/azure-ai-foundry
+    file: Azure_Public_Service_Icons/Icons/ai + machine learning/035746832-icon-service-AI-Foundry.svg
+    title: Azure AI Foundry
+    aliases: [ai foundry]
+    category: ai + machine learning
+    technologies: []
+    drawio: "image=img/lib/azure2/ai_machine_learning/AI_Foundry.svg"
+  - id: azure/azure-machine-learning
+    file: Azure_Public_Service_Icons/Icons/ai + machine learning/038470510-icon-service-Azure-Machine-Learning.svg
+    title: Azure Machine Learning
+    aliases: [aml, ml]
+    category: ai + machine learning
+    technologies: [Python]
+    drawio: "image=img/lib/azure2/ai_machine_learning/Azure_Machine_Learning.svg"
+  - id: azure/azure-openai
+    file: Azure_Public_Service_Icons/Icons/ai + machine learning/03438-icon-service-Azure-OpenAI.svg
+    title: Azure OpenAI
+    aliases: [openai, gpt]
+    category: ai + machine learning
+    technologies: [OpenAI]
+    drawio: "image=img/lib/azure2/ai_machine_learning/Azure_OpenAI.svg"
+  - id: azure/cognitive-services
+    file: Azure_Public_Service_Icons/Icons/ai + machine learning/10162-icon-service-Cognitive-Services.svg
+    title: Azure AI Services
+    aliases: [cognitive services, ai services]
+    category: ai + machine learning
+    technologies: []
+    drawio: "image=img/lib/azure2/ai_machine_learning/Cognitive_Services.svg"
+  - id: azure/cognitive-search
+    file: Azure_Public_Service_Icons/Icons/ai + machine learning/10044-icon-service-Cognitive-Search.svg
+    title: Azure AI Search
+    aliases: [ai search, search]
+    category: ai + machine learning
+    technologies: []
+  - id: azure/bot-services
+    file: Azure_Public_Service_Icons/Icons/ai + machine learning/10165-icon-service-Bot-Services.svg
+    title: Bot Service
+    aliases: [bot, chatbot]
+    category: ai + machine learning
+    technologies: []
+    drawio: "image=img/lib/azure2/ai_machine_learning/Bot_Services.svg"
+  - id: azure/computer-vision
+    file: Azure_Public_Service_Icons/Icons/ai + machine learning/00792-icon-service-Computer-Vision.svg
+    title: Computer Vision
+    aliases: [vision]
+    category: ai + machine learning
+    technologies: []
+    drawio: "image=img/lib/azure2/ai_machine_learning/Computer_Vision.svg"
+  - id: azure/speech-services
+    file: Azure_Public_Service_Icons/Icons/ai + machine learning/00797-icon-service-Speech-Services.svg
+    title: Speech Services
+    aliases: [speech, stt, tts]
+    category: ai + machine learning
+    technologies: []
+    drawio: "image=img/lib/azure2/ai_machine_learning/Speech_Services.svg"
+  - id: azure/translator-text
+    file: Azure_Public_Service_Icons/Icons/ai + machine learning/00800-icon-service-Translator-Text.svg
+    title: Translator
+    aliases: [translator, translation]
+    category: ai + machine learning
+    technologies: []
+    drawio: "image=img/lib/azure2/ai_machine_learning/Translator_Text.svg"
+  - id: azure/document-intelligence
+    file: Azure_Public_Service_Icons/Icons/ai + machine learning/00819-icon-service-Form-Recognizers.svg
+    title: Document Intelligence
+    aliases: [form recognizer, document intelligence, ocr]
+    category: ai + machine learning
+    technologies: []
+    drawio: "image=img/lib/azure2/ai_machine_learning/Form_Recognizers.svg"
+  - id: azure/language-understanding
+    file: Azure_Public_Service_Icons/Icons/ai + machine learning/00801-icon-service-Language-Understanding.svg
+    title: Language Understanding
+    aliases: [luis, nlu]
+    category: ai + machine learning
+    technologies: []
+    drawio: "image=img/lib/azure2/ai_machine_learning/Language_Understanding.svg"
+  - id: azure/azure-devops
+    file: Azure_Public_Service_Icons/Icons/devops/10261-icon-service-Azure-DevOps.svg
+    title: Azure DevOps
+    aliases: [devops, ado]
+    category: devops
+    technologies: []
+    drawio: "image=img/lib/azure2/devops/Azure_DevOps.svg"
+  - id: azure/application-insights
+    file: Azure_Public_Service_Icons/Icons/devops/00012-icon-service-Application-Insights.svg
+    title: Application Insights
+    aliases: [app insights, apm]
+    category: devops
+    technologies: []
+    drawio: "image=img/lib/azure2/devops/Application_Insights.svg"
+  - id: azure/api-connections
+    file: Azure_Public_Service_Icons/Icons/devops/10048-icon-service-API-Connections.svg
+    title: API Connection
+    aliases: [connection]
+    category: devops
+    technologies: []
+    drawio: "image=img/lib/azure2/devops/API_Connections.svg"
+  - id: azure/load-testing
+    file: Azure_Public_Service_Icons/Icons/devops/02423-icon-service-Load-Testing.svg
+    title: Azure Load Testing
+    aliases: [load test]
+    category: devops
+    technologies: []
+    drawio: "image=img/lib/azure2/other/Load_Testing.svg"
+  - id: azure/devtest-labs
+    file: Azure_Public_Service_Icons/Icons/devops/10264-icon-service-DevTest-Labs.svg
+    title: DevTest Labs
+    aliases: [devtest]
+    category: devops
+    technologies: []
+    drawio: "image=img/lib/azure2/devops/DevTest_Labs.svg"
+  - id: azure/monitor
+    file: Azure_Public_Service_Icons/Icons/monitor/00001-icon-service-Monitor.svg
+    title: Azure Monitor
+    aliases: [monitor]
+    category: monitor
+    technologies: []
+    drawio: "image=img/lib/azure2/management_governance/Monitor.svg"
+  - id: azure/metrics
+    file: Azure_Public_Service_Icons/Icons/monitor/00020-icon-service-Metrics.svg
+    title: Metrics
+    aliases: [metric]
+    category: monitor
+    technologies: []
+    drawio: "image=img/lib/azure2/management_governance/Metrics.svg"
+  - id: azure/activity-log
+    file: Azure_Public_Service_Icons/Icons/monitor/00007-icon-service-Activity-Log.svg
+    title: Activity Log
+    aliases: [audit log]
+    category: monitor
+    technologies: []
+    drawio: "image=img/lib/azure2/management_governance/Activity_Log.svg"
+  - id: azure/azure-workbooks
+    file: Azure_Public_Service_Icons/Icons/monitor/02189-icon-service-Azure-Workbooks.svg
+    title: Azure Workbooks
+    aliases: [workbooks]
+    category: monitor
+    technologies: []
+    drawio: "image=img/lib/azure2/analytics/Azure_Workbooks.svg"
+  - id: azure/auto-scale
+    file: Azure_Public_Service_Icons/Icons/monitor/10832-icon-service-Auto-Scale.svg
+    title: Auto Scale
+    aliases: [autoscale, scaling]
+    category: monitor
+    technologies: []
+  - id: azure/automation-accounts
+    file: Azure_Public_Service_Icons/Icons/management + governance/00022-icon-service-Automation-Accounts.svg
+    title: Automation Account
+    aliases: [automation, runbook]
+    category: management + governance
+    technologies: []
+    drawio: "image=img/lib/azure2/management_governance/Automation_Accounts.svg"
+  - id: azure/azure-arc
+    file: Azure_Public_Service_Icons/Icons/management + governance/00756-icon-service-Azure-Arc.svg
+    title: Azure Arc
+    aliases: [arc]
+    category: management + governance
+    technologies: [Kubernetes]
+    drawio: "image=img/lib/azure2/management_governance/Azure_Arc.svg"
+  - id: azure/blueprints
+    file: Azure_Public_Service_Icons/Icons/management + governance/00006-icon-service-Blueprints.svg
+    title: Blueprints
+    aliases: [blueprint]
+    category: management + governance
+    technologies: []
+    drawio: "image=img/lib/azure2/management_governance/Blueprints.svg"
+  - id: azure/policy
+    file: Azure_Public_Service_Icons/Icons/management + governance/10316-icon-service-Policy.svg
+    title: Azure Policy
+    aliases: [policy]
+    category: management + governance
+    technologies: []
+    drawio: "image=img/lib/azure2/management_governance/Policy.svg"
+  - id: azure/cost-management-and-billing
+    file: Azure_Public_Service_Icons/Icons/management + governance/00004-icon-service-Cost-Management-and-Billing.svg
+    title: Cost Management and Billing
+    aliases: [cost, billing]
+    category: management + governance
+    technologies: []
+    drawio: "image=img/lib/azure2/general/Cost_Management_and_Billing.svg"
+  - id: azure/advisor
+    file: Azure_Public_Service_Icons/Icons/management + governance/00003-icon-service-Advisor.svg
+    title: Advisor
+    aliases: [advisor]
+    category: management + governance
+    technologies: []
+    drawio: "image=img/lib/azure2/management_governance/Advisor.svg"
+  - id: azure/subscriptions
+    file: Azure_Public_Service_Icons/Icons/general/10002-icon-service-Subscriptions.svg
+    title: Subscription
+    aliases: [subscription]
+    category: general
+    technologies: []
+    drawio: "image=img/lib/azure2/general/Subscriptions.svg"
+  - id: azure/resource-groups
+    file: Azure_Public_Service_Icons/Icons/general/10007-icon-service-Resource-Groups.svg
+    title: Resource Group
+    aliases: [resource group, rg]
+    category: general
+    technologies: []
+    drawio: "image=img/lib/azure2/general/Resource_Groups.svg"
+  - id: azure/management-groups
+    file: Azure_Public_Service_Icons/Icons/general/10011-icon-service-Management-Groups.svg
+    title: Management Group
+    aliases: [management group]
+    category: general
+    technologies: []
+    drawio: "image=img/lib/azure2/general/Management_Groups.svg"
+  - id: azure/region
+    file: Azure_Public_Service_Icons/Icons/general/10116-icon-service-Region-Management.svg
+    title: Region
+    aliases: [region, location]
+    category: general
+    technologies: []
+    drawio: "image=img/lib/azure2/general/Region_Management.svg"
+  - id: azure/all-resources
+    file: Azure_Public_Service_Icons/Icons/general/10001-icon-service-All-Resources.svg
+    title: All Resources
+    aliases: [resources]
+    category: general
+    technologies: []
+    drawio: "image=img/lib/azure2/general/All_Resources.svg"
+  - id: azure/static-apps
+    file: Azure_Public_Service_Icons/Icons/web/01007-icon-service-Static-Apps.svg
+    title: Static Web Apps
+    aliases: [static web app, swa]
+    category: web
+    technologies: []
+    drawio: "image=img/lib/azure2/preview/Static_Apps.svg"
+  - id: azure/signalr
+    file: Azure_Public_Service_Icons/Icons/web/10052-icon-service-SignalR.svg
+    title: SignalR Service
+    aliases: [signalr, websocket]
+    category: web
+    technologies: []
+    drawio: "image=img/lib/azure2/web/SignalR.svg"
+  - id: azure/app-service-plans
+    file: Azure_Public_Service_Icons/Icons/web/00046-icon-service-App-Service-Plans.svg
+    title: App Service Plan
+    aliases: [app service plan, asp]
+    category: web
+    technologies: []
+    drawio: "image=img/lib/azure2/app_services/App_Service_Plans.svg"
+  - id: azure/api-center
+    file: Azure_Public_Service_Icons/Icons/web/03291-icon-service-API-Center.svg
+    title: API Center
+    aliases: [api center]
+    category: web
+    technologies: []
+    drawio: "image=img/lib/azure2/web/API_Center.svg"
+  - id: azure/arc-kubernetes
+    file: Azure_Public_Service_Icons/Icons/hybrid + multicloud/01088-icon-service-Arc-Kubernetes.svg
+    title: Arc Kubernetes
+    aliases: [arc kubernetes]
+    category: hybrid + multicloud
+    technologies: [Kubernetes]
+    drawio: "image=img/lib/azure2/other/Arc_Kubernetes.svg"
+  - id: azure/azure-local
+    file: Azure_Public_Service_Icons/Icons/hybrid + multicloud/033745116-icon-service-Azure-Local.svg
+    title: Azure Local
+    aliases: [azure stack hci]
+    category: hybrid + multicloud
+    technologies: []
+    drawio: "image=img/lib/azure2/hybrid_multicloud/Azure_Local.svg"
+  - id: azure/iot-hub
+    file: Azure_Public_Service_Icons/Icons/iot/10182-icon-service-IoT-Hub.svg
+    title: IoT Hub
+    aliases: [iot, device hub]
+    category: iot
+    technologies: [MQTT]
+    drawio: "image=img/lib/azure2/iot/IoT_Hub.svg"
+  - id: azure/iot-edge
+    file: Azure_Public_Service_Icons/Icons/iot/10186-icon-service-IoT-Edge.svg
+    title: IoT Edge
+    aliases: [edge]
+    category: iot
+    technologies: []
+    drawio: "image=img/lib/azure2/iot/IoT_Edge.svg"
+  - id: azure/digital-twins
+    file: Azure_Public_Service_Icons/Icons/iot/01030-icon-service-Digital-Twins.svg
+    title: Digital Twins
+    aliases: [digital twin]
+    category: iot
+    technologies: []
+    drawio: "image=img/lib/azure2/iot/Digital_Twins.svg"
+  - id: azure/device-provisioning-services
+    file: Azure_Public_Service_Icons/Icons/iot/10369-icon-service-Device-Provisioning-Services.svg
+    title: Device Provisioning Service
+    aliases: [dps]
+    category: iot
+    technologies: []
+    drawio: "image=img/lib/azure2/iot/Device_Provisioning_Services.svg"
+  - id: azure/azure-maps
+    file: Azure_Public_Service_Icons/Icons/iot/10185-icon-service-Azure-Maps-Accounts.svg
+    title: Azure Maps
+    aliases: [maps]
+    category: iot
+    technologies: []
+    drawio: "image=img/lib/azure2/iot/Azure_Maps_Accounts.svg"

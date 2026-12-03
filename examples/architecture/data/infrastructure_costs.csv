@@ -1,0 +1,6 @@
+component,monthly_cost,annual_cost
+Managed PostgreSQL Multi-AZ,450.00,5400.00
+Kafka Event Streaming Cluster,680.00,8160.00
+Kubernetes API & Worker Fleet,920.00,11040.00
+CloudFront Global CDN & WAF,210.00,2520.00
+Object Storage & Backups,140.00,1680.00

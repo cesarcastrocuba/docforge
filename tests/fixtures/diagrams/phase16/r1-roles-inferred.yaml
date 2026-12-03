@@ -1,0 +1,20 @@
+# Phase 16 R1: the roles fixture without `role:`; the hub joins the main line.
+type: deployment
+title: Orchard sensors
+style: cloud
+layout: grid
+relation_labels: technology
+nodes:
+  - {id: farm, label: Farm network, contains: [gateway, hub, valves]}
+elements:
+  - {id: grower, kind: person, label: Grower, description: Watches the trees, size: small}
+  - {id: gateway, kind: container, label: Field gateway, technology: Edge box, size: small}
+  - {id: hub, kind: container, label: Sensor hub, technology: Edge box, size: small}
+  - {id: valves, kind: container, label: Valve bank, technology: PLC, size: small}
+  - {id: weather, kind: system, external: true, label: Weather feed, description: Forecasts, size: small}
+relations:
+  - {from: grower, to: gateway, label: Operates, technology: HTTPS 443}
+  - {from: gateway, to: valves, label: Opens, technology: Modbus 502}
+  - {from: gateway, to: hub, label: Polls, technology: MQTT 8883}
+  - {from: hub, to: valves, label: Closes on frost, technology: Modbus 502}
+  - {from: hub, to: weather, label: Reads, technology: HTTPS 443}

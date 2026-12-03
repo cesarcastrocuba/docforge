@@ -1,0 +1,3 @@
+# sha256 of values the PII scan flags wrongly (python scripts/pii_scan.py --hash VALUE)
+# digits inside a numpy wheel hash in uv.lock
+7d9eb20819f407cc8c4be9806896c0b4f54d245d647df0a2729dc5574ee155bb

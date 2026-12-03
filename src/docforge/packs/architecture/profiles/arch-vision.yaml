@@ -1,0 +1,200 @@
+required_frontmatter:
+  - title
+  - initiative
+  - sponsor
+letter: false
+signature: false
+recipient: false
+cover_page: true
+table_of_contents: true
+toc_depth: 3
+list_of_figures: false
+list_of_tables: true
+caption_numbering: chapter
+section_numbering: true
+display_title:
+  es: "Visión de Arquitectura"
+  en: "Architecture Vision"
+file_label:
+  es: "Vision"
+  en: "Vision"
+default_template: modern
+sections_check: true
+section_order: strict
+checks:
+  ats: false
+  evidence: false
+  lint: false
+  language: false
+  proposal: false
+  deck: false
+sections:
+  - id: problem_and_opportunity
+    title: {es: "Problema y Oportunidad", en: "Problem and Opportunity"}
+    required: true
+    hint: {es: "Contexto empresarial, problema que se aborda y oportunidad estratégica.", en: "Business context, problem addressed, and strategic opportunity."}
+  - id: business_goals_and_drivers
+    title: {es: "Objetivos de Negocio y Motores", en: "Business Goals and Drivers"}
+    required: true
+    hint: {es: "Objetivos estratégicos y motores de cambio que impulsan la iniciativa.", en: "Strategic goals and business drivers compelling the initiative."}
+  - id: scope
+    title: {es: "Alcance", en: "Scope"}
+    required: true
+    hint: {es: "Límites dentro y fuera del alcance de la arquitectura.", en: "In-scope and out-of-scope boundaries of the architecture."}
+  - id: stakeholders_and_concerns
+    title: {es: "Partes Interesadas y Preocupaciones", en: "Stakeholders and Concerns"}
+    required: true
+    hint: {es: "Mapa de partes interesadas con <!-- vision-stakeholder-map --> y sus preocupaciones clave.", en: "Stakeholder map with <!-- vision-stakeholder-map --> and key concerns."}
+  - id: constraints
+    title: {es: "Restricciones", en: "Constraints"}
+    required: true
+    hint: {es: "Restricciones de negocio, financieras, temporales, técnicas y regulatorias.", en: "Business, financial, time, technical, and regulatory constraints."}
+  - id: principles_that_apply
+    title: {es: "Principios de Aplicación", en: "Principles That Apply"}
+    required: true
+    hint: {es: "Principios de arquitectura rectores relevantes para esta iniciativa.", en: "Governing architecture principles relevant to this initiative."}
+  - id: baseline_architecture
+    title: {es: "Resumen de la Arquitectura de Partida", en: "Baseline Architecture Summary"}
+    required: true
+    hint: {es: "Resumen del estado actual, capacidades existentes y deficiencias.", en: "High-level summary of current state, existing capabilities, and gaps."}
+  - id: target_vision
+    title: {es: "Visión de la Arquitectura Objetivo", en: "Target Architecture Vision"}
+    required: true
+    hint: {es: "Visión global del estado objetivo y nuevas capacidades que habilita.", en: "High-level vision of the target state and new capabilities enabled."}
+  - id: value_proposition_and_kpis
+    title: {es: "Propuesta de Valor y KPIs", en: "Value Proposition and KPIs"}
+    required: true
+    hint: {es: "Beneficios de negocio esperados y métricas clave (KPIs) con valores objetivo.", en: "Expected business value and key performance indicators with targets."}
+  - id: risks
+    title: {es: "Riesgos y Mitigaciones", en: "Risks and Mitigations"}
+    required: true
+    hint: {es: "Riesgos de transformación de arquitectura, criticidad y mitigaciones.", en: "Architecture transformation risks, criticality, and mitigations."}
+  - id: next_steps
+    title: {es: "Próximos Pasos", en: "Next Steps"}
+    required: true
+    hint: {es: "Próximos pasos hacia la Declaración de Trabajo de Arquitectura (Statement of Architecture Work).", en: "Next steps toward the Statement of Architecture Work."}
+contact_keys:
+  - phone
+  - email
+  - location
+  - linkedin
+  - github
+required_contacts: []
+docx:
+  margin_inches: 0.75
+  styles:
+    title:
+      size: 26.0
+      bold: true
+      color: "#1A365D"
+      before: 0
+      after: 4.0
+    subtitle:
+      size: 13.0
+      bold: true
+      color: "#2B6CB0"
+      before: 0
+      after: 6.0
+    contact:
+      size: 9.0
+      color: "#4A5568"
+      before: 0
+      after: 8.0
+    h1:
+      size: 15.0
+      bold: true
+      color: "#1A365D"
+      before: 12.0
+      after: 4.0
+      keep_with_next: true
+      word_style: "Heading 1"
+    h2:
+      size: 12.0
+      bold: true
+      color: "#1A365D"
+      before: 10.0
+      after: 3.0
+      keep_with_next: true
+      word_style: "Heading 2"
+    h3:
+      size: 11.0
+      bold: true
+      color: "#1A202C"
+      before: 8.0
+      after: 2.0
+      keep_with_next: true
+      word_style: "Heading 3"
+    h4:
+      size: 10.0
+      bold: true
+      color: "#1A202C"
+      before: 6.0
+      after: 2.0
+      keep_with_next: true
+      word_style: "Heading 4"
+    h5:
+      size: 9.5
+      bold: true
+      color: "#2D3748"
+      before: 4.0
+      after: 2.0
+      keep_with_next: true
+      word_style: "Heading 5"
+    h6:
+      size: 9.0
+      bold: true
+      color: "#2D3748"
+      before: 4.0
+      after: 2.0
+      keep_with_next: true
+      word_style: "Heading 6"
+    body:
+      size: 10.0
+      color: "#2D3748"
+      before: 0
+      after: 4.0
+      line_spacing: 1.15
+    list_item:
+      size: 10.0
+      color: "#2D3748"
+      before: 0
+      after: 2.0
+      line_spacing: 1.15
+    table_header:
+      size: 9.0
+      bold: true
+      color: "#1A365D"
+      before: 2.0
+      after: 2.0
+    table_cell:
+      size: 9.0
+      color: "#2D3748"
+      before: 1.0
+      after: 1.0
+    recipient:
+      size: 10.0
+      color: "#4A5568"
+      before: 0
+      after: 2.0
+    recipient_role:
+      size: 10.0
+      bold: true
+      color: "#1A365D"
+      before: 0
+      after: 6.0
+    closing:
+      size: 10.0
+      color: "#2D3748"
+      before: 12.0
+      after: 24.0
+    signature:
+      size: 10.0
+      bold: true
+      color: "#1A365D"
+      before: 0
+      after: 0
+  themes:
+    modern: {}
+standards:
+  - name: "TOGAF Standard, 10th Edition, ADM Phase A: Architecture Vision"
+    url: "https://www.opengroup.org/togaf"

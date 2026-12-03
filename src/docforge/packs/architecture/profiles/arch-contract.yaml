@@ -1,0 +1,225 @@
+required_frontmatter:
+  - title
+  - kind
+  - initiative
+  - parties
+letter: false
+signature: false
+recipient: false
+cover_page: true
+table_of_contents: true
+toc_depth: 3
+list_of_figures: false
+list_of_tables: true
+caption_numbering: chapter
+section_numbering: true
+display_title:
+  es: "Contrato y Declaración de Trabajo de Arquitectura"
+  en: "Architecture Contract and Statement of Work"
+file_label:
+  es: "Contrato"
+  en: "Contract"
+default_template: modern
+sections_check: true
+section_order: loose
+checks:
+  ats: false
+  evidence: false
+  lint: false
+  language: false
+  proposal: false
+  deck: false
+sections:
+  - id: request_and_background
+    title: {es: "Solicitud y Antecedentes", en: "Request and Background"}
+    required: false
+    hint: {es: "Petición de trabajo de arquitectura y antecedentes de negocio.", en: "Architecture work request and business background."}
+  - id: parties
+    title: {es: "Partes", en: "Parties"}
+    required: false
+    hint: {es: "Partes contratantes, patrocinadores y organizaciones involucradas.", en: "Contracting parties, sponsors, and participating organisations."}
+  - id: scope
+    title: {es: "Alcance", en: "Scope"}
+    required: false
+    hint: {es: "Límites del trabajo o del contrato de arquitectura.", en: "Boundaries of the work or architecture contract."}
+  - id: architecture_vision_reference
+    title: {es: "Referencia a la Visión de Arquitectura", en: "Architecture Vision Reference"}
+    required: false
+    hint: {es: "Vínculo con la visión aprobada y objetivos estratégicos.", en: "Link to approved architecture vision and strategic goals."}
+  - id: architecture_and_principles
+    title: {es: "Arquitectura y Principios de Cumplimiento", en: "Architecture and Principles to Comply With"}
+    required: false
+    hint: {es: "Línea base, arquitectura objetivo y principios rectores vinculantes.", en: "Baseline, target architecture, and governing principles to comply with."}
+  - id: roles_and_responsibilities
+    title: {es: "Roles y Responsabilidades", en: "Roles and Responsibilities"}
+    required: false
+    hint: {es: "Gobernanza, matriz RACI y responsabilidades del equipo.", en: "Governance structure, RACI matrix, and team responsibilities."}
+  - id: approach
+    title: {es: "Enfoque", en: "Approach"}
+    required: false
+    hint: {es: "Metodología, fases del ADM y herramientas utilizadas.", en: "Methodology, ADM phases, and architecture tools applied."}
+  - id: plan_and_deliverables
+    title: {es: "Plan y Entregables", en: "Plan and Deliverables"}
+    required: false
+    hint: {es: "Cronograma de trabajo, hitos y entregables de arquitectura.", en: "Schedule of work, milestones, and architecture deliverables."}
+  - id: deliverables
+    title: {es: "Entregables", en: "Deliverables"}
+    required: false
+    hint: {es: "Entregables contractuales acordados con sus especificaciones.", en: "Contractually agreed deliverables with specifications."}
+  - id: acceptance_criteria
+    title: {es: "Criterios de Aceptación", en: "Acceptance Criteria"}
+    required: false
+    hint: {es: "Criterios verificables para la aprobación de los entregables.", en: "Verifiable criteria for acceptance of deliverables."}
+  - id: conformance_requirements
+    title: {es: "Requisitos de Conformidad", en: "Conformance Requirements"}
+    required: false
+    hint: {es: "Requisitos obligatorios de conformidad de arquitectura.", en: "Mandatory architecture conformance requirements."}
+  - id: measures
+    title: {es: "Métricas y Medidas", en: "Measures"}
+    required: false
+    hint: {es: "Métricas de éxito, SLAs y mecanismos de medición.", en: "Success metrics, SLAs, and measurement mechanisms."}
+  - id: governance_and_dispensations
+    title: {es: "Gobierno y Dispensas", en: "Governance and Dispensations"}
+    required: false
+    hint: {es: "Órgano de gobierno, proceso de dispensas y escalado.", en: "Governance board, dispensation waiver process, and escalation."}
+  - id: change_process
+    title: {es: "Proceso de Cambio", en: "Change Process"}
+    required: false
+    hint: {es: "Procedimiento de gestión de cambios en el contrato o alcance.", en: "Change management procedure for contract or scope amendments."}
+  - id: risks
+    title: {es: "Riesgos", en: "Risks"}
+    required: false
+    hint: {es: "Riesgos asumidos, contingencias y limitaciones.", en: "Assumed risks, contingencies, and caveats."}
+  - id: approvals
+    title: {es: "Aprobaciones y Firmas", en: "Approvals and Sign-off"}
+    required: false
+    hint: {es: "Firmas y aprobaciones con <!-- contract-signatures -->.", en: "Signatures and approvals with <!-- contract-signatures -->."}
+  - id: sign_off
+    title: {es: "Firma y Aceptación", en: "Sign-off"}
+    required: false
+    hint: {es: "Firmas contractuales con <!-- contract-signatures -->.", en: "Contractual signatures with <!-- contract-signatures -->."}
+contact_keys:
+  - phone
+  - email
+  - location
+  - linkedin
+  - github
+required_contacts: []
+docx:
+  margin_inches: 0.75
+  styles:
+    title:
+      size: 26.0
+      bold: true
+      color: "#1A365D"
+      before: 0
+      after: 4.0
+    subtitle:
+      size: 13.0
+      bold: true
+      color: "#2B6CB0"
+      before: 0
+      after: 6.0
+    contact:
+      size: 9.0
+      color: "#4A5568"
+      before: 0
+      after: 8.0
+    h1:
+      size: 15.0
+      bold: true
+      color: "#1A365D"
+      before: 12.0
+      after: 4.0
+      keep_with_next: true
+      word_style: "Heading 1"
+    h2:
+      size: 12.0
+      bold: true
+      color: "#1A365D"
+      before: 10.0
+      after: 3.0
+      keep_with_next: true
+      word_style: "Heading 2"
+    h3:
+      size: 11.0
+      bold: true
+      color: "#1A202C"
+      before: 8.0
+      after: 2.0
+      keep_with_next: true
+      word_style: "Heading 3"
+    h4:
+      size: 10.0
+      bold: true
+      color: "#1A202C"
+      before: 6.0
+      after: 2.0
+      keep_with_next: true
+      word_style: "Heading 4"
+    h5:
+      size: 9.5
+      bold: true
+      color: "#2D3748"
+      before: 4.0
+      after: 2.0
+      keep_with_next: true
+      word_style: "Heading 5"
+    h6:
+      size: 9.0
+      bold: true
+      color: "#2D3748"
+      before: 4.0
+      after: 2.0
+      keep_with_next: true
+      word_style: "Heading 6"
+    body:
+      size: 10.0
+      color: "#2D3748"
+      before: 0
+      after: 4.0
+      line_spacing: 1.15
+    list_item:
+      size: 10.0
+      color: "#2D3748"
+      before: 0
+      after: 2.0
+      line_spacing: 1.15
+    table_header:
+      size: 9.0
+      bold: true
+      color: "#1A365D"
+      before: 2.0
+      after: 2.0
+    table_cell:
+      size: 9.0
+      color: "#2D3748"
+      before: 1.0
+      after: 1.0
+    recipient:
+      size: 10.0
+      color: "#4A5568"
+      before: 0
+      after: 2.0
+    recipient_role:
+      size: 10.0
+      bold: true
+      color: "#1A365D"
+      before: 0
+      after: 6.0
+    closing:
+      size: 10.0
+      color: "#2D3748"
+      before: 12.0
+      after: 24.0
+    signature:
+      size: 10.0
+      bold: true
+      color: "#1A365D"
+      before: 0
+      after: 0
+  themes:
+    modern: {}
+standards:
+  - name: "TOGAF Standard, 10th Edition, architecture governance"
+    url: "https://www.opengroup.org/togaf"

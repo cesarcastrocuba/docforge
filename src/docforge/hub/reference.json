@@ -1,0 +1,2014 @@
+{
+  "families": {
+    "architecture": "Architecture",
+    "career": "Career",
+    "decks": "Presentations",
+    "business": "Business"
+  },
+  "types": {
+    "adr": {
+      "family": "architecture",
+      "title": "Architecture Decision Record",
+      "purpose": "ADRs record significant architectural choices made throughout a project's lifecycle. They follow MADR 4.0.0, the current release of Markdown Architectural Decision Records, with DocForge's `snake_case` frontmatter keys.",
+      "sections": [
+        {
+          "title": "Context and Problem Statement",
+          "required": true
+        },
+        {
+          "title": "Decision Drivers",
+          "required": false
+        },
+        {
+          "title": "Considered Options",
+          "required": true
+        },
+        {
+          "title": "Decision Outcome",
+          "required": true
+        },
+        {
+          "title": "Consequences",
+          "required": false
+        },
+        {
+          "title": "Confirmation",
+          "required": false
+        },
+        {
+          "title": "Pros and Cons of the Options",
+          "required": false
+        },
+        {
+          "title": "More Information",
+          "required": false
+        }
+      ],
+      "standards": [
+        {
+          "name": "MADR 4.0.0",
+          "url": "https://adr.github.io/madr/"
+        }
+      ],
+      "checks": [
+        {
+          "code": "adr_superseded_link",
+          "level": "error",
+          "when": "If `status: superseded`, `superseded_by` must be specified."
+        },
+        {
+          "code": "adr_option_chosen",
+          "level": "error",
+          "when": "The text of the Decision Outcome, before its subsections, must name one of the options listed under Considered Options (list items, or one subheading per option in older records)."
+        },
+        {
+          "code": "section_order",
+          "level": "error",
+          "when": "The MADR sections appear in the order above."
+        }
+      ]
+    },
+    "app-portfolio": {
+      "family": "architecture",
+      "title": "Application Portfolio Assessment",
+      "purpose": "The `app-portfolio` document type assesses the application estate of an organisation and records the result as an application portfolio catalog. It combines two published models.",
+      "sections": [
+        {
+          "title": "Purpose and Scope",
+          "required": true
+        },
+        {
+          "title": "Method",
+          "required": true
+        },
+        {
+          "title": "Application Catalog",
+          "required": true
+        },
+        {
+          "title": "TIME Assessment",
+          "required": true
+        },
+        {
+          "title": "Cost by Quadrant",
+          "required": false
+        },
+        {
+          "title": "Recommendations",
+          "required": true
+        },
+        {
+          "title": "Roadmap Link",
+          "required": false
+        }
+      ],
+      "standards": [
+        {
+          "name": "Gartner TIME model",
+          "url": "https://www.gartner.com/en/information-technology/glossary/time-tolerate-invest-migrate-eliminate"
+        },
+        {
+          "name": "TOGAF Standard, 10th Edition, Application Portfolio Catalog",
+          "url": "https://www.opengroup.org/togaf"
+        }
+      ],
+      "checks": [
+        {
+          "code": "portfolio_score_range",
+          "level": "error",
+          "when": "A business value or technical fit is not an integer from 1 to 5"
+        },
+        {
+          "code": "portfolio_duplicate_id",
+          "level": "error",
+          "when": "Two applications share an id, compared without regard to case"
+        },
+        {
+          "code": "portfolio_time_invalid",
+          "level": "error",
+          "when": "An explicit `time` is not one of the four TIME decisions"
+        },
+        {
+          "code": "portfolio_data",
+          "level": "error",
+          "when": "The data file cannot be read as a list of rows, or an amount is not a number"
+        },
+        {
+          "code": "portfolio_time_disagrees",
+          "level": "warning",
+          "when": "An explicit `time` differs from the quadrant the scores select"
+        }
+      ]
+    },
+    "arch-contract": {
+      "family": "architecture",
+      "title": "Architecture Contract and Statement of Work",
+      "purpose": "The `arch-contract` document type governs architecture engagements and commitments. It provides templates, frontmatter validation, and sign-off generation for two key governance deliverables: the Statement of Architecture Work and the Architecture Contract.",
+      "sections": [
+        {
+          "title": "Request and Background",
+          "required": false
+        },
+        {
+          "title": "Parties",
+          "required": false
+        },
+        {
+          "title": "Scope",
+          "required": false
+        },
+        {
+          "title": "Architecture Vision Reference",
+          "required": false
+        },
+        {
+          "title": "Architecture and Principles to Comply With",
+          "required": false
+        },
+        {
+          "title": "Roles and Responsibilities",
+          "required": false
+        },
+        {
+          "title": "Approach",
+          "required": false
+        },
+        {
+          "title": "Plan and Deliverables",
+          "required": false
+        },
+        {
+          "title": "Deliverables",
+          "required": false
+        },
+        {
+          "title": "Acceptance Criteria",
+          "required": false
+        },
+        {
+          "title": "Conformance Requirements",
+          "required": false
+        },
+        {
+          "title": "Measures",
+          "required": false
+        },
+        {
+          "title": "Governance and Dispensations",
+          "required": false
+        },
+        {
+          "title": "Change Process",
+          "required": false
+        },
+        {
+          "title": "Risks",
+          "required": false
+        },
+        {
+          "title": "Approvals and Sign-off",
+          "required": false
+        },
+        {
+          "title": "Sign-off",
+          "required": false
+        }
+      ],
+      "standards": [
+        {
+          "name": "TOGAF Standard, 10th Edition, architecture governance",
+          "url": "https://www.opengroup.org/togaf"
+        }
+      ],
+      "checks": [
+        {
+          "code": "contract_missing_section",
+          "level": "error",
+          "when": "A required section for the declared `kind` (`statement-of-work` or `contract`) is missing."
+        },
+        {
+          "code": "contract_signed_without_signatures",
+          "level": "error",
+          "when": "Status is `signed` but no signatories are recorded, or a signatory lacks a signature date."
+        },
+        {
+          "code": "contract_acceptance_empty",
+          "level": "warning",
+          "when": "The acceptance criteria section (for `statement-of-work`) or conformance requirements section (for `contract`) contains no body content."
+        }
+      ]
+    },
+    "arch-review": {
+      "family": "architecture",
+      "title": "Architecture Review",
+      "purpose": "The `arch-review` document type records an architecture review or assessment: what was reviewed, which quality attributes matter, what the reviewers found and what they recommend. It is the evidence the architecture board keeps between the architecture description and the next decision record.",
+      "sections": [
+        {
+          "title": "Executive Summary",
+          "required": true
+        },
+        {
+          "title": "Scope and Method",
+          "required": true
+        },
+        {
+          "title": "Business Drivers",
+          "required": false
+        },
+        {
+          "title": "Architectural Approaches",
+          "required": false
+        },
+        {
+          "title": "Quality Attribute Utility Tree",
+          "required": false
+        },
+        {
+          "title": "Scenarios Analysed",
+          "required": false
+        },
+        {
+          "title": "Findings",
+          "required": true
+        },
+        {
+          "title": "Risks and Non-Risks",
+          "required": false
+        },
+        {
+          "title": "Risk Themes",
+          "required": false
+        },
+        {
+          "title": "Sensitivity Points and Trade-offs",
+          "required": false
+        },
+        {
+          "title": "Recommendations",
+          "required": true
+        },
+        {
+          "title": "Action Plan",
+          "required": false
+        },
+        {
+          "title": "Annexes",
+          "required": false
+        }
+      ],
+      "standards": [
+        {
+          "name": "SEI Architecture Tradeoff Analysis Method (ATAM)",
+          "url": "https://www.sei.cmu.edu/library/atam-method-for-architecture-evaluation/"
+        },
+        {
+          "name": "ISO/IEC/IEEE 42010:2022",
+          "url": null
+        },
+        {
+          "name": "ISO/IEC 25010:2023",
+          "url": "https://www.iso.org/standard/78176.html"
+        }
+      ],
+      "checks": [
+        {
+          "code": "review_finding_incomplete",
+          "level": "error",
+          "when": "A finding has no severity or no recommendation"
+        },
+        {
+          "code": "review_severity_invalid",
+          "level": "error",
+          "when": "`severity` or `status` is outside the allowed list"
+        },
+        {
+          "code": "review_finding_unowned",
+          "level": "warning",
+          "when": "A critical or high finding has no owner or due date"
+        },
+        {
+          "code": "review_utility_tree_missing",
+          "level": "warning",
+          "when": "`method: atam` without `data.utility_tree`"
+        },
+        {
+          "code": "review_utility_incomplete",
+          "level": "error",
+          "when": "A scenario has no id, attribute, refinement or scenario, or repeats an id"
+        },
+        {
+          "code": "review_utility_priority_invalid",
+          "level": "error",
+          "when": "`importance` or `difficulty` is not H, M or L"
+        },
+        {
+          "code": "review_scenario_unknown",
+          "level": "warning",
+          "when": "A finding cites a scenario the utility tree does not list"
+        }
+      ]
+    },
+    "arch-vision": {
+      "family": "architecture",
+      "title": "Architecture Vision",
+      "purpose": "The `arch-vision` document type articulates the high-level architecture vision, business goals and drivers, constraints, baseline summary, target vision, value proposition and KPIs, and next steps for a transformation initiative. It also generates a stakeholder power/interest management matrix from a declared data file.",
+      "sections": [
+        {
+          "title": "Problem and Opportunity",
+          "required": true
+        },
+        {
+          "title": "Business Goals and Drivers",
+          "required": true
+        },
+        {
+          "title": "Scope",
+          "required": true
+        },
+        {
+          "title": "Stakeholders and Concerns",
+          "required": true
+        },
+        {
+          "title": "Constraints",
+          "required": true
+        },
+        {
+          "title": "Principles That Apply",
+          "required": true
+        },
+        {
+          "title": "Baseline Architecture Summary",
+          "required": true
+        },
+        {
+          "title": "Target Architecture Vision",
+          "required": true
+        },
+        {
+          "title": "Value Proposition and KPIs",
+          "required": true
+        },
+        {
+          "title": "Risks and Mitigations",
+          "required": true
+        },
+        {
+          "title": "Next Steps",
+          "required": true
+        }
+      ],
+      "standards": [
+        {
+          "name": "TOGAF Standard, 10th Edition, ADM Phase A: Architecture Vision",
+          "url": "https://www.opengroup.org/togaf"
+        }
+      ],
+      "checks": [
+        {
+          "code": "vision_stakeholder_invalid",
+          "level": "error",
+          "when": "A stakeholder row has a `power` or `interest` value other than `high` or `low` (or Spanish `alto`/`bajo`)."
+        },
+        {
+          "code": "vision_kpi_without_target",
+          "level": "warning",
+          "when": "A KPI table row in the Value Proposition and KPIs section lacks a target value or the table has no target column."
+        },
+        {
+          "code": "section_order",
+          "level": "error",
+          "when": "Sections appear out of the strict TOGAF ADM Phase A order."
+        }
+      ]
+    },
+    "bcdr": {
+      "family": "architecture",
+      "title": "Business Continuity and Disaster Recovery Plan",
+      "purpose": "The `bcdr` document type records how an organisation or a system keeps its services running through a disruption, and how it recovers them. It holds the business impact analysis, the continuity strategies, the recovery procedures and the exercise record, and generates the impact and exercise tables from one data file.",
+      "sections": [
+        {
+          "title": "Scope and Context",
+          "required": true
+        },
+        {
+          "title": "Business Impact Analysis",
+          "required": true
+        },
+        {
+          "title": "Risk Assessment",
+          "required": true
+        },
+        {
+          "title": "Continuity Strategies",
+          "required": true
+        },
+        {
+          "title": "Recovery Procedures",
+          "required": true
+        },
+        {
+          "title": "Roles and Communication",
+          "required": true
+        },
+        {
+          "title": "Exercising and Testing",
+          "required": true
+        },
+        {
+          "title": "Maintenance and Review",
+          "required": false
+        }
+      ],
+      "standards": [
+        {
+          "name": "ISO 22301:2019",
+          "url": "https://www.iso.org/standard/75106.html"
+        },
+        {
+          "name": "ISO/TS 22317:2021",
+          "url": "https://www.iso.org/standard/79073.html"
+        }
+      ],
+      "checks": [
+        {
+          "code": "bcdr_rto_exceeds_mtpd",
+          "level": "error",
+          "when": "A service's RTO is longer than its MTPD, so recovery always breaches the impact limit"
+        },
+        {
+          "code": "bcdr_unknown_dependency",
+          "level": "error",
+          "when": "`depends_on` names a service that the file does not declare"
+        },
+        {
+          "code": "bcdr_dependency_slower",
+          "level": "warning",
+          "when": "A service depends on one with a longer RTO"
+        },
+        {
+          "code": "bcdr_untested",
+          "level": "warning",
+          "when": "A service has no recorded test, or its last test is more than twelve months before `review_date`"
+        },
+        {
+          "code": "bcdr_strategy_invalid",
+          "level": "error",
+          "when": "`strategy` is not one of the four continuity strategies"
+        },
+        {
+          "code": "bcdr_test_result_invalid",
+          "level": "error",
+          "when": "`test_result` is not `pass`, `partial` or `fail`"
+        },
+        {
+          "code": "bcdr_data",
+          "level": "error",
+          "when": "A row is malformed: no service name, a repeated name, an unreadable duration or date, or not a list of rows"
+        }
+      ]
+    },
+    "capability-map": {
+      "family": "architecture",
+      "title": "Business Capability Map",
+      "purpose": "`capability-map` documents the business capabilities of an organisation or a function as a nested map. It follows business capability modelling as described by the BIZBOK Guide (Business Architecture Guild) and TOGAF (The Open Group): a capability is a stable ability of the business, decomposed into levels L1, L2 and L3. The drawing uses the ArchiMate convention of nesting a child inside its parent. A heat value from 1 to 5 colour-codes every capability; the scale is CMMI maturity (levels 1 to 5), strategic importance or investment.",
+      "sections": [
+        {
+          "title": "Purpose and Scope",
+          "required": true
+        },
+        {
+          "title": "Capability Map",
+          "required": true
+        },
+        {
+          "title": "Capability Definitions",
+          "required": false
+        },
+        {
+          "title": "Heat Map Analysis",
+          "required": false
+        },
+        {
+          "title": "Application Mapping",
+          "required": false
+        },
+        {
+          "title": "Recommendations",
+          "required": false
+        }
+      ],
+      "standards": [
+        {
+          "name": "BIZBOK Guide (Business Architecture Guild)",
+          "url": null
+        },
+        {
+          "name": "TOGAF Standard, 10th Edition",
+          "url": "https://www.opengroup.org/togaf"
+        }
+      ],
+      "checks": [
+        {
+          "code": "capability_parent_unknown",
+          "level": "error",
+          "when": "a capability names a parent that is not in the data"
+        },
+        {
+          "code": "capability_level_invalid",
+          "level": "error",
+          "when": "a level is not 1, 2 or 3, a child is not one level below its parent, or a level above 1 has no parent"
+        },
+        {
+          "code": "capability_heat_range",
+          "level": "error",
+          "when": "a heat value is outside 1 to 5"
+        }
+      ]
+    },
+    "cover_letter": {
+      "family": "career",
+      "title": "Cover Letter",
+      "purpose": "A cover letter for one offer, written from a real episode and the reason for that company.",
+      "sections": [],
+      "standards": [],
+      "checks": []
+    },
+    "curriculum": {
+      "family": "career",
+      "title": "Curriculum Vitae",
+      "purpose": "A CV tailored to one job offer, built from the ingested career record and checked for ATS parsing.",
+      "sections": [],
+      "standards": [],
+      "checks": []
+    },
+    "data-architecture": {
+      "family": "architecture",
+      "title": "Data Architecture",
+      "purpose": "The `data-architecture` document type describes how an organisation or a system manages its data: the domains and their owners, the entities, the flows between systems, the quality rules, the security classification and the lifecycle.",
+      "sections": [
+        {
+          "title": "Scope",
+          "required": true
+        },
+        {
+          "title": "Data Domains and Ownership",
+          "required": true
+        },
+        {
+          "title": "Conceptual Model",
+          "required": false
+        },
+        {
+          "title": "Data Flows and Lineage",
+          "required": false
+        },
+        {
+          "title": "Master and Reference Data",
+          "required": false
+        },
+        {
+          "title": "Data Quality",
+          "required": false
+        },
+        {
+          "title": "Metadata",
+          "required": false
+        },
+        {
+          "title": "Security and Classification",
+          "required": false
+        },
+        {
+          "title": "Retention and Lifecycle",
+          "required": false
+        },
+        {
+          "title": "Integration and Interoperability",
+          "required": false
+        }
+      ],
+      "standards": [
+        {
+          "name": "DAMA-DMBOK, 2nd edition (revised 2024)",
+          "url": null
+        }
+      ],
+      "checks": [
+        {
+          "code": "data_entity_without_owner",
+          "level": "error",
+          "when": "An entity has no accountable owner"
+        },
+        {
+          "code": "data_unknown_classification",
+          "level": "error",
+          "when": "`classification` is not `public`, `internal`, `confidential` or `restricted`"
+        },
+        {
+          "code": "data_catalog_unreadable",
+          "level": "error",
+          "when": "The data file cannot be read as a list of rows, or a non-blank row has no `entity`"
+        },
+        {
+          "code": "data_restricted_without_retention",
+          "level": "warning",
+          "when": "A restricted entity has no retention period"
+        }
+      ]
+    },
+    "interface-spec": {
+      "family": "architecture",
+      "title": "Interface Specification",
+      "purpose": "An interface specification is an Interface Control Document for one interface between a provider and its consumers. It follows ISO/IEC/IEEE 29148, which places interface requirements inside the requirements specification and requires them to be stated, verifiable and owned by both parties. The machine-readable contract is an OpenAPI 3.1 document for synchronous interfaces or an AsyncAPI 3.0 document for event-driven ones, errors use RFC 9457 problem details, and the interface version follows Semantic Versioning 2.0.0.",
+      "sections": [
+        {
+          "title": "Overview and Parties",
+          "required": true
+        },
+        {
+          "title": "Interaction Diagram",
+          "required": false
+        },
+        {
+          "title": "Operations or Messages",
+          "required": true
+        },
+        {
+          "title": "Data Model",
+          "required": false
+        },
+        {
+          "title": "Errors",
+          "required": true
+        },
+        {
+          "title": "Security",
+          "required": true
+        },
+        {
+          "title": "Non-Functional Requirements and SLA",
+          "required": true
+        },
+        {
+          "title": "Versioning and Deprecation",
+          "required": false
+        },
+        {
+          "title": "Change Log",
+          "required": false
+        }
+      ],
+      "standards": [
+        {
+          "name": "ISO/IEC/IEEE 29148",
+          "url": null
+        },
+        {
+          "name": "OpenAPI 3.1",
+          "url": "https://spec.openapis.org/oas/v3.1.0"
+        },
+        {
+          "name": "AsyncAPI 3.0",
+          "url": "https://www.asyncapi.com/docs/reference/specification/v3.0.0"
+        },
+        {
+          "name": "RFC 9457",
+          "url": "https://www.rfc-editor.org/rfc/rfc9457"
+        }
+      ],
+      "checks": [
+        {
+          "code": "interface_version_invalid",
+          "level": "error",
+          "when": "`version` is not Semantic Versioning 2.0.0"
+        },
+        {
+          "code": "interface_contract_missing",
+          "level": "error",
+          "when": "`contract` does not exist or leaves the project root"
+        },
+        {
+          "code": "interface_contract_invalid",
+          "level": "error",
+          "when": "The file is neither OpenAPI 3.x nor AsyncAPI 3.x"
+        },
+        {
+          "code": "interface_sla_missing",
+          "level": "warning",
+          "when": "No `sla` mapping is declared"
+        }
+      ]
+    },
+    "lld": {
+      "family": "architecture",
+      "title": "Low-Level Design",
+      "purpose": "The `lld` document type describes one building block of a system in the detail a developer needs to build it. It is the document that follows the architecture: where a SAD settles the structure of the whole system, an `lld` settles the modules, interfaces, stored state and behaviour inside a single component.",
+      "sections": [
+        {
+          "title": "Introduction",
+          "required": true
+        },
+        {
+          "title": "Design Stakeholders and Concerns",
+          "required": true
+        },
+        {
+          "title": "Context",
+          "required": true
+        },
+        {
+          "title": "Composition",
+          "required": true
+        },
+        {
+          "title": "Logical Structure",
+          "required": true
+        },
+        {
+          "title": "Interfaces",
+          "required": true
+        },
+        {
+          "title": "Information",
+          "required": true
+        },
+        {
+          "title": "Interaction",
+          "required": true
+        },
+        {
+          "title": "State Dynamics",
+          "required": true
+        },
+        {
+          "title": "Algorithms",
+          "required": true
+        },
+        {
+          "title": "Resources",
+          "required": true
+        },
+        {
+          "title": "Error Handling",
+          "required": true
+        },
+        {
+          "title": "Configuration",
+          "required": true
+        },
+        {
+          "title": "Test Approach",
+          "required": true
+        },
+        {
+          "title": "Traceability",
+          "required": true
+        }
+      ],
+      "standards": [
+        {
+          "name": "IEEE Std 1016-2009",
+          "url": null
+        }
+      ],
+      "checks": [
+        {
+          "code": "lld_composition_missing",
+          "level": "error",
+          "when": "The composition section has no `c4-component` diagram"
+        },
+        {
+          "code": "lld_interaction_missing",
+          "level": "warning",
+          "when": "The interaction section has no `sequence` diagram"
+        },
+        {
+          "code": "lld_requirement_untraced",
+          "level": "warning",
+          "when": "A requirement has no design element or no test"
+        },
+        {
+          "code": "adr_reference_unknown",
+          "level": "error",
+          "when": "An `ADR-NNNN` citation names an ADR that does not exist"
+        },
+        {
+          "code": "lld_data",
+          "level": "error",
+          "when": "The requirements file cannot be read or parsed"
+        }
+      ]
+    },
+    "migration-plan": {
+      "family": "architecture",
+      "title": "Migration Plan",
+      "purpose": "The `migration-plan` document type plans how a set of workloads leaves a baseline platform for a target one. It records one strategy per workload, groups the work into waves and generates the inventory, the wave schedule and the strategy summary from one data file.",
+      "sections": [
+        {
+          "title": "Context and Scope",
+          "required": true
+        },
+        {
+          "title": "Baseline",
+          "required": true
+        },
+        {
+          "title": "Target",
+          "required": true
+        },
+        {
+          "title": "Strategy by Workload",
+          "required": true
+        },
+        {
+          "title": "Waves and Schedule",
+          "required": true
+        },
+        {
+          "title": "Dependencies",
+          "required": false
+        },
+        {
+          "title": "Cutover",
+          "required": true
+        },
+        {
+          "title": "Rollback",
+          "required": true
+        },
+        {
+          "title": "Validation and Acceptance",
+          "required": false
+        },
+        {
+          "title": "Decommissioning",
+          "required": false
+        },
+        {
+          "title": "Risks",
+          "required": false
+        },
+        {
+          "title": "Communication",
+          "required": false
+        }
+      ],
+      "standards": [
+        {
+          "name": "AWS 7 Rs migration strategies",
+          "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/large-migration-guide/migration-strategies.html"
+        },
+        {
+          "name": "TOGAF Standard, 10th Edition, ADM phase F",
+          "url": "https://www.opengroup.org/togaf"
+        }
+      ],
+      "checks": [
+        {
+          "code": "migration_unknown_strategy",
+          "level": "error",
+          "when": "`strategy` is not one of the 7 Rs"
+        },
+        {
+          "code": "migration_unknown_dependency",
+          "level": "error",
+          "when": "`depends_on` names an id that no workload declares"
+        },
+        {
+          "code": "migration_dependency_order",
+          "level": "error",
+          "when": "A workload depends on one in a later wave"
+        },
+        {
+          "code": "migration_dependency_cycle",
+          "level": "error",
+          "when": "A workload depends on itself, or the dependencies form a cycle"
+        },
+        {
+          "code": "migration_rollback_empty",
+          "level": "warning",
+          "when": "The rollback section has no visible text"
+        },
+        {
+          "code": "migration_data",
+          "level": "error",
+          "when": "A row is malformed: no id, a repeated id, a wave that is not a positive integer, or not a list of rows"
+        }
+      ]
+    },
+    "postmortem": {
+      "family": "architecture",
+      "title": "Incident Postmortem",
+      "purpose": "The `postmortem` document type records a production incident without blame: what happened, whom it affected, why, how it was detected and resolved, which actions follow and what the team learned. It generates the incident metrics, the timeline and the action tables from the four incident instants and two data files, so the narrative never carries a hand-copied duration or a stale action list.",
+      "sections": [
+        {
+          "title": "Summary",
+          "required": true
+        },
+        {
+          "title": "Impact",
+          "required": true
+        },
+        {
+          "title": "Root Causes",
+          "required": true
+        },
+        {
+          "title": "Trigger",
+          "required": true
+        },
+        {
+          "title": "Resolution",
+          "required": true
+        },
+        {
+          "title": "Detection",
+          "required": true
+        },
+        {
+          "title": "Action Items",
+          "required": true
+        },
+        {
+          "title": "Lessons Learned",
+          "required": true
+        },
+        {
+          "title": "Timeline",
+          "required": true
+        },
+        {
+          "title": "Supporting Information",
+          "required": true
+        }
+      ],
+      "standards": [
+        {
+          "name": "Google SRE book, chapter 15 and appendix D",
+          "url": "https://sre.google/sre-book/postmortem-culture/"
+        },
+        {
+          "name": "The Site Reliability Workbook, chapter 10",
+          "url": "https://sre.google/workbook/postmortem-culture/"
+        }
+      ],
+      "checks": [
+        {
+          "code": "postmortem_time_order",
+          "level": "error",
+          "when": "The four instants do not read `started` ≤ `detected` ≤ `mitigated` ≤ `resolved`"
+        },
+        {
+          "code": "postmortem_final_with_open_p0",
+          "level": "error",
+          "when": "`status` is `final` while a P0 action is not `done`"
+        },
+        {
+          "code": "postmortem_duplicate_action",
+          "level": "error",
+          "when": "Two actions share an id, compared without regard to case"
+        },
+        {
+          "code": "postmortem_unknown_action_type",
+          "level": "error",
+          "when": "`type` is not `mitigate`, `prevent`, `detect` or `process`"
+        },
+        {
+          "code": "postmortem_unknown_priority",
+          "level": "error",
+          "when": "`priority` is not `p0`, `p1` or `p2`"
+        },
+        {
+          "code": "postmortem_unknown_action_status",
+          "level": "error",
+          "when": "`status` is not `open` or `done`"
+        },
+        {
+          "code": "postmortem_data",
+          "level": "error",
+          "when": "A row is malformed: no event or action id, an unreadable timestamp or due date, or not a list of rows"
+        },
+        {
+          "code": "postmortem_timeline_unsorted",
+          "level": "warning",
+          "when": "The timeline rows are out of order; the table still sorts them"
+        },
+        {
+          "code": "postmortem_action_without_owner",
+          "level": "warning",
+          "when": "An action has no owner or no due date"
+        },
+        {
+          "code": "postmortem_no_prevent_action",
+          "level": "warning",
+          "when": "No action of type `prevent`"
+        },
+        {
+          "code": "postmortem_lessons_empty",
+          "level": "warning",
+          "when": "The Lessons Learned section has content before its subheadings but no prose: only headings, comments or images. A section that is wholly empty is already reported by the core `section_empty` warning, and this check stays quiet"
+        }
+      ]
+    },
+    "presentation": {
+      "family": "decks",
+      "title": "Presentation",
+      "purpose": "A slide deck with one idea per slide, built to PPTX and PDF, with a condensed one-sheet variant.",
+      "sections": [],
+      "standards": [],
+      "checks": []
+    },
+    "principles": {
+      "family": "architecture",
+      "title": "Architecture Principles and Standards",
+      "purpose": "An architecture principles document states the rules that govern design decisions, in the form TOGAF defines for an architecture principle: a short name, the statement, the rationale and the implications. The principles are grouped by the four architecture domains: business, data, application and technology. Standards and guidelines make the principles testable, and an exceptions process keeps a documented waiver from becoming a silent precedent.",
+      "sections": [
+        {
+          "title": "Purpose and Scope",
+          "required": true
+        },
+        {
+          "title": "Principles",
+          "required": true
+        },
+        {
+          "title": "Standards and Guidelines",
+          "required": false
+        },
+        {
+          "title": "Exceptions and Waivers Process",
+          "required": false
+        },
+        {
+          "title": "Governance and Review",
+          "required": false
+        }
+      ],
+      "standards": [
+        {
+          "name": "TOGAF Standard, 10th Edition, architecture principles",
+          "url": "https://www.opengroup.org/togaf"
+        }
+      ],
+      "checks": [
+        {
+          "code": "principle_incomplete",
+          "level": "error",
+          "when": "A principle H2 lacks a non-empty statement, rationale or implications H3"
+        },
+        {
+          "code": "principle_duplicate",
+          "level": "error",
+          "when": "Two principles share an id or a name"
+        },
+        {
+          "code": "principle_domain_invalid",
+          "level": "warning",
+          "when": "`Domain:` is outside business, data, application and technology"
+        }
+      ]
+    },
+    "proposal": {
+      "family": "business",
+      "title": "Commercial Proposal",
+      "purpose": "A technical and commercial proposal for a client.",
+      "sections": [
+        {
+          "title": "Cover",
+          "required": false
+        },
+        {
+          "title": "Table of Contents",
+          "required": false
+        },
+        {
+          "title": "Executive Summary",
+          "required": true
+        },
+        {
+          "title": "Introduction",
+          "required": false
+        },
+        {
+          "title": "Context and Need",
+          "required": true
+        },
+        {
+          "title": "Scope",
+          "required": true
+        },
+        {
+          "title": "Proposed Solution",
+          "required": true
+        },
+        {
+          "title": "Plan and Deliverables",
+          "required": true
+        },
+        {
+          "title": "Team",
+          "required": false
+        },
+        {
+          "title": "Budget",
+          "required": true
+        },
+        {
+          "title": "Assumptions and Risks",
+          "required": false
+        },
+        {
+          "title": "Conclusions",
+          "required": true
+        },
+        {
+          "title": "Annexes",
+          "required": false
+        }
+      ],
+      "standards": [],
+      "checks": []
+    },
+    "readiness": {
+      "family": "architecture",
+      "title": "Production Readiness Review",
+      "purpose": "The `readiness` document type records a production readiness review (PRR): the checklist a service must pass before it launches, the evidence behind each answer, the open items and the decision of the review panel.",
+      "sections": [
+        {
+          "title": "Summary and Decision",
+          "required": true
+        },
+        {
+          "title": "Scope and Service Description",
+          "required": true
+        },
+        {
+          "title": "Review Method",
+          "required": true
+        },
+        {
+          "title": "Results by Pillar",
+          "required": true
+        },
+        {
+          "title": "Open Items and Conditions",
+          "required": true
+        },
+        {
+          "title": "Sign-off",
+          "required": true
+        }
+      ],
+      "standards": [
+        {
+          "name": "AWS Well-Architected Framework",
+          "url": "https://aws.amazon.com/architecture/well-architected/"
+        },
+        {
+          "name": "Google SRE production readiness review",
+          "url": "https://sre.google/sre-book/evolving-sre-engagement-model/"
+        }
+      ],
+      "checks": [
+        {
+          "code": "readiness_go_with_blockers",
+          "level": "error",
+          "when": "`decision: go` while a high-risk item is `not-met`"
+        },
+        {
+          "code": "readiness_unknown_pillar",
+          "level": "error",
+          "when": "A pillar is not one of the six"
+        },
+        {
+          "code": "readiness_status_invalid",
+          "level": "error",
+          "when": "A status is empty or not `met`, `partial`, `not-met` or `n/a`"
+        },
+        {
+          "code": "readiness_risk_invalid",
+          "level": "error",
+          "when": "A risk is non-empty and not `high`, `medium` or `low`"
+        },
+        {
+          "code": "readiness_risk_missing",
+          "level": "warning",
+          "when": "A `partial` or `not-met` item has no risk"
+        },
+        {
+          "code": "readiness_condition_without_owner",
+          "level": "warning",
+          "when": "A partial or not-met item has no owner or no due date"
+        },
+        {
+          "code": "readiness_met_without_evidence",
+          "level": "warning",
+          "when": "An item is `met` with no evidence"
+        },
+        {
+          "code": "readiness_data",
+          "level": "error",
+          "when": "The checklist file cannot be read or parsed"
+        }
+      ]
+    },
+    "reference-arch": {
+      "family": "architecture",
+      "title": "Reference Architecture",
+      "purpose": "The `reference-arch` document type defines reusable patterns, Architecture Building Blocks (ABBs), and Solution Building Blocks (SBBs) to guide consistent design across solutions and initiatives.",
+      "sections": [
+        {
+          "title": "Purpose and Scope",
+          "required": true
+        },
+        {
+          "title": "Problem and Context",
+          "required": true
+        },
+        {
+          "title": "Principles Applied",
+          "required": true
+        },
+        {
+          "title": "Architecture Overview",
+          "required": true
+        },
+        {
+          "title": "Architecture Building Blocks",
+          "required": true
+        },
+        {
+          "title": "Solution Building Blocks",
+          "required": true
+        },
+        {
+          "title": "Key Decisions",
+          "required": true
+        },
+        {
+          "title": "Quality Attributes",
+          "required": true
+        },
+        {
+          "title": "Variations and Options",
+          "required": true
+        },
+        {
+          "title": "Constraints",
+          "required": true
+        },
+        {
+          "title": "Conformance",
+          "required": true
+        },
+        {
+          "title": "Governance",
+          "required": true
+        }
+      ],
+      "standards": [
+        {
+          "name": "TOGAF Standard, 10th Edition, building blocks and the Enterprise Continuum",
+          "url": "https://www.opengroup.org/togaf"
+        },
+        {
+          "name": "C4 model",
+          "url": "https://c4model.com"
+        }
+      ],
+      "checks": [
+        {
+          "code": "reference_unknown_abb",
+          "level": "error",
+          "when": "An SBB realises an identifier that is not an ABB in the catalog"
+        },
+        {
+          "code": "reference_duplicate_id",
+          "level": "error",
+          "when": "Two building blocks share the same ID (compared case-insensitively)"
+        },
+        {
+          "code": "reference_overview_missing",
+          "level": "error",
+          "when": "The Architecture Overview section lacks a `c4-container` or `c4-component` diagram"
+        },
+        {
+          "code": "adr_reference_unknown",
+          "level": "error",
+          "when": "Text cites an `ADR-NNNN` that does not exist in known ADR registries"
+        },
+        {
+          "code": "reference_abb_unrealised",
+          "level": "warning",
+          "when": "An ABB has no current SBB realising it (either no SBBs, or only emerging/containment)"
+        },
+        {
+          "code": "reference_retired_in_use",
+          "level": "warning",
+          "when": "All SBBs realising an ABB have lifecycle status `retired`"
+        }
+      ]
+    },
+    "rfc": {
+      "family": "architecture",
+      "title": "Architecture Request for Comments (RFC)",
+      "purpose": "The `rfc` (Request for Comments) document type provides a structured framework for proposing, reviewing, and reaching engineering consensus on significant architectural changes before committing them into formal Architecture Decision Records (ADRs).",
+      "sections": [
+        {
+          "title": "Summary",
+          "required": true
+        },
+        {
+          "title": "Motivation",
+          "required": true
+        },
+        {
+          "title": "Proposal and Detailed Design",
+          "required": true
+        },
+        {
+          "title": "Alternatives Considered",
+          "required": true
+        },
+        {
+          "title": "Drawbacks and Risks",
+          "required": false
+        },
+        {
+          "title": "Migration and Rollout",
+          "required": false
+        },
+        {
+          "title": "Security and Privacy",
+          "required": false
+        },
+        {
+          "title": "Open Questions",
+          "required": false
+        },
+        {
+          "title": "Decision Record",
+          "required": false
+        },
+        {
+          "title": "References",
+          "required": false
+        }
+      ],
+      "standards": [
+        {
+          "name": "IETF RFC structure",
+          "url": "https://www.ietf.org/standards/rfcs/"
+        },
+        {
+          "name": "PEP 1 proposal lifecycle",
+          "url": "https://peps.python.org/pep-0001/"
+        },
+        {
+          "name": "RFC 2119",
+          "url": "https://www.rfc-editor.org/rfc/rfc2119"
+        },
+        {
+          "name": "RFC 8174",
+          "url": "https://www.rfc-editor.org/rfc/rfc8174"
+        }
+      ],
+      "checks": [
+        {
+          "code": "rfc_accepted_without_adr",
+          "level": "error",
+          "when": "An RFC with `status: accepted` MUST declare a `resulting_adr`."
+        },
+        {
+          "code": "rfc_adr_unknown",
+          "level": "error",
+          "when": "When declared, `resulting_adr` MUST reference an existing ADR in the project."
+        },
+        {
+          "code": "rfc_review_closed",
+          "level": "warning",
+          "when": "Warns when an RFC remains in `status: review` after `review_until` date has passed."
+        },
+        {
+          "code": "rfc_keywords_lowercase",
+          "level": "warning",
+          "when": "Warns when RFC requirement keywords (`must`, `should`, `may`) appear in lowercase in the Detailed Design section, violating RFC 8174."
+        }
+      ]
+    },
+    "risk-register": {
+      "family": "architecture",
+      "title": "Risk Register",
+      "purpose": "The `risk-register` document type keeps the living record of the risks, assumptions, issues, dependencies and technical debt of one initiative. It follows ISO 31000:2018, *Risk management - Guidelines* (second edition, 2018-02), and it adds the RAID grouping and the technical debt entries on top of the standard, as stated below.",
+      "sections": [
+        {
+          "title": "Context and Scope",
+          "required": true
+        },
+        {
+          "title": "Risk Criteria",
+          "required": true
+        },
+        {
+          "title": "Register Summary",
+          "required": true
+        },
+        {
+          "title": "Risks",
+          "required": false
+        },
+        {
+          "title": "Assumptions",
+          "required": false
+        },
+        {
+          "title": "Issues",
+          "required": false
+        },
+        {
+          "title": "Dependencies",
+          "required": false
+        },
+        {
+          "title": "Technical Debt",
+          "required": false
+        },
+        {
+          "title": "Treatment Plan",
+          "required": true
+        },
+        {
+          "title": "Monitoring and Review",
+          "required": true
+        }
+      ],
+      "standards": [
+        {
+          "name": "ISO 31000:2018",
+          "url": "https://www.iso.org/standard/65694.html"
+        }
+      ],
+      "checks": [
+        {
+          "code": "risk_score_range",
+          "level": "error",
+          "when": "A likelihood or impact is not an integer from 1 to `scale`, or a risk or debt item has none"
+        },
+        {
+          "code": "risk_unknown_kind",
+          "level": "error",
+          "when": "`kind` is not one of the five"
+        },
+        {
+          "code": "risk_duplicate_id",
+          "level": "error",
+          "when": "Two items share an id, compared without regard to case"
+        },
+        {
+          "code": "risk_unknown_reference",
+          "level": "error",
+          "when": "A `related` id is neither an item nor a known ADR"
+        },
+        {
+          "code": "risk_unknown_treatment",
+          "level": "error",
+          "when": "A declared `treatment` is not one of the five options"
+        },
+        {
+          "code": "risk_unknown_status",
+          "level": "error",
+          "when": "`status` is missing or not one of the three"
+        },
+        {
+          "code": "risk_title_missing",
+          "level": "error",
+          "when": "An item has no title"
+        },
+        {
+          "code": "risk_data",
+          "level": "error",
+          "when": "The data file cannot be read as a list of rows"
+        },
+        {
+          "code": "risk_high_without_treatment",
+          "level": "warning",
+          "when": "A high, still open risk or debt item has no treatment or no owner"
+        },
+        {
+          "code": "risk_overdue",
+          "level": "warning",
+          "when": "An item that is not closed is due before `review_date`"
+        },
+        {
+          "code": "risk_retained_high",
+          "level": "warning",
+          "when": "A high risk or debt item that is still open is retained"
+        },
+        {
+          "code": "risk_due_invalid",
+          "level": "warning",
+          "when": "`due` cannot be read as a date, so it cannot be checked"
+        }
+      ]
+    },
+    "roadmap": {
+      "family": "architecture",
+      "title": "Architecture Roadmap and Transition Plan",
+      "purpose": "The `roadmap` document type plans the move from a baseline architecture to a target one. It records the transition plateaus and the work packages between them, and generates the plan and a quarter-by-quarter timeline from one data file.",
+      "sections": [
+        {
+          "title": "Context and Drivers",
+          "required": true
+        },
+        {
+          "title": "Baseline Architecture",
+          "required": true
+        },
+        {
+          "title": "Target Architecture",
+          "required": true
+        },
+        {
+          "title": "Gap Analysis",
+          "required": true
+        },
+        {
+          "title": "Transition Plateaus",
+          "required": false
+        },
+        {
+          "title": "Work Packages",
+          "required": true
+        },
+        {
+          "title": "Dependencies and Risks",
+          "required": false
+        },
+        {
+          "title": "Governance",
+          "required": false
+        },
+        {
+          "title": "References",
+          "required": false
+        }
+      ],
+      "standards": [
+        {
+          "name": "TOGAF Standard, 10th Edition, ADM phases E and F",
+          "url": "https://www.opengroup.org/togaf"
+        }
+      ],
+      "checks": [
+        {
+          "code": "roadmap_dependency_unknown",
+          "level": "error",
+          "when": "`depends_on` names an id that no package declares"
+        },
+        {
+          "code": "roadmap_dependency_cycle",
+          "level": "error",
+          "when": "The dependencies form a cycle"
+        },
+        {
+          "code": "roadmap_dependency_order",
+          "level": "error",
+          "when": "A package starts before one of its dependencies ends"
+        },
+        {
+          "code": "roadmap_outside_horizon",
+          "level": "warning",
+          "when": "A package falls outside `horizon`"
+        },
+        {
+          "code": "roadmap_duplicate_id",
+          "level": "error",
+          "when": "Two packages share an id, so dependencies are ambiguous"
+        },
+        {
+          "code": "roadmap_data",
+          "level": "error",
+          "when": "A row is malformed: a bad quarter, an end before its start, or not a list of rows"
+        }
+      ]
+    },
+    "sad": {
+      "family": "architecture",
+      "title": "Software Architecture Document",
+      "purpose": "SADs describe the high-level architecture, views, quality attributes, and strategic decisions of a system.",
+      "sections": [
+        {
+          "title": "Introduction and Goals",
+          "required": true
+        },
+        {
+          "title": "Requirements Overview",
+          "required": false
+        },
+        {
+          "title": "Quality Goals",
+          "required": false
+        },
+        {
+          "title": "Stakeholders",
+          "required": false
+        },
+        {
+          "title": "Architecture Constraints",
+          "required": true
+        },
+        {
+          "title": "Context and Scope",
+          "required": true
+        },
+        {
+          "title": "Business Context",
+          "required": false
+        },
+        {
+          "title": "Technical Context",
+          "required": false
+        },
+        {
+          "title": "Solution Strategy",
+          "required": true
+        },
+        {
+          "title": "Building Block View",
+          "required": true
+        },
+        {
+          "title": "Runtime View",
+          "required": true
+        },
+        {
+          "title": "Deployment View",
+          "required": true
+        },
+        {
+          "title": "Cross-cutting Concepts",
+          "required": true
+        },
+        {
+          "title": "Architecture Decisions",
+          "required": true
+        },
+        {
+          "title": "Quality Requirements",
+          "required": true
+        },
+        {
+          "title": "Risks and Technical Debts",
+          "required": true
+        },
+        {
+          "title": "Glossary",
+          "required": true
+        },
+        {
+          "title": "Annexes",
+          "required": false
+        },
+        {
+          "title": "Viewpoints and Correspondences (ISO/IEC/IEEE 42010)",
+          "required": false
+        }
+      ],
+      "standards": [
+        {
+          "name": "arc42 9.1",
+          "url": "https://arc42.org"
+        },
+        {
+          "name": "C4 model",
+          "url": "https://c4model.com"
+        },
+        {
+          "name": "ISO/IEC/IEEE 42010:2022 (viewpoints annex)",
+          "url": null
+        }
+      ],
+      "checks": [
+        {
+          "code": "section_missing",
+          "level": "error",
+          "when": "and `section_order` (error): the twelve arc42 sections, in order."
+        },
+        {
+          "code": "sad_view_missing",
+          "level": "error",
+          "when": "Context and Scope (section 3) must contain a `c4-context` diagram, and the Building Block View (section 5) a `c4-container` diagram."
+        },
+        {
+          "code": "sad_view_uncaptioned",
+          "level": "warning",
+          "when": "a diagram without a caption id (e.g. `id: fig-...`)."
+        },
+        {
+          "code": "adr_reference_unknown",
+          "level": "error",
+          "when": "Citations of the form `ADR-NNNN` in text must reference an existing ADR."
+        }
+      ]
+    },
+    "tco": {
+      "family": "architecture",
+      "title": "Total Cost of Ownership and Business Case",
+      "purpose": "The `tco` document type is the business case that justifies an architecture investment before the decision is recorded in an ADR. It compares two or more scenarios over a fixed horizon and generates every total from the draft's data files, so the prose never carries a hand-copied figure.",
+      "sections": [
+        {
+          "title": "Executive Summary",
+          "required": true
+        },
+        {
+          "title": "Scope and Assumptions",
+          "required": true
+        },
+        {
+          "title": "Cost Model",
+          "required": true
+        },
+        {
+          "title": "Scenarios Compared",
+          "required": true
+        },
+        {
+          "title": "Benefits and ROI",
+          "required": false
+        },
+        {
+          "title": "Sensitivity and Risks",
+          "required": false
+        },
+        {
+          "title": "Recommendation",
+          "required": true
+        },
+        {
+          "title": "Annexes",
+          "required": false
+        }
+      ],
+      "standards": [
+        {
+          "name": "FinOps Framework cost categories",
+          "url": "https://www.finops.org/framework/"
+        }
+      ],
+      "checks": [
+        {
+          "code": "tco_currency_invalid",
+          "level": "error",
+          "when": "`currency` is not a three-letter ISO 4217 code"
+        },
+        {
+          "code": "tco_year_out_of_horizon",
+          "level": "error",
+          "when": "A cost or benefit row's year is outside `1..horizon_years`"
+        },
+        {
+          "code": "tco_unknown_scenario",
+          "level": "error",
+          "when": "A row names a scenario that `scenarios` does not declare"
+        },
+        {
+          "code": "tco_assumptions_missing",
+          "level": "warning",
+          "when": "The scope and assumptions section has no visible text"
+        },
+        {
+          "code": "tco_kind_invalid",
+          "level": "warning",
+          "when": "A cost row's `kind` is not `capex` or `opex`"
+        },
+        {
+          "code": "tco_data",
+          "level": "error",
+          "when": "A declared data file cannot be read as a list of rows"
+        }
+      ]
+    },
+    "tech-eval": {
+      "family": "architecture",
+      "title": "Architecture Technology Evaluation",
+      "purpose": "The `tech-eval` document type provides a deterministic, evidence-backed evaluation framework for comparing multiple technological alternatives against objective criteria before selecting an architectural baseline.",
+      "sections": [
+        {
+          "title": "Context and Question",
+          "required": true
+        },
+        {
+          "title": "Evaluated Options",
+          "required": true
+        },
+        {
+          "title": "Criteria and Weights",
+          "required": true
+        },
+        {
+          "title": "Scoring Matrix",
+          "required": true
+        },
+        {
+          "title": "Sensitivity Analysis",
+          "required": false
+        },
+        {
+          "title": "Recommendation",
+          "required": true
+        },
+        {
+          "title": "Risks and Mitigations",
+          "required": false
+        },
+        {
+          "title": "References",
+          "required": false
+        }
+      ],
+      "standards": [
+        {
+          "name": "Multi-criteria decision analysis (MCDA)",
+          "url": null
+        },
+        {
+          "name": "ISO/IEC 25010:2023",
+          "url": "https://www.iso.org/standard/78176.html"
+        }
+      ],
+      "checks": [
+        {
+          "code": "tech_eval_weights_total",
+          "level": "error",
+          "when": "Criteria weights MUST sum to 100 or 1.0 (with a ±0.05 margin)."
+        },
+        {
+          "code": "tech_eval_score_missing",
+          "level": "error",
+          "when": "Every option MUST receive a score for every criterion."
+        },
+        {
+          "code": "tech_eval_score_range",
+          "level": "error",
+          "when": "Scores MUST fall within the declared `scale` bounds (e.g. `1-5`)."
+        },
+        {
+          "code": "tech_eval_unknown_option",
+          "level": "error",
+          "when": "The `recommendation` MUST match one of the declared `options`."
+        },
+        {
+          "code": "tech_eval_not_top",
+          "level": "warning",
+          "when": "Warns if the recommendation is not the highest-scoring option and the recommendation section fails to mention or justify passing over the top-ranked option."
+        },
+        {
+          "code": "tech_eval_adr_unknown",
+          "level": "error",
+          "when": "When specified, `related_adr` MUST reference an existing ADR in the project."
+        }
+      ]
+    },
+    "threat-model": {
+      "family": "architecture",
+      "title": "Threat Model",
+      "purpose": "The `threat-model` document type records a structured threat model: the system and its assets, a data-flow diagram, the threats found on each element and the mitigations that reduce them. It is the security review artefact that a design or a release is checked against.",
+      "sections": [
+        {
+          "title": "Scope and Assets",
+          "required": true
+        },
+        {
+          "title": "Data-Flow Diagram",
+          "required": true
+        },
+        {
+          "title": "Trust Boundaries",
+          "required": false
+        },
+        {
+          "title": "Threats",
+          "required": true
+        },
+        {
+          "title": "Mitigations",
+          "required": false
+        },
+        {
+          "title": "Residual Risk",
+          "required": true
+        },
+        {
+          "title": "Assumptions",
+          "required": false
+        },
+        {
+          "title": "Validation",
+          "required": false
+        }
+      ],
+      "standards": [
+        {
+          "name": "STRIDE per element",
+          "url": "https://learn.microsoft.com/en-us/azure/security/develop/threat-modeling-tool-threats"
+        },
+        {
+          "name": "OWASP Threat Modeling Process",
+          "url": "https://owasp.org/www-community/Threat_Modeling_Process"
+        }
+      ],
+      "checks": [
+        {
+          "code": "threat_dfd_missing",
+          "level": "error",
+          "when": "The draft has no `dataflow` diagram"
+        },
+        {
+          "code": "threat_element_unknown",
+          "level": "error",
+          "when": "A threat's `element` is not an element id of a data-flow diagram"
+        },
+        {
+          "code": "threat_stride_invalid",
+          "level": "error",
+          "when": "`stride` is not one of `S T R I D E`"
+        },
+        {
+          "code": "threat_unmitigated",
+          "level": "warning",
+          "when": "A high risk has no mitigation"
+        }
+      ]
+    }
+  },
+  "guidance": {
+    "vendor": "DocForge follows the diagram advice of the three cloud vendors:\n\n- [Azure Well-Architected: architecture design diagrams](https://learn.microsoft.com/azure/well-architected/architect-role/design-diagrams)\n- [Azure architecture icons](https://learn.microsoft.com/azure/architecture/icons/)\n- [AWS architecture icons](https://aws.amazon.com/architecture/icons/)\n- [AWS networking conventions](https://aws.github.io/aws-networking-best-practices/community/conventions/)\n- [Google Cloud icons](https://cloud.google.com/icons)\n\nVendor icons are drawn as the vendor ships them, never cropped, flipped,\nstretched or recoloured. Inputs such as users start on the left.\n\nThese optional fields carry the rest of that advice:\n\n| Field | Effect |\n| --- | --- |\n| `version: 1.2`, `updated: 2026-12-02`, `author: Platform team` | Printed after the caption: \"Container diagram: Orders · v1.2 · updated 2026-12-02 · Platform team\". |\n| `contrast: aa` | Darkens any text or fill pair under WCAG AA (4.5:1, or 3:1 for large text), keeping the hue. The classic C4 palette prints white on `#438DD5` at 3.5:1 and on `#999999` at 2.9:1. With the field, those boxes and their legend swatches get a deeper shade of the same colour. |\n| `alt: <sentence>` | Replaces the generated description in the SVG `<desc>` and the Word alt text. |\n| `arrows: open` | Draws open arrowheads instead of filled ones (AWS prefers open). Named line kinds keep their own. |\n\nThe checks add these notices. None of them fails a build:\n\n| Rule | Severity | When |\n| --- | --- | --- |\n| `diagram_icon_product_unnamed` | info | an element with a vendor icon names the product nowhere in its label, technology or description |\n| `diagram_context_vendor_icon` | info | a `c4-context` element uses a vendor icon; context diagrams use generic shapes |\n| `diagram_bidirectional_arrow` | info | a two-headed arrow whose label does not read as symmetric (replicates, syncs, mirrors, peers) |\n| `diagram_public_address` | warning | an IP address or range outside the private and documentation ranges (`192.0.2.0/24`, `198.51.100.0/24`, `203.0.113.0/24`, `2001:db8::/32`) |\n| `diagram_text_small` | info | on a slide, the smallest text prints under 9 pt (12 px); `min_text` silences it |",
+    "icon_terms": [
+      {
+        "pack": "aws",
+        "title": "AWS icon pack",
+        "source": "https://aws.amazon.com/architecture/icons/",
+        "terms": "> Customers and partners may use the AWS Architecture Icons to create\n> architecture diagrams and to put them in whitepapers, presentations, data\n> sheets and posters.\n\nThe icons are AWS copyright. AWS asks that they not be modified; DocForge keeps\nthe file byte-for-byte, draws it at its aspect ratio and puts the indexed\nproduct title next to it. The AWS terms do not grant an explicit permission to\nredistribute the icons inside a tool, which is why DocForge ships none."
+      },
+      {
+        "pack": "azure",
+        "title": "Azure icon pack",
+        "source": "https://learn.microsoft.com/en-us/azure/architecture/icons/",
+        "terms": "> Microsoft permits the use of these icons in architectural diagrams, training\n> materials, or documentation. You can copy, distribute, and display the icons\n> only for the permitted use unless granted explicit permission by Microsoft.\n\nMicrosoft also asks that the icons not be cropped, flipped, rotated, distorted\nor otherwise changed, and that the product name appears near the icon.\nDocForge keeps the file byte-for-byte, draws it at its aspect ratio and puts the\nindexed product title next to it."
+      },
+      {
+        "pack": "gcp",
+        "title": "Google Cloud icon pack",
+        "source": "https://cloud.google.com/icons",
+        "terms": "> Google Cloud icons are offered for use in architecture diagrams.\n\nA licence for the artwork was not confirmed on Google's own pages. DocForge\ntherefore ships none, keeps each file byte-for-byte, draws it at its aspect\nratio and puts the indexed product title next to it."
+      },
+      {
+        "pack": "k8s",
+        "title": "Kubernetes icon pack",
+        "source": "https://github.com/kubernetes/community/tree/main/icons",
+        "terms": "> The Kubernetes Icons Set is licensed under a choice of either Apache-2.0 or\n> CC-BY-4.0 (Creative Commons Attribution 4.0 International). The Kubernetes\n> logo is a registered trademark of The Linux Foundation, and use of it as a\n> trademark is subject to The Linux Foundation's Trademark Usage Guidelines.\n\nDocForge uses the unlabeled drawings so the product name is drawn once, by\nDocForge, next to the icon."
+      }
+    ]
+  }
+}

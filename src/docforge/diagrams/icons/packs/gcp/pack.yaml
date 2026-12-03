@@ -1,0 +1,10 @@
+name: gcp
+title: Google Cloud icons
+release: legacy-2026-11
+source_url: https://services.google.com/fh/files/misc/google-cloud-legacy-icons.zip
+archive: zip
+archive_layout: <service>/<service>.svg
+terms: >-
+  Google offers these icons for use in architecture diagrams. A licence for the
+  artwork was not confirmed on Google's own pages. Do not modify the icons; put
+  the product name near the icon.

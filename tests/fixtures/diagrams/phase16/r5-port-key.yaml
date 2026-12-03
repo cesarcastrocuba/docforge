@@ -1,0 +1,28 @@
+# Phase 16 R5: port-only pills and a port key.
+type: deployment
+title: Library branches
+style: cloud
+layout: grid
+relation_labels: technology
+pills: port
+port_key: true
+nodes:
+  - {id: branch, label: Branch network, contains: [kiosk, desk]}
+  - {id: central, label: Central services, contains: [catalogue, loans, events]}
+elements:
+  - {id: reader, kind: person, label: Reader, description: Borrows books, size: small, at: [0, 0]}
+  - {id: kiosk, kind: container, label: Lending kiosk, technology: Kiosk, size: small, at: [0, 1]}
+  - {id: desk, kind: container, label: Help desk, technology: Web app, size: small, at: [1, 1]}
+  - {id: catalogue, kind: container, label: Catalogue, technology: Container, size: small, at: [0, 2]}
+  - {id: loans, kind: container, label: Loans API, technology: Container, size: small, at: [1, 2]}
+  - {id: events, kind: queue, label: Loan events, technology: Kafka, size: small, at: [1, 3]}
+  - {id: admin, kind: person, label: Librarian, description: Runs the branch, size: small, at: [1, 0]}
+relations:
+  - {from: reader, to: kiosk, label: Borrows, technology: HTTPS 443}
+  - {from: kiosk, to: catalogue, label: Searches, technology: HTTPS 443}
+  - {from: kiosk, to: loans, label: Records loans, technology: HTTPS 443}
+  - {from: desk, to: loans, label: Fixes loans, technology: HTTPS 443}
+  - {from: catalogue, to: loans, label: Checks stock, technology: HTTPS 443}
+  - {from: admin, to: desk, label: Signs in, technology: HTTPS 443}
+  - {from: loans, to: events, label: Publishes, technology: Kafka 9092}
+  - {from: admin, to: kiosk, label: Maintains, technology: SSH 22}

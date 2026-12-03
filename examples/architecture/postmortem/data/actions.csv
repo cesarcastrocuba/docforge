@@ -1,0 +1,7 @@
+id,action,type,priority,owner,due,status,ticket
+AI-01,Restore the cache warm-up step to the pricing deployment checklist,prevent,p0,Priya Raman,2026-12-05,done,TICKET-4821
+AI-02,Run the warm-up job in every region before pricing-cache traffic,prevent,p1,Tom Alvarez,2026-12-12,open,TICKET-4822
+AI-03,Alert when checkout p99 latency exceeds 300 ms for five minutes,detect,p1,Ingrid Solberg,2026-12-12,open,TICKET-4823
+AI-04,Load-test the pricing cache from a cold start before the next peak,mitigate,p1,Tom Alvarez,2026-11-28,open,TICKET-4824
+AI-05,Document the pricing-cache rollback steps in the service runbook,process,p2,Priya Raman,2026-12-19,open,TICKET-4825
+AI-06,Add jitter to checkout retries so a timeout cannot stampede the cache,prevent,p2,Ingrid Solberg,2026-12-19,open,TICKET-4826

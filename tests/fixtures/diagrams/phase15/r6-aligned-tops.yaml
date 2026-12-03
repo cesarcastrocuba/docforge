@@ -1,0 +1,13 @@
+type: deployment
+title: Two sites
+style: cloud
+layout: grid
+relation_labels: hidden
+nodes:
+  - {id: left, label: Left site, technology: Long retired hall name here, contains: [a]}
+  - {id: right, label: Right site, contains: [b]}
+elements:
+  - {id: a, kind: container, label: Intake, technology: Go, at: [0, 0], size: small}
+  - {id: b, kind: container, label: Store, technology: Go, at: [0, 1], size: small}
+relations:
+  - {from: a, to: b, label: Hands over}

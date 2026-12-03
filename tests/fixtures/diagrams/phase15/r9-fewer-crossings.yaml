@@ -1,0 +1,20 @@
+type: deployment
+title: Claims triage hub
+style: classic
+layout: grid
+relation_labels: hidden
+legend: none
+nodes:
+  - {id: desks, label: Claim desks, technology: Regional offices, contains: [alpha, beta, gamma]}
+  - {id: partners, label: Partner services, technology: Public zone, contains: [idp]}
+elements:
+  - {id: hub, kind: container, label: Triage hub, technology: Kotlin, at: [0, 3], size: small}
+  - {id: alpha, kind: container, label: Alpha desk, technology: Go, at: [3, 0], size: small}
+  - {id: beta, kind: container, label: Beta desk, technology: Go, at: [3, 1], size: small}
+  - {id: gamma, kind: container, label: Gamma desk, technology: Go, at: [3, 2], size: small}
+  - {id: idp, kind: system, external: true, label: Identity provider, at: [2, 2], size: small}
+relations:
+  - {from: hub, to: alpha, label: Sends triaged claims, technology: HTTPS}
+  - {from: hub, to: beta, label: Sends triaged claims, technology: HTTPS}
+  - {from: hub, to: gamma, label: Sends triaged claims, technology: HTTPS}
+  - {from: hub, to: idp, label: Verifies identities, technology: HTTPS}

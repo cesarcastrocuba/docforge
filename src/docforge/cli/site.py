@@ -1,0 +1,100 @@
+"""``docforge init-repo`` and ``docforge site``: example repositories (platform O)."""
+
+from __future__ import annotations
+
+import shutil
+from pathlib import Path
+from typing import Optional
+
+import typer
+from rich.markup import escape
+
+from docforge.cli.common import console
+
+site_app = typer.Typer(help="Build and check the site and downloads of an example repository.")
+
+
+def init_repo(
+    path: Path = typer.Argument(..., help="Folder of the new repository"),
+    family: str = typer.Option("architecture", "--family", help="architecture, career or decks"),
+    title: Optional[str] = typer.Option(None, "--title", help="Repository title"),
+    summary: Optional[str] = typer.Option(None, "--summary", help="One-sentence summary"),
+    ref: Optional[str] = typer.Option(None, "--ref", help="DocForge git ref to pin in docforge.lock"),
+    holder: str = typer.Option("the contributors", "--holder", help="Copyright holder for LICENSE-CODE"),
+    force: bool = typer.Option(False, "--force", help="Write into a folder that is not empty"),
+):
+    "Write a new example repository: cases, licences, Quarto site, CI and release workflows."
+    from docforge.site.template import TemplateError, init_repo as write
+
+    try:
+        written = write(path, family=family, title=title, summary=summary, ref=ref, holder=holder, force=force)
+    except TemplateError as error:
+        console.print(f"[red]{escape(str(error))}[/red]")
+        raise typer.Exit(code=1)
+    for item in written:
+        console.print(f"  ✓ {escape(str(item))}")
+    console.print(f"[green]Repository ready at {escape(str(path))}.[/green] Add cases under cases/.")
+
+
+@site_app.command("build")
+def site_build(
+    repo: Path = typer.Argument(Path("."), help="Example repository"),
+    release_url: Optional[str] = typer.Option(
+        None, "--release-url", help="Base URL of the release assets the pages link to"
+    ),
+    documents_only: bool = typer.Option(
+        False, "--documents-only", help="Build and validate the documents; write no downloads or pages"
+    ),
+):
+    "Build every document, then the downloads (manifest, checksums, zips) and the Quarto pages."
+    from docforge.site.build import SiteError, site_build as run
+
+    try:
+        summary = run(repo, release_url=release_url, documents_only=documents_only,
+                      log=lambda line: console.print(escape(line)))
+    except SiteError as error:
+        console.print(f"[red]{escape(str(error))}[/red]")
+        raise typer.Exit(code=1)
+    console.print(
+        "[green]" + ", ".join(f"{value} {name}" for name, value in summary.items()) + "[/green]"
+    )
+
+
+@site_app.command("check")
+def site_check(
+    repo: Path = typer.Argument(Path("."), help="Example repository"),
+    release_url: Optional[str] = typer.Option(None, "--release-url", help="Base URL the pages link to"),
+):
+    "Check every download against the manifest and every download link on the pages."
+    from docforge.site.check import site_check as run
+
+    problems = run(repo, release_url=release_url)
+    for problem in problems:
+        console.print(f"[red]{escape(problem)}[/red]")
+    if problems:
+        raise typer.Exit(code=1)
+    console.print("[green]Every download opens and matches the manifest; every link resolves.[/green]")
+
+
+@site_app.command("coverage")
+def site_coverage(repo: Path = typer.Argument(Path("."), help="Example repository")):
+    "List the document types, diagram types, styles and icon packs the examples show; fail on a gap."
+    from docforge.site.coverage import coverage, report
+
+    result = coverage(repo)
+    console.print(escape(report(result)))
+    if not result.ok:
+        console.print("[red]Some items have no example and are not pending in coverage.yaml.[/red]")
+        raise typer.Exit(code=1)
+    console.print("[green]Every item has an example or is pending in coverage.yaml.[/green]")
+
+
+@site_app.command("clean")
+def site_clean(repo: Path = typer.Argument(Path("."), help="Example repository")):
+    "Remove the generated site/ folder."
+    from docforge.site.build import SITE
+
+    target = Path(repo) / SITE
+    if target.is_dir():
+        shutil.rmtree(target)
+    console.print(f"Removed {escape(str(target))}")

@@ -1,0 +1,56 @@
+type: c4-container
+title: Online shop payments platform
+layout: auto
+elements:
+  - id: shopper
+    kind: person
+    label: Online shopper
+    description: Buys goods from the online shop
+  - id: merchant
+    kind: system
+    label: Merchant systems
+    description: Receives invoices
+    external: true
+  - id: api
+    kind: container
+    label: Payments API
+    technology: Java, Spring Boot
+    description: Receives order payments and settles them
+  - id: db
+    kind: database
+    label: Transactions DB
+    technology: Azure SQL
+  - id: bus
+    kind: queue
+    label: Events
+    technology: Service Bus
+  - id: pricing
+    kind: container
+    label: Pricing engine
+    technology: Java
+    description: Prices each event
+boundaries:
+  - id: platform
+    label: Payments platform
+    contains: [api, db, bus, pricing]
+    kind: container
+relations:
+  - from: shopper
+    to: api
+    label: Sends order payments to
+    technology: HTTPS
+  - from: api
+    to: db
+    label: Reads and writes
+    technology: JDBC
+  - from: api
+    to: bus
+    label: Publishes
+  - from: bus
+    to: pricing
+    label: Feeds
+  - from: api
+    to: merchant
+    label: Invoices
+    technology: HTTPS/JSON
+    bidirectional: true

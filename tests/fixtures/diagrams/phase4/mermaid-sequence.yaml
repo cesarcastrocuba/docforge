@@ -1,0 +1,40 @@
+type: sequence
+participants:
+  - id: shopper
+    kind: person
+    label: Online shopper
+  - id: api
+    kind: container
+    label: Payments API
+  - id: db
+    kind: container
+    label: Transactions DB
+  - id: merchant
+    kind: container
+    label: Merchant
+messages:
+  - from: shopper
+    to: api
+    label: Pays at checkout
+  - from: api
+    to: db
+    label: Store event
+  - from: db
+    to: api
+    label: Event id
+    kind: reply
+  - from: api
+    to: api
+    label: Settle the order
+  - from: api
+    to: merchant
+    label: Send invoice
+    kind: async
+  - from: api
+    to: db
+    label: Settle the order again
+fragments:
+  - kind: loop
+    label: every order
+    first: 6
+    last: 6

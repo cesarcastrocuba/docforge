@@ -1,0 +1,9 @@
+name: curriculum
+version: 1.0.0
+description: Curricula and cover letters for job applications
+doc_types:
+  - curriculum
+  - cover_letter
+default_doc_type: curriculum
+application: true
+resources: resources/curriculum

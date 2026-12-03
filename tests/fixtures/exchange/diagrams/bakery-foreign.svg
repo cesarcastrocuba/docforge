@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">
+  <title>An invented bakery drawn by hand</title>
+  <g transform="translate(20,40)">
+    <rect x="0" y="0" width="140" height="70" rx="8" fill="#eef" stroke="#333"/>
+    <text x="70" y="30" font-weight="bold" text-anchor="middle">Order API</text>
+    <text x="70" y="50" text-anchor="middle">[Container: Python]</text>
+  </g>
+  <g transform="translate(300,40)">
+    <path d="M0 10 L0 70 A70 10 0 0 0 140 70 L140 10" fill="#efe" stroke="#333"/>
+    <path d="M0 10 L140 10 L140 70 L0 70 Z" fill="#efe" stroke="none"/>
+    <ellipse cx="70" cy="10" rx="70" ry="10" fill="#efe" stroke="#333"/>
+    <text x="70" y="50" text-anchor="middle">Orders</text>
+  </g>
+  <ellipse cx="90" cy="275" rx="70" ry="35" fill="#fee" stroke="#333"/>
+  <text x="90" y="280" text-anchor="middle">Flour mill</text>
+  <!-- a path line from the API to the store, its arrowhead at the store -->
+  <path d="M160 75 L300 75" stroke="#333" fill="none"/>
+  <polygon points="300,75 292,71 292,79" fill="#333"/>
+  <text x="230" y="68" text-anchor="middle">Stores [SQL]</text>
+  <!-- drawn from the API down to the mill, the arrowhead at the API end -->
+  <polyline points="90,110 90,240" stroke="#333" fill="none"/>
+  <polygon points="90,110 86,118 94,118" fill="#333"/>
+  <text x="96" y="180">Delivers flour</text>
+  <polygon points="520,250 530,280 560,280 535,298 545,328 520,310 495,328 505,298 480,280 510,280" fill="gold"/>
+</svg>

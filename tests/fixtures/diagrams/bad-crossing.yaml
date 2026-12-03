@@ -1,0 +1,18 @@
+type: c4-context
+elements:
+  - id: a
+    kind: system
+    label: Alpha
+    at: [0, 0]
+  - id: middle
+    kind: system
+    label: Middle
+    at: [0, 1]
+  - id: b
+    kind: system
+    label: Beta
+    at: [0, 2]
+relations:
+  - from: a
+    to: b
+    label: Calls over the middle

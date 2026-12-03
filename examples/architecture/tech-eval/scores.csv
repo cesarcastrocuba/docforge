@@ -1,0 +1,6 @@
+criterion,group,weight,Apache Kafka,RabbitMQ,AWS SQS/SNS
+Throughput & Latency,Performance Efficiency,25,5,3,3
+Message Ordering & Replay,Functional Suitability,25,5,2,2
+Operational Simplicity,Maintainability,20,3,4,5
+Infrastructure Cost,Cost,15,3,4,4
+Ecosystem & Tooling,Vendor & Community,15,5,4,3

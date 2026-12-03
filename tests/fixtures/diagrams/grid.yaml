@@ -1,0 +1,28 @@
+type: c4-container
+title: Grid
+elements:
+  - id: a
+    kind: system
+    label: Alpha
+    description: Holds the shared data
+    at: [0, 0]
+  - id: b
+    kind: container
+    label: Beta
+    technology: Go
+    description: Serves the public API
+    at: [0, 1]
+  - id: c
+    kind: database
+    label: Gamma
+    technology: PostgreSQL
+    at: [1, 0]
+  - id: d
+    kind: queue
+    label: Delta
+    technology: Kafka
+    at: [1, 1]
+relations:
+  - from: a
+    to: b
+    label: Sends requests to

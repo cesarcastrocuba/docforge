@@ -1,0 +1,6 @@
+name: generic
+version: 1.0.0
+description: Plain documents without domain checks
+doc_types:
+  - generic
+default_doc_type: generic

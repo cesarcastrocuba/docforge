@@ -1,0 +1,13 @@
+type: swimlane
+title: Order fulfilment
+direction: TB
+lanes:
+  - {id: shop, label: Shop}
+  - {id: warehouse, label: Warehouse}
+steps:
+  - {id: order, lane: shop, kind: event, label: Order placed}
+  - {id: pick, lane: warehouse, kind: task, label: Picks the items}
+  - {id: done, lane: warehouse, kind: end}
+flows:
+  - {from: order, to: pick}
+  - {from: pick, to: done}

@@ -1,0 +1,17 @@
+@startuml
+title Invented bread order
+actor Baker
+participant "Order API" as orderApi
+database Orders as orderDb
+autonumber
+Baker -> orderApi : Order bread
+activate orderApi
+orderApi -> orderDb : Store the order
+orderDb --> orderApi : Stored
+alt oven is free
+  orderApi ->> Baker : Bake now
+else oven is busy
+  orderApi ->> Baker : Bake later
+end
+Baker <-- orderApi : Receipt
+@enduml

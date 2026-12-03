@@ -1,0 +1,51 @@
+type: deployment
+title: Parcel platform
+style: cloud
+layout: grid
+relation_labels: hidden
+nodes:
+  - {id: edge, label: Depot edge, technology: Local network, contains: [scanner, printer, screen]}
+  - {id: core, label: Core platform, technology: Central region, contains: [gateway, normaliser, router, planner, state, tasks, archive, audit, labels, routes, lookups, geo]}
+  - {id: partner, label: Partner network, contains: [addresses, geocoder]}
+elements:
+  - {id: scanner, kind: container, label: Scanner, technology: Barcode, at: [0, 0], size: small}
+  - {id: printer, kind: container, label: Label printer, technology: USB, at: [1, 0], size: small}
+  - {id: screen, kind: container, label: Depot screen, technology: Browser, at: [2, 0], size: small}
+  - {id: gateway, kind: container, label: Scan gateway, technology: Go, at: [0, 1], size: small}
+  - {id: normaliser, kind: container, label: Normaliser, technology: Go, at: [1, 1], size: small}
+  - {id: router, kind: container, label: Router, technology: Go, at: [2, 1], size: small}
+  - {id: planner, kind: container, label: Route planner, technology: Java, at: [3, 1], size: small}
+  - {id: state, kind: database, label: Shipment state, technology: Postgres, at: [0, 2], size: small}
+  - {id: tasks, kind: queue, label: Task queue, technology: Kafka, at: [1, 2], size: small}
+  - {id: archive, kind: database, label: Scan archive, technology: Blob, at: [2, 2], size: small}
+  - {id: audit, kind: queue, label: Audit events, technology: Kafka, at: [3, 2], size: small}
+  - {id: labels, kind: queue, label: Label requests, technology: Kafka, at: [0, 3], size: small}
+  - {id: routes, kind: queue, label: Route requests, technology: Kafka, at: [1, 3], size: small}
+  - {id: lookups, kind: queue, label: Lookup requests, technology: Kafka, at: [2, 3], size: small}
+  - {id: geo, kind: container, label: Geo gateway, technology: Go, at: [3, 3], size: small}
+  - {id: addresses, kind: system, external: true, label: Address registry, description: Normalises addresses, at: [0, 4], size: small}
+  - {id: geocoder, kind: system, external: true, label: Geocoding API, description: Resolves coordinates, at: [1, 4], size: small}
+  - {id: shops, kind: system, external: true, label: Shops, description: Creates shipments, at: [2, 4], size: small}
+  - {id: carriers, kind: system, external: true, label: Carriers, description: Collects parcels, at: [3, 4], size: small}
+  - {id: metrics, kind: container, label: Metrics, technology: Prometheus, at: [4, 3], size: small}
+relations:
+  - {from: scanner, to: gateway, label: Sends scans, technology: HTTPS}
+  - {from: printer, to: gateway, label: Confirms labels, technology: HTTPS}
+  - {from: screen, to: gateway, label: Polls work, technology: HTTPS}
+  - {from: gateway, to: normaliser, label: Normalises, technology: NATS}
+  - {from: normaliser, to: router, label: Routes, technology: NATS}
+  - {from: router, to: planner, label: Plans, technology: NATS}
+  - {from: normaliser, to: state, label: Stores, technology: SQL}
+  - {from: router, to: tasks, label: Queues, technology: Kafka}
+  - {from: planner, to: archive, label: Archives, technology: SQL}
+  - {from: planner, to: addresses, label: Looks up, technology: HTTPS}
+  - {from: normaliser, to: labels, label: Requests labels, technology: Kafka}
+  - {from: planner, to: routes, label: Requests routes, technology: Kafka}
+  - {from: geo, to: lookups, label: Pops lookups, technology: Kafka}
+  - {from: geo, to: addresses, label: Queries, technology: HTTPS}
+  - {from: geo, to: geocoder, label: Queries, technology: HTTPS}
+  - {from: shops, to: gateway, label: Creates, technology: HTTPS}
+  - {from: carriers, to: gateway, label: Collects, technology: HTTPS}
+  - {from: router, to: audit, label: Audits, technology: Kafka}
+  - {from: gateway, to: metrics, label: Counts, technology: HTTP}
+  - {from: geo, to: tasks, label: Retries, technology: Kafka}

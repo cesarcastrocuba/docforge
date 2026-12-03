@@ -1,0 +1,7 @@
+type: c4-context
+elements:
+  - id: customer
+    kind: person
+    label: Online shopper with a long name
+    description: Buys goods from the online shop and pays every payment automatically
+    at: [0, 0]

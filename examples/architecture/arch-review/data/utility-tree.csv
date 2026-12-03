@@ -1,0 +1,7 @@
+id,attribute,refinement,scenario,importance,difficulty
+UT-01,Reliability,Settlement idempotency,A retried batch posts once even after a timeout,H,H
+UT-02,Reliability,Queue visibility,A growing payment queue raises an alert within five minutes,H,M
+UT-03,Security,Audit retention,Audit records remain readable for the policy period,M,L
+UT-04,Security,Least privilege,Reporting roles cannot read raw ledger tables,H,M
+UT-05,Performance efficiency,Reporting isolation,Reporting queries never share the ledger write database,M,M
+UT-06,Maintainability,Runbook currency,The reconciliation runbook matches the current service,L,L

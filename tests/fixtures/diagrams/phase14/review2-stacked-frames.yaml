@@ -1,0 +1,16 @@
+type: deployment
+title: Depot move
+style: cloud
+layout: grid
+relation_labels: hidden
+nodes:
+  - {id: old, label: Old depot, technology: Retained during the move, contains: [gate, sorters, broker-box]}
+  - {id: sorters, label: Sorters, technology: At zero until week 12, contains: [sorter-old]}
+  - {id: broker-box, label: Event hub, technology: Same region, contains: [hub]}
+elements:
+  - {id: gate, kind: container, label: Gate, technology: Same IPs, at: [0, 0], size: small}
+  - {id: sorter-old, kind: container, label: Three sorters, technology: Warm rollback, at: [0, 1], size: small}
+  - {id: hub, kind: queue, label: Event cluster, technology: Topics, at: [1, 1], size: small}
+relations:
+  - {from: gate, to: sorter-old, label: Routes, technology: HTTPS}
+  - {from: sorter-old, to: hub, label: Publishes, technology: Kafka}

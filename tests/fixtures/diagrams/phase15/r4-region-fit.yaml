@@ -1,0 +1,23 @@
+type: c4-container
+title: Parcel intake
+layout: grid
+relation_labels: hidden
+legend: none
+elements:
+  - {id: shop, kind: system, external: true, label: Shop till, at: [0, 0], size: small}
+  - {id: intake, kind: container, label: Intake, technology: Go, at: [0, 1], size: small}
+  - {id: ledger, kind: database, label: Ledger, technology: Postgres, at: [0, 2], size: small}
+  - {id: label, kind: container, label: Label service, technology: Go, at: [1, 0], size: small}
+  - {id: sorter, kind: container, label: Sorter, technology: Go, at: [1, 1], size: small}
+  - {id: queue, kind: queue, label: Labels, technology: Kafka, at: [1, 2], size: small}
+  - {id: store, kind: container, label: Store, technology: Go, at: [2, 0], size: small}
+  - {id: planner, kind: container, label: Planner, technology: Java, at: [2, 1], size: small}
+  - {id: archive, kind: database, label: Archive, technology: Blob, at: [2, 2], size: small}
+relations:
+  - {from: shop, to: intake, label: Scans parcels}
+  - {from: intake, to: ledger, label: Records}
+  - {from: intake, to: sorter, label: Routes}
+  - {from: sorter, to: queue, label: Publishes}
+  - {from: label, to: store, label: Reads}
+  - {from: store, to: planner, label: Reads}
+  - {from: planner, to: archive, label: Writes}

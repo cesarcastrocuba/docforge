@@ -1,0 +1,11 @@
+id,element,stride,title,likelihood,impact,mitigation,status,residual
+T-01,customer,S,Session hijacking through a shared device,medium,high,Enforce MFA and short-lived session tokens,mitigated,low
+T-02,web,T,Price tampering in the checkout request,medium,high,Recalculate prices on the server,mitigated,low
+T-03,orders,R,Customer denies placing an order,low,medium,Store signed order confirmations,accepted,low
+T-04,db,I,Unencrypted backups expose customer data,low,high,Encrypt backups with managed keys,open,medium
+T-05,orders,D,Bulk order endpoint is exhausted,high,medium,Rate-limit bulk orders per account,mitigated,low
+T-06,db,E,Reporting user can read raw ledger tables,medium,high,Row-level security and reporting views,open,medium
+T-07,payments,T,Callback payload is altered in transit,low,high,Verify webhook signatures,mitigated,low
+T-08,audit,I,Audit log is readable by the application role,medium,medium,Write-only application role for the audit log,open,medium
+T-09,db,D,Single node failure stops writes,medium,high,Fail over to a standby node,accepted,medium
+T-10,web,S,Credential stuffing on the sign-in form,high,high,Bot detection and progressive lockout,mitigated,medium

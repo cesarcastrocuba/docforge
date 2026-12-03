@@ -1,0 +1,30 @@
+scenario,category,item,year,amount,kind
+baseline,Infrastructure,Primary data centre hosting,1,260000.00,opex
+baseline,Infrastructure,Primary data centre hosting,2,265000.00,opex
+baseline,Infrastructure,Primary data centre hosting,3,272000.00,opex
+baseline,Infrastructure,Primary data centre hosting,4,279000.00,opex
+baseline,Infrastructure,Primary data centre hosting,5,286000.00,opex
+baseline,Infrastructure,Disaster recovery site,1,160000.00,opex
+baseline,Infrastructure,Disaster recovery site,2,160000.00,opex
+baseline,Infrastructure,Disaster recovery site,3,163000.00,opex
+baseline,Infrastructure,Disaster recovery site,4,166000.00,opex
+baseline,Infrastructure,Disaster recovery site,5,169000.00,opex
+baseline,Hardware,Server refresh cycle,1,350000.00,capex
+baseline,Software,Database and middleware licences,1,180000.00,opex
+baseline,Software,Database and middleware licences,2,180000.00,opex
+baseline,Software,Database and middleware licences,3,185000.00,opex
+baseline,Software,Database and middleware licences,4,190000.00,opex
+baseline,Software,Database and middleware licences,5,195000.00,opex
+target,Infrastructure,Cloud platform and network,1,160000.00,opex
+target,Infrastructure,Cloud platform and network,2,150000.00,opex
+target,Infrastructure,Cloud platform and network,3,145000.00,opex
+target,Infrastructure,Cloud platform and network,4,140000.00,opex
+target,Infrastructure,Cloud platform and network,5,135000.00,opex
+target,Software,Managed data services,1,95000.00,opex
+target,Software,Managed data services,2,95000.00,opex
+target,Software,Managed data services,3,95000.00,opex
+target,Software,Managed data services,4,95000.00,opex
+target,Software,Managed data services,5,95000.00,opex
+target,Migration,Platform foundation and landing zone,1,320000.00,capex
+target,Migration,Order and checkout migration,1,200000.00,capex
+target,Migration,Order and checkout migration,2,120000.00,capex

@@ -1,0 +1,9 @@
+type: c4-container
+title: Parcel tracking classic
+style: classic
+layout: grid
+elements:
+  - {id: tracker, kind: container, label: Three tracking services, technology: Kubernetes, at: [0, 0], size: small}
+  - {id: shops, kind: system, external: true, label: Shops, description: Allowlist the new IPs, at: [0, 1], size: small}
+relations:
+  - {from: tracker, to: shops, label: Notifies, technology: HTTPS}

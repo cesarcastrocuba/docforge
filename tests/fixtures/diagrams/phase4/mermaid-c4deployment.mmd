@@ -1,0 +1,11 @@
+C4Deployment
+title Production, West Europe
+Deployment_Node(azure, "Microsoft Azure", "West Europe") {
+  Deployment_Node(aks, "AKS cluster", "Kubernetes 1.29") {
+    Container(api, "Payments API", "Java", "Receives order payments")
+  }
+  Deployment_Node(sql, "Azure SQL", "Business Critical") {
+    ContainerDb(db, "Transactions DB", "Azure SQL")
+  }
+}
+Rel(api, db, "Reads and writes", "JDBC")

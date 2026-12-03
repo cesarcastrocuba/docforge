@@ -1,0 +1,19 @@
+type: c4-container
+title: Depot intake
+layout: grid
+relation_labels: hidden
+legend: none
+row_gaps: {2: 18}
+column_gaps: {1: 24}
+elements:
+  - {id: scanner, kind: container, label: Scanner, technology: Barcode, at: [0, 0]}
+  - {id: sorter, kind: container, label: Sorter, technology: Conveyor, at: [0, 1]}
+  - {id: store, kind: database, label: Store, technology: Postgres, at: [1, 0]}
+  - {id: ledger, kind: database, label: Ledger, technology: Postgres, at: [1, 1]}
+  - {id: registry, kind: system, external: true, label: Address registry, at: [2, 0]}
+boundaries:
+  - {id: depot, label: Depot, contains: [scanner, sorter]}
+relations:
+  - {from: scanner, to: sorter, label: Hands over}
+  - {from: sorter, to: ledger, label: Writes}
+  - {from: store, to: registry, label: Looks up}

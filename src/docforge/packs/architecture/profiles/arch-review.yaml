@@ -1,0 +1,218 @@
+required_frontmatter:
+  - title
+  - system
+  - review_date
+  - method
+letter: false
+signature: false
+recipient: false
+cover_page: true
+table_of_contents: true
+toc_depth: 3
+list_of_figures: false
+list_of_tables: true
+caption_numbering: chapter
+section_numbering: true
+display_title:
+  es: "Revisión de Arquitectura"
+  en: "Architecture Review"
+file_label:
+  es: "REVISIÓN"
+  en: "REVIEW"
+default_template: modern
+sections_check: true
+section_order: loose
+checks:
+  ats: false
+  evidence: false
+  lint: false
+  language: false
+  proposal: false
+  deck: false
+sections:
+  - id: executive_summary
+    title: {es: "Resumen Ejecutivo", en: "Executive Summary"}
+    required: true
+    hint: {es: "Veredicto de la revisión y hallazgos principales.", en: "Review verdict and headline findings."}
+  - id: scope_and_method
+    title: {es: "Alcance y Método", en: "Scope and Method"}
+    required: true
+    hint: {es: "Qué se revisó, contra qué 42010 y con qué método ATAM.", en: "What was reviewed, against which 42010 description and with which ATAM method."}
+  - id: business_drivers
+    title: {es: "Impulsores de Negocio", en: "Business Drivers"}
+    required: false
+    hint: {es: "Objetivos de negocio y restricciones que condicionan la arquitectura.", en: "Business goals and constraints that shape the architecture."}
+  - id: architectural_approaches
+    title: {es: "Enfoques Arquitectónicos", en: "Architectural Approaches"}
+    required: false
+    hint: {es: "Patrones y tácticas en uso y los atributos de calidad a los que sirven (paso 4 de ATAM).", en: "Patterns and tactics in use and the quality attributes they serve (ATAM step 4)."}
+  - id: quality_attribute_utility_tree
+    title: {es: "Árbol de Utilidad de Atributos de Calidad", en: "Quality Attribute Utility Tree"}
+    required: false
+    hint: {es: "Atributos ISO/IEC 25010, refinamientos y escenarios con importancia y dificultad (H, M, L), generados desde data.utility_tree.", en: "ISO/IEC 25010 attributes, refinements and scenarios ranked by importance and difficulty (H, M, L), generated from data.utility_tree."}
+  - id: scenarios_analysed
+    title: {es: "Escenarios Analizados", en: "Scenarios Analysed"}
+    required: false
+    hint: {es: "Escenarios de calidad con estímulo, respuesta y medida.", en: "Quality scenarios with stimulus, response and measure."}
+  - id: findings
+    title: {es: "Hallazgos", en: "Findings"}
+    required: true
+    hint: {es: "Tabla de hallazgos generada desde data.findings y resumen por gravedad.", en: "Findings table generated from data.findings and summary by severity."}
+  - id: risks_and_non_risks
+    title: {es: "Riesgos y No Riesgos", en: "Risks and Non-Risks"}
+    required: false
+    hint: {es: "Riesgos arquitectónicos y decisiones que la revisión considera seguras.", en: "Architectural risks and decisions the review considers safe."}
+  - id: risk_themes
+    title: {es: "Temas de Riesgo", en: "Risk Themes"}
+    required: false
+    hint: {es: "Riesgos agrupados en temas y el impulsor de negocio que cada tema amenaza.", en: "Risks grouped into themes and the business driver each theme threatens."}
+  - id: sensitivity_points_and_trade_offs
+    title: {es: "Puntos de Sensibilidad y Compromisos", en: "Sensitivity Points and Trade-offs"}
+    required: false
+    hint: {es: "Puntos de sensibilidad y compromisos entre atributos de calidad.", en: "Sensitivity points and trade-offs between quality attributes."}
+  - id: recommendations
+    title: {es: "Recomendaciones", en: "Recommendations"}
+    required: true
+    hint: {es: "Acciones recomendadas, en orden de prioridad.", en: "Recommended actions, in priority order."}
+  - id: action_plan
+    title: {es: "Plan de Acción", en: "Action Plan"}
+    required: false
+    hint: {es: "Responsable, fecha y estado de cada acción.", en: "Owner, due date and status for each action."}
+  - id: annexes
+    title: {es: "Anexos", en: "Annexes"}
+    required: false
+    hint: {es: "Evidencia, cuestionarios y material complementario.", en: "Evidence, questionnaires and supporting material."}
+contact_keys:
+  - location
+  - phone
+  - email
+  - linkedin
+  - github
+ats_contact_keys:
+  - location
+  - phone
+  - email
+  - linkedin
+  - github
+required_contacts: []
+docx:
+  margin_inches: 0.75
+  styles:
+    title:
+      size: 26.0
+      bold: true
+      color: "#1A365D"
+      before: 0
+      after: 4.0
+    subtitle:
+      size: 13.0
+      bold: true
+      color: "#2B6CB0"
+      before: 0
+      after: 6.0
+    contact:
+      size: 9.0
+      color: "#4A5568"
+      before: 0
+      after: 8.0
+    h1:
+      size: 15.0
+      bold: true
+      color: "#1A365D"
+      before: 12.0
+      after: 4.0
+      keep_with_next: true
+      word_style: "Heading 1"
+    h2:
+      size: 12.0
+      bold: true
+      color: "#1A365D"
+      before: 10.0
+      after: 3.0
+      keep_with_next: true
+      word_style: "Heading 2"
+    h3:
+      size: 11.0
+      bold: true
+      color: "#1A202C"
+      before: 8.0
+      after: 2.0
+      keep_with_next: true
+      word_style: "Heading 3"
+    h4:
+      size: 10.0
+      bold: true
+      color: "#1A202C"
+      before: 6.0
+      after: 2.0
+      keep_with_next: true
+      word_style: "Heading 4"
+    h5:
+      size: 9.5
+      bold: true
+      color: "#2D3748"
+      before: 4.0
+      after: 2.0
+      keep_with_next: true
+      word_style: "Heading 5"
+    h6:
+      size: 9.0
+      bold: true
+      color: "#2D3748"
+      before: 4.0
+      after: 2.0
+      keep_with_next: true
+      word_style: "Heading 6"
+    body:
+      size: 10.0
+      color: "#2D3748"
+      before: 0
+      after: 4.0
+      line_spacing: 1.15
+    list_item:
+      size: 10.0
+      color: "#2D3748"
+      before: 0
+      after: 2.0
+      line_spacing: 1.15
+    table_header:
+      size: 8.5
+      bold: true
+      color: "#1A365D"
+      before: 2.0
+      after: 2.0
+    table_cell:
+      size: 8.5
+      color: "#2D3748"
+      before: 1.0
+      after: 1.0
+    recipient:
+      size: 10.0
+      color: "#4A5568"
+      before: 0
+      after: 2.0
+    recipient_role:
+      size: 10.0
+      bold: true
+      color: "#1A365D"
+      before: 0
+      after: 6.0
+    closing:
+      size: 10.0
+      color: "#2D3748"
+      before: 12.0
+      after: 24.0
+    signature:
+      size: 10.0
+      bold: true
+      color: "#1A365D"
+      before: 0
+      after: 0
+  themes:
+    modern: {}
+standards:
+  - name: "SEI Architecture Tradeoff Analysis Method (ATAM)"
+    url: "https://www.sei.cmu.edu/library/atam-method-for-architecture-evaluation/"
+  - name: "ISO/IEC/IEEE 42010:2022"
+  - name: "ISO/IEC 25010:2023"
+    url: "https://www.iso.org/standard/78176.html"

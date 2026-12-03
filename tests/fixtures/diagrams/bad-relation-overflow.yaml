@@ -1,0 +1,15 @@
+type: c4-context
+elements:
+  - id: a
+    kind: system
+    label: Alpha
+    at: [0, 0]
+  - id: b
+    kind: system
+    label: Beta
+    at: [0, 2]
+relations:
+  - from: a
+    to: b
+    label: Sends a deliberately long relation label that needs more than three lines
+    technology: HTTPS/JSON

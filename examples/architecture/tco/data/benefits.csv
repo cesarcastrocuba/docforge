@@ -1,0 +1,16 @@
+scenario,item,year,amount
+baseline,Avoided outage cost,1,150000.00
+baseline,Avoided outage cost,2,150000.00
+baseline,Avoided outage cost,3,153000.00
+baseline,Avoided outage cost,4,156000.00
+baseline,Avoided outage cost,5,159000.00
+target,Avoided outage cost,1,150000.00
+target,Operations productivity,1,150000.00
+target,Avoided outage cost,2,250000.00
+target,Operations productivity,2,200000.00
+target,Avoided outage cost,3,300000.00
+target,Operations productivity,3,220000.00
+target,Avoided outage cost,4,320000.00
+target,Operations productivity,4,240000.00
+target,Avoided outage cost,5,340000.00
+target,Operations productivity,5,260000.00

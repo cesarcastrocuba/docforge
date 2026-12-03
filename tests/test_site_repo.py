@@ -1,0 +1,198 @@
+"""Example repositories: init-repo, site build and site check (platform O R1–R3b).
+
+All content is invented.
+"""
+
+from __future__ import annotations
+
+import json
+import shutil
+from pathlib import Path
+
+import pytest
+import yaml
+
+from docforge.site.build import SiteError, discover, site_build
+from docforge.site.check import site_check
+from docforge.site.template import init_repo
+
+ROOT = Path(__file__).resolve().parents[1]
+ADR = ROOT / "tests" / "fixtures" / "exchange" / "orders-adr"
+RELEASE = "https://example.org/releases/download/v1.0.0/"
+
+
+def _repo(path: Path) -> Path:
+    init_repo(path, title="Bakery examples", summary="Invented bakery cases.")
+    case = path / "cases" / "bakery"
+    design = case / "design"
+    shutil.copytree(ADR, design / "adr" / "0001-queue")
+    (design / "draft.md").write_text(
+        "---\ntitle: \"Bakery design\"\nlanguage: \"en\"\n---\n\n# Bakery design\n\n"
+        "Orders wait in a queue; see [the decision](adr/0001-queue/draft.md).\n"
+    )
+    # A stale output from an earlier, different build must not be offered.
+    (design / "adr" / "0001-queue" / "draft.pptx").write_bytes(b"stale")
+    (case / "case.md").write_text("---\ntitle: Bakery orders\nsummary: A bakery at peak.\nsource:\n  title: Invented bakery book\n  url: https://example.org/bakery-book\n  section: '2'\n---\n\n# Bakery orders\n\nOrders time out on Saturdays.\n")
+    (case / "assumptions.yaml").write_text(
+        "case: bakery\nassumptions:\n  - id: peak\n    value: \"40 orders a minute | Saturdays\"\n"
+        "    used_in: [design, adr]\n    why: \"The book gives no rate.\"\n    status: approved\n"
+    )
+    (design / "adr" / "0001-queue" / "site.yaml").write_text("summary: A queue absorbs the peak.\nsection: '2.3'\nshows:\n  - A decision with a container diagram\n")
+    return path
+
+
+@pytest.fixture(scope="module")
+def built(tmp_path_factory):
+    repo = _repo(tmp_path_factory.mktemp("site") / "examples")
+    summary = site_build(repo, release_url=RELEASE, log=lambda line: None)
+    return repo, summary
+
+
+def test_init_repo_writes_the_template(tmp_path):
+    written = {p.relative_to(tmp_path).as_posix() for p in init_repo(tmp_path / "r")}
+    for name in ("README.md", "NOTICE.md", "LICENSE", "LICENSE-CODE", "docforge.lock",
+                 "catalog-entry.json", "_quarto.yml", "Makefile", ".gitignore",
+                 ".github/workflows/ci.yml", ".github/workflows/release.yml"):
+        assert f"r/{name}" in written, name
+    assert "Attribution-ShareAlike 4.0 International" in (tmp_path / "r" / "LICENSE").read_text()
+    assert "MIT License" in (tmp_path / "r" / "LICENSE-CODE").read_text()
+
+
+def test_init_repo_refuses_a_folder_that_is_not_empty(tmp_path):
+    (tmp_path / "keep.txt").write_text("mine")
+    with pytest.raises(ValueError):
+        init_repo(tmp_path)
+
+
+def test_discover_skips_build_output_folders(built):
+    repo, _ = built
+    documents = discover(repo)[0].documents
+    # The ADR under the design drops the parent's folder from its slug.
+    assert sorted(d.slug for d in documents) == ["adr-0001-queue", "design"]
+
+
+def test_every_format_and_figure_is_a_download(built):
+    repo, summary = built
+    manifest = json.loads((repo / "site" / "downloads" / "downloads.json").read_text())
+    names = {item["file"] for item in manifest["files"]}
+    key = "bakery--adr-0001-queue"
+    for suffix in (".docx", ".pdf", ".txt", ".html", "--md.zip", "--qmd.zip", "--source.md",
+                   "--figure-1.svg", "--figure-1.png", "--figure-1.pdf", "--figure-1.mmd", "--figure-1.yaml"):
+        assert key + suffix in names, suffix
+    assert {"bakery.zip", "all-cases.zip"} <= names
+    assert all(len(item["sha256"]) == 64 and item["size"] > 0 for item in manifest["files"])
+
+
+def test_a_case_zip_carries_its_licences_and_sources(built):
+    import zipfile
+
+    repo, _ = built
+    expected = {name for name in ("NOTICE.md", "LICENSE", "LICENSE-CODE", "resources/sources.yaml") if (repo / name).is_file()}
+    with zipfile.ZipFile(repo / "site" / "downloads" / "bakery.zip") as archive:
+        names = set(archive.namelist())
+
+    assert "NOTICE.md" in expected and "LICENSE" in expected  # the template writes them
+    assert expected <= names
+    assert "bakery/case.md" in names
+
+
+def test_pages_link_the_release_and_pass_the_check(built):
+    repo, _ = built
+    page = (repo / "site" / "bakery" / "adr-0001-queue.qmd").read_text()
+    assert f"({RELEASE}bakery--adr-0001-queue.docx)" in page
+    # Buttons under the figure.
+    assert f"({RELEASE}bakery--adr-0001-queue--figure-1.mmd)" in page
+    assert "](adr-0001-queue_files/diagram-1.svg)" in page
+    assert (repo / "site" / "bakery" / "adr-0001-queue_files" / "diagram-1.svg").is_file()
+    assert site_check(repo, release_url=RELEASE) == []
+    catalog = json.loads((repo / "site" / "catalog-entry.json").read_text())
+    assert catalog["cases"][0]["download"] == RELEASE + "bakery.zip"
+
+
+def test_the_check_catches_a_changed_download(built, tmp_path):
+    repo, _ = built
+    copy = tmp_path / "copy"
+    shutil.copytree(repo, copy)
+    (copy / "site" / "downloads" / "bakery--adr-0001-queue.txt").write_text("changed")
+    problems = site_check(copy, release_url=RELEASE)
+    assert any("SHA-256" in problem for problem in problems)
+
+
+def test_zips_are_reproducible(built):
+    repo, _ = built
+    before = (repo / "site" / "downloads" / "SHA256SUMS").read_text()
+    site_build(repo, release_url=RELEASE, log=lambda line: None)
+    after = (repo / "site" / "downloads" / "SHA256SUMS").read_text()
+    def sums(text):
+        return {line.split("  ")[1]: line.split("  ")[0] for line in text.splitlines()}
+
+    changed = sorted(name for name, digest in sums(after).items() if sums(before).get(name) != digest)
+    assert changed == []
+
+
+def test_a_validation_error_stops_the_site(tmp_path):
+    repo = _repo(tmp_path / "r")
+    draft = repo / "cases" / "bakery" / "design" / "adr" / "0001-queue" / "draft.md"
+    draft.write_text(draft.read_text().replace("## Follow-up", "## Follow-up\n\n[TODO: owner]"))
+    with pytest.raises(SiteError):
+        site_build(repo, documents_only=True, log=lambda line: None)
+
+
+def test_links_between_documents_point_to_their_pages_and_stale_outputs_stay_out(built):
+    repo, _ = built
+    page = (repo / "site" / "bakery" / "design.qmd").read_text()
+    assert "](adr-0001-queue.qmd)" in page and "draft.md)" not in page
+    manifest = json.loads((repo / "site" / "downloads" / "downloads.json").read_text())
+    assert not any(item["file"].endswith(".pptx") for item in manifest["files"])
+
+
+def test_pages_link_back_to_the_section_they_come_from(built):
+    repo, _ = built
+    case_page = (repo / "site" / "bakery" / "index.qmd").read_text()
+    assert "Derived from [*Invented bakery book*](https://example.org/bakery-book), section 2." in case_page
+    adr_page = next((repo / "site" / "bakery").glob("adr-0001*.qmd")).read_text()
+    assert "section 2.3." in adr_page
+
+
+def test_the_site_root_url_opens_the_home_page(built):
+    # Without the alias, Quarto pointed the root of a released site at an ADR.
+    repo, _ = built
+    home = (repo / "site" / "index.qmd").read_text()
+    assert yaml.safe_load(home.split("---")[1])["aliases"] == ["../index.html"]
+
+
+def test_the_case_page_lists_its_assumptions(built):
+    repo, _ = built
+    case_page = (repo / "site" / "bakery" / "index.qmd").read_text()
+    assert "## Assumptions" in case_page
+    assert "| 40 orders a minute \\| Saturdays | The book gives no rate. | design, adr |" in case_page
+
+
+def test_a_figure_without_a_mermaid_export_still_ships(tmp_path):
+    repo = tmp_path / "examples"
+    init_repo(repo, title="Unit examples", summary="Invented unit charts.")
+    doc = repo / "cases" / "rollout" / "plan"
+    doc.mkdir(parents=True)
+    (doc / "draft.md").write_text(
+        "---\ntitle: \"Rollout\"\nlanguage: \"en\"\n---\n\n# Rollout\n\n"
+        "A release reaches the internal stamp first and the pooled stamps after it.\n\n"
+        "```diagram\ntype: units\nid: fig-rings\ntitle: \"Stamps per ring\"\n"
+        "alt: \"One stamp, then two.\"\nunit: \"one stamp\"\nsteps: [\"1\", \"2\"]\n"
+        "series:\n  - {label: \"Pooled\", counts: [1, 2]}\n```\n"
+    )
+    site_build(repo, release_url=RELEASE, log=lambda line: None)
+    manifest = json.loads((repo / "site" / "downloads" / "downloads.json").read_text())
+    figures = {item["format"] for item in manifest["files"] if item["kind"] == "diagram"}
+    assert {"svg", "png", "pdf", "yaml"} <= figures
+    assert "mermaid" not in figures
+
+
+def test_a_document_page_says_which_standards_its_type_follows(tmp_path):
+    from types import SimpleNamespace
+
+    from docforge.site.build import _standards_line
+
+    assert _standards_line(tmp_path, SimpleNamespace(doc_type="adr")) == (
+        "**Follows** [MADR 4.0.0](https://adr.github.io/madr/) (alignment, not a certification)."
+    )
+    assert _standards_line(tmp_path, SimpleNamespace(doc_type="generic")) == ""

@@ -1,0 +1,6 @@
+type: c4-context
+elements:
+  - id: api
+    kind: system
+    lable: API
+    at: [0, 0]

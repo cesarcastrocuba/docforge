@@ -1,0 +1,202 @@
+required_frontmatter:
+  - title
+  - version
+letter: false
+signature: false
+recipient: false
+cover_page: true
+table_of_contents: true
+toc_depth: 3
+list_of_figures: false
+list_of_tables: false
+caption_numbering: chapter
+section_numbering: true
+display_title:
+  es: "Especificación de Interfaz"
+  en: "Interface Specification"
+file_label:
+  es: "IFS"
+  en: "IFS"
+default_template: modern
+sections_check: true
+section_order: loose
+checks:
+  ats: false
+  evidence: false
+  lint: false
+  language: false
+  proposal: false
+  deck: false
+sections:
+  - id: overview
+    title: {es: "Resumen y Partes", en: "Overview and Parties"}
+    required: true
+    hint: {es: "Propósito del interfaz, proveedor, consumidores y alcance del contrato.", en: "Interface purpose, provider, consumers and contract scope."}
+  - id: interaction
+    title: {es: "Diagrama de Interacción", en: "Interaction Diagram"}
+    required: false
+    hint: {es: "Secuencia de una llamada o de un intercambio de mensajes.", en: "Sequence of one call or one message exchange."}
+  - id: operations
+    title: {es: "Operaciones o Mensajes", en: "Operations or Messages"}
+    required: true
+    hint: {es: "Operaciones REST, mensajes de eventos o llamadas gRPC, con sus códigos de respuesta.", en: "REST operations, event messages or gRPC calls, with their response codes."}
+  - id: data_model
+    title: {es: "Modelo de Datos", en: "Data Model"}
+    required: false
+    hint: {es: "Recursos, campos, tipos, obligatoriedad y reglas de validación.", en: "Resources, fields, types, requiredness and validation rules."}
+  - id: errors
+    title: {es: "Errores", en: "Errors"}
+    required: true
+    hint: {es: "Errores RFC 9457 problem details y códigos propios del dominio.", en: "RFC 9457 problem details and domain-specific error codes."}
+  - id: security
+    title: {es: "Seguridad", en: "Security"}
+    required: true
+    hint: {es: "Autenticación, autorización, cifrado y secretos del interfaz.", en: "Interface authentication, authorization, encryption and secrets."}
+  - id: nfr_sla
+    title: {es: "Requisitos No Funcionales y SLA", en: "Non-Functional Requirements and SLA"}
+    required: true
+    hint: {es: "Disponibilidad, latencia p95, rendimiento y límites de uso.", en: "Availability, p95 latency, throughput and usage limits."}
+  - id: versioning
+    title: {es: "Versionado y Deprecación", en: "Versioning and Deprecation"}
+    required: false
+    hint: {es: "Reglas de versionado semántico, compatibilidad y retirada.", en: "Semantic versioning, compatibility and retirement rules."}
+  - id: change_log
+    title: {es: "Historial de Cambios", en: "Change Log"}
+    required: false
+    hint: {es: "Versiones publicadas del interfaz y qué cambió en cada una.", en: "Published interface versions and what changed in each."}
+contact_keys:
+  - location
+  - phone
+  - email
+  - linkedin
+  - github
+ats_contact_keys:
+  - location
+  - phone
+  - email
+  - linkedin
+  - github
+required_contacts: []
+docx:
+  margin_inches: 0.75
+  styles:
+    title:
+      size: 26.0
+      bold: true
+      color: "#1A365D"
+      before: 0
+      after: 4.0
+    subtitle:
+      size: 13.0
+      bold: true
+      color: "#2B6CB0"
+      before: 0
+      after: 6.0
+    contact:
+      size: 9.0
+      color: "#4A5568"
+      before: 0
+      after: 8.0
+    h1:
+      size: 15.0
+      bold: true
+      color: "#1A365D"
+      before: 12.0
+      after: 4.0
+      keep_with_next: true
+      word_style: "Heading 1"
+    h2:
+      size: 12.0
+      bold: true
+      color: "#1A365D"
+      before: 10.0
+      after: 3.0
+      keep_with_next: true
+      word_style: "Heading 2"
+    h3:
+      size: 11.0
+      bold: true
+      color: "#1A202C"
+      before: 8.0
+      after: 2.0
+      keep_with_next: true
+      word_style: "Heading 3"
+    h4:
+      size: 10.0
+      bold: true
+      color: "#1A202C"
+      before: 6.0
+      after: 2.0
+      keep_with_next: true
+      word_style: "Heading 4"
+    h5:
+      size: 9.5
+      bold: true
+      color: "#2D3748"
+      before: 4.0
+      after: 2.0
+      keep_with_next: true
+      word_style: "Heading 5"
+    h6:
+      size: 9.0
+      bold: true
+      color: "#2D3748"
+      before: 4.0
+      after: 2.0
+      keep_with_next: true
+      word_style: "Heading 6"
+    body:
+      size: 10.0
+      color: "#2D3748"
+      before: 0
+      after: 4.0
+      line_spacing: 1.15
+    list_item:
+      size: 10.0
+      color: "#2D3748"
+      before: 0
+      after: 2.0
+      line_spacing: 1.15
+    table_header:
+      size: 9.0
+      bold: true
+      color: "#1A365D"
+      before: 2.0
+      after: 2.0
+    table_cell:
+      size: 9.0
+      color: "#2D3748"
+      before: 1.0
+      after: 1.0
+    recipient:
+      size: 10.0
+      color: "#4A5568"
+      before: 0
+      after: 2.0
+    recipient_role:
+      size: 10.0
+      bold: true
+      color: "#1A365D"
+      before: 0
+      after: 6.0
+    closing:
+      size: 10.0
+      color: "#2D3748"
+      before: 12.0
+      after: 24.0
+    signature:
+      size: 10.0
+      bold: true
+      color: "#1A365D"
+      before: 0
+      after: 0
+  themes:
+    modern: {}
+standards:
+  - name: "ISO/IEC/IEEE 29148"
+  - name: "OpenAPI 3.1"
+    url: "https://spec.openapis.org/oas/v3.1.0"
+  - name: "AsyncAPI 3.0"
+    url: "https://www.asyncapi.com/docs/reference/specification/v3.0.0"
+  - name: "RFC 9457"
+    url: "https://www.rfc-editor.org/rfc/rfc9457"

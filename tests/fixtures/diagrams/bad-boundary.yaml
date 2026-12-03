@@ -1,0 +1,18 @@
+type: c4-context
+elements:
+  - id: a
+    kind: system
+    label: First
+    at: [0, 0]
+  - id: b
+    kind: system
+    label: Covered
+    at: [0, 1]
+  - id: c
+    kind: system
+    label: Second
+    at: [0, 2]
+boundaries:
+  - id: left_and_right
+    label: Left and right
+    contains: [a, c]

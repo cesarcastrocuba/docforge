@@ -1,0 +1,13 @@
+type: deployment
+title: Header fit
+style: cloud
+layout: grid
+relation_labels: hidden
+nodes:
+  - {id: f, label: Depot, technology: Sorting hall, contains: [b]}
+elements:
+  - {id: a, kind: container, label: Upstream service, technology: HTTPS, at: [0, 0]}
+  - {id: b, kind: container, label: Scanner, technology: Barcode, at: [1, 0], size: small}
+  - {id: c, kind: container, label: Sorter, technology: Conveyor, at: [1, 1], size: small}
+relations:
+  - {from: a, to: c, label: Sends}
