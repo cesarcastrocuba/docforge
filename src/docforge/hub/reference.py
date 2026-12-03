@@ -17,23 +17,14 @@ from docforge.profiles import load_profiles
 
 REFERENCE_FILE = Path(__file__).with_name("reference.json")
 
-FAMILIES = {
-    "architecture": "Architecture",
-    "career": "Career",
-    "decks": "Presentations",
-    "business": "Business",
-}
 
-# The types that have no page under docs/packs/ say what they are here.
-PURPOSES = {
-    "curriculum": "A CV tailored to one job offer, built from the ingested career record and checked for ATS parsing.",
-    "cover_letter": "A cover letter for one offer, written from a real episode and the reason for that company.",
-    "presentation": "A slide deck with one idea per slide, built to PPTX and PDF, with a condensed one-sheet variant.",
-    "proposal": "A technical and commercial proposal for a client.",
-}
+def _families() -> Dict[str, str]:
+    """Family id to title, as the packs declare them."""
+    from docforge.packs import families
 
-_FAMILY_OF = {"curriculum": "career", "cover_letter": "career", "presentation": "decks", "proposal": "business"}
-_SKIP = {"generic"}
+    return {family_id: spec.title for family_id, spec in families().items()}
+
+
 _CODE = r"`([a-z][a-z0-9_]*)`"
 _LEVEL = r"(error|warning|info)"
 _TABLE_ROW = re.compile(r"^\|\s*" + _CODE + r"\s*\|\s*\**" + _LEVEL + r"\**\s*\|\s*(.+?)\s*\|\s*$", re.I)
@@ -77,10 +68,13 @@ def _checks(lines: List[str]) -> List[Dict[str, str]]:
 
 
 def _doc_lines(docs: Path, doc_type: str) -> Optional[List[str]]:
-    page = docs / "packs" / f"architecture-{doc_type}.md"
+    from docforge.packs import pack_for
+
+    pack = pack_for(doc_type).name
+    page = docs / "packs" / f"{pack}-{doc_type}.md"
     if page.is_file():
         return page.read_text(encoding="utf-8").splitlines()
-    overview = docs / "packs" / "architecture.md"
+    overview = docs / "packs" / f"{pack}.md"
     if not overview.is_file():
         return None
     lines = overview.read_text(encoding="utf-8").splitlines()
@@ -93,15 +87,19 @@ def _doc_lines(docs: Path, doc_type: str) -> Optional[List[str]]:
 
 def build_reference(docs: Path) -> Dict[str, Any]:
     """Every documented type, read from ``docs/`` and the installed profiles."""
+    from docforge.packs import family_of, type_purpose
+
     profiles = load_profiles()
     types: Dict[str, Any] = {}
     for name in sorted(profiles):
-        if name in _SKIP:
+        # A type whose pack declares no family (the core's generic) has no page.
+        spec = family_of(name)
+        if spec is None:
             continue
         profile = profiles[name]
         lines = _doc_lines(Path(docs), name)
-        family = _FAMILY_OF.get(name, "architecture")
-        purpose = PURPOSES.get(name) or (_first_paragraph(lines[1:]) if lines else "")
+        family = spec.id
+        purpose = type_purpose(name) or (_first_paragraph(lines[1:]) if lines else "")
         types[name] = {
             "family": family,
             "title": (profile.display_title or {}).get("en") or name,
@@ -113,7 +111,7 @@ def build_reference(docs: Path) -> Dict[str, Any]:
             "standards": [{"name": item.name, "url": item.url} for item in profile.standards],
             "checks": _checks(lines) if lines else [],
         }
-    return {"families": FAMILIES, "types": types, "guidance": _guidance(Path(docs))}
+    return {"families": _families(), "types": types, "guidance": _guidance(Path(docs))}
 
 
 def _section(text: str, heading: str) -> str:

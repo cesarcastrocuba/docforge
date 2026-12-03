@@ -6,3 +6,8 @@ doc_types:
   - proposal
 default_doc_type: proposal
 resources: resources/proposal
+family:
+  id: business
+  title: Business
+purposes:
+  proposal: A technical and commercial proposal for a client.

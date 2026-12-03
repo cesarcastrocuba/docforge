@@ -30,6 +30,11 @@ numbered:
   adr: {field: adr_id, prefix: ADR}
   rfc: rfc_id
 resources: resources/architecture
+family:
+  id: architecture
+  title: Architecture
+  repositories: true
+  new_command: true
 site:
   order:
     - arch-vision

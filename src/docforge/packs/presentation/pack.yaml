@@ -6,5 +6,11 @@ doc_types:
   - presentation
 default_doc_type: presentation
 resources: resources/presentation
+family:
+  id: decks
+  title: Presentations
+  repositories: true
+purposes:
+  presentation: A slide deck with one idea per slide, built to PPTX and PDF, with a condensed one-sheet variant.
 site:
   order: [presentation]
