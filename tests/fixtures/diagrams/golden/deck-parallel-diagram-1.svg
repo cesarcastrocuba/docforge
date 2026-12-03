@@ -1,36 +1,36 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430.0 356.0" width="430.0pt" height="356.0pt" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 456.4 356.0" width="456.4pt" height="356.0pt" role="img">
 <title>Container diagram</title>
 <desc>Elements: Payments API (container), Merchant systems (system, external), Invoice queue (queue). Boundaries: Payments platform. Relations: Sends invoices to [HTTPS/JSON]; Confirms; Publishes.</desc>
 <g font-family="Liberation Sans, Arial, Helvetica, sans-serif">
 <rect x="2.0" y="2.0" width="196.0" height="148.0" fill="none" stroke="#444444" stroke-width="1" stroke-dasharray="5 3"/>
-<line x1="180.0" y1="60.0" x2="250.0" y2="60.0" stroke="#707070" stroke-width="1"/>
-<polygon points="250.0,60.0 242.0,64.0 242.0,56.0" fill="#707070"/>
-<line x1="250.0" y1="80.0" x2="180.0" y2="80.0" stroke="#707070" stroke-width="1"/>
+<line x1="180.0" y1="60.0" x2="276.4" y2="60.0" stroke="#707070" stroke-width="1"/>
+<polygon points="276.4,60.0 268.4,64.0 268.4,56.0" fill="#707070"/>
+<line x1="276.4" y1="80.0" x2="180.0" y2="80.0" stroke="#707070" stroke-width="1"/>
 <polygon points="180.0,80.0 188.0,76.0 188.0,84.0" fill="#707070"/>
-<line x1="176.7" y1="120.0" x2="253.3" y2="170.0" stroke="#707070" stroke-width="1"/>
-<polygon points="253.3,170.0 244.4,169.0 248.8,162.3" fill="#707070"/>
+<line x1="180.0" y1="116.8" x2="276.4" y2="173.2" stroke="#707070" stroke-width="1"/>
+<polygon points="276.4,173.2 267.5,172.6 271.5,165.7" fill="#707070"/>
 <rect x="20.0" y="20.0" width="160.0" height="100.0" rx="6" ry="6" fill="#438DD5" stroke="#438DD5" stroke-width="1"/>
 <text x="100.0" y="62.9" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">Payments API</text>
 <text x="100.0" y="74.6" font-size="9.0" text-anchor="middle" fill="#FFFFFF">[Container: Java]</text>
 <text x="100.0" y="85.9" font-size="9.0" text-anchor="middle" fill="#FFFFFF">Receives order payments</text>
-<rect x="250.0" y="20.0" width="160.0" height="100.0" rx="6" ry="6" fill="#999999" stroke="#999999" stroke-width="1"/>
-<text x="330.0" y="62.9" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">Merchant systems</text>
-<text x="330.0" y="74.6" font-size="9.0" text-anchor="middle" fill="#FFFFFF">[Software System]</text>
-<text x="330.0" y="85.9" font-size="9.0" text-anchor="middle" fill="#FFFFFF">Bills the merchant</text>
-<rect x="250.0" y="170.0" width="160.0" height="100.0" rx="6" ry="6" fill="#438DD5" stroke="#438DD5" stroke-width="1"/>
-<line x1="396.0" y1="215.0" x2="404.0" y2="215.0" stroke="#FFFFFF" stroke-width="1"/>
-<line x1="396.0" y1="220.0" x2="404.0" y2="220.0" stroke="#FFFFFF" stroke-width="1"/>
-<line x1="396.0" y1="225.0" x2="404.0" y2="225.0" stroke="#FFFFFF" stroke-width="1"/>
-<text x="330.0" y="218.5" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">Invoice queue</text>
-<text x="330.0" y="230.2" font-size="9.0" text-anchor="middle" fill="#FFFFFF">[Queue: Service Bus]</text>
-<rect x="197.8" y="29.0" width="52.4" height="30.0" fill="#FFFFFF"/>
-<text x="224.0" y="38.0" font-size="8.0" text-anchor="middle" fill="#444444">Sends</text>
-<text x="224.0" y="48.0" font-size="8.0" text-anchor="middle" fill="#444444">invoices to</text>
-<text x="224.0" y="56.4" font-size="6.4" text-anchor="middle" fill="#444444">[HTTPS/JSON]</text>
-<rect x="204.4" y="81.0" width="39.2" height="12.0" fill="#FFFFFF"/>
-<text x="224.0" y="90.0" font-size="8.0" text-anchor="middle" fill="#444444">Confirms</text>
-<rect x="203.9" y="146.0" width="43.6" height="12.0" fill="#FFFFFF"/>
-<text x="225.7" y="155.0" font-size="8.0" text-anchor="middle" fill="#444444">Publishes</text>
+<rect x="276.4" y="20.0" width="160.0" height="100.0" rx="6" ry="6" fill="#999999" stroke="#999999" stroke-width="1"/>
+<text x="356.4" y="62.9" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">Merchant systems</text>
+<text x="356.4" y="74.6" font-size="9.0" text-anchor="middle" fill="#FFFFFF">[Software System]</text>
+<text x="356.4" y="85.9" font-size="9.0" text-anchor="middle" fill="#FFFFFF">Bills the merchant</text>
+<rect x="276.4" y="170.0" width="160.0" height="100.0" rx="6" ry="6" fill="#438DD5" stroke="#438DD5" stroke-width="1"/>
+<line x1="422.4" y1="215.0" x2="430.4" y2="215.0" stroke="#FFFFFF" stroke-width="1"/>
+<line x1="422.4" y1="220.0" x2="430.4" y2="220.0" stroke="#FFFFFF" stroke-width="1"/>
+<line x1="422.4" y1="225.0" x2="430.4" y2="225.0" stroke="#FFFFFF" stroke-width="1"/>
+<text x="356.4" y="218.5" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">Invoice queue</text>
+<text x="356.4" y="230.2" font-size="9.0" text-anchor="middle" fill="#FFFFFF">[Queue: Service Bus]</text>
+<rect x="211.0" y="29.0" width="52.4" height="30.0" fill="#FFFFFF"/>
+<text x="237.2" y="38.0" font-size="8.0" text-anchor="middle" fill="#444444">Sends</text>
+<text x="237.2" y="48.0" font-size="8.0" text-anchor="middle" fill="#444444">invoices to</text>
+<text x="237.2" y="56.4" font-size="6.4" text-anchor="middle" fill="#444444">[HTTPS/JSON]</text>
+<rect x="217.6" y="81.0" width="39.2" height="12.0" fill="#FFFFFF"/>
+<text x="237.2" y="90.0" font-size="8.0" text-anchor="middle" fill="#444444">Confirms</text>
+<rect x="215.4" y="144.3" width="43.6" height="12.0" fill="#FFFFFF"/>
+<text x="237.2" y="153.3" font-size="8.0" text-anchor="middle" fill="#444444">Publishes</text>
 <rect x="6.0" y="121.8" width="88.2" height="23.2" fill="#FFFFFF"/>
 <text x="8.0" y="134.0" font-size="9.0" text-anchor="start" fill="#444444">Payments platform</text>
 <text x="8.0" y="144.0" font-size="8.0" text-anchor="start" fill="#444444">[Software System]</text>
@@ -50,6 +50,6 @@
 <polygon points="46.0,305.0 38.0,309.0 38.0,301.0" fill="#707070"/>
 <text x="51.0" y="308.0" font-size="8.0" text-anchor="start" fill="#444444">Relationship</text>
 </g>
-<text x="215.0" y="348.0" font-size="10.0" font-weight="bold" text-anchor="middle" fill="#444444">Container diagram</text>
+<text x="228.2" y="348.0" font-size="10.0" font-weight="bold" text-anchor="middle" fill="#444444">Container diagram</text>
 </g>
 </svg>
