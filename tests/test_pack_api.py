@@ -42,6 +42,15 @@ def known_record_ids(doc_type, root, base):
 
 def scaffold_defaults(doc_type, slug, company, role, language):
     return {"title": f"Memo: {slug}", "frontmatter": {"subtitle": "Internal note"}}
+
+
+def import_scaffold(doc_type, root, slug, topic, language):
+    from docforge.scaffold import create_document_scaffold
+
+    created = create_document_scaffold(root, slug, doc_type, language=language)
+    note = created[0].parent / "imported-from.txt"
+    note.write_text(topic, encoding="utf-8")
+    return created + [note]
 '''
 
 
@@ -110,6 +119,16 @@ def test_a_new_draft_starts_from_the_pack_defaults(project):
         "template: modern",
         "subtitle: Internal note",
     ]
+
+
+def test_an_import_starts_from_the_pack_scaffold(project, tmp_path):
+    from docforge.importing import import_document
+
+    source = tmp_path / "notes.md"
+    source.write_text("# Quarterly budget\n\nThe text.\n", encoding="utf-8")
+    import_document(source, "memo", project)
+    note = next(project.glob("workspace/memo/*/imported-from.txt"))
+    assert note.read_text(encoding="utf-8") == "Quarterly budget"
 
 
 class FakeEntryPoint:
