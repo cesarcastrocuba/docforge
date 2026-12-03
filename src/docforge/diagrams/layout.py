@@ -3960,10 +3960,24 @@ def _frame_depths(
 def _head_label_rooms(diagram, rows, columns, column_count: int) -> List[float]:
     """Per column gap, the room a neighbouring horizontal relation's label needs
     beside its arrowheads; 0 where no such relation crosses the gap."""
+    from docforge.diagrams.model import _container_members, _containers
+
     rooms = [0.0] * (column_count + 1)
+    if not str(getattr(diagram, "type", "")).startswith("c4-") or getattr(
+        diagram, "_plain_boundaries", False
+    ):
+        # Dataflow, swimlane and deployment layouts already leave their labels
+        # room beside the heads; only the tight C4 grid gap needs it.
+        return rooms
     positions = {
         element.id: _element_index_block(element, rows, columns) for element in diagram.elements
     }
+    containers = _containers(diagram)
+    element_ids = frozenset(positions)
+    frames_of: Dict[str, frozenset] = {element_id: frozenset() for element_id in positions}
+    for container_id in containers:
+        for member in _container_members(container_id, containers, element_ids):
+            frames_of[member] = frames_of[member] | {container_id}
     for relation in diagram.relations:
         source = positions.get(relation.from_)
         target = positions.get(relation.to)
@@ -3971,13 +3985,24 @@ def _head_label_rooms(diagram, rows, columns, column_count: int) -> List[float]:
             continue
         if source[0] != target[0] or abs(source[1] - target[1]) != 1:
             continue
-        dx = (target[1] - source[1]) * (CELL_W + GAP_X)
-        lines = relation_label_lines(relation, dx, 0.0)
-        if not lines:
+        if not relation.label:
             continue
+        # Placement wraps a label down to MIN_RELATION_LABEL_WIDTH before it
+        # gives up, so the gap only has to hold the label at that width.
+        lines = [SceneText(line, RELATION_SIZE) for line in wrap_text(relation.label, MIN_RELATION_LABEL_WIDTH, RELATION_SIZE)]
+        if relation.technology:
+            lines.extend(
+                SceneText(line, RELATION_TECHNOLOGY_SIZE)
+                for line in wrap_text(f"[{relation.technology}]", MIN_RELATION_LABEL_WIDTH, RELATION_TECHNOLOGY_SIZE)
+            )
         width = max(text_width(line.text, line.size) for line in lines) + 4.0
         heads = 2 if getattr(relation, "bidirectional", False) else 1
-        room = width + 2 * LABEL_GAP_CLEARANCE + heads * (ARROW_LENGTH + ARROW_PILL_GAP)
+        # The label slides back along the run, so it needs its width and each
+        # head: it may touch a box edge and a head's clear space, not the head. A frame border crossing the gap also
+        # keeps the label's clearance from the border.
+        room = width + heads * ARROW_LENGTH
+        if frames_of.get(relation.from_) != frames_of.get(relation.to):
+            room += 2 * LABEL_GAP_CLEARANCE
         gap = max(source[1], target[1])
         rooms[gap] = max(rooms[gap], room)
     return rooms

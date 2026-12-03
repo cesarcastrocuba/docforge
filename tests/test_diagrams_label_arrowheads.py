@@ -4,15 +4,20 @@ from __future__ import annotations
 
 from dataclasses import replace
 
+from pathlib import Path
+
 from docforge.diagrams.layout import (
-    arrow_head_rects,
     arrow_label_overlaps,
     build_scene,
+    covers_own_head,
     line_label_rect,
-    rects_intersect,
 )
 from docforge.diagrams.model import parse_diagram
 from docforge.diagrams.validate import scene_label_problems
+
+CONTAINER = (Path(__file__).parent / "fixtures" / "diagrams" / "container.yaml").read_text(
+    encoding="utf-8"
+)
 
 SOURCE = (
     "type: c4-container\n"
@@ -26,14 +31,21 @@ SOURCE = (
 )
 
 
-def test_no_drawn_label_covers_an_arrowhead():
+def test_no_drawn_label_covers_its_own_arrowhead():
     scene = build_scene(parse_diagram(SOURCE))
-    heads = [head for line in scene.lines for head in arrow_head_rects(line)]
     for line in scene.lines:
         rect = line_label_rect(line)
         if rect is not None:
-            assert not any(rects_intersect(rect, head) for head in heads), line.target
+            assert not covers_own_head(rect, line), line.target
     assert arrow_label_overlaps(scene.lines) == []
+
+
+def test_a_tight_c4_gap_widens_so_the_label_clears_its_head():
+    # The container example: a frame border and a label share a 70 pt run.
+    scene = build_scene(parse_diagram(CONTAINER))
+    line = next(line for line in scene.lines if line.target == "merchant")
+    assert line.marker == 0
+    assert not covers_own_head(line_label_rect(line), line)
 
 
 def test_a_label_moved_onto_an_arrowhead_is_reported():
