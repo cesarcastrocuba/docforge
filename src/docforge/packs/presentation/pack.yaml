@@ -1,3 +1,4 @@
+pack_api: 1
 name: presentation
 version: 1.0.0
 description: Slide decks built from Markdown and a PowerPoint base template

@@ -1,3 +1,4 @@
+pack_api: 1
 name: generic
 version: 1.0.0
 description: Plain documents without domain checks

@@ -1,3 +1,4 @@
+pack_api: 1
 name: architecture
 version: 1.0.0
 description: Architecture Decision Records (ADRs), Software Architecture Documents (SAD), architecture reviews and threat models
