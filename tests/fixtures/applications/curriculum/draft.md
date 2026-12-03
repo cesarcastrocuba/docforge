@@ -53,6 +53,20 @@ Developer on a point-of-sale add-on for delis and cafés.
 
 - **Market Stall Apps | Junior Developer | France | 2016–2018:** Small web shops for market traders (PHP, MySQL).
 
+## Selected Projects
+
+- **Pickup slots:** A booking calendar that spreads pre-orders across the morning so the ovens are never idle and the queue at the counter stays short. Built with the shop managers over six weeks, released shop by shop, with a switch to turn it off per shop.
+- **Allergen labels:** Generated shelf and box labels from the recipe database, so a change to a recipe updates every label the same day. Added a check that refuses to print a label whose allergen list is older than the recipe.
+- **Delivery rounds:** A nightly job that groups delivery orders into rounds by postcode and van size, and prints the driver's sheet. Cut the time the dispatcher spent planning rounds from an hour to ten minutes.
+- **Sales dashboard:** A small dashboard of sales by shop, product and hour, fed by the nightly export, that the owners read every Monday morning.
+- **Offline till:** Made the point-of-sale add-on keep selling when the café's internet drops, and sync the sales when it comes back, without double counting.
+
+## Open Source and Community
+
+- Maintains a small library for parsing French bank transfer files, used by two invented accounting tools.
+- Gives a yearly talk at a local meetup about testing services that talk to payment providers.
+- Mentors two junior developers through an invented apprenticeship programme.
+
 ## Tools and Methods
 
 - **Design:** C4 diagrams, sequence diagrams, short design notes before code.
