@@ -216,3 +216,15 @@ def test_a_document_page_says_which_standards_its_type_follows(tmp_path):
         "**Follows** [MADR 4.0.0](https://adr.github.io/madr/) (alignment, not a certification)."
     )
     assert _standards_line(tmp_path, SimpleNamespace(doc_type="generic")) == ""
+
+
+def test_the_home_page_shows_each_case_as_a_card(built):
+    repo, _ = built
+    home = (repo / "site" / "index.qmd").read_text()
+    assert 'class="df-card"' in home and 'href="bakery/index.html"' in home
+
+
+def test_a_case_page_has_one_documents_section(built):
+    repo, _ = built
+    case_page = (repo / "site" / "bakery" / "index.qmd").read_text()
+    assert case_page.count("## Documents") == 1
