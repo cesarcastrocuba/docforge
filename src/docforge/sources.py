@@ -708,7 +708,7 @@ class CitationChecker:
             stripped = line.strip()
             if not stripped or stripped.startswith("#") or _SOURCE_LINE.match(stripped):
                 continue
-            if profile.name == "presentation" and _DECK_STEPS_LINE.match(stripped):
+            if profile.checks.deck and _DECK_STEPS_LINE.match(stripped):
                 continue
             # Keep any 'Kicker:' label, drop a leading section number such as '2 · '.
             stripped = DECK_SECTION_NUMBER.sub(lambda m: m.group("lead"), stripped)
