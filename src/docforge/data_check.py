@@ -13,22 +13,19 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-def known_columns(doc_type: str) -> Optional[frozenset]:
-    """The names the type's own module reads, or None for a type without one.
+def known_columns(doc_type: str, root: Optional[Path] = None) -> Optional[frozenset]:
+    """The names the type's data checks read, or None for a type without a contract.
 
-    Every word of ``docforge.packs.architecture.<type>``, code and the column
-    lists in its messages: broader than the columns alone, so it never calls a
-    real column unknown, and still catches a misspelt or invented one.
+    The pack that owns the type answers through its ``data_columns`` hook
+    (docs/pack-api.md); a type whose pack has none has no contract.
     """
-    import importlib
-    import inspect
-    import re
+    from docforge.packs import pack_hook
 
-    try:
-        module = importlib.import_module(f"docforge.packs.architecture.{doc_type.replace('-', '_')}")
-    except ImportError:
+    hook = pack_hook(doc_type, "data_columns", root)
+    if hook is None:
         return None
-    return frozenset(re.findall(r"[A-Za-z_][A-Za-z0-9_]*", inspect.getsource(module)))
+    columns = hook(doc_type)
+    return frozenset(columns) if columns is not None else None
 
 
 def check(draft: Path, root: Optional[Path]) -> Dict[str, Any]:
@@ -38,7 +35,7 @@ def check(draft: Path, root: Optional[Path]) -> Dict[str, Any]:
 
     ir = parse_draft_markdown(draft, root=root)
     doc_type = getattr(ir.frontmatter, "doc_type", None) or ""
-    known = known_columns(doc_type) if doc_type else None
+    known = known_columns(doc_type, root) if doc_type else None
     body = ir.markdown_content or ""
     lines = declaration_lines(draft)
     entries: List[Dict[str, Any]] = []
