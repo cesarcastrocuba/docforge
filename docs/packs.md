@@ -18,7 +18,12 @@ packs/<name>/
   commands.py                 # optional: register Typer commands
   checks.py                   # optional: extra validation checks
   preprocess.py               # optional: Markdown transforms before rendering
+  hooks.py                    # optional: data columns, record numbers, new-draft defaults
 ```
+
+What the core reads from `pack.yaml` beyond the fields below, and the functions
+`hooks.py` may define, is the pack API: see [pack-api.md](pack-api.md). The core
+never imports or names a concrete pack; `tests/test_pack_boundary.py` enforces it.
 
 The built-in packs live in `src/docforge/packs/`: `curriculum` owns `curriculum`
 and `cover_letter`, `proposal` owns `proposal`, `presentation` owns `presentation`,
