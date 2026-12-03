@@ -92,7 +92,7 @@ only when the pack defines it and owns the document type in question.
 |---|---|---|
 | `data_columns(doc_type)` | `docforge data check` | The names the type's data checks read, as a set of strings, or `None` when the type has no data contract. A declared column outside the set, and not used in the draft, is reported. |
 | `known_record_ids(doc_type, root, base)` | initiatives | The record numbers of a numbered type that the project knows, as a set of integers. `base` is the folder of the draft being checked, or `None` for the project. |
-| `scaffold_defaults(doc_type, slug, company, role, language)` | `docforge new` | A mapping with `title` and frontmatter values to set when the scaffold has no template of its own. Keys the user already gave win. |
+| `scaffold_defaults(doc_type, slug, company, role, language)` | `docforge new`, for a type without `scaffolds/<type>.md` | `{"title": ..., "frontmatter": {...}}`. The title replaces the default one; each frontmatter value is set unless the company or role already set that key. |
 
 Hooks get plain values, never core objects, so a pack written against
 `pack_api: 1` keeps working while the core changes inside.
