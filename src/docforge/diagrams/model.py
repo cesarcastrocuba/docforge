@@ -486,7 +486,7 @@ def _cells_text(block: Tuple[int, int, int, int]) -> str:
     return f"[{first_row}, {first_column}] to [{last_row}, {last_column}]"
 
 
-def _containers(diagram) -> Dict[str, object]:
+def diagram_frames(diagram) -> Dict[str, object]:
     """The frames of a diagram: C4 boundaries or deployment nodes, by id."""
     entries = getattr(diagram, "nodes", None)
     if entries is None:
@@ -494,7 +494,7 @@ def _containers(diagram) -> Dict[str, object]:
     return {entry.id: entry for entry in entries}
 
 
-def _container_members(
+def frame_members(
     container_id: str,
     containers: Dict[str, object],
     element_ids: frozenset,
@@ -509,7 +509,7 @@ def _container_members(
             found.append(member)
         elif member in containers:
             found.extend(
-                _container_members(member, containers, element_ids, stack | {container_id})
+                frame_members(member, containers, element_ids, stack | {container_id})
             )
     return tuple(dict.fromkeys(found))
 
@@ -549,12 +549,12 @@ def validate_spans(diagram) -> None:
                     f"'{second.id}' covers cells {_cells_text(second_block)}"
                 )
 
-    containers = _containers(diagram)
+    containers = diagram_frames(diagram)
     if not containers:
         return
     element_ids = frozenset(element.id for element in elements)
     for container in containers.values():
-        members = set(_container_members(container.id, containers, element_ids))
+        members = set(frame_members(container.id, containers, element_ids))
         member_blocks = [
             element_block(element)
             for element in placed
@@ -601,7 +601,7 @@ def frame_tracks(diagram) -> Dict[str, Tuple[Tuple[int, int], Tuple[int, int]]]:
     not declare is answered by its members.
     """
     found: Dict[str, Tuple[Tuple[int, int], Tuple[int, int]]] = {}
-    for frame in _containers(diagram).values():
+    for frame in diagram_frames(diagram).values():
         columns = track_span(getattr(frame, "columns", None))
         rows = track_span(getattr(frame, "rows", None))
         if columns is not None or rows is not None:
@@ -619,12 +619,12 @@ def validate_frame_extents(diagram) -> None:
     declared = frame_tracks(diagram)
     if not declared or not hasattr(diagram, "elements"):
         return
-    containers = _containers(diagram)
+    containers = diagram_frames(diagram)
     element_ids = frozenset(element.id for element in diagram.elements)
     elements = {element.id: element for element in diagram.elements}
     for frame_id, (row_range, column_range) in declared.items():
         frame = containers.get(frame_id)
-        members = _container_members(frame_id, containers, element_ids)
+        members = frame_members(frame_id, containers, element_ids)
         for member_id in members:
             block = element_block(elements[member_id])
             if getattr(frame, "columns", None) is not None:

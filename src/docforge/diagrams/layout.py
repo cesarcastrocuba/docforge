@@ -3960,7 +3960,7 @@ def _frame_depths(
 def _head_label_rooms(diagram, rows, columns, column_count: int) -> List[float]:
     """Per column gap, the room a neighbouring horizontal relation's label needs
     beside its arrowheads; 0 where no such relation crosses the gap."""
-    from docforge.diagrams.model import _container_members, _containers
+    from docforge.diagrams.model import diagram_frames, frame_members
 
     rooms = [0.0] * (column_count + 1)
     if not str(getattr(diagram, "type", "")).startswith("c4-") or getattr(
@@ -3972,11 +3972,11 @@ def _head_label_rooms(diagram, rows, columns, column_count: int) -> List[float]:
     positions = {
         element.id: _element_index_block(element, rows, columns) for element in diagram.elements
     }
-    containers = _containers(diagram)
+    containers = diagram_frames(diagram)
     element_ids = frozenset(positions)
     frames_of: Dict[str, frozenset] = {element_id: frozenset() for element_id in positions}
     for container_id in containers:
-        for member in _container_members(container_id, containers, element_ids):
+        for member in frame_members(container_id, containers, element_ids):
             frames_of[member] = frames_of[member] | {container_id}
     for relation in diagram.relations:
         source = positions.get(relation.from_)
