@@ -9,7 +9,7 @@
 .df-lead { font-size: 1.15rem; line-height: 1.55; color: var(--muted, #55666A); max-width: 38rem; margin: 1.1rem 0 1.6rem; }
 .df-actions { display: flex; flex-wrap: wrap; gap: .75rem; }
 .df-actions .btn { min-height: 44px; display: inline-flex; align-items: center; font-weight: 700; }
-.df-stats { display: flex; flex-wrap: wrap; gap: 2.5rem; border-top: 1px solid var(--border, #DDD3C0); margin-top: 2rem; padding-top: 1.1rem; }
+.df-stats { display: flex; flex-wrap: wrap; gap: 2.5rem; border-top: 1px solid var(--border, #DDD3C0); margin: 2rem 0 2.5rem; padding-top: 1.1rem; }
 .df-stats b { display: block; font-size: 1.5rem; }
 .df-stats span { font-size: .82rem; color: var(--muted, #55666A); }
 .df-shelf { position: relative; height: 380px; }
