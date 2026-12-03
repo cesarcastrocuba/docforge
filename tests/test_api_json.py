@@ -319,12 +319,12 @@ def test_match_statuses_keep_limits_unclaimable(project):
     profile = project / "resources" / "curriculum" / "profile.md"
     profile.write_text(
         profile.read_text()
-        + "\n## Skills\n\nPython.\n\n## Limits\n\nNo EDI experience.\n\n## Por confirmar\n\nTerraform.\n",
+        + "\n## Skills\n\nKotlin.\n\n## Limits\n\nNo EDI experience.\n\n## Por confirmar\n\nTerraform.\n",
         encoding="utf-8",
     )
     offer = project / "workspace" / "curriculum" / "acme" / "offer.md"
     offer.write_text(
-        "# Requirements\n\n- Azure required\n- Python required\n- EDI required\n- Terraform required\n",
+        "# Requirements\n\n- PostgreSQL required\n- Kotlin required\n- EDI required\n- Terraform required\n",
         encoding="utf-8",
     )
     value = invoke("match", "acme")
