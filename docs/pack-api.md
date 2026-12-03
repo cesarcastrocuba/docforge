@@ -93,6 +93,7 @@ only when the pack defines it and owns the document type in question.
 | `data_columns(doc_type)` | `docforge data check` | The names the type's data checks read, as a set of strings, or `None` when the type has no data contract. A declared column outside the set, and not used in the draft, is reported. |
 | `known_record_ids(doc_type, root, base)` | initiatives | The record numbers of a numbered type that the project knows, as a set of integers. `base` is the folder of the draft being checked, or `None` for the project. |
 | `scaffold_defaults(doc_type, slug, company, role, language)` | `docforge new`, for a type without `scaffolds/<type>.md` | `{"title": ..., "frontmatter": {...}}`. The title replaces the default one; each frontmatter value is set unless the company or role already set that key. |
+| `import_scaffold(doc_type, root, slug, topic, language)` | `docforge import`, before the generic scaffold | The paths it created, as a list; one of them is the `draft.md` the import fills. The presentation pack uses it to start a deck with its `brief.md`. |
 
 Hooks get plain values, never core objects, so a pack written against
 `pack_api: 1` keeps working while the core changes inside.
@@ -111,11 +112,10 @@ few remaining exceptions by file, each with the reason. See the next section.
 
 ## Known exceptions
 
-The presentation pack's authoring code (`docforge deck`, the PPTX renderer's
-deck variants and `docforge import --type presentation`) still lives in the
-core. `docforge deck` is a public command, so moving that code needs its own
-change. Until then the boundary test allows `presentation` in the files that
-hold it.
+Slide drafts are a core format: the PPTX renderer, `docforge validate` and the
+deck variants read them for any type whose profile turns on `checks.deck`.
+Authoring belongs to the presentation pack: `docforge deck` comes from its
+`commands.py` and `docforge import` reaches its `import_scaffold` hook.
 
 Some CLI defaults name a pack because the public CLI shows them, such as
 `--domain curriculum` and `--family architecture`.
