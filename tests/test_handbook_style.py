@@ -35,7 +35,11 @@ def test_the_copy_records_where_it_comes_from(tmp_path):
     provenance = (TOKENS_FILE.parent / "PROVENANCE.md").read_text(encoding="utf-8")
     assert "handbooks-hub" in provenance and "MIT" in provenance and "Commit" in provenance
     written = write_quarto_theme(tmp_path / "_theme")
-    assert [path.name for path in written] == ["light.scss", "dark.scss"]
+    names = [path.name for path in written]
+    assert names[:2] == ["light.scss", "dark.scss"] and names[-1] == "portal.css"
+    assert "Inter-Regular.ttf" in names
+    portal = (tmp_path / "_theme" / "portal.css").read_text(encoding="utf-8")
+    assert portal.startswith("@font-face") and 'url("fonts/Inter-Regular.ttf")' in portal
 
 
 def test_example_sites_and_the_hub_load_the_theme():
