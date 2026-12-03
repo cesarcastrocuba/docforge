@@ -6,3 +6,5 @@ doc_types:
   - presentation
 default_doc_type: presentation
 resources: resources/presentation
+site:
+  order: [presentation]

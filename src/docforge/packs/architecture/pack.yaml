@@ -30,3 +30,27 @@ numbered:
   adr: {field: adr_id, prefix: ADR}
   rfc: rfc_id
 resources: resources/architecture
+site:
+  order:
+    - arch-vision
+    - principles
+    - capability-map
+    - app-portfolio
+    - reference-arch
+    - sad
+    - adr
+    - rfc
+    - interface-spec
+    - data-architecture
+    - lld
+    - threat-model
+    - tech-eval
+    - tco
+    - risk-register
+    - bcdr
+    - readiness
+    - migration-plan
+    - roadmap
+    - arch-review
+    - arch-contract
+    - postmortem

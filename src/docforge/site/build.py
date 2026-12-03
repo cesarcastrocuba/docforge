@@ -54,13 +54,13 @@ FORMAT_LABELS = {
     "yaml": "DocForge YAML",
     "zip": "ZIP",
 }
-# Reading order of a case when site.yaml gives none.
-TYPE_ORDER = [
-    "arch-vision", "principles", "capability-map", "app-portfolio", "reference-arch",
-    "sad", "adr", "rfc", "interface-spec", "data-architecture", "lld", "threat-model",
-    "tech-eval", "tco", "risk-register", "bcdr", "readiness", "migration-plan", "roadmap",
-    "arch-review", "arch-contract", "postmortem", "presentation",
-]
+
+
+def type_order() -> List[str]:
+    """Reading order of a case when site.yaml gives none, as the packs declare it."""
+    from docforge.packs import site_order
+
+    return site_order()
 
 
 class SiteError(RuntimeError):
@@ -158,10 +158,11 @@ def discover(repo: Path) -> List[Case]:
                     meta=site_meta,
                 )
             )
+        order = type_order()
         case.documents.sort(
             key=lambda d: (
                 d.meta.get("order", 1000),
-                TYPE_ORDER.index(d.doc_type) if d.doc_type in TYPE_ORDER else len(TYPE_ORDER),
+                order.index(d.doc_type) if d.doc_type in order else len(order),
                 d.slug,
             )
         )
@@ -538,7 +539,8 @@ def _types_page(cases: List[Case]) -> str:
             by_type.setdefault(document.doc_type, []).append(
                 f"[{document.title}]({case.slug}/{document.slug}.qmd) ({case.title})"
             )
-    order = sorted(by_type, key=lambda t: (TYPE_ORDER.index(t) if t in TYPE_ORDER else 99, t))
+    known = type_order()
+    order = sorted(by_type, key=lambda t: (known.index(t) if t in known else 99, t))
     rows = "\n".join(f"| `{t}` | {'<br>'.join(by_type[t])} |" for t in order)
     return _yaml_header({"title": "By document type"}) + "| Type | Examples |\n| --- | --- |\n" + rows + "\n"
 
