@@ -120,6 +120,11 @@ hold it.
 Some CLI defaults name a pack because the public CLI shows them, such as
 `--domain curriculum` and `--family architecture`.
 
+Two names are not couplings, though the test sees them:
+
+- `capability-map` is also a diagram type, so `diagrams/` may name it.
+- `api.py` lists the profile check flags, one of which is `checks.proposal`.
+
 Some core capabilities read fields that a pack's types use, such as
 `target_company`, `target_role` and `client`. The profile flags `checks.ats`,
 `checks.evidence`, `letter`, `cover_page` and `checks.proposal` turn these
