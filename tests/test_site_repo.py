@@ -58,6 +58,26 @@ def test_init_repo_writes_the_template(tmp_path):
     assert "MIT License" in (tmp_path / "r" / "LICENSE-CODE").read_text()
 
 
+def test_release_workflow_uploads_one_by_one_and_publishes_when_complete(tmp_path):
+    # A release of ~470 downloads hit GitHub's secondary rate limit in one
+    # `gh release create` and was left a draft without two files.
+    init_repo(tmp_path / "r")
+    text = (tmp_path / "r" / ".github" / "workflows" / "release.yml").read_text()
+    workflow = yaml.safe_load(text)
+    steps = workflow["jobs"]["release"]["steps"]
+    assert steps[0]["with"]["ref"] == "${{ inputs.tag || github.ref }}"
+    assert workflow["jobs"]["release"]["env"]["TAG"] == "${{ inputs.tag || github.ref_name }}"
+    assert "tag" in workflow[True]["workflow_dispatch"]["inputs"]
+    attach = next(step for step in steps if step.get("name") == "Attach the downloads to the release")
+    assert "--draft" in attach["run"]
+    assert 'gh release upload "$TAG" "$1" --clobber' in attach["run"]
+    assert attach["run"].rstrip().endswith('gh release edit "$TAG" --draft=false --latest')
+    assert "site/downloads/*" not in attach["run"].split("gh release create")[1].splitlines()[0]
+    assert "releases/download/${TAG}/" in text
+    ci = yaml.safe_load((tmp_path / "r" / ".github" / "workflows" / "ci.yml").read_text())
+    assert "with" not in ci["jobs"]["documents"]["steps"][0]
+
+
 def test_init_repo_refuses_a_folder_that_is_not_empty(tmp_path):
     (tmp_path / "keep.txt").write_text("mine")
     with pytest.raises(ValueError):

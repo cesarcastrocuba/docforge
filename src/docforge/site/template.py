@@ -196,6 +196,11 @@ RELEASE = """name: Release
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to build and finish, such as v1.0.1
+        required: true
 
 permissions:
   contents: write
@@ -206,11 +211,13 @@ jobs:
   release:
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    env:
+      TAG: ${{{{ inputs.tag || github.ref_name }}}}
     steps:
 {install}      - uses: quarto-dev/quarto-actions/setup@v2
       - name: Build documents, downloads and pages
         run: |
-          base="https://github.com/${{{{ github.repository }}}}/releases/download/${{{{ github.ref_name }}}}/"
+          base="https://github.com/${{{{ github.repository }}}}/releases/download/${{TAG}}/"
           docforge site build . --release-url "$base"
           docforge site check .
       - name: Render the site
@@ -218,12 +225,37 @@ jobs:
       - name: Attach the downloads to the release
         env:
           GH_TOKEN: ${{{{ github.token }}}}
-        run: gh release create "${{{{ github.ref_name }}}}" --verify-tag --generate-notes site/downloads/*
+        # One upload per file, retried with a pause: hundreds of uploads in one
+        # burst hit GitHub's secondary rate limit. The release stays a draft
+        # until every file is attached, and a rerun only uploads what is missing.
+        run: |
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --verify-tag --generate-notes --draft
+          have=$(gh release view "$TAG" --json assets -q '.assets[].name')
+          upload() {{
+            for try in 1 2 3 4 5; do
+              gh release upload "$TAG" "$1" --clobber && return 0
+              sleep $((try * 30))
+            done
+            return 1
+          }}
+          for file in site/downloads/*; do
+            grep -qxF "$(basename "$file")" <<<"$have" && continue
+            upload "$file"
+            sleep 1
+          done
+          gh release edit "$TAG" --draft=false --latest
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
       - uses: actions/deploy-pages@v4
-""".format(install=INSTALL_STEPS)
+""".format(
+    # A manual run builds the tag it is given, not the branch it runs from.
+    install=INSTALL_STEPS.replace(
+        "      - uses: actions/checkout@v4\n",
+        "      - uses: actions/checkout@v4\n        with:\n          ref: ${{ inputs.tag || github.ref }}\n",
+        1,
+    )
+)
 
 CASES_README = """# Cases
 
