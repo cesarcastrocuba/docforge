@@ -27,6 +27,6 @@ doc_types:
   - risk-register
 default_doc_type: sad
 numbered:
-  adr: adr_id
+  adr: {field: adr_id, prefix: ADR}
   rfc: rfc_id
 resources: resources/architecture

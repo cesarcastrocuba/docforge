@@ -347,7 +347,7 @@ def _consistency_issues(initiative: Initiative) -> list[Issue]:
             continue
         for reference in assumption.affects:
             member, error = resolve_affects(initiative, reference)
-            if error is not None or member is None or member.doc_type != "adr":
+            if error is not None or member is None or not _has_record_prefix(member):
                 continue
             record = recorded.get(member.path)
             changed_on = record.get("changed_on") if isinstance(record, dict) else ""
@@ -526,3 +526,15 @@ def bump_initiative(
         "assumptions": changed_assumptions,
         "changelog": _relative(changelog, initiative.root),
     }
+
+
+def _has_record_prefix(member) -> bool:
+    """Is the member a numbered record whose type declares a reference prefix?"""
+    from docforge.packs import PackError, pack_for
+
+    if not member.doc_type:
+        return False
+    try:
+        return pack_for(member.doc_type).record_prefix(member.doc_type) is not None
+    except PackError:
+        return False

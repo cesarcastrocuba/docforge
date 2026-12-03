@@ -365,42 +365,71 @@ def load_initiative(root: Path, slug: str) -> Initiative:
     )
 
 
-def known_adr_ids(initiative: Initiative) -> set[int]:
-    """ADR numbers this package can refer to, reusing the architecture registry."""
+def known_record_ids(initiative: Initiative, doc_type: str) -> set[int]:
+    """Numbers of a numbered type this package can refer to.
+
+    The pack that owns the type lists the project's records through its
+    ``known_record_ids`` hook (docs/pack-api.md); the members' own numbers
+    count too.
+    """
+    from docforge.packs import PackError, pack_for, pack_hook
+
     known: set[int] = set()
     try:
-        from docforge.packs.architecture.adr_registry import get_known_adr_ids
-
-        known.update(get_known_adr_ids(initiative.root))
-        for member in initiative.members:
-            if member.draft is not None:
-                known.update(get_known_adr_ids(initiative.root, member.draft.parent))
-    except Exception:  # The architecture pack is optional for a project.
+        field = pack_for(doc_type, initiative.root).id_field(doc_type)
+    except PackError:
+        field = None
+    try:
+        hook = pack_hook(doc_type, "known_record_ids", initiative.root)
+        if hook is not None:
+            known.update(hook(doc_type, initiative.root, None))
+            for member in initiative.members:
+                if member.draft is not None:
+                    known.update(hook(doc_type, initiative.root, member.draft.parent))
+    except Exception:  # The owning pack is optional for a project.
         pass
-    known.update(
-        member.adr_id for member in initiative.members if member.adr_id is not None
-    )
+    if field:
+        known.update(
+            number
+            for number in (member.record_number(field) for member in initiative.members)
+            if number is not None
+        )
     return known
 
 
-_ADR_REF = re.compile(r"^ADR-(\d{1,4})$", re.IGNORECASE)
+def _record_reference(initiative: Initiative, reference: str):
+    """``(prefix, doc_type, number)`` for a reference such as ``ADR-0003``, or None."""
+    from docforge.packs import record_prefixes
+
+    prefixes = record_prefixes(initiative.root)
+    if not prefixes:
+        return None
+    pattern = "|".join(re.escape(prefix) for prefix in prefixes)
+    match = re.match(rf"^({pattern})-(\d{{1,4}})$", reference.strip(), re.IGNORECASE)
+    if match is None:
+        return None
+    prefix = next(item for item in prefixes if item.lower() == match.group(1).lower())
+    return prefix, prefixes[prefix], int(match.group(2))
 
 
 def resolve_affects(
     initiative: Initiative, reference: str
 ) -> tuple[Optional[Member], Optional[str]]:
-    """Resolve ``ADR-0003`` or a member path.
+    """Resolve a record reference such as ``ADR-0003``, or a member path.
 
     Returns ``(member, error)``. The member is None when the reference names a
-    known ADR that is not one of this package's members.
+    known record that is not one of this package's members.
     """
-    match = _ADR_REF.match(reference.strip())
-    if match:
-        number = int(match.group(1))
-        if number not in known_adr_ids(initiative):
-            return None, f"assumption affects unknown ADR: {reference}"
+    from docforge.packs import pack_for
+
+    record = _record_reference(initiative, reference)
+    if record:
+        prefix, doc_type, number = record
+        if number not in known_record_ids(initiative, doc_type):
+            return None, f"assumption affects unknown {prefix}: {reference}"
+        field = pack_for(doc_type, initiative.root).id_field(doc_type)
         for member in initiative.members:
-            if member.adr_id == number:
+            if field and member.record_number(field) == number:
                 return member, None
         return None, None
     normalised = normalise_member_path(reference)

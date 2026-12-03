@@ -21,3 +21,12 @@ def data_columns(doc_type: str) -> Optional[frozenset]:
     except ImportError:
         return None
     return frozenset(re.findall(r"[A-Za-z_][A-Za-z0-9_]*", inspect.getsource(module)))
+
+
+def known_record_ids(doc_type: str, root: Optional[Path], base: Optional[Path]) -> Set[int]:
+    """The ADR numbers the project knows: workspace/adr/, base/adr/ and the examples."""
+    if doc_type != "adr":
+        return set()
+    from docforge.packs.architecture.adr_registry import get_known_adr_ids
+
+    return get_known_adr_ids(root, base)
