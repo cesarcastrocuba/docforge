@@ -106,7 +106,12 @@ def test_the_guidance_names_the_vendor_advice_and_the_icon_terms():
 
 @pytest.mark.parametrize("card", yaml.safe_load(GALLERY_FILE.read_text(encoding="utf-8"))["cards"], ids=lambda c: c["id"])
 def test_every_gallery_card_draws_without_a_problem(card):
-    problems = [p for p in check_diagram(parse_diagram(card["source"])) if p.severity != "info"]
+    # Vendor icons are synced in CI under their terms, never committed; without
+    # them a cloud card draws generic shapes and only warns.
+    allowed = {"diagram_icon_not_synced"} if card.get("family") == "Cloud" else set()
+    problems = [
+        p for p in check_diagram(parse_diagram(card["source"])) if p.severity != "info" and p.rule not in allowed
+    ]
     assert problems == []
 
 
@@ -123,7 +128,8 @@ def test_the_build_writes_every_page_with_examples_and_the_footer(tmp_path):
     quarto = (tmp_path / "_quarto.yml").read_text(encoding="utf-8")
     assert "Built with DocForge" in quarto and "catalog of " in quarto
     home = (site / "index.qmd").read_text(encoding="utf-8")
-    assert "[v1.0.0](https://github.com/example/library/releases/tag/v1.0.0)" in home
+    assert 'href="https://github.com/example/library/releases/tag/v1.0.0">Release notes</a>' in home
+    assert 'class="df-card" data-family="architecture"' in home and "class=\"df-hero\"" in home
 
 
 def test_an_empty_catalog_builds_and_says_nothing_is_released(tmp_path):
