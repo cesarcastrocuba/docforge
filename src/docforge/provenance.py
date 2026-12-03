@@ -109,8 +109,15 @@ def collect_inputs(draft_path: Path, ir: Optional[DocumentIR] = None) -> Dict[Pa
     # 4. Profile checks: offer.md and profile.md
     profile = ir.profile or profile_for(ir)
     if profile.checks.evidence:
-        add_input(root / "resources" / "curriculum" / "profile.md")
-        if ir.frontmatter.doc_type != "curriculum":
+        from docforge.packs import PackError, application_layout
+
+        try:
+            main, resources = application_layout(root)
+        except PackError:
+            main, resources = None, None
+        if resources is not None:
+            add_input(root / resources / "profile.md")
+        if ir.frontmatter.doc_type != main:
             add_input(root / "resources" / ir.frontmatter.doc_type / "profile.md")
 
     if profile.checks.ats or profile.checks.evidence:

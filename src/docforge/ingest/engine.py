@@ -42,7 +42,7 @@ def _build_normalized_header(
 
 
 def ingest_domain(
-    domain: str = "curriculum",
+    domain: Optional[str] = None,
     base_dir: Path = Path("."),
     force: bool = False,
     registry: Optional[ExtractorRegistry] = None,
@@ -56,6 +56,11 @@ def ingest_domain(
     The manifest is only rewritten when its contents would actually change.
     """
     base_dir = Path(base_dir)
+    if domain is None:
+        # The application pack's resources folder, such as resources/<domain>/.
+        from docforge.packs import application_layout
+
+        domain = application_layout(base_dir)[1].name
     registry = registry or ExtractorRegistry()
     raw_dir = base_dir / "resources" / domain / "raw"
     normalized_dir = base_dir / "resources" / domain / "normalized"

@@ -384,6 +384,29 @@ def application_doc_types(root: Optional[Path] = None) -> List[str]:
     return []
 
 
+def application_pack(root: Optional[Path] = None) -> Optional[Pack]:
+    """The pack that groups one application (``application: true``), or None."""
+    packs = _packs_by_source(root)
+    for source in SOURCE_ORDER:
+        for pack in packs:
+            if pack.source == source and pack.application:
+                return pack
+    return None
+
+
+def application_layout(root: Optional[Path] = None) -> Tuple[str, Path]:
+    """The application's main doc type and its resources folder, relative to the project.
+
+    The main type is the pack's default doc type (the CV), whose drafts live in
+    ``workspace/<type>/``; the evidence profile is ``<resources>/profile.md``.
+    """
+    pack = application_pack(root)
+    if pack is None:
+        raise PackError("No pack declares 'application: true', so there is no application to work on.")
+    main = pack.default_doc_type or pack.doc_types[0]
+    return main, Path(pack.resources or f"resources/{main}")
+
+
 def _load_module(pack: Pack, module_name: str) -> Optional[Any]:
     path = pack.root / f"{module_name}.py"
     if not path.is_file():

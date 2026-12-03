@@ -1,7 +1,7 @@
 """Check that a CV or cover letter only states facts found in the candidate's profile.
 
-Every figure, date, company and technology in the draft must appear in
-resources/curriculum/profile.md. The "Limits" section names what must not be
+Every figure, date, company and technology in the draft must appear in the
+profile, ``<resources>/profile.md`` of the application pack. The "Limits" section names what must not be
 claimed, and "Por confirmar" holds unverified data, so neither counts as evidence.
 
 Sentence-initial names use an optional local Hunspell dictionary and capitalization
@@ -26,7 +26,14 @@ from docforge.renderers.base import is_spanish
 from docforge.validate.prose import Line, clauses, clean_inline, find_offer, iter_lines, words
 from docforge.validate.dictionary import common_words
 
-PROFILE_PATH = Path("resources") / "curriculum" / "profile.md"
+
+
+def profile_path(root: Optional[Path] = None) -> Path:
+    """The evidence profile, relative to the project: the application pack's resources."""
+    from docforge.packs import application_layout
+
+    return application_layout(root)[1] / "profile.md"
+
 LIMITS_SECTIONS = ("limits", "límites", "limites")
 # Neither evidence nor limits: data awaiting confirmation, and the losing side of resolved conflicts.
 UNCONFIRMED_SECTIONS = ("por confirmar", "to confirm", "unconfirmed", "resolved conflicts", "conflictos resueltos")
@@ -206,22 +213,33 @@ class EvidenceChecker:
         profile = profile_for(ir)
         if not profile.checks.evidence:
             return
-        profile_path = None if root is None else root / PROFILE_PATH
-        if profile_path is None or not profile_path.is_file():
+        from docforge.packs import PackError
+
+        try:
+            relative = profile_path(root)
+        except PackError as error:
             report.issues.append(ValidationIssue(
                 level="warning",
                 rule="evidence_unchecked",
-                message=f"{PROFILE_PATH.as_posix()} was not found, so the draft's facts were not checked",
+                message=f"{error} The draft's facts were not checked.",
+            ))
+            return
+        path = None if root is None else root / relative
+        if path is None or not path.is_file():
+            report.issues.append(ValidationIssue(
+                level="warning",
+                rule="evidence_unchecked",
+                message=f"{relative.as_posix()} was not found, so the draft's facts were not checked",
             ))
             return
 
         try:
-            evidence_text, limits_text = profile_sections(profile_path.read_text(encoding="utf-8"))
+            evidence_text, limits_text = profile_sections(path.read_text(encoding="utf-8"))
         except (OSError, UnicodeDecodeError, yaml.YAMLError) as error:
             report.issues.append(ValidationIssue(
                 level="error",
                 rule="evidence_unreadable",
-                message=f"Could not read {PROFILE_PATH.as_posix()}: {error}",
+                message=f"Could not read {relative.as_posix()}: {error}",
             ))
             return
 
