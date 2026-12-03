@@ -60,9 +60,9 @@ from docforge.diagrams.svg import scene_description
 
 EMU_PER_PT = 12700
 CORNER_RADIUS_PT = 6.0
-from docforge.design import default_tokens
+from docforge.design import builtin_data
 
-DIAGRAM_FONT = default_tokens().type.pptx_family  # metrically compatible with the SVG's Liberation Sans
+DIAGRAM_FONT = builtin_data()["type"]["pptx_family"]  # metrically compatible with the SVG's Liberation Sans
 
 _NS = {
     "w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main",
@@ -1499,6 +1499,6 @@ def add_scene_paragraph(
 
 
 def diagram_font() -> str:
-    from docforge.design import current_tokens, builtin_data
+    from docforge.design import current_tokens, platform_data
     family = current_tokens().type.docx_display_family
-    return family if family != builtin_data()["type"]["docx_display_family"] else DIAGRAM_FONT
+    return family if family != platform_data()["type"]["docx_display_family"] else DIAGRAM_FONT

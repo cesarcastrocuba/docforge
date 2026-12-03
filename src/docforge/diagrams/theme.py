@@ -28,7 +28,7 @@ from docforge.diagrams.layout import (
 )
 
 # The outline palette: stroke and text colour per kind, all on a white fill.
-from docforge.design import current_tokens, load_tokens, builtin_data
+from docforge.design import current_tokens, load_tokens, builtin_data, platform_data
 
 _DEFAULT_OUTLINE = load_tokens().diagram["outline"]
 OUTLINE_PALETTE = {k: v["stroke"] for k, v in _DEFAULT_OUTLINE.items()}
@@ -215,7 +215,9 @@ def apply_diagram_style(
     golden stays byte-identical. ``dash_relations`` is false for a sequence
     diagram, where a dashed line already means a reply.
     """
-    if current_tokens().type.text_family != builtin_data()["type"]["text_family"]:
+    # Diagram text keeps the metric-compatible key font that its layout is
+    # measured with; only a project brand's own font replaces it.
+    if current_tokens().type.text_family != platform_data()["type"]["text_family"]:
         scene.font_family = current_tokens().type.text_family
     if getattr(diagram, "type", "") in ("capability-map", "units"):
         # Heat and unit counts are the diagram's own semantic colour; a theme

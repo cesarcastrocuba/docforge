@@ -220,12 +220,12 @@ class PdfRenderer(BaseRenderer):
             )
             template = env.get_template(template_path.name)
 
-            from docforge.design import css_variables, css_overrides
+            from docforge.design import css_variables, css_overrides, font_face_css
 
             from docforge.diagrams.page import figure_height
 
             render_kwargs = {
-                "brand_css": css_variables(),
+                "brand_css": font_face_css() + "\n" + css_variables(),
                 "brand_overrides": css_overrides(),
                 "frontmatter": ir.frontmatter,
                 "author": document_author(ir.frontmatter, profile),

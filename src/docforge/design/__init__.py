@@ -137,11 +137,93 @@ def validate_data(data: dict) -> Tokens:
 
 @lru_cache(maxsize=1)
 def builtin_data() -> dict:
+    """The key palette: templates and renderers hard-code these values, and a brand replaces them."""
     return json.loads((DIRECTORY / "tokens.json").read_text(encoding="utf-8"))
 
 
+# DocForge role -> Handbook Hub role. Every document takes the platform style
+# from the pinned Handbook tokens (design/handbook/tokens.json), like the web.
+HANDBOOK_ROLES = {
+    "canvas": "surface",
+    "surface": "canvas",
+    "text": "text",
+    "muted": "muted",
+    "heading": "heading",
+    "accent": "accent",
+    "accent_solid": "accent_solid",
+    "on_solid": "on_solid",
+    "border": "border",
+    "code": "code",
+    "rule": "border",
+    "strong": "text",
+    "muted_soft": "muted",
+    "executive": "accent_solid",
+    "pptx_dk2": "text",
+    "pptx_lt2": "canvas",
+    "pptx_accent1": "accent",
+    "pptx_hlink": "accent",
+}
+DOCUMENT_TEXT_FAMILY = "Inter"
+DOCUMENT_CODE_FAMILY = "JetBrains Mono"
+
+
+@lru_cache(maxsize=1)
+def platform_layer() -> dict:
+    """The Handbook look as a brand patch, applied over the key palette before a project brand."""
+    handbook = json.loads((DIRECTORY / "handbook" / "tokens.json").read_text(encoding="utf-8"))
+    colors = handbook["color"]
+    patch_colors = {
+        role: {"light": colors[source]["light"], "print": colors[source]["print"]}
+        for role, source in HANDBOOK_ROLES.items()
+    }
+    patch_colors["stripe"] = {"light": colors["canvas"]["light"], "print": colors["canvas"]["print"]}
+    body = handbook["type"]["body"]
+    return {
+        "color": patch_colors,
+        "type": {
+            "text_family": DOCUMENT_TEXT_FAMILY,
+            "display_family": DOCUMENT_TEXT_FAMILY,
+            "code_family": DOCUMENT_CODE_FAMILY,
+            "docx_text_family": DOCUMENT_TEXT_FAMILY,
+            "docx_display_family": DOCUMENT_TEXT_FAMILY,
+            "executive_family": DOCUMENT_TEXT_FAMILY,
+            "pptx_family": DOCUMENT_TEXT_FAMILY,
+            "body_size_pt": body["print_size_pt"],
+            "line_height": body["line_height"],
+        },
+    }
+
+
+FONTS_DIRECTORY = DIRECTORY / "fonts"
+# (family, file under design/fonts, weight, style); SIL OFL 1.1, see each folder's OFL.txt.
+DOCUMENT_FONTS = (
+    (DOCUMENT_TEXT_FAMILY, "inter/Inter-Regular.ttf", 400, "normal"),
+    (DOCUMENT_TEXT_FAMILY, "inter/Inter-SemiBold.ttf", 600, "normal"),
+    (DOCUMENT_TEXT_FAMILY, "inter/Inter-Bold.ttf", 700, "normal"),
+    (DOCUMENT_TEXT_FAMILY, "inter/Inter-Italic.ttf", 400, "italic"),
+    (DOCUMENT_TEXT_FAMILY, "inter/Inter-BoldItalic.ttf", 700, "italic"),
+    (DOCUMENT_CODE_FAMILY, "jetbrains-mono/JetBrainsMono-Regular.ttf", 400, "normal"),
+    (DOCUMENT_CODE_FAMILY, "jetbrains-mono/JetBrainsMono-Bold.ttf", 700, "normal"),
+    (DOCUMENT_CODE_FAMILY, "jetbrains-mono/JetBrainsMono-Italic.ttf", 400, "italic"),
+)
+
+
+def font_face_css() -> str:
+    """@font-face rules for the bundled document fonts, so a PDF embeds them on any machine."""
+    return "\n".join(
+        f'@font-face {{font-family: "{family}"; src: url("{(FONTS_DIRECTORY / name).as_uri()}") '
+        f'format("truetype"); font-weight: {weight}; font-style: {style};}}'
+        for family, name, weight, style in DOCUMENT_FONTS
+    )
+
+
+def platform_data() -> dict:
+    """The default document tokens: the key palette with the Handbook look applied."""
+    return deep_merge(deepcopy(builtin_data()), platform_layer())
+
+
 def load_tokens(path: Path | str | None = None) -> Tokens:
-    data = deepcopy(builtin_data())
+    data = platform_data()
     if path is not None:
         try:
             patch = json.loads(Path(path).read_text(encoding="utf-8"))
