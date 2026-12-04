@@ -681,6 +681,16 @@ def _set_list_style(
         etree.SubElement(properties, qn("a:buChar")).set("char", "•")
 
 
+def _colour_callout(paragraph: Any, item: BodyItem) -> None:
+    """A callout's title, its first run, takes the kind's accent, as on the page."""
+    if not item.callout or not paragraph.runs:
+        return
+    from docforge.design.handbook import callout_tokens
+
+    accent = callout_tokens()[item.callout]["accent"]["print"].lstrip("#")
+    paragraph.runs[0].font.color.rgb = RGBColor.from_string(accent)
+
+
 def _fill_text(text_frame: Any, items: List[BodyItem], is_textbox: bool = False) -> None:
     text_frame.word_wrap = True
     for position, item in enumerate(items):
@@ -688,6 +698,7 @@ def _fill_text(text_frame: Any, items: List[BodyItem], is_textbox: bool = False)
         if item.level:
             paragraph.level = item.level
         _add_runs(paragraph, item.text)
+        _colour_callout(paragraph, item)
         _set_list_style(paragraph, item, is_textbox)
 
 
@@ -715,6 +726,7 @@ def _fill_styled_items(
         if item.level:
             paragraph.level = item.level
         _add_runs(paragraph, item.text, Pt(size_pt), color, font_family=font_name)
+        _colour_callout(paragraph, item)
         _set_list_style(
             paragraph,
             item,
