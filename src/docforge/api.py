@@ -1120,7 +1120,9 @@ def verify(
         elif published.is_dir():
             domains = sorted(path.name for path in published.iterdir() if path.is_dir())
         else:
-            domains = ["curriculum"]
+            from docforge.packs import application_layout
+
+            domains = [application_layout(project)[0]]
         candidates = []
         for name in domains:
             slug_dir = published / name / str(target)

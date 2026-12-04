@@ -12,7 +12,7 @@ _VERSION = re.compile(r"^(\d+)\.(\d+)\.(\d+)$")
 _FRONTMATTER = re.compile(r"^---\s*\n(.*?)\n---\s*\n", re.DOTALL)
 
 # How far a member has moved through its own lifecycle. Names differ per type:
-# an ADR is proposed or accepted where a SAD is draft or approved.
+# a decision record is proposed or accepted where a design is draft or approved.
 _STATUS_RANK = {
     "draft": 0,
     "proposed": 0,

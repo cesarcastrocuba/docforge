@@ -48,11 +48,10 @@ class Member:
     def buildable(self) -> bool:
         return self.ir is not None
 
-    @property
-    def adr_id(self) -> Optional[int]:
-        """The number an ADR declares, from its frontmatter or its folder name."""
+    def record_number(self, field: str) -> Optional[int]:
+        """The number a numbered record declares in ``field``, or its folder's number."""
         raw = self.ir.raw_frontmatter if self.ir is not None else {}
-        value = raw.get("adr_id") if isinstance(raw, dict) else None
+        value = raw.get(field) if isinstance(raw, dict) else None
         if isinstance(value, bool):
             value = None
         if isinstance(value, int):

@@ -58,7 +58,8 @@ class ExportedFigure:
 def _is_deck(ir: DocumentIR) -> bool:
     profile = ir.profile
     formats = list(getattr(profile, "default_formats", ()) or ())
-    return "pptx" in formats or ir.frontmatter.doc_type == "presentation"
+    # A slide profile builds PPTX or runs the deck checks.
+    return "pptx" in formats or bool(getattr(getattr(profile, "checks", None), "deck", False))
 
 
 def _project_root(ir: DocumentIR):

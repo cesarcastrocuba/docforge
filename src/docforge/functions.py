@@ -12,7 +12,7 @@ from pathlib import Path
 
 import yaml
 
-from docforge.packs import application_doc_types
+from docforge.packs import application_doc_types, application_layout
 from docforge.renderers.base import parse_draft_markdown
 from docforge.scaffold import ScaffoldError, validate_slug
 from docforge.synonyms import load_synonyms
@@ -83,7 +83,8 @@ def _supports(facts: Facts, probes: list[str], text: str) -> bool:
 
 def match_requirements(root: Path, slug: str) -> tuple[list[Requirement], bool]:
     check_slug(slug)
-    draft = root / 'workspace' / 'curriculum' / slug / 'draft.md'
+    main, resources = application_layout(root)
+    draft = root / 'workspace' / main / slug / 'draft.md'
     if not draft.is_file():
         raise ValueError(f'CV not found: {draft}')
     offer = find_offer(draft)
@@ -92,7 +93,7 @@ def match_requirements(root: Path, slug: str) -> tuple[list[Requirement], bool]:
     ir = parse_draft_markdown(draft, root=root)
     cv_text = '\n'.join(line.text for line in iter_lines(ir.markdown_content)) + '\n' + (ir.frontmatter.subtitle or '')
     cv = _positive_facts(cv_text)
-    profile_path = root / 'resources' / 'curriculum' / 'profile.md'
+    profile_path = root / resources / 'profile.md'
     has_profile = profile_path.is_file()
     try:
         evidence, limits = profile_sections(profile_path.read_text(encoding='utf-8')) if has_profile else ('', '')
@@ -228,13 +229,14 @@ def published_diff(root: Path, slug: str, before: str, after: str, domain: str |
 
 def prepare_interview(root: Path, slug: str, force: bool = False) -> Path:
     check_slug(slug)
-    directory = root / 'workspace' / 'curriculum' / slug
+    main, resources = application_layout(root)
+    directory = root / 'workspace' / main / slug
     output = directory / 'interview-prep.md'
     if output.exists() and not force:
         raise ValueError(f'{output.name} already exists; use --force to replace it')
-    draft, profile = directory / 'draft.md', root / 'resources' / 'curriculum' / 'profile.md'
+    draft, profile = directory / 'draft.md', root / resources / 'profile.md'
     if not draft.is_file() or not profile.is_file():
-        raise ValueError('Interview preparation requires a CV and resources/curriculum/profile.md')
+        raise ValueError(f'Interview preparation requires a CV and {(resources / "profile.md").as_posix()}')
     ir = parse_draft_markdown(draft, root=root)
     raw_profile = profile.read_text(encoding='utf-8')
     evidence, limits = profile_sections(raw_profile)

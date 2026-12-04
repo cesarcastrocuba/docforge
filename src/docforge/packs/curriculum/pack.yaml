@@ -1,3 +1,4 @@
+pack_api: 1
 name: curriculum
 version: 1.0.0
 description: Curricula and cover letters for job applications
@@ -7,3 +8,10 @@ doc_types:
 default_doc_type: curriculum
 application: true
 resources: resources/curriculum
+family:
+  id: career
+  title: Career
+  repositories: true
+purposes:
+  curriculum: A CV tailored to one job offer, built from the ingested career record and checked for ATS parsing.
+  cover_letter: A cover letter for one offer, written from a real episode and the reason for that company.

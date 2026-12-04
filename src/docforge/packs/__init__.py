@@ -17,7 +17,7 @@ import json
 import sys
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional, Tuple, Type
+from typing import Any, Callable, Dict, List, Optional, Tuple, Type, Union
 
 import yaml
 from jinja2 import Environment, StrictUndefined
@@ -29,6 +29,9 @@ BUILTIN_PACK_DIR = Path(__file__).resolve().parent
 PACK_MANIFEST = "pack.yaml"
 PROJECT_PACK_DIR = "packs"
 ENTRY_POINT_GROUP = "docforge.packs"
+# Versions of the pack API (docs/pack-api.md) this DocForge reads.
+SUPPORTED_PACK_API = (1,)
+HOOKS_MODULE = "hooks"
 
 SOURCE_PROJECT = "project"
 SOURCE_ENTRY_POINT = "entry-point"
@@ -57,11 +60,42 @@ class PackCommand:
     order: int = 0
 
 
+class NumberedSpec(BaseModel):
+    """The long form of a ``numbered`` entry: the id field and a reference prefix."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    field: str = Field(..., min_length=1, description="Frontmatter field that holds the number")
+    prefix: Optional[str] = Field(
+        None, pattern=r"^[A-Z][A-Z0-9]*$", description="Reference prefix, such as ADR in ADR-0003"
+    )
+
+
+class FamilySpec(BaseModel):
+    """Where a pack's types sit on the hub and in example repositories."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    id: str = Field(..., pattern=r"^[a-z][a-z0-9-]*$")
+    title: str = Field(..., min_length=1)
+    repositories: bool = Field(False, description="Example repositories may use this family")
+    new_command: bool = Field(False, description="The hub suggests `docforge new` for its types")
+
+
+class SiteSpec(BaseModel):
+    """How an example site orders a case's documents of this pack."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    order: List[str] = Field(default_factory=list)
+
+
 class PackSpec(BaseModel):
     """The validated shape of ``pack.yaml``."""
 
     model_config = ConfigDict(extra="forbid")
 
+    pack_api: int = Field(1, description="Version of the pack API the pack is written for")
     name: str = Field(..., description="Stable pack name")
     version: str = Field("1.0.0", description="Pack version")
     description: str = Field("", description="One line about the domain")
@@ -71,10 +105,25 @@ class PackSpec(BaseModel):
         False, description="True when the doc types form one application (CV plus letter)"
     )
     resources: Optional[str] = Field(None, description="Resources folder, relative to the project")
-    numbered: Dict[str, str] = Field(
+    numbered: Dict[str, Union[str, NumberedSpec]] = Field(
         default_factory=dict,
         description="Doc types whose drafts live in NNNN-<slug> folders, mapped to their id field",
     )
+    family: Optional[FamilySpec] = Field(None, description="Hub and example repository family")
+    site: Optional[SiteSpec] = Field(None, description="Example site reading order")
+    purposes: Dict[str, str] = Field(
+        default_factory=dict, description="One sentence per type without a reference page"
+    )
+
+    @field_validator("pack_api")
+    @classmethod
+    def _supported_api(cls, value: int) -> int:
+        if value not in SUPPORTED_PACK_API:
+            supported = ", ".join(str(item) for item in SUPPORTED_PACK_API)
+            raise ValueError(
+                f"the pack needs pack API {value}; this DocForge reads pack API {supported}"
+            )
+        return value
 
     @field_validator("doc_types")
     @classmethod
@@ -95,13 +144,23 @@ class PackSpec(BaseModel):
             raise ValueError(f"default_doc_type '{value}' is not in doc_types")
         return value
 
-    @field_validator("numbered")
+    @field_validator("numbered", "purposes")
     @classmethod
-    def _numbered_are_owned(cls, value: Dict[str, str], info):
+    def _numbered_are_owned(cls, value: Dict[str, Any], info):
         doc_types = info.data.get("doc_types") or []
         unknown = sorted(set(value) - set(doc_types))
         if unknown:
-            raise ValueError(f"numbered names doc types not in doc_types: {', '.join(unknown)}")
+            raise ValueError(f"{info.field_name} names doc types not in doc_types: {', '.join(unknown)}")
+        return value
+
+    @field_validator("site")
+    @classmethod
+    def _site_types_are_owned(cls, value: Optional[SiteSpec], info):
+        doc_types = info.data.get("doc_types") or []
+        if value is not None:
+            unknown = sorted(set(value.order) - set(doc_types))
+            if unknown:
+                raise ValueError(f"site.order names doc types not in doc_types: {', '.join(unknown)}")
         return value
 
 
@@ -120,10 +179,19 @@ class Pack:
     source: str
     detail: str = ""
     numbered: Tuple[Tuple[str, str], ...] = ()
+    pack_api: int = 1
+    record_prefixes: Tuple[Tuple[str, str], ...] = ()
+    family: Optional[FamilySpec] = None
+    site_order: Tuple[str, ...] = ()
+    purposes: Tuple[Tuple[str, str], ...] = ()
 
     def id_field(self, doc_type: str) -> Optional[str]:
         """The frontmatter id of a numbered doc type (``adr_id``), or None."""
         return dict(self.numbered).get(doc_type)
+
+    def record_prefix(self, doc_type: str) -> Optional[str]:
+        """The reference prefix of a numbered doc type (``ADR``), or None."""
+        return dict(self.record_prefixes).get(doc_type)
 
     def profile_path(self, doc_type: str) -> Path:
         return self.root / "profiles" / f"{doc_type}.yaml"
@@ -184,7 +252,23 @@ def _load_pack_directory(path: Path, source: str, detail: str = "") -> Pack:
         root=path.resolve(),
         source=source,
         detail=detail,
-        numbered=tuple(sorted(spec.numbered.items())),
+        numbered=tuple(
+            sorted(
+                (doc_type, entry if isinstance(entry, str) else entry.field)
+                for doc_type, entry in spec.numbered.items()
+            )
+        ),
+        pack_api=spec.pack_api,
+        record_prefixes=tuple(
+            sorted(
+                (doc_type, entry.prefix)
+                for doc_type, entry in spec.numbered.items()
+                if isinstance(entry, NumberedSpec) and entry.prefix
+            )
+        ),
+        family=spec.family,
+        site_order=tuple(spec.site.order) if spec.site else (),
+        purposes=tuple(spec.purposes.items()),
     )
 
 
@@ -298,6 +382,29 @@ def application_doc_types(root: Optional[Path] = None) -> List[str]:
             if pack.source == source and pack.application:
                 return list(pack.doc_types)
     return []
+
+
+def application_pack(root: Optional[Path] = None) -> Optional[Pack]:
+    """The pack that groups one application (``application: true``), or None."""
+    packs = _packs_by_source(root)
+    for source in SOURCE_ORDER:
+        for pack in packs:
+            if pack.source == source and pack.application:
+                return pack
+    return None
+
+
+def application_layout(root: Optional[Path] = None) -> Tuple[str, Path]:
+    """The application's main doc type and its resources folder, relative to the project.
+
+    The main type is the pack's default doc type (the CV), whose drafts live in
+    ``workspace/<type>/``; the evidence profile is ``<resources>/profile.md``.
+    """
+    pack = application_pack(root)
+    if pack is None:
+        raise PackError("No pack declares 'application: true', so there is no application to work on.")
+    main = pack.default_doc_type or pack.doc_types[0]
+    return main, Path(pack.resources or f"resources/{main}")
 
 
 def _load_module(pack: Pack, module_name: str) -> Optional[Any]:
@@ -490,6 +597,70 @@ def apply_preprocessors(
             )
         markdown = result
     return markdown
+
+
+def pack_hook(doc_type: str, name: str, root: Optional[Path] = None) -> Optional[Callable[..., Any]]:
+    """The ``hooks.py`` function ``name`` of the pack that owns ``doc_type``, or None."""
+    try:
+        pack = pack_for(doc_type, root)
+    except PackError:
+        return None
+    module = _load_module(pack, HOOKS_MODULE)
+    hook = getattr(module, name, None) if module is not None else None
+    return hook if callable(hook) else None
+
+
+def _winning_packs(root: Optional[Path] = None) -> List[Pack]:
+    """Every pack in load order, keeping for each name the highest source."""
+    chosen: Dict[str, Pack] = {}
+    for source in SOURCE_ORDER:
+        for pack in _packs_by_source(root):
+            if pack.source == source and pack.name not in chosen:
+                chosen[pack.name] = pack
+    return sorted(chosen.values(), key=lambda pack: (SOURCE_ORDER.index(pack.source), pack.name))
+
+
+def record_prefixes(root: Optional[Path] = None) -> Dict[str, str]:
+    """Reference prefix (``ADR``) to the numbered doc type it names."""
+    found: Dict[str, str] = {}
+    for doc_type in doc_types(root):
+        prefix = pack_for(doc_type, root).record_prefix(doc_type)
+        if prefix and prefix not in found:
+            found[prefix] = doc_type
+    return found
+
+
+def families(root: Optional[Path] = None) -> Dict[str, FamilySpec]:
+    """The declared families by id, built-in packs in name order."""
+    found: Dict[str, FamilySpec] = {}
+    for pack in sorted(_winning_packs(root), key=lambda pack: pack.name):
+        if pack.family is not None and pack.family.id not in found:
+            found[pack.family.id] = pack.family
+    return found
+
+
+def family_of(doc_type: str, root: Optional[Path] = None) -> Optional[FamilySpec]:
+    """The family of the pack that owns ``doc_type``, or None."""
+    try:
+        return pack_for(doc_type, root).family
+    except PackError:
+        return None
+
+
+def site_order(root: Optional[Path] = None) -> List[str]:
+    """The reading order every pack declares for an example site, packs in name order."""
+    order: List[str] = []
+    for pack in sorted(_winning_packs(root), key=lambda pack: pack.name):
+        order.extend(item for item in pack.site_order if item not in order)
+    return order
+
+
+def type_purpose(doc_type: str, root: Optional[Path] = None) -> Optional[str]:
+    """The one-sentence purpose a pack declares for ``doc_type``, or None."""
+    try:
+        return dict(pack_for(doc_type, root).purposes).get(doc_type)
+    except PackError:
+        return None
 
 
 def clear_cache() -> None:

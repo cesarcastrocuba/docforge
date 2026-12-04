@@ -144,7 +144,10 @@ def _types_index(reference: Dict[str, Any]) -> str:
 
 def _type_page(name: str, item: Dict[str, Any], examples: List[str]) -> str:
     parts = [_header(item["title"], subtitle=f"`{name}`"), item["purpose"] + "\n\n"]
-    command = f"docforge new <slug> --type {name}" if item["family"] == "architecture" else None
+    from docforge.packs import families
+
+    family = families().get(item["family"])
+    command = f"docforge new <slug> --type {name}" if family is not None and family.new_command else None
     if command:
         parts.append(f"Start one with `{command}`.\n\n")
     if item["standards"]:

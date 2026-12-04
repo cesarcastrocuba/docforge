@@ -157,21 +157,39 @@ def _member_pdf(release_dir: Path) -> Path:
 def _member_display_title(member: Member) -> str:
     """The title a reader sees, not the bare frontmatter value.
 
-    Other renderers use ``document_display_title``. An ADR also needs its number
-    in the outline, as its HTML title does, so the bookmark reads
-    ``ADR-0001: Keep the broker``.
+    Other renderers use ``document_display_title``. A numbered record whose type
+    declares a reference prefix also needs its number in the outline, as its
+    HTML title does, so the bookmark reads ``<PREFIX>-0001: Keep the broker``.
     """
     from docforge.renderers.base import document_display_title
 
     if member.ir is None:
         return member.title or member.path
     shown = document_display_title(member.ir.frontmatter, member.ir.profile)
-    if member.doc_type == "adr" and member.adr_id is not None:
+    prefix, number = _record_label(member)
+    if prefix and number is not None:
         front = member.ir.frontmatter.title.strip()
-        if re.match(r"^ADR[-\s]?\d+", front, re.IGNORECASE):
+        if re.match(rf"^{re.escape(prefix)}[-\s]?\d+", front, re.IGNORECASE):
             return front
-        return f"ADR-{member.adr_id:04d}: {front}"
+        return f"{prefix}-{number:04d}: {front}"
     return shown
+
+
+def _record_label(member: Member):
+    """``(prefix, number)`` of a member whose type declares a reference prefix."""
+    from docforge.packs import PackError, pack_for
+
+    if not member.doc_type:
+        return None, None
+    try:
+        pack = pack_for(member.doc_type)
+    except PackError:
+        return None, None
+    prefix = pack.record_prefix(member.doc_type)
+    field = pack.id_field(member.doc_type)
+    if not prefix or not field:
+        return None, None
+    return prefix, member.record_number(field)
 
 
 def _publish_members(

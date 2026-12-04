@@ -15,6 +15,7 @@ from docforge.packs import (
     application_doc_types,
     frontmatter_model,
     pack_for,
+    pack_hook,
     render_scaffold,
     scaffold_path,
     scaffolded_doc_types,
@@ -201,11 +202,6 @@ def next_document_number(root: Path, doc_type: str, id_field: str) -> int:
     return max(found_ids, default=0) + 1
 
 
-def next_adr_id(root: Path) -> int:
-    """Find the next available ADR integer ID by inspecting workspace/adr/."""
-    return next_document_number(root, "adr", "adr_id")
-
-
 def create_document_scaffold(
     root: Path,
     slug: str,
@@ -274,13 +270,10 @@ def create_document_scaffold(
         target_path.write_text(content, encoding="utf-8")
         return [target_path]
 
-    title = f"{company or slug.title()}"
-    if doc_type == "proposal":
-        title = (
-            f"Propuesta Técnica y Económica: {company or 'Cliente'}"
-            if is_spanish(language)
-            else f"Technical and Commercial Proposal: {company or 'Client'}"
-        )
+    # The owning pack may give the title and frontmatter a new draft starts with.
+    hook = pack_hook(doc_type, "scaffold_defaults", root)
+    defaults: Dict[str, Any] = (hook(doc_type, slug, company, role, language) if hook else None) or {}
+    title = defaults.get("title") or f"{company or slug.title()}"
 
     model = frontmatter_model(doc_type, root)
     accepted = set(model.model_fields)
@@ -299,15 +292,8 @@ def create_document_scaffold(
         if "target_role" in accepted:
             frontmatter["target_role"] = role
         frontmatter["subtitle"] = role
-    if doc_type == "proposal":
-        from datetime import date as dt_date, timedelta
-
-        today = dt_date.today().isoformat()
-        valid = (dt_date.today() + timedelta(days=30)).isoformat()
-        frontmatter.setdefault("client", company or "Cliente")
-        frontmatter.setdefault("reference", f"PROP-{slug.upper()}-001")
-        frontmatter.setdefault("date", today)
-        frontmatter.setdefault("valid_until", valid)
+    for key, value in (defaults.get("frontmatter") or {}).items():
+        frontmatter.setdefault(key, value)
 
     if contact:
         frontmatter["contact"] = contact_fields(contact)

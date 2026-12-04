@@ -38,3 +38,10 @@ def get_known_adr_ids(root: Optional[Path], draft_dir: Optional[Path] = None) ->
                         except Exception:
                             pass
     return known
+
+
+def next_adr_id(root: Path) -> int:
+    """Find the next available ADR integer ID by inspecting workspace/adr/."""
+    from docforge.scaffold import next_document_number
+
+    return next_document_number(root, "adr", "adr_id")

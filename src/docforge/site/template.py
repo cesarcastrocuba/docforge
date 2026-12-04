@@ -12,7 +12,6 @@ import re
 from pathlib import Path
 from typing import List, Optional
 
-FAMILIES = ("architecture", "career", "decks")
 LICENCES = Path(__file__).resolve().parent / "licenses"
 DEFAULT_SOURCE = "git+https://github.com/cesarcastrocuba/docforge"
 
@@ -329,8 +328,11 @@ def init_repo(
     year: int = 2026,
 ) -> List[Path]:
     """Write a new example repository at ``path``; return the files written."""
-    if family not in FAMILIES:
-        raise TemplateError(f"--family must be one of {', '.join(FAMILIES)}")
+    from docforge.hub.catalog import repository_families
+
+    allowed = repository_families()
+    if family not in allowed:
+        raise TemplateError(f"--family must be one of {', '.join(allowed)}")
     path = Path(path)
     if path.exists() and any(path.iterdir()) and not force:
         raise TemplateError(f"{path} is not empty; pass --force to write into it")

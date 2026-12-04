@@ -27,7 +27,8 @@ from docforge.packs.architecture.checks import (
 )
 from docforge.packs.architecture.fields import AdrFields, SadFields
 from docforge.renderers.base import parse_draft_markdown
-from docforge.scaffold import create_document_scaffold, next_adr_id
+from docforge.packs.architecture.adr_registry import next_adr_id
+from docforge.scaffold import create_document_scaffold
 
 
 @pytest.fixture(autouse=True)

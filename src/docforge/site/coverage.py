@@ -21,7 +21,7 @@ from typing import Dict, List, Set
 
 import yaml
 
-from docforge.site.build import TYPE_ORDER, front_matter, discover
+from docforge.site.build import discover, front_matter, type_order
 
 STYLES = ("classic", "outline", "cloud")
 GROUPS = ("document_types", "diagram_types", "styles", "icon_packs")
@@ -44,7 +44,7 @@ def _icon_packs() -> List[str]:
 
 def expected() -> Dict[str, List[str]]:
     return {
-        "document_types": list(TYPE_ORDER),
+        "document_types": type_order(),
         "diagram_types": _diagram_types(),
         "styles": list(STYLES),
         "icon_packs": _icon_packs(),

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import json
 from datetime import date
 from pathlib import Path
@@ -42,7 +43,8 @@ ENTRY_SCHEMA: Dict[str, Any] = {
     "properties": {
         "name": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$"},
         "title": {"type": "string", "minLength": 1},
-        "family": {"enum": ["architecture", "career", "decks"]},
+        # The enum is filled from the packs' families, see _schemas().
+        "family": {"type": "string"},
         "summary": {"type": "string", "minLength": 1},
         "licence": {"type": "string", "minLength": 1},
         "docforge": {"type": "string", "minLength": 1},
@@ -94,6 +96,22 @@ def load_catalog(path: Path) -> Dict[str, Any]:
         raise CatalogError(f"{path}: not JSON ({error})") from error
 
 
+def repository_families() -> List[str]:
+    """The families an example repository may belong to, as the packs declare them."""
+    from docforge.packs import families
+
+    return [family_id for family_id, spec in families().items() if spec.repositories]
+
+
+def _schemas() -> tuple:
+    """The entry and catalog schemas with the family enum of the installed packs."""
+    entry = copy.deepcopy(ENTRY_SCHEMA)
+    entry["properties"]["family"] = {"enum": repository_families()}
+    catalog = copy.deepcopy(CATALOG_SCHEMA)
+    catalog["properties"]["repositories"]["items"] = entry
+    return entry, catalog
+
+
 def _schema_problems(data: Any, schema: Dict[str, Any], where: str) -> List[str]:
     validator = jsonschema.Draft202012Validator(schema, format_checker=jsonschema.FormatChecker())
     problems = []
@@ -105,7 +123,7 @@ def _schema_problems(data: Any, schema: Dict[str, Any], where: str) -> List[str]
 
 def entry_problems(entry: Any, known_types: Optional[set] = None, where: str = "entry") -> List[str]:
     """Why an entry cannot be listed; empty when it is a released, valid entry."""
-    problems = _schema_problems(entry, ENTRY_SCHEMA, where)
+    problems = _schema_problems(entry, _schemas()[0], where)
     if problems or known_types is None:
         return problems
     for case in entry["cases"]:
@@ -121,7 +139,7 @@ def entry_problems(entry: Any, known_types: Optional[set] = None, where: str = "
 def check_catalog(path: Path, known_types: Optional[set] = None) -> List[str]:
     """Every problem in the catalog file; an empty list means the hub may publish it."""
     data = load_catalog(path)
-    problems = _schema_problems(data, CATALOG_SCHEMA, str(path))
+    problems = _schema_problems(data, _schemas()[1], str(path))
     if problems:
         return problems
     names: Dict[str, int] = {}
