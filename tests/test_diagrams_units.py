@@ -5,6 +5,8 @@ from __future__ import annotations
 import docx
 import pytest
 
+from docforge.design import default_tokens
+
 from docforge.diagrams import build_scene, parse_diagram
 from docforge.diagrams.docx import add_scene_paragraph
 from docforge.diagrams.model import DiagramError
@@ -45,7 +47,7 @@ def test_units_is_registered_as_a_diagram_type():
     # The key square is an outlined unit, not a filled series colour.
     key = scene.legend.items[0].swatch
     assert key is not None
-    assert key.fill.lower() == "#ffffff"
+    assert key.fill.lower() == default_tokens().color_value("canvas").lower()  # the paper colour
     assert key.stroke.lower() != key.fill.lower()
 
 
