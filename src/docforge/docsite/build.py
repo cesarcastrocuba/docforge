@@ -34,9 +34,8 @@ WORKED_FILE = Path(__file__).with_name("worked-examples.json")
 def _packs():
     from docforge.packs import load_packs
 
-    order = ["architecture", "curriculum", "presentation", "proposal", "generic"]
-    packs = load_packs()
-    return sorted(packs, key=lambda p: (order.index(p.name) if p.name in order else 99, p.name))
+    # Packages with the most types first; the fallback package (no family) last.
+    return sorted(load_packs(), key=lambda p: (p.family is None, -len(p.doc_types), p.name))
 
 
 def _version() -> str:
@@ -167,7 +166,7 @@ def _sample_card(sample: Sample, wide: bool = False, depth: int = 0) -> str:
 
 
 def _samples_grid(samples: List[Sample], depth: int) -> str:
-    cards = "".join(_sample_card(s, s.doc_type == "presentation", depth) for s in samples)
+    cards = "".join(_sample_card(s, any(f.endswith(".pptx") for f in s.files.values()), depth) for s in samples)
     return f'<div class="df-samples">{cards}</div>'
 
 
@@ -404,7 +403,7 @@ def package_extras(pack, samples: List[Sample]) -> Tuple[str, str]:
     used = sorted({t for v in templates.values() for t in v})
     if used:
         chips.append(f"<span>Templates: {escape(', '.join(used))}</span>")
-    if pack.name == "presentation":
+    if any(t.endswith(".pptx") for t in used):
         from docforge.deck import ALLOWED_LAYOUTS
 
         chips.append(f"<span>{len(ALLOWED_LAYOUTS)} slide layouts</span>")
@@ -426,14 +425,13 @@ def package_extras(pack, samples: List[Sample]) -> Tuple[str, str]:
         )
     members = [s for s in samples if s.package == pack.name]
     if members:
-        note = (
-            " Sam Rivera, the bakeries and every figure in them are invented."
-            if pack.name == "curriculum" else ""
+        parts.append(
+            "\n## Samples\n\nInvented documents, built with this release. Every person, "
+            "company and figure in them is invented.\n"
         )
-        parts.append(f"\n## Samples\n\nInvented documents, built with this release.{note}\n")
         parts.append(_html(_samples_grid(members, 2)))
-    if pack.name == "curriculum" and MATCH:
-        parts.append(_match_section(MATCH))
+    if MATCH.get(pack.name):
+        parts.append(_match_section(MATCH[pack.name]))
     worked = example_sites(pack.name)
     if worked:
         links = "\n".join(f"- [{e['title']}]({e['url']})" for e in worked)
@@ -441,7 +439,7 @@ def package_extras(pack, samples: List[Sample]) -> Tuple[str, str]:
     return before, "\n".join(parts)
 
 
-MATCH: Dict[str, list] = {}
+MATCH: Dict[str, Dict[str, list]] = {}
 STATUS = {
     "covered": "Covered by the CV",
     "profile_only": "In the profile, not in the CV",

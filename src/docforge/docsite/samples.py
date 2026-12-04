@@ -110,8 +110,7 @@ def build_samples(out: Path, log=print, only: Optional[str] = None) -> List[Samp
     manifest = out / "samples" / "samples.json"
     manifest.parent.mkdir(parents=True, exist_ok=True)
     manifest.write_text(json.dumps([asdict(s) for s in samples], indent=2) + "\n", encoding="utf-8")
-    if only is None or "curriculum".startswith(only) or only.startswith("curriculum"):
-        write_match(out)
+    write_match(out)
     bad = [s for s in samples if s.problems]
     for sample in bad:
         log(f"✗ {sample.path}: " + "; ".join(sample.problems))
@@ -119,32 +118,32 @@ def build_samples(out: Path, log=print, only: Optional[str] = None) -> List[Samp
     return samples
 
 
-MATCH_PROJECT = EXAMPLES / "curriculum"
+def write_match(out: Path, examples: Path = EXAMPLES) -> Optional[Path]:
+    """``docforge match --json`` for every sample application (a CV beside its ``offer.md``).
 
-
-def write_match(out: Path) -> Optional[Path]:
-    """``docforge match --json`` for every CV of the Career sample, as the site shows it."""
+    A sample project is ``examples/<pack>/`` with ``workspace/<type>/<slug>/offer.md``;
+    the result is keyed by that pack, then by the application slug.
+    """
     import subprocess
     import sys
 
-    folder = MATCH_PROJECT / "workspace" / "curriculum"
-    if not folder.is_dir():
-        return None
-    results = {}
-    for cv in sorted(p.name for p in folder.iterdir() if (p / "offer.md").is_file()):
+    results: Dict[str, Dict[str, list]] = {}
+    command = str(Path(sys.executable).with_name("docforge"))
+    for offer in sorted(examples.glob("*/workspace/*/*/offer.md")):
+        project = offer.parents[3]
+        slug = offer.parent.name
         run = subprocess.run(
-            [str(Path(sys.executable).with_name("docforge")), "match", cv, "--json"],
-            cwd=MATCH_PROJECT, capture_output=True, text=True, check=True,
+            [command, "match", slug, "--json"], cwd=project, capture_output=True, text=True, check=True
         )
-        results[cv] = json.loads(run.stdout)["data"]["requirements"]
-    target = out / "samples" / "curriculum" / "match.json"
+        results.setdefault(project.name, {})[slug] = json.loads(run.stdout)["data"]["requirements"]
+    target = out / "samples" / "match.json"
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
     return target
 
 
-def load_match(out: Path) -> Dict[str, list]:
-    path = out / "samples" / "curriculum" / "match.json"
+def load_match(out: Path) -> Dict[str, Dict[str, list]]:
+    path = out / "samples" / "match.json"
     return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
 
 
