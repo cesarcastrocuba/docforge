@@ -124,3 +124,34 @@ def test_a_word_page_is_painted_and_shown():
     assert settings.index("displayBackgroundShape") < settings.index("embedTrueTypeFonts")
     docx.Document(io.BytesIO(data))
     assert paint_page(buffer.getvalue(), "#FFFFFF") == buffer.getvalue()
+
+
+def test_quotes_take_the_handbook_note_colours():
+    tokens = default_tokens()
+    note = HANDBOOK["callout"]["note"]
+    assert tokens.color_value("quote_accent") == note["accent"]["print"]
+    assert tokens.color_value("quote_tint") == note["tint"]["print"]
+
+
+def test_the_components_sheet_follows_the_paper():
+    from docforge.design import handbook_components_css
+
+    sheet = handbook_components_css(default_tokens())
+    assert "table thead th" in sheet and "var(--df-accent-solid)" in sheet
+    assert "border-left: 4pt solid var(--df-quote-accent)" in sheet
+    assert handbook_components_css(standard_fonts(default_tokens())) == ""
+
+
+def test_a_word_table_has_a_teal_header_and_horizontal_rules_only(tmp_path):
+    from docforge.renderers.docx_renderer import _handbook_table
+
+    document = docx.Document()
+    table = document.add_table(rows=2, cols=2)
+    table.cell(0, 0).paragraphs[0].add_run("Option")
+    _handbook_table(table, header=True)
+    xml = table._tbl.xml
+    tokens = default_tokens()
+    assert 'w:fill="%s"' % tokens.color_value("accent_solid").lstrip("#") in xml
+    assert 'w:fill="%s"' % tokens.color_value("surface").lstrip("#") in xml
+    assert '<w:insideV w:val="nil"' in xml and "<w:tblHeader/>" in xml
+    assert 'w:val="%s"' % tokens.color_value("on_solid").lstrip("#") in xml

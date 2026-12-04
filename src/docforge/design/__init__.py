@@ -179,6 +179,10 @@ def platform_layer() -> dict:
         for role, source in HANDBOOK_ROLES.items()
     }
     patch_colors["stripe"] = {"light": colors["canvas"]["light"], "print": colors["canvas"]["print"]}
+    # A quote is boxed like the Handbook's default callout, the note.
+    note = handbook["callout"]["note"]
+    patch_colors["quote_accent"] = {"light": note["accent"]["light"], "print": note["accent"]["print"]}
+    patch_colors["quote_tint"] = {"light": note["tint"]["light"], "print": note["tint"]["print"]}
     body = handbook["type"]["body"]
     return {
         "color": patch_colors,
@@ -341,6 +345,49 @@ def standard_fonts(tokens: Tokens) -> Tokens:
         color["paper"] = color["paper"].model_copy(update=builtin_data()["color"]["paper"])
         changes["color"] = color
     return tokens.model_copy(update=changes)
+
+
+def handbook_components(tokens: Tokens | None = None) -> bool:
+    """Documents on Handbook paper take its tables, code blocks and quote boxes.
+
+    Standard documents (CVs and letters) and white-paper brands keep their templates' own.
+    """
+    return (tokens or current_tokens()).color_value("paper").upper() != "#FFFFFF"
+
+
+HANDBOOK_COMPONENTS_CSS = """
+/* Handbook print components: the same tables, code blocks and boxes as the handbooks. */
+table { border-collapse: separate; border-spacing: 0; }
+table th, table td { border: 0; border-bottom: 0.5pt solid var(--df-border); padding: 6pt 7pt;
+    background: var(--df-surface); vertical-align: top; }
+table thead th, .control-history-table tr:first-child > th {
+    background: var(--df-accent-solid); color: var(--df-on-solid);
+    font-weight: 700; border-bottom-color: var(--df-accent-solid); }
+.control-fields-table th, .control-fields-table td,
+.control-history-table th, .control-history-table td {
+    border: 0; border-bottom: 0.5pt solid var(--df-border); padding: 6pt 7pt;
+    background: var(--df-surface); }
+.control-fields-table th { color: var(--df-heading); font-weight: 700; }
+.control-history-table tr:first-child > th { background: var(--df-accent-solid); color: var(--df-on-solid);
+    border-bottom-color: var(--df-accent-solid); }
+table tr:first-child > :first-child { border-top-left-radius: 6pt; }
+table tr:first-child > :last-child { border-top-right-radius: 6pt; }
+table tr:last-child > :first-child { border-bottom-left-radius: 6pt; }
+table tr:last-child > :last-child { border-bottom-right-radius: 6pt; }
+pre { background: var(--df-surface); border: 0.5pt solid var(--df-border); border-radius: 2pt;
+    padding: 8pt; font-size: 8.8pt; line-height: 1.5; }
+pre code { background: none; padding: 0; border-radius: 0; }
+blockquote { background: var(--df-quote-tint); border: 0.5pt solid var(--df-border);
+    border-left: 4pt solid var(--df-quote-accent); border-radius: 0; padding: 8pt 10pt;
+    margin: 10pt 0; color: var(--df-text); font-style: normal; }
+blockquote > :first-child { margin-top: 0; }
+blockquote > :last-child { margin-bottom: 0; }
+"""
+
+
+def handbook_components_css(tokens: Tokens | None = None) -> str:
+    """The components sheet, placed after a template's own rules; empty for standard documents."""
+    return HANDBOOK_COMPONENTS_CSS if handbook_components(tokens) else ""
 
 
 def paper_css(tokens: Tokens | None = None) -> str:

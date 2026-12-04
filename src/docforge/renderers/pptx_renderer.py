@@ -754,6 +754,46 @@ def _set_cell_borders(cell: Any, border_hex: str, width_pt: float = 0.5) -> None
             tc_pr.append(child)
 
 
+def _set_cell_rules(cell: Any, border_hex: str, width_pt: float = 0.5) -> None:
+    """Handbook table rules: hairlines above and below a cell, none at its sides."""
+    tc_pr = cell._tc.get_or_add_tcPr()
+    for tag in ("a:lnL", "a:lnR", "a:lnT", "a:lnB"):
+        for existing in tc_pr.findall(qn(tag)):
+            tc_pr.remove(existing)
+        ln = etree.SubElement(tc_pr, qn(tag))
+        if tag in ("a:lnL", "a:lnR"):
+            ln.set("w", "0")
+            etree.SubElement(ln, qn("a:noFill"))
+            continue
+        ln.set("w", str(int(Pt(width_pt))))
+        solid = etree.SubElement(ln, qn("a:solidFill"))
+        etree.SubElement(solid, qn("a:srgbClr")).set("val", border_hex)
+    for child in list(tc_pr):
+        if child.tag in (qn("a:solidFill"), qn("a:noFill")):
+            tc_pr.remove(child)
+            tc_pr.append(child)
+
+
+def _handbook_deck_table(table: Any) -> None:
+    """A plain deck table in the Handbook look: teal header, surface rows, horizontal rules."""
+    from docforge.design import handbook_components
+
+    if not handbook_components():
+        return
+    border_hex = _token_hex("border")
+    for row_index, row in enumerate(table.rows):
+        header = row_index == 0
+        for cell in row.cells:
+            cell.fill.solid()
+            cell.fill.fore_color.rgb = _token_rgb("accent_solid" if header else "surface")
+            _set_cell_rules(cell, _token_hex("accent_solid") if header else border_hex)
+            if header:
+                for paragraph in cell.text_frame.paragraphs:
+                    for run in paragraph.runs:
+                        run.font.bold = True
+                        run.font.color.rgb = _token_rgb("on_solid")
+
+
 def body_region(prs: Any, shape: Optional[Any]) -> Tuple[int, int, int, int]:
     """Left, top, width and height of a placeholder, or the usual body area."""
     if shape is not None:
@@ -4639,6 +4679,9 @@ class PptxRenderer(BaseRenderer):
         accent_hex = _token_hex("accent")
         body_font = _pptx_body_font()
         display_font = _pptx_display_font()
+        from docforge.design import handbook_components
+
+        handbook = handbook_components()
 
         for row_index, row in enumerate(rows):
             is_header = row_index == 0
@@ -4653,7 +4696,18 @@ class PptxRenderer(BaseRenderer):
                     cell.margin_left = cell.margin_right = margin
                 cell.vertical_anchor = MSO_ANCHOR.MIDDLE
                 cell.fill.solid()
-                if is_header:
+                if handbook:
+                    # Handbook look: teal header, surface rows, horizontal rules only.
+                    if is_header:
+                        cell.fill.fore_color.rgb = _token_rgb("accent_solid")
+                        _set_cell_rules(cell, _token_hex("accent_solid"), 0.5)
+                    elif is_hi:
+                        cell.fill.fore_color.rgb = hi_fill_rgb
+                        _set_cell_rules(cell, accent_hex, 1.0)
+                    else:
+                        cell.fill.fore_color.rgb = _token_rgb("surface")
+                        _set_cell_rules(cell, border_hex, 0.5)
+                elif is_header:
                     cell.fill.fore_color.rgb = header_rgb
                     _set_cell_borders(cell, border_hex, 0.5)
                 elif is_hi:
@@ -4874,6 +4928,7 @@ class PptxRenderer(BaseRenderer):
                     align = alignments[column_index]
                     if align in _ALIGN_MAP:
                         cell_para.alignment = _ALIGN_MAP[align]
+        _handbook_deck_table(shape.table)
 
     @staticmethod
     def _render_chart(
