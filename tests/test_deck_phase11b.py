@@ -800,7 +800,8 @@ def test_review1_lead_measured_with_brand_body_size_12(deck_project: Path) -> No
     prs = Presentation(str(ok_pptx))
     lead_shape = next((sh for sh in prs.slides[0].shapes if sh.name == "Content lead"), None)
     assert lead_shape is not None
-    assert lead_shape.text_frame.paragraphs[0].runs[0].font.size.pt == pytest.approx(17.4, abs=0.1)
+    # 14.5 pt scaled by the brand's 12 pt over the platform's 9.5 pt body
+    assert lead_shape.text_frame.paragraphs[0].runs[0].font.size.pt == pytest.approx(14.5 * 12 / 9.5, abs=0.1)
 
 
 def test_review1_place_region_rows_never_overlaps_blocks() -> None:
