@@ -192,6 +192,9 @@ def markdown_to_html(
     ``diagram_style`` is the draft's ``diagram_style`` default; a diagram with
     its own ``style`` still wins. ``icon_theme`` is the draft's icon theme.
     """
+    from docforge.callouts import expand_callouts
+
+    text = expand_callouts(text)
     blocks = find_diagram_blocks(text)
     if not blocks:
         return markdown.markdown(text, extensions=MARKDOWN_EXTENSIONS)
