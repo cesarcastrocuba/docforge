@@ -20,8 +20,8 @@
       "doc_type": "generic",
       "fixture": "generic",
       "formats": {
-        "docx": "b91efe9867cf3c906407240e3ba0380444d4e60bc2c56532e81e41be1184cf7b",
-        "pdf": "a804f5faca8c757e3441bf5e9ebba620d7ac53e04e92de52127b45405437b95d"
+        "docx": "3f44f5d07495782013f3bdada017fe93408902df385630b08d2e320812b37175",
+        "pdf": "acd1ac3f78c83dac4bdc23504e098d2f7069c0c16ce656f422fb906eda4e1bcc"
       }
     },
     "presentation": {
@@ -36,16 +36,16 @@
       "doc_type": "proposal",
       "fixture": "proposal-modern",
       "formats": {
-        "docx": "14a14c3da900eff4b98d83cc59ae7bea7638a43e2301cf22e258722836f42907",
-        "pdf": "aa22f4506b1bdfae6f80d0b1ce61bc1ab3bc20cf69e415e92f2b5dc2f7921562"
+        "docx": "89a2ee99ed5dcff9a692334727b4ecd6a411f26df3749f7b82f35400f8b2a725",
+        "pdf": "324c60199996524fc19ff770ee0fb085812dcbb4aa931d78d1086703c0ac40b8"
       }
     },
     "proposal-two-column": {
       "doc_type": "proposal",
       "fixture": "proposal-two-column",
       "formats": {
-        "docx": "cdbac023808b441884925233e5f5faa6ac8ae90d4eba5206e684db0a4a937254",
-        "pdf": "0738866a95583d95a682f3a24a28c995f057ccd69f3bd28c284c2d1188a5621f"
+        "docx": "b607ff745f976b6bba9fcd2367f2ba8aca262e828bfdb0175f1e38ad16ab7b2e",
+        "pdf": "e57d4f086ce4fec1346f4199a425a2df57ee693ae860cd09090046c70ec2327e"
       }
     }
   },

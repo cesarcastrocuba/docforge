@@ -160,6 +160,8 @@ HANDBOOK_ROLES = {
     "executive": "accent_solid",
     "pptx_dk2": "text",
     "pptx_lt2": "canvas",
+    # The page itself: Handbook print editions are painted with the cream canvas.
+    "paper": "canvas",
     "pptx_accent1": "accent",
     "pptx_hlink": "accent",
 }
@@ -332,7 +334,19 @@ def standard_fonts(tokens: Tokens) -> Tokens:
         for name in STANDARD_FONT_KEYS
         if getattr(tokens.type, name) == platform[name]
     }
-    return tokens.model_copy(update={"type": tokens.type.model_copy(update=update)})
+    changes = {"type": tokens.type.model_copy(update=update)}
+    # Standard documents keep white paper too, unless a brand chose its own.
+    if tokens.color_value("paper") == platform_data()["color"]["paper"]["print"]:
+        color = dict(tokens.color)
+        color["paper"] = color["paper"].model_copy(update=builtin_data()["color"]["paper"])
+        changes["color"] = color
+    return tokens.model_copy(update=changes)
+
+
+def paper_css(tokens: Tokens | None = None) -> str:
+    """Paint every PDF page with the paper colour, as the Handbook print editions do."""
+    paper = (tokens or current_tokens()).color_value("paper")
+    return "" if paper.upper() == "#FFFFFF" else f"@page {{ background: {paper}; }}"
 
 
 def _wants_standard_fonts(ir) -> bool:

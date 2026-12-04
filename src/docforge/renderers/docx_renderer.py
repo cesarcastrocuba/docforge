@@ -256,12 +256,12 @@ def _save_deterministic(doc, output_path: Path, date: datetime) -> None:
     buffer = io.BytesIO()
     doc.save(buffer)
     from docforge.design import current_tokens
-    from docforge.design.docx_fonts import embed_fonts
+    from docforge.design.docx_fonts import embed_fonts, paint_page
 
-    typ = current_tokens().type
-    buffer = io.BytesIO(
-        embed_fonts(buffer.getvalue(), (typ.docx_text_family, typ.docx_display_family, typ.code_family))
-    )
+    tokens = current_tokens()
+    typ = tokens.type
+    data = embed_fonts(buffer.getvalue(), (typ.docx_text_family, typ.docx_display_family, typ.code_family))
+    buffer = io.BytesIO(paint_page(data, tokens.color_value("paper")))
     zip_dt = zip_entry_datetime()
     with zipfile.ZipFile(buffer) as source, zipfile.ZipFile(output_path, "w") as target:
         for item in sorted(source.infolist(), key=lambda x: x.filename):

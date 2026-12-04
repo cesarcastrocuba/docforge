@@ -92,3 +92,35 @@ def test_a_word_file_without_bundled_fonts_is_unchanged():
     buffer = io.BytesIO()
     docx.Document().save(buffer)
     assert embed_fonts(buffer.getvalue(), ["Calibri"]) == buffer.getvalue()
+
+
+def test_documents_are_printed_on_handbook_paper():
+    from docforge.design import paper_css
+
+    tokens = default_tokens()
+    assert tokens.color_value("paper") == HANDBOOK["color"]["canvas"]["print"]
+    assert tokens.color_value("canvas") != tokens.color_value("paper")  # white-on-teal stays white
+    assert paper_css(tokens) == "@page { background: %s; }" % HANDBOOK["color"]["canvas"]["print"]
+
+
+def test_cvs_and_letters_keep_white_paper():
+    from docforge.design import paper_css
+
+    tokens = standard_fonts(default_tokens())
+    assert tokens.color_value("paper") == "#FFFFFF"
+    assert paper_css(tokens) == ""
+
+
+def test_a_word_page_is_painted_and_shown():
+    from docforge.design.docx_fonts import paint_page
+
+    buffer = io.BytesIO()
+    docx.Document().save(buffer)
+    data = paint_page(embed_fonts(buffer.getvalue(), ["Inter"]), "#F6F1E7")
+    with zipfile.ZipFile(io.BytesIO(data)) as archive:
+        document = archive.read("word/document.xml").decode("utf-8")
+        settings = archive.read("word/settings.xml").decode("utf-8")
+    assert '<w:background w:color="F6F1E7"/>' in document
+    assert settings.index("displayBackgroundShape") < settings.index("embedTrueTypeFonts")
+    docx.Document(io.BytesIO(data))
+    assert paint_page(buffer.getvalue(), "#FFFFFF") == buffer.getvalue()

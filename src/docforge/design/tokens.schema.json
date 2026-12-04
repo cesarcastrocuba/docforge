@@ -643,6 +643,28 @@
               "pattern": "^#[0-9A-Fa-f]{6}$"
             }
           }
+        },
+        "paper": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "light",
+            "print"
+          ],
+          "properties": {
+            "light": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "print": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "dark": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            }
+          }
         }
       }
     },
