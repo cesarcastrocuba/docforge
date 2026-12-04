@@ -56,7 +56,7 @@ from docforge.deck import (
 from docforge.diagrams import build_scene, parse_diagram
 from docforge.diagrams.pptx import draw_scene_on_slide, fit_scale
 from docforge.renderers.deck_condensed import PANEL_PAD_EMU, PanelMeasure, plan_sheet
-from docforge.design import TokenError, builtin_data, current_tokens, document_brand, resolve_tokens, using_tokens
+from docforge.design import TokenError, builtin_data, current_tokens, document_brand, platform_data, resolve_tokens, using_tokens
 from docforge.models.document import DocumentIR, RenderResult
 from docforge.profiles import DocumentProfile, profile_for, resolve_base_pptx
 from docforge.project import find_project_root
@@ -141,7 +141,7 @@ def text_scale() -> float:
     override = _TEXT_SCALE.get()
     if override is not None:
         return override
-    return current_tokens().type.body_size_pt / 10.0
+    return current_tokens().type.body_size_pt / platform_data()["type"]["body_size_pt"]
 
 
 @contextmanager
@@ -466,7 +466,7 @@ def _blend_token_rgb(fg_role: str, bg_role: str, weight: float) -> RGBColor:
 
 def _pptx_body_font() -> str:
     tokens = current_tokens()
-    defaults = builtin_data()
+    defaults = platform_data()
     if tokens.type.text_family != defaults["type"]["text_family"]:
         return tokens.type.text_family
     return tokens.type.pptx_family
@@ -474,7 +474,7 @@ def _pptx_body_font() -> str:
 
 def _pptx_display_font() -> str:
     tokens = current_tokens()
-    defaults = builtin_data()
+    defaults = platform_data()
     if tokens.type.display_family != defaults["type"]["display_family"]:
         return tokens.type.display_family
     return tokens.type.pptx_family
@@ -846,7 +846,7 @@ def card_badge_width(card: DeckCard, spanish: bool, resolver: Optional["FontReso
     label = card_badge_label(card, spanish)
     if label is None:
         return 0
-    scale = current_tokens().type.body_size_pt / 10.0
+    scale = current_tokens().type.body_size_pt / platform_data()["type"]["body_size_pt"]
     base = int(Inches(1.18 if spanish and card.badge is None else 1.12))
     if card.badge is not None:
         base = int(Inches(0.5))
@@ -1007,7 +1007,7 @@ def card_sizing(
     rows_count, cols_count, card_w, row_heights = _card_grid_geometry(
         len(cards), region, columns=columns
     )
-    scale = current_tokens().type.body_size_pt / 10.0
+    scale = current_tokens().type.body_size_pt / platform_data()["type"]["body_size_pt"]
     base_title, base_body, after_pt = _card_base_sizes(rows_count)
     body_cap, heading_cap = _card_caps(scale)
     badge_widths = [card_badge_width(card, spanish, resolver) for card in cards]
@@ -1079,7 +1079,7 @@ def card_overflow_details(
     rows_count, _, card_w, row_heights = _card_grid_geometry(
         len(cards), region, columns=columns
     )
-    scale = current_tokens().type.body_size_pt / 10.0
+    scale = current_tokens().type.body_size_pt / platform_data()["type"]["body_size_pt"]
     title_pt, body_pt, after_pt = _card_base_sizes(rows_count)
     badge_widths = [card_badge_width(card, spanish, resolver) for card in cards]
     return _card_fit_issues(
@@ -1163,7 +1163,7 @@ def cards_footer_pt(body_pt: Optional[float]) -> float:
     """The footer size: the panel body size, or the full deck's card base size."""
     if body_pt is not None:
         return body_pt
-    return CARD_BODY_FONT_PT * current_tokens().type.body_size_pt / 10.0
+    return CARD_BODY_FONT_PT * current_tokens().type.body_size_pt / platform_data()["type"]["body_size_pt"]
 
 
 def cards_footer_height(
@@ -1472,7 +1472,7 @@ def timeline_card_sizing(
     has_gates = any(phase.gate for phase in phases)
     gate_h = _TIMELINE_GATE_H
     panel_h = rh - (gate_h + _TIMELINE_GATE_GAP if has_gates else 0)
-    scale = current_tokens().type.body_size_pt / 10.0
+    scale = current_tokens().type.body_size_pt / platform_data()["type"]["body_size_pt"]
     body_cap, heading_cap = _card_caps(scale)
     base = TIMELINE_DETAIL_FONT_PT
     max_scale = max(1.0, min(body_cap / base, heading_cap / base))
@@ -3371,7 +3371,7 @@ class PptxRenderer(BaseRenderer):
         effective_kicker: Optional[str],
         resolver: Optional[FontResolver],
     ) -> None:
-        font_scale = current_tokens().type.body_size_pt / 10.0
+        font_scale = current_tokens().type.body_size_pt / platform_data()["type"]["body_size_pt"]
         if title_shape is not None:
             orig_left = title_shape.left
             orig_width = title_shape.width
@@ -3582,7 +3582,7 @@ class PptxRenderer(BaseRenderer):
         bold: bool = False,
         is_title: bool = False,
     ) -> int:
-        scale = current_tokens().type.body_size_pt / 10.0
+        scale = current_tokens().type.body_size_pt / platform_data()["type"]["body_size_pt"]
         lines = measured_lines(
             text, max(24.0, width / _EMU_PER_PT), size_pt * scale, resolver,
             bold=bold, is_title=is_title,
@@ -3631,7 +3631,7 @@ class PptxRenderer(BaseRenderer):
     ) -> float:
         """Larger of 1.25x the token title and what fits in three lines, capped at 1.6x."""
         minimum = base_pt * 1.25
-        scale = current_tokens().type.body_size_pt / 10.0
+        scale = current_tokens().type.body_size_pt / platform_data()["type"]["body_size_pt"]
         width_pt = max(24.0, width * self._HERO_TITLE_WIDTH_SAFETY / _EMU_PER_PT)
         height_pt = max_height / _EMU_PER_PT
         size = round(base_pt * 1.6, 1)
@@ -4289,7 +4289,7 @@ class PptxRenderer(BaseRenderer):
         gate_h = sizing.gate_h
         has_gates = any(p.gate for p in phases)
         any_details = any(p.details for p in phases)
-        scale = current_tokens().type.body_size_pt / 10.0
+        scale = current_tokens().type.body_size_pt / platform_data()["type"]["body_size_pt"]
 
         for idx, phase in enumerate(phases):
             cx = rx + idx * (col_w + _TIMELINE_CARD_GAP)
@@ -4761,7 +4761,7 @@ class PptxRenderer(BaseRenderer):
             self._content_resolver = FontResolver(prs)
             self._content_resolver_prs = prs
         resolver = self._content_resolver
-        font_scale = current_tokens().type.body_size_pt / 10.0
+        font_scale = current_tokens().type.body_size_pt / platform_data()["type"]["body_size_pt"]
         regions = content_subregions(slide, region, resolver, font_scale=font_scale)
         main_region = regions.primary
         if regions.lead is not None and regions.lead_items:
@@ -5236,7 +5236,7 @@ def deck_font_scale(ir: DocumentIR) -> float:
     try:
         from docforge.design import resolve_tokens
 
-        return resolve_tokens(ir.frontmatter, draft=ir.source_file).type.body_size_pt / 10.0
+        return resolve_tokens(ir.frontmatter, draft=ir.source_file).type.body_size_pt / platform_data()["type"]["body_size_pt"]
     except Exception:  # noqa: BLE001 - a bad brand is reported by the renderer
         return 1.0
 

@@ -22,9 +22,9 @@ from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Inches, Mm, Pt, RGBColor
 
-from docforge.design import load_tokens, docx_values
+from docforge.design import key_tokens, docx_values
 
-_VALUES = docx_values(load_tokens())
+_VALUES = docx_values(key_tokens())  # templates stay in the key palette
 
 FIXED_TIMESTAMP = datetime.datetime(2026, 1, 1, 0, 0, 0)
 

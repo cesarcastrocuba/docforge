@@ -106,7 +106,7 @@ def test_builtin_schema_and_known_wcag_values():
     Draft202012Validator(schema).validate(tokens.model_dump(exclude_none=True))
     assert contrast_ratio("#000000", "#FFFFFF") == 21
     assert contrast_ratio("#FFFFFF", "#FFFFFF") == 1
-    assert tokens.color_value("heading") == "#1A365D"
+    assert tokens.color_value("heading") == "#1D2A2C"
 
 
 def test_every_schema_error_is_reported(project):
@@ -168,10 +168,10 @@ def test_invalid_json_is_actionable(project, text):
 
 def test_partial_brand_deep_merges_without_mutating_defaults(brand):
     tokens = load_tokens(brand)
-    assert tokens.color["heading"].light == "#1A365D"
+    assert tokens.color["heading"].light == "#1D2A2C"
     assert tokens.color["heading"].print == "#14532D"
     assert tokens.diagram["classic"]["container"]["text"] == "#FFFFFF"
-    assert load_tokens().color_value("heading") == "#1A365D"
+    assert load_tokens().color_value("heading") == "#1D2A2C"
     base = {"nested": {"left": 1, "right": 2}}
     assert deep_merge(base, {"nested": {"left": 3}}) == {
         "nested": {"left": 3, "right": 2}
@@ -184,7 +184,7 @@ def test_resolution_order_and_relative_frontmatter(project, brand):
     draft.parent.mkdir(parents=True)
     draft.write_text("Example")
     assert resolve_brand_path(root=project) is None
-    assert resolve_tokens(root=project).color_value("heading") == "#1A365D"
+    assert resolve_tokens(root=project).color_value("heading") == "#1D2A2C"
     project_brand = project / "resources/brand/tokens.json"
     shutil.copyfile(brand, write_brand(project_brand, {}))
     assert resolve_tokens(root=project).color_value("heading") == "#14532D"
@@ -281,7 +281,7 @@ def test_pdf_receives_branded_css_and_diagram(brand, project, monkeypatch):
     assert result.success, result.error_message
     assert "--df-heading: #14532D;" in captured[0]
     assert 'fill="#14532D"' in captured[0]
-    assert current_tokens().color_value("heading") == "#1A365D"
+    assert current_tokens().color_value("heading") == "#1D2A2C"
 
 
 def test_brand_check_and_init_codes(project):
@@ -393,7 +393,7 @@ def test_brand_metrics_and_font_changes_reach_office_and_css(project):
     )
     assert (
         master.xpath("string(.//p:bodyStyle/a:lvl1pPr/a:defRPr/@sz)", namespaces=ns)
-        == "2400"
+        == "2526"  # 20 pt scaled by the brand's 12 pt over the platform's 9.5 pt body
     )
 
 
@@ -417,4 +417,4 @@ def test_standalone_diagram_command_resolves_project_and_document_brand(project,
     result = runner.invoke(app, ["diagram", str(draft)])
     assert result.exit_code == 0, result.output
     assert 'fill="#9A3412"' in (project / "previews/draft-diagram-1.svg").read_text()
-    assert current_tokens().color_value("heading") == "#1A365D"
+    assert current_tokens().color_value("heading") == "#1D2A2C"

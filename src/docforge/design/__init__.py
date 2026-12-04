@@ -246,6 +246,11 @@ def ensure_fontconfig() -> None:
     os.environ["FONTCONFIG_FILE"] = str(conf)
 
 
+def key_tokens() -> Tokens:
+    """The key palette alone: what base templates are drawn in, so a brand can replace it."""
+    return validate_data(deepcopy(builtin_data()))
+
+
 def platform_data() -> dict:
     """The default document tokens: the key palette with the Handbook look applied."""
     return deep_merge(deepcopy(builtin_data()), platform_layer())

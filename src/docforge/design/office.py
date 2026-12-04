@@ -8,7 +8,9 @@ A = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
 
 def apply_pptx_tokens(prs, tokens: Tokens) -> None:
     """Override all master theme parts, preserving layout geometry and relationships."""
-    defaults = builtin_data()
+    from docforge.design import platform_data
+
+    defaults = platform_data()
     roles = {
         slot: "pptx_" + slot
         for slot in (
