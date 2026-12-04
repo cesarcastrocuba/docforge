@@ -11,3 +11,6 @@ family:
   title: Business
 purposes:
   proposal: A technical and commercial proposal for a client.
+site:
+  title: Business
+  colour: "#5C2D91"

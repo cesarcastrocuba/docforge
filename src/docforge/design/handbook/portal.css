@@ -88,3 +88,148 @@ a.df-cover:hover { box-shadow: 0 0 0 2px var(--accent, #0B5D5F); color: #fff; }
 
 /* A portal page draws its own hero instead of Quarto's title block. */
 .df-portal #title-block-header { display: none; }
+
+/* ---- Shared chrome of the three sites (design/portal.py) ---- */
+
+/* Type scale of the Handbook portal. */
+body { font-size: 16px; }
+main h1, .title { font-size: 2.1rem; letter-spacing: -.01em; }
+main h2 { font-size: 1.45rem; border-bottom: 1px solid var(--border); padding-bottom: .35rem; margin-top: 2.2rem; }
+main h3 { font-size: 1.15rem; margin-top: 1.6rem; }
+
+/* Navbar: 56 px, 1300 px wide, items .84rem, brand 1.02rem; site items right-aligned. */
+.navbar { min-height: 56px; padding-top: 0; padding-bottom: 0; }
+.navbar > .navbar-container { max-width: 1300px; margin: 0 auto; }
+.navbar .navbar-brand .navbar-title { font-size: 1.02rem; font-weight: 700; color: var(--text); }
+.navbar .nav-link { font-size: .84rem; color: var(--text); }
+.navbar .nav-link .bi { margin-right: .3rem; }
+.navbar .nav-link:hover, .navbar .nav-link.active { color: var(--accent); }
+/* The switcher is the left list: a pill group with the current site raised. */
+.navbar .navbar-nav.me-auto { background: var(--canvas); border: 1px solid var(--border); border-radius: 8px;
+  padding: 2px; margin-left: .75rem; gap: 2px; align-items: center; }
+.navbar .navbar-nav.me-auto .nav-link { padding: .2rem .65rem; border-radius: 6px; font-size: .78rem; color: var(--muted); }
+html[data-df-site="docforge"] .navbar .navbar-nav.me-auto > .nav-item:nth-child(1) > .nav-link,
+html[data-df-site="hub"] .navbar .navbar-nav.me-auto > .nav-item:nth-child(2) > .nav-link,
+html[data-df-site="examples"] .navbar .navbar-nav.me-auto > .nav-item:nth-child(3) > .nav-link {
+  background: var(--surface); color: var(--accent); font-weight: 700; box-shadow: 0 1px 2px rgba(0, 0, 0, .08); }
+
+/* Left sidebar, .82rem, groups in small caps, the current page on an accent tint. */
+#quarto-sidebar { font-size: .82rem; }
+#quarto-sidebar .sidebar-item-section > .sidebar-item-container .sidebar-item-text { font-variant: small-caps; letter-spacing: .04em; font-weight: 700; }
+#quarto-sidebar .sidebar-link.active { background: color-mix(in srgb, var(--accent) 12%, transparent); border-radius: 6px; }
+
+/* Footer: two centred lines. */
+.nav-footer { font-size: .82rem; color: var(--muted); }
+.nav-footer .nav-footer-center { text-align: center; line-height: 1.7; }
+.nav-footer a { color: var(--accent); }
+
+/* Tables: the Handbook's, on every page, generated or written in Markdown. */
+main table, #quarto-document-content table { width: 100%; border-collapse: separate; border-spacing: 0;
+  border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin: 1rem auto 1.6rem; font-size: .92rem; }
+main table caption, #quarto-document-content table caption { caption-side: bottom; color: var(--muted);
+  font-style: italic; text-align: center; padding: .4rem 0 0; font-size: .85rem; }
+main table thead th, #quarto-document-content table thead th { background: var(--accent-solid); color: var(--on-solid);
+  font-weight: 700; border: 0; border-bottom: 1px solid var(--accent-solid); padding: .55rem .8rem; text-align: left; }
+main table tbody :is(td, th), #quarto-document-content table tbody :is(td, th) { background: var(--surface);
+  color: var(--text); box-shadow: none; border: 0; border-bottom: 1px solid var(--border); padding: .5rem .8rem; vertical-align: top; }
+main table tbody tr:last-child :is(td, th) { border-bottom: 0; }
+main table code { white-space: nowrap; }
+
+/* Callouts: the five Handbook kinds and DocForge's caution, from the token variables. */
+.callout.callout-style-simple, .callout.callout-style-default { border-left-width: 4px; border-left-style: solid; }
+div.callout.callout-note { border-left-color: var(--callout-note-accent); background: var(--callout-note-tint); }
+div.callout.callout-tip { border-left-color: var(--callout-tip-accent); background: var(--callout-tip-tint); }
+div.callout.callout-important { border-left-color: var(--callout-important-accent); background: var(--callout-important-tint); }
+div.callout.callout-warning { border-left-color: var(--callout-warning-accent); background: var(--callout-warning-tint); }
+div.callout.callout-caution { border-left-color: var(--callout-caution-accent); background: var(--callout-caution-tint); }
+div.callout.review { border-left-color: var(--callout-review-accent); background: var(--callout-review-tint); }
+.callout-note :is(.callout-title-container, .callout-title) { color: var(--callout-note-accent); }
+.callout-tip :is(.callout-title-container, .callout-title) { color: var(--callout-tip-accent); }
+.callout-important :is(.callout-title-container, .callout-title) { color: var(--callout-important-accent); }
+.callout-warning :is(.callout-title-container, .callout-title) { color: var(--callout-warning-accent); }
+.callout-caution :is(.callout-title-container, .callout-title) { color: var(--callout-caution-accent); }
+.callout.review :is(.callout-title-container, .callout-title) { color: var(--callout-review-accent); }
+.callout > div.callout-header { opacity: 1; background: transparent; }
+.callout .callout-body-container { background: transparent; }
+
+/* Life: cards lift a little, packages carry their colour. */
+.df-card, .df-type, .df-tile, .df-pack, .df-sample, .df-step { transition: transform .16s ease-out, box-shadow .16s ease-out, border-color .16s ease-out; }
+.df-card:hover, .df-type:hover, .df-tile:hover, .df-pack:hover, .df-sample:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0, 0, 0, .10); }
+[class*="df-pack-"] { --pack: var(--accent-solid); }
+.df-dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: var(--pack); margin-right: .45rem; vertical-align: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .df-card, .df-type, .df-tile, .df-pack, .df-sample, .df-step { transition: none; }
+  .df-card:hover, .df-type:hover, .df-tile:hover, .df-pack:hover, .df-sample:hover { transform: none; }
+}
+
+/* Centred home pages: hero with a kicker. */
+.df-center { text-align: center; max-width: 52rem; margin: 2.5rem auto 2rem; }
+.df-center h1 { font-size: clamp(2rem, 4vw, 3rem); line-height: 1.08; letter-spacing: -.02em; border: 0; margin: 0; }
+.df-center .df-lead { margin-left: auto; margin-right: auto; }
+.df-center .df-stats { justify-content: center; border-top: 0; margin: 1rem 0 0; }
+
+/* Packages: core + packages diagram and package cards. */
+.df-stack { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 1.4rem; margin: 0 0 2.5rem; }
+.df-stack-packs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .8rem; }
+.df-stack-packs a { border: 2px solid var(--pack); border-radius: 8px; padding: .7rem; text-align: center; text-decoration: none; color: var(--text); font-weight: 700; background: color-mix(in srgb, var(--pack) 8%, transparent); }
+.df-stack-packs a span { display: block; font-weight: 400; font-size: .78rem; color: var(--muted); }
+.df-stack-plug { text-align: center; color: var(--muted); font-size: .8rem; margin: .4rem 0; }
+.df-stack-core { background: var(--accent-solid); color: var(--on-solid); border-radius: 8px; padding: .8rem 1.1rem; display: flex; flex-wrap: wrap; gap: .4rem 1.6rem; align-items: center; font-size: .86rem; }
+.df-stack-core b { font-size: 1.05rem; }
+.df-packs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: 1rem; margin: 0 0 2rem; }
+.df-pack { display: block; background: var(--surface); border: 1px solid var(--border); border-top: 5px solid var(--pack); border-radius: 8px; padding: 1.1rem 1.2rem; color: inherit; text-decoration: none; }
+.df-pack h3 { margin: 0 0 .4rem; border: 0; font-size: 1.2rem; }
+.df-pack h3 code { font-size: .75rem; color: var(--muted); background: none; margin-left: .4rem; }
+.df-pack p { color: var(--muted); font-size: .92rem; margin: 0 0 .6rem; }
+.df-pack .df-facts { font-size: .84rem; font-weight: 700; }
+.df-pack .df-more { font-size: .8rem; color: var(--muted); }
+
+/* How to run it: numbered steps. */
+.df-run { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr)); gap: .8rem; margin: 0 0 1.5rem; padding: 0; list-style: none; counter-reset: step; }
+.df-run li { counter-increment: step; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: .9rem; }
+.df-run li::before { content: counter(step); display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--accent-solid); color: var(--on-solid); font-size: .8rem; font-weight: 700; }
+.df-run b { display: block; margin: .45rem 0 .25rem; }
+.df-run code { font-size: .76rem; background: none; padding: 0; color: var(--muted); white-space: normal; }
+
+/* Types grouped by phase. */
+.df-phases { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: 1rem; margin: 0 0 2rem; }
+.df-phase { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.df-phase > b { display: block; background: var(--accent-solid); color: var(--on-solid); padding: .5rem .9rem; }
+.df-phase ul { list-style: none; margin: 0; padding: .4rem .9rem .7rem; }
+.df-phase li { padding: .35rem 0; border-bottom: 1px solid var(--border); font-size: .9rem; }
+.df-phase li:last-child { border-bottom: 0; }
+.df-phase li span { color: var(--muted); font-size: .8rem; }
+
+/* Samples. */
+.df-samples { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: 1rem; margin: 0 0 2rem; }
+.df-sample { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.df-sample img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; object-position: top; border-bottom: 1px solid var(--border); background: #fff; }
+.df-sample.df-wide img { aspect-ratio: 16 / 9; }
+.df-sample div { padding: .7rem .9rem; font-size: .86rem; }
+.df-sample b { display: block; font-size: .95rem; }
+.df-sample .df-links { margin-top: .4rem; gap: .6rem; font-size: .8rem; }
+.df-chiprow { display: flex; flex-wrap: wrap; gap: .4rem; margin: .4rem 0 1.4rem; }
+.df-chiprow span, .df-chiprow a { border: 1px solid var(--border); background: var(--surface); border-radius: 6px; padding: .2rem .6rem; font-size: .82rem; color: inherit; text-decoration: none; }
+
+/* Hub: a section per package. */
+.df-family { display: flex; align-items: baseline; gap: .6rem; border-bottom: 1px solid var(--border); margin: 2rem 0 1rem; padding-bottom: .4rem; }
+.df-family h2 { border: 0; margin: 0; padding: 0; }
+.df-family .df-count { color: var(--muted); font-size: .85rem; }
+.df-family a.df-about { margin-left: auto; font-size: .85rem; }
+
+@media (max-width: 900px) {
+  .df-stack-packs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .navbar .navbar-nav.me-auto { margin-left: 0; }
+}
+.df-hero-wide { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 2rem; margin: 2rem 0 1.5rem; }
+.df-hero-wide h1 { font-size: clamp(2rem, 3.6vw, 2.9rem); line-height: 1.06; letter-spacing: -.02em; margin: 0; border: 0; }
+.df-hero-wide .df-lead { margin-bottom: 0; }
+.df-hero-wide .df-stats { border-top: 0; border-left: 1px solid var(--border); margin: 0; padding: 0 0 0 1.6rem; gap: 1.8rem; }
+.df-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; margin: 0 0 .5rem; }
+.df-toolbar .df-chips, .df-toolbar .df-search { margin: 0; }
+.nav-footer .nav-footer-left:empty, .nav-footer .nav-footer-right:empty { display: none; }
+.nav-footer .nav-footer-center { flex: 1 1 100%; max-width: 72rem; margin: 0 auto; }
+.navbar .bi-search, .navbar .aa-DetachedSearchButtonIcon { font-size: 1rem; }
+.navbar .navbar-nav .nav-link { white-space: nowrap; padding-left: .55rem; padding-right: .55rem; }
+.navbar .navbar-brand { white-space: nowrap; overflow: visible; }
+.navbar .navbar-title { overflow: visible; text-overflow: clip; }

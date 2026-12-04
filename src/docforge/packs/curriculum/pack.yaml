@@ -15,3 +15,6 @@ family:
 purposes:
   curriculum: A CV tailored to one job offer, built from the ingested career record and checked for ATS parsing.
   cover_letter: A cover letter for one offer, written from a real episode and the reason for that company.
+site:
+  title: Career
+  colour: "#0065B3"

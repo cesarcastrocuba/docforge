@@ -5,3 +5,6 @@ description: Plain documents without domain checks
 doc_types:
   - generic
 default_doc_type: generic
+site:
+  title: Generic
+  colour: "#55666A"
