@@ -119,7 +119,10 @@ def get_restricted_url_fetcher_cls():
 
         def __init__(self, allowed_roots: Sequence[Path], **kwargs) -> None:
             super().__init__(allowed_protocols=("file", "data"), **kwargs)
-            self.allowed_roots = [Path(r).resolve() for r in allowed_roots]
+            from docforge.design import FONTS_DIRECTORY
+
+            # The bundled document fonts ship with DocForge, outside any project.
+            self.allowed_roots = [Path(r).resolve() for r in allowed_roots] + [FONTS_DIRECTORY.resolve()]
 
         def fetch(self, url: str, headers: Optional[dict] = None):
             parsed = urlparse(url)
