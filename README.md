@@ -75,3 +75,10 @@ See [Samples and worked cases](docs/concepts/samples-and-cases.md).
 Every change goes through a pull request with passing tests. See
 [Contributing](docs/contributing.md) for CI, the sensitive-data scan and the test
 suite. `AGENTS.md` and `CLAUDE.md` hold the instructions for coding agents.
+
+## Licence
+
+DocForge is MIT (see `LICENSE`), like the hub and the build files of the example
+repositories. The bundled Inter and JetBrains Mono fonts keep their SIL Open
+Font License (`OFL.txt` next to each), and cloud icon packs are never bundled:
+`docforge icons sync` downloads them under their vendors' terms.
