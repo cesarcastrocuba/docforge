@@ -239,7 +239,7 @@ REQUIRED_FIGURE_FORMATS = ("svg", "png", "pdf")
 def _diagram_files(document: Document, scratch: Path) -> List[Dict[str, Path]]:
     """Per drawn figure, its files by format (svg, png, pdf, mermaid, yaml…)."""
     from docforge.api import diagram
-    from docforge.diagrams.exports import FORMATS, SUFFIXES
+    from docforge.diagrams.exports import FORMATS
     from docforge.diagrams.model import find_diagram_blocks
 
     draft = document.folder / "draft.md"
@@ -457,8 +457,8 @@ def _document_page(
     if shows:
         intro.append("**What this example shows**\n\n" + "\n".join(f"- {item}" for item in shows))
     follows = _standards_line(repo, document)
-    if follows:
-        intro.append(follows)
+    type_link = f"A [`{document.doc_type}`]({docforge_type_url(document.doc_type)}) document on the DocForge site."
+    intro.append(f"{follows} {type_link}" if follows else type_link)
     files = [d for d in document.downloads if d.kind == "document"]
     intro.append("**Download**\n\n" + _buttons(files, 1, release_url))
     relative = document.folder.relative_to(repo).as_posix()
@@ -520,12 +520,80 @@ def _case_page(case: Case, release_url: Optional[str]) -> str:
     return _yaml_header({"title": case.title}) + "\n\n".join(parts) + "\n"
 
 
+def _overview(repo: Path) -> str:
+    """The README's opening paragraphs, up to its first ``##`` section."""
+    readme = repo / "README.md"
+    if not readme.is_file():
+        return ""
+    text = readme.read_text(encoding="utf-8")
+    text = re.sub(r"\A#\s+.*\n+", "", text)
+    return text.split("\n## ", 1)[0].strip()
+
+
+def docforge_type_url(doc_type: str) -> str:
+    """The type's page on the DocForge site."""
+    from docforge.design.portal import type_url
+
+    return type_url(doc_type)
+
+
+def _standards_table(repo: Path, cases: List[Case]) -> str:
+    """Every document type the repository uses, its standard and the cases that use it."""
+    from docforge.hub.reference import load_reference
+    from docforge.profiles import ProfileError, get_profile
+
+    titles = {name: item["title"] for name, item in load_reference()["types"].items()}
+    used: Dict[str, List[str]] = {}
+    for case in cases:
+        for document in case.documents:
+            users = used.setdefault(document.doc_type, [])
+            if case.title not in users:
+                users.append(case.title)
+    known = type_order()
+    rows = []
+    for doc_type in sorted(used, key=lambda t: (known.index(t) if t in known else 99, t)):
+        try:
+            profile = get_profile(doc_type, repo)
+        except ProfileError:
+            continue
+        standards = "; ".join(item.name for item in profile.standards) or "DocForge's own structure"
+        rows.append(
+            f"| [{_cell(titles.get(doc_type, doc_type))}]({docforge_type_url(doc_type)}) `{doc_type}` | "
+            f"{_cell(standards)} | {_cell(', '.join(used[doc_type]))} |"
+        )
+    if not rows:
+        return ""
+    return (
+        "## Standards {#standards}\n\nEvery document follows the standard its DocForge type names, "
+        "so a type reads the same way in every case. Each type links to its page on the DocForge site.\n\n"
+        "| Document type | Standard | Cases |\n| --- | --- | --- |\n" + "\n".join(rows)
+    )
+
+
+def _sources_section(repo: Path, cases: List[Case]) -> str:
+    seen, lines = set(), []
+    for case in cases:
+        source = case.source or {}
+        key = (source.get("title"), source.get("url"))
+        if source.get("title") and key not in seen:
+            seen.add(key)
+            title = f"[*{source['title']}*]({source['url']})" if source.get("url") else f"*{source['title']}*"
+            sections = [c.source.get("section") for c in cases if (c.source or {}).get("title") == source["title"] and c.source.get("section")]
+            lines.append(f"- {title}" + (f", sections {', '.join(str(s) for s in sections)}" if sections else ""))
+    if not lines:
+        return ""
+    notice = (repo / "NOTICE.md").is_file()
+    tail = " Attribution and provenance are in `NOTICE.md`." if notice else ""
+    return "## Sources\n\nThe cases are derived from:\n\n" + "\n".join(lines) + "\n\nFigures a source does not give are listed in each case's assumptions and marked illustrative." + tail
+
+
 def _home_page(repo: Path, cases: List[Case], everything: Optional[Download], release_url: Optional[str]) -> str:
     from html import escape
 
     entry = {}
     if (repo / "catalog-entry.json").is_file():
         entry = json.loads((repo / "catalog-entry.json").read_text(encoding="utf-8"))
+    pack = _pack_of_family(entry.get("family", ""))
     cards = []
     for index, case in enumerate(cases, 1):
         types = list(dict.fromkeys(document.doc_type for document in case.documents))
@@ -537,24 +605,82 @@ def _home_page(repo: Path, cases: List[Case], everything: Optional[Download], re
             f"<b>{escape(case.title)}</b><span class=\"df-mono\">{len(case.documents)} documents</span></a>"
             f'<div><h3><a href="{escape(case.slug)}/index.html">{escape(case.title)}</a></h3>'
             f"<p>{escape(case.summary)}</p><div class=\"df-tags\">{tags}</div>"
-            f'<div class="df-links"><a href="{escape(case.slug)}/index.html">Read</a>{download}</div></div></article>'
+            f'<div class="df-links"><a href="{escape(case.slug)}/index.html">Read the case</a>{download}</div></div></article>'
         )
     documents = sum(len(case.documents) for case in cases)
+    types = len({d.doc_type for case in cases for d in case.documents})
     hero = (
+        f'<section class="df-center{" df-pack-" + escape(pack) if pack else ""}">'
         '<p class="df-kicker">Worked cases · built with DocForge</p>'
+        f'<h1>{escape(entry.get("title", "Examples"))}</h1>'
         f'<p class="df-lead">{escape(entry.get("summary", ""))}</p>'
         f'<div class="df-stats"><div><b>{len(cases)}</b><span>cases</span></div>'
-        f"<div><b>{documents}</b><span>documents</span></div></div>"
+        f"<div><b>{documents}</b><span>documents</span></div>"
+        f"<div><b>{types}</b><span>document types</span></div></div></section>"
     )
-    parts = [
-        "```{=html}\n" + hero + "\n```",
-        "## Cases\n\n```{=html}\n<div class=\"df-cards\">" + "".join(cards) + "</div>\n```",
-    ]
+    parts = ["```{=html}\n" + hero + "\n```"]
+    overview = _overview(repo)
+    if overview:
+        parts.append("## Overview\n\n" + overview)
+    parts.append("## Cases\n\n```{=html}\n<div class=\"df-cards\">" + "".join(cards) + "</div>\n```")
+    for section in (_standards_table(repo, cases), _sources_section(repo, cases)):
+        if section:
+            parts.append(section)
     if everything:
         parts.append("## Download\n\n" + _buttons([everything], 0, release_url))
     # The alias makes Quarto's root redirect open this home page, not the last page it found.
-    header = {"title": entry.get("title", "Examples"), "aliases": ["../index.html"]}
+    header = {"title": entry.get("title", "Examples"), "aliases": ["../index.html"], "toc": False,
+              "body-classes": "df-portal"}
     return _yaml_header(header) + "\n\n".join(p for p in parts if p) + "\n"
+
+
+def _pack_of_family(family: str) -> str:
+    from docforge.packs import load_packs
+
+    return next((p.name for p in load_packs() if p.family and p.family.id == family), "")
+
+
+def site_config(repo: Path, cases: List[Case]) -> str:
+    """The example site's ``_quarto.yml``, through the shared portal template."""
+    from docforge.design.portal import Footer, example_sites, licence_fact, quarto_config
+    from docforge.site.template import docforge_version
+
+    entry = {}
+    if (repo / "catalog-entry.json").is_file():
+        entry = json.loads((repo / "catalog-entry.json").read_text(encoding="utf-8"))
+    known = {e["name"]: e for e in example_sites()}
+    me = known.get(repo.resolve().name) or next(iter(example_sites(_pack_of_family(entry.get("family", "")))), {})
+    repository = me.get("repository", "")
+    facts = [f"DocForge {docforge_version()}"]
+    documents = licence_fact(repo, "Documents")
+    if documents:
+        facts.append(documents)
+    if (repo / "LICENSE-CODE").is_file() and "MIT License" in (repo / "LICENSE-CODE").read_text(encoding="utf-8")[:200]:
+        facts.append("Build files: MIT")
+    sidebar_contents: List = [{"href": "site/index.qmd", "text": "Overview"}]
+    for case in cases:
+        sidebar_contents.append(
+            {
+                "section": case.title,
+                "href": f"site/{case.slug}/index.qmd",
+                "contents": [f"site/{case.slug}/{d.slug}.qmd" for d in case.documents],
+            }
+        )
+    sidebar_contents.append({"href": "site/types.qmd", "text": "By document type"})
+    title = entry.get("title", "Examples")
+    return quarto_config(
+        current="examples",
+        title=title,
+        render=["site/**/*.qmd"],
+        resources=["site/downloads/**"],
+        nav=[
+            {"text": "Cases", "href": "site/index.qmd", "icon": "briefcase"},
+            {"text": "By document type", "href": "site/types.qmd", "icon": "list-ul"},
+        ],
+        footer=Footer(f"{title}: worked cases built with DocForge.", facts, repository),
+        repository=repository,
+        sidebar={"style": "docked", "search": False, "collapse-level": 1, "contents": sidebar_contents},
+    )
 
 
 def _types_page(cases: List[Case]) -> str:
@@ -574,7 +700,11 @@ def write_pages(repo: Path, cases: List[Case], downloads: List[Download], releas
     site = repo / SITE
     written = []
     everything = next((d for d in downloads if d.kind == "repository"), None)
-    pages = {site / "index.qmd": _home_page(repo, cases, everything, release_url), site / "types.qmd": _types_page(cases)}
+    pages = {
+        repo / "_quarto.yml": site_config(repo, cases),
+        site / "index.qmd": _home_page(repo, cases, everything, release_url),
+        site / "types.qmd": _types_page(cases),
+    }
     targets = {
         document.folder.resolve(): (f"{document.slug}.qmd", case.slug)
         for case in cases
