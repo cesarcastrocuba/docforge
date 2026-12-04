@@ -4,48 +4,48 @@
       "doc_type": "cover_letter",
       "fixture": "cover_letter",
       "formats": {
-        "docx": "6b540783c64a7818b1242b60e11b67219b1539cc5a52445c6621a853aff37ca9",
-        "pdf": "dd00a758c74c1d40ffd2ce165d6e6ea1dceb4ae0b36bce1f4b58b779ef44b13d"
+        "docx": "b893308c0a1fbf2ce1a1c90d49f29fbe5fd235d4b458952d0ebfd69dd30cb8a3",
+        "pdf": "d1a5cf7f730fc191982b926755e89c81e4675feeec2ed2ad986882b9244a1ab4"
       }
     },
     "curriculum": {
       "doc_type": "curriculum",
       "fixture": "curriculum",
       "formats": {
-        "docx": "bd24b03ae7e791ec43f038a45c98381b6d636ec65a1e53e678b478a20a571f34",
-        "pdf": "327b2aa75f607b024204c72d28fe1ba6fa2380d75e52d90195dd6aceae4a3e68"
+        "docx": "d5150b10eaf2e2cbf573dfb90a9e3212ae5f9d2956a175f1e35e2042ecab0e82",
+        "pdf": "31625d8be1e655d34cabb2096ff3ee6dd81565898c12d37eb4921fa95a05484b"
       }
     },
     "generic": {
       "doc_type": "generic",
       "fixture": "generic",
       "formats": {
-        "docx": "b41c2e59328eb858d86c3f8e9366392a47c7bbe932fa8fe81f264c1f82b803a9",
-        "pdf": "661cf5e2a1501cb6e8dba7d74abb3308226680b7b39248d6823df3177126394d"
+        "docx": "c911ec81f37e1ff87ba02f4d97b1f1a391048f74f3fe8e9e7544ac2da7f5b891",
+        "pdf": "9f243b924ac1d3f4d3df450c4b45171fbc0745986fd71810f53de10266d483a8"
       }
     },
     "presentation": {
       "doc_type": "presentation",
       "fixture": "presentation",
       "formats": {
-        "pdf": "5ad6daf2b1ca7ad999ce9e45812ec9128373fa34471ca201a33411120b340d39",
-        "pptx": "fa9545af3df3d4465ef77cd1ba6fce20bebbb9c3fc1ec294ac082ef3b45a5346"
+        "pdf": "85700306a473cca61ba09fedb0eed7637e431127961452afc4e0e23b7279a6c6",
+        "pptx": "2c2a36deb19826e34888ce0a4b4c5853c5abe19da325f8d17057e8943f4f1f2c"
       }
     },
     "proposal-modern": {
       "doc_type": "proposal",
       "fixture": "proposal-modern",
       "formats": {
-        "docx": "c223189f83431051a53a85919ca1d4ef9a3a175f2109da54050f224c6e6d9608",
-        "pdf": "3e3caddef7c66369d9b0b1441bf6d3d3bcf67c52430b8d5b6e475f1f0d5f3509"
+        "docx": "5b106aac153abced2f1d16390f793a652198cd3a403ae7d3361eb76ef5aa4d4b",
+        "pdf": "25fb0ea704dc66d8d454883c6e90ad3d872749423cc7496bab7c8c4121b0cf2c"
       }
     },
     "proposal-two-column": {
       "doc_type": "proposal",
       "fixture": "proposal-two-column",
       "formats": {
-        "docx": "b86cccc9638e7450198e1a4b60cde1d49d005fd32ef7cedece0ad147c3e0ad00",
-        "pdf": "2838cbef5a63ae1e2c5748f25b5da2fd2e449d6b52b1cdf01f6908eb0039c1b7"
+        "docx": "fe2e0a6f06e47053d3b2b0bdd5ad26ef50982c0c57541659b50b31de2088263a",
+        "pdf": "e16bc6db310a40c58a11c2bf5e6b6178b2c9a1f4cc43bc2961a9e07576f135b3"
       }
     }
   },

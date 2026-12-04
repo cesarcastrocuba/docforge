@@ -56,7 +56,7 @@ from docforge.deck import (
 from docforge.diagrams import build_scene, parse_diagram
 from docforge.diagrams.pptx import draw_scene_on_slide, fit_scale
 from docforge.renderers.deck_condensed import PANEL_PAD_EMU, PanelMeasure, plan_sheet
-from docforge.design import TokenError, builtin_data, current_tokens, document_brand, resolve_tokens, using_tokens
+from docforge.design import TokenError, builtin_data, current_tokens, document_brand, platform_data, resolve_tokens, using_tokens
 from docforge.models.document import DocumentIR, RenderResult
 from docforge.profiles import DocumentProfile, profile_for, resolve_base_pptx
 from docforge.project import find_project_root
@@ -141,7 +141,7 @@ def text_scale() -> float:
     override = _TEXT_SCALE.get()
     if override is not None:
         return override
-    return current_tokens().type.body_size_pt / 10.0
+    return current_tokens().type.body_size_pt / platform_data()["type"]["body_size_pt"]
 
 
 @contextmanager
@@ -265,9 +265,12 @@ class FontResolver:
         key = (family, bold)
         if key in self._files:
             return self._files[key]
-        path = None
+        from docforge.design import bundled_font_file
+
+        bundled = bundled_font_file(family, bold)
+        path = str(bundled) if bundled is not None else None
         fc_match = self._which("fc-match")
-        if fc_match and family:
+        if path is None and fc_match and family:
             query = f"{family}:style=Bold" if bold else family
             try:
                 result = subprocess.run(
@@ -463,7 +466,7 @@ def _blend_token_rgb(fg_role: str, bg_role: str, weight: float) -> RGBColor:
 
 def _pptx_body_font() -> str:
     tokens = current_tokens()
-    defaults = builtin_data()
+    defaults = platform_data()
     if tokens.type.text_family != defaults["type"]["text_family"]:
         return tokens.type.text_family
     return tokens.type.pptx_family
@@ -471,7 +474,7 @@ def _pptx_body_font() -> str:
 
 def _pptx_display_font() -> str:
     tokens = current_tokens()
-    defaults = builtin_data()
+    defaults = platform_data()
     if tokens.type.display_family != defaults["type"]["display_family"]:
         return tokens.type.display_family
     return tokens.type.pptx_family
@@ -751,6 +754,46 @@ def _set_cell_borders(cell: Any, border_hex: str, width_pt: float = 0.5) -> None
             tc_pr.append(child)
 
 
+def _set_cell_rules(cell: Any, border_hex: str, width_pt: float = 0.5) -> None:
+    """Handbook table rules: hairlines above and below a cell, none at its sides."""
+    tc_pr = cell._tc.get_or_add_tcPr()
+    for tag in ("a:lnL", "a:lnR", "a:lnT", "a:lnB"):
+        for existing in tc_pr.findall(qn(tag)):
+            tc_pr.remove(existing)
+        ln = etree.SubElement(tc_pr, qn(tag))
+        if tag in ("a:lnL", "a:lnR"):
+            ln.set("w", "0")
+            etree.SubElement(ln, qn("a:noFill"))
+            continue
+        ln.set("w", str(int(Pt(width_pt))))
+        solid = etree.SubElement(ln, qn("a:solidFill"))
+        etree.SubElement(solid, qn("a:srgbClr")).set("val", border_hex)
+    for child in list(tc_pr):
+        if child.tag in (qn("a:solidFill"), qn("a:noFill")):
+            tc_pr.remove(child)
+            tc_pr.append(child)
+
+
+def _handbook_deck_table(table: Any) -> None:
+    """A plain deck table in the Handbook look: teal header, surface rows, horizontal rules."""
+    from docforge.design import handbook_components
+
+    if not handbook_components():
+        return
+    border_hex = _token_hex("border")
+    for row_index, row in enumerate(table.rows):
+        header = row_index == 0
+        for cell in row.cells:
+            cell.fill.solid()
+            cell.fill.fore_color.rgb = _token_rgb("accent_solid" if header else "surface")
+            _set_cell_rules(cell, _token_hex("accent_solid") if header else border_hex)
+            if header:
+                for paragraph in cell.text_frame.paragraphs:
+                    for run in paragraph.runs:
+                        run.font.bold = True
+                        run.font.color.rgb = _token_rgb("on_solid")
+
+
 def body_region(prs: Any, shape: Optional[Any]) -> Tuple[int, int, int, int]:
     """Left, top, width and height of a placeholder, or the usual body area."""
     if shape is not None:
@@ -843,7 +886,7 @@ def card_badge_width(card: DeckCard, spanish: bool, resolver: Optional["FontReso
     label = card_badge_label(card, spanish)
     if label is None:
         return 0
-    scale = current_tokens().type.body_size_pt / 10.0
+    scale = current_tokens().type.body_size_pt / platform_data()["type"]["body_size_pt"]
     base = int(Inches(1.18 if spanish and card.badge is None else 1.12))
     if card.badge is not None:
         base = int(Inches(0.5))
@@ -1004,7 +1047,7 @@ def card_sizing(
     rows_count, cols_count, card_w, row_heights = _card_grid_geometry(
         len(cards), region, columns=columns
     )
-    scale = current_tokens().type.body_size_pt / 10.0
+    scale = current_tokens().type.body_size_pt / platform_data()["type"]["body_size_pt"]
     base_title, base_body, after_pt = _card_base_sizes(rows_count)
     body_cap, heading_cap = _card_caps(scale)
     badge_widths = [card_badge_width(card, spanish, resolver) for card in cards]
@@ -1076,7 +1119,7 @@ def card_overflow_details(
     rows_count, _, card_w, row_heights = _card_grid_geometry(
         len(cards), region, columns=columns
     )
-    scale = current_tokens().type.body_size_pt / 10.0
+    scale = current_tokens().type.body_size_pt / platform_data()["type"]["body_size_pt"]
     title_pt, body_pt, after_pt = _card_base_sizes(rows_count)
     badge_widths = [card_badge_width(card, spanish, resolver) for card in cards]
     return _card_fit_issues(
@@ -1160,7 +1203,7 @@ def cards_footer_pt(body_pt: Optional[float]) -> float:
     """The footer size: the panel body size, or the full deck's card base size."""
     if body_pt is not None:
         return body_pt
-    return CARD_BODY_FONT_PT * current_tokens().type.body_size_pt / 10.0
+    return CARD_BODY_FONT_PT * current_tokens().type.body_size_pt / platform_data()["type"]["body_size_pt"]
 
 
 def cards_footer_height(
@@ -1469,7 +1512,7 @@ def timeline_card_sizing(
     has_gates = any(phase.gate for phase in phases)
     gate_h = _TIMELINE_GATE_H
     panel_h = rh - (gate_h + _TIMELINE_GATE_GAP if has_gates else 0)
-    scale = current_tokens().type.body_size_pt / 10.0
+    scale = current_tokens().type.body_size_pt / platform_data()["type"]["body_size_pt"]
     body_cap, heading_cap = _card_caps(scale)
     base = TIMELINE_DETAIL_FONT_PT
     max_scale = max(1.0, min(body_cap / base, heading_cap / base))
@@ -3368,7 +3411,7 @@ class PptxRenderer(BaseRenderer):
         effective_kicker: Optional[str],
         resolver: Optional[FontResolver],
     ) -> None:
-        font_scale = current_tokens().type.body_size_pt / 10.0
+        font_scale = current_tokens().type.body_size_pt / platform_data()["type"]["body_size_pt"]
         if title_shape is not None:
             orig_left = title_shape.left
             orig_width = title_shape.width
@@ -3579,7 +3622,7 @@ class PptxRenderer(BaseRenderer):
         bold: bool = False,
         is_title: bool = False,
     ) -> int:
-        scale = current_tokens().type.body_size_pt / 10.0
+        scale = current_tokens().type.body_size_pt / platform_data()["type"]["body_size_pt"]
         lines = measured_lines(
             text, max(24.0, width / _EMU_PER_PT), size_pt * scale, resolver,
             bold=bold, is_title=is_title,
@@ -3628,7 +3671,7 @@ class PptxRenderer(BaseRenderer):
     ) -> float:
         """Larger of 1.25x the token title and what fits in three lines, capped at 1.6x."""
         minimum = base_pt * 1.25
-        scale = current_tokens().type.body_size_pt / 10.0
+        scale = current_tokens().type.body_size_pt / platform_data()["type"]["body_size_pt"]
         width_pt = max(24.0, width * self._HERO_TITLE_WIDTH_SAFETY / _EMU_PER_PT)
         height_pt = max_height / _EMU_PER_PT
         size = round(base_pt * 1.6, 1)
@@ -4286,7 +4329,7 @@ class PptxRenderer(BaseRenderer):
         gate_h = sizing.gate_h
         has_gates = any(p.gate for p in phases)
         any_details = any(p.details for p in phases)
-        scale = current_tokens().type.body_size_pt / 10.0
+        scale = current_tokens().type.body_size_pt / platform_data()["type"]["body_size_pt"]
 
         for idx, phase in enumerate(phases):
             cx = rx + idx * (col_w + _TIMELINE_CARD_GAP)
@@ -4636,6 +4679,9 @@ class PptxRenderer(BaseRenderer):
         accent_hex = _token_hex("accent")
         body_font = _pptx_body_font()
         display_font = _pptx_display_font()
+        from docforge.design import handbook_components
+
+        handbook = handbook_components()
 
         for row_index, row in enumerate(rows):
             is_header = row_index == 0
@@ -4650,7 +4696,18 @@ class PptxRenderer(BaseRenderer):
                     cell.margin_left = cell.margin_right = margin
                 cell.vertical_anchor = MSO_ANCHOR.MIDDLE
                 cell.fill.solid()
-                if is_header:
+                if handbook:
+                    # Handbook look: teal header, surface rows, horizontal rules only.
+                    if is_header:
+                        cell.fill.fore_color.rgb = _token_rgb("accent_solid")
+                        _set_cell_rules(cell, _token_hex("accent_solid"), 0.5)
+                    elif is_hi:
+                        cell.fill.fore_color.rgb = hi_fill_rgb
+                        _set_cell_rules(cell, accent_hex, 1.0)
+                    else:
+                        cell.fill.fore_color.rgb = _token_rgb("surface")
+                        _set_cell_rules(cell, border_hex, 0.5)
+                elif is_header:
                     cell.fill.fore_color.rgb = header_rgb
                     _set_cell_borders(cell, border_hex, 0.5)
                 elif is_hi:
@@ -4758,7 +4815,7 @@ class PptxRenderer(BaseRenderer):
             self._content_resolver = FontResolver(prs)
             self._content_resolver_prs = prs
         resolver = self._content_resolver
-        font_scale = current_tokens().type.body_size_pt / 10.0
+        font_scale = current_tokens().type.body_size_pt / platform_data()["type"]["body_size_pt"]
         regions = content_subregions(slide, region, resolver, font_scale=font_scale)
         main_region = regions.primary
         if regions.lead is not None and regions.lead_items:
@@ -4871,6 +4928,7 @@ class PptxRenderer(BaseRenderer):
                     align = alignments[column_index]
                     if align in _ALIGN_MAP:
                         cell_para.alignment = _ALIGN_MAP[align]
+        _handbook_deck_table(shape.table)
 
     @staticmethod
     def _render_chart(
@@ -5233,7 +5291,7 @@ def deck_font_scale(ir: DocumentIR) -> float:
     try:
         from docforge.design import resolve_tokens
 
-        return resolve_tokens(ir.frontmatter, draft=ir.source_file).type.body_size_pt / 10.0
+        return resolve_tokens(ir.frontmatter, draft=ir.source_file).type.body_size_pt / platform_data()["type"]["body_size_pt"]
     except Exception:  # noqa: BLE001 - a bad brand is reported by the renderer
         return 1.0
 
@@ -5402,6 +5460,9 @@ def render_pdf_from_pptx(
             )
             if not slides.success:
                 return RenderResult(format="pdf", success=False, output_path=output_path, error_message=slides.error_message)
+            from docforge.design import ensure_fontconfig
+
+            ensure_fontconfig()
             subprocess.run(
                 [
                     soffice,

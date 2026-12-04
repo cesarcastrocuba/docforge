@@ -463,4 +463,4 @@ def test_executive_docx_uses_the_pdf_colours(project):
         if run.font.color is not None and run.font.color.type is not None
     }
     assert '25473A' not in colours
-    assert '1A365D' in colours  # the navy heading colour of executive.html
+    assert '1D2A2C' in colours  # executive.html's heading colour, now the Handbook heading

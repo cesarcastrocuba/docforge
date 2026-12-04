@@ -255,7 +255,13 @@ def _save_deterministic(doc, output_path: Path, date: datetime) -> None:
     """Save the document with fixed ZIP timestamps and stable entry ordering."""
     buffer = io.BytesIO()
     doc.save(buffer)
-    buffer.seek(0)
+    from docforge.design import current_tokens
+    from docforge.design.docx_fonts import embed_fonts, paint_page
+
+    tokens = current_tokens()
+    typ = tokens.type
+    data = embed_fonts(buffer.getvalue(), (typ.docx_text_family, typ.docx_display_family, typ.code_family))
+    buffer = io.BytesIO(paint_page(data, tokens.color_value("paper")))
     zip_dt = zip_entry_datetime()
     with zipfile.ZipFile(buffer) as source, zipfile.ZipFile(output_path, "w") as target:
         for item in sorted(source.infolist(), key=lambda x: x.filename):
@@ -308,6 +314,7 @@ class _DocxBuilder:
             fmt.keep_with_next = True
         if self.quote_depth:
             fmt.left_indent = QUOTE_INDENT * self.quote_depth
+            _handbook_box(paragraph, "quote_accent", "quote_tint", 32)
 
     def new_paragraph(self, spec: BlockStyle, word_style: Optional[str] = None):
         paragraph = self.doc.add_paragraph(style=word_style or spec.word_style)
@@ -859,6 +866,7 @@ class _DocxBuilder:
         paragraph = self.new_paragraph(spec)
         code = _InlineFormat(code=True)
         self.add_run(paragraph, node.text_content().rstrip("\n"), spec, code)
+        _handbook_box(paragraph, "border", "surface", 4)
 
     def _render_definition_list(self, node) -> None:
         spec = self.styles["body"]
@@ -962,6 +970,8 @@ class _DocxBuilder:
                 self.format_paragraph(paragraph, spec)
                 self.fill_inline(paragraph, cell_node, spec)
 
+        _handbook_table(table, header=True)
+
         caption_el = node.find("caption")
         if caption_el is not None:
             spec = self.styles["body"]
@@ -982,6 +992,114 @@ class _DocxBuilder:
                 bm_end = OxmlElement("w:bookmarkEnd")
                 bm_end.set(qn("w:id"), bm_id)
                 p_cap._p.append(bm_end)
+
+
+# Handbook print components in Word ------------------------------------------------------
+
+_TBLPR_ORDER = ("tblStyle", "tblpPr", "tblOverlap", "bidiVisual", "tblStyleRowBandSize",
+                "tblStyleColBandSize", "tblW", "jc", "tblCellSpacing", "tblInd", "tblBorders",
+                "shd", "tblLayout", "tblCellMar", "tblLook")
+_TCPR_ORDER = ("cnfStyle", "tcW", "gridSpan", "hMerge", "vMerge", "tcBorders", "shd", "noWrap",
+               "tcMar", "textDirection", "tcFitText", "vAlign", "hideMark")
+_PPR_ORDER = ("pStyle", "keepNext", "keepLines", "pageBreakBefore", "framePr", "widowControl",
+              "numPr", "suppressLineNumbers", "pBdr", "shd", "tabs", "suppressAutoHyphens",
+              "kinsoku", "wordWrap", "overflowPunct", "topLinePunct", "autoSpaceDE", "autoSpaceDN",
+              "bidi", "adjustRightInd", "snapToGrid", "spacing", "ind")
+
+
+def _put(parent, child, order) -> None:
+    """Replace ``child``'s tag in ``parent`` and keep the schema order."""
+    name = child.tag.split("}")[1]
+    for existing in parent.findall(qn("w:" + name)):
+        parent.remove(existing)
+    rank = order.index(name)
+    position = 0
+    for index, node in enumerate(parent):
+        local = node.tag.split("}")[1]
+        if local in order and order.index(local) < rank:
+            position = index + 1
+    parent.insert(position, child)
+
+
+def _border(tag: str, color: str, size: int, val: str = "single"):
+    node = OxmlElement("w:" + tag)
+    node.set(qn("w:val"), val)
+    node.set(qn("w:sz"), str(size))
+    node.set(qn("w:space"), "0")
+    node.set(qn("w:color"), color.lstrip("#"))
+    return node
+
+
+def _shade(fill: str):
+    node = OxmlElement("w:shd")
+    node.set(qn("w:val"), "clear")
+    node.set(qn("w:color"), "auto")
+    node.set(qn("w:fill"), fill.lstrip("#"))
+    return node
+
+
+def _handbook_table(table, header: bool) -> None:
+    """The Handbook table: a teal header, surface rows and 0.5 pt horizontal rules only."""
+    from docforge.design import handbook_components
+
+    if not handbook_components():
+        return
+    values = current_tokens()
+    border, surface = values.color_value("border"), values.color_value("surface")
+    solid, on_solid = values.color_value("accent_solid"), values.color_value("on_solid")
+    properties = table._tbl.tblPr
+    borders = OxmlElement("w:tblBorders")
+    for side in ("top", "left", "bottom", "right", "insideH", "insideV"):
+        if side in ("left", "right", "insideV"):
+            borders.append(_border(side, "auto", 0, "nil"))
+        else:
+            borders.append(_border(side, border, 4))
+    _put(properties, borders, _TBLPR_ORDER)
+    margins = OxmlElement("w:tblCellMar")
+    for side, value in (("top", 120), ("left", 140), ("bottom", 120), ("right", 140)):
+        margin = OxmlElement("w:" + side)
+        margin.set(qn("w:w"), str(value))
+        margin.set(qn("w:type"), "dxa")
+        margins.append(margin)
+    _put(properties, margins, _TBLPR_ORDER)
+    for index, row in enumerate(table.rows):
+        is_header = header and index == 0
+        if is_header:
+            row_properties = row._tr.get_or_add_trPr()
+            if row_properties.find(qn("w:tblHeader")) is None:
+                row_properties.append(OxmlElement("w:tblHeader"))
+        for cell in row.cells:
+            cell_properties = cell._tc.get_or_add_tcPr()
+            _put(cell_properties, _shade(solid if is_header else surface), _TCPR_ORDER)
+            if not is_header:
+                continue
+            for run in cell._tc.iter(qn("w:r")):
+                run_properties = run.get_or_add_rPr()
+                run_properties.find(qn("w:b")) is None and run_properties.insert(0, OxmlElement("w:b"))
+                for colour in run_properties.findall(qn("w:color")):
+                    run_properties.remove(colour)
+                colour = OxmlElement("w:color")
+                colour.set(qn("w:val"), on_solid.lstrip("#"))
+                run_properties.append(colour)
+
+
+def _handbook_box(paragraph, accent_role: str, fill_role: str, accent_size: int) -> None:
+    """Box a paragraph like a Handbook callout or code block; neighbours with the same box merge."""
+    from docforge.design import handbook_components
+
+    if not handbook_components():
+        return
+    tokens = current_tokens()
+    border, accent = tokens.color_value("border"), tokens.color_value(accent_role)
+    properties = paragraph._p.get_or_add_pPr()
+    edges = OxmlElement("w:pBdr")
+    for side in ("top", "left", "bottom", "right"):
+        size = accent_size if side == "left" else 4
+        node = _border(side, accent if side == "left" else border, size)
+        node.set(qn("w:space"), "8" if side in ("left", "right") else "4")
+        edges.append(node)
+    _put(properties, edges, _PPR_ORDER)
+    _put(properties, _shade(tokens.color_value(fill_role)), _PPR_ORDER)
 
 
 class DocxRenderer(BaseRenderer):
@@ -1397,6 +1515,7 @@ class DocxRenderer(BaseRenderer):
             builder.add_run(p_lbl, label, styles["body"], _InlineFormat(bold=True))
             p_val = cell_val.paragraphs[0]
             builder.add_run(p_val, val, styles["body"])
+        _handbook_table(table, header=False)
 
         if dc_data.history:
             p_hist = builder.new_paragraph(styles["h2"])
@@ -1426,6 +1545,7 @@ class DocxRenderer(BaseRenderer):
                     cell = h_table.cell(i, j)
                     p = cell.paragraphs[0]
                     builder.add_run(p, val, styles["table_cell"])
+            _handbook_table(h_table, header=True)
 
     def _add_list_of_captions(
         self,

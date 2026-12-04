@@ -176,6 +176,9 @@ class ProfileSpec(BaseModel):
     keep_role_date_with_next: bool = False
     author_from_title: bool = False
     tagged_pdf: bool = False
+    # Keep the key palette's standard fonts (Calibri, Liberation Sans/Arial), not
+    # embedded, while taking the platform colours: what applicant tracking reads best.
+    standard_fonts: bool = False
     ats_sections_and_jobs: bool = False
 
     base_docx: Optional[str] = None

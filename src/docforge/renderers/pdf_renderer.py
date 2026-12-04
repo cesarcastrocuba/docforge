@@ -220,12 +220,12 @@ class PdfRenderer(BaseRenderer):
             )
             template = env.get_template(template_path.name)
 
-            from docforge.design import css_variables, css_overrides
+            from docforge.design import css_variables, css_overrides, font_face_css, handbook_components_css, paper_css
 
             from docforge.diagrams.page import figure_height
 
             render_kwargs = {
-                "brand_css": css_variables(),
+                "brand_css": font_face_css() + "\n" + css_variables() + "\n" + paper_css(),
                 "brand_overrides": css_overrides(),
                 "frontmatter": ir.frontmatter,
                 "author": document_author(ir.frontmatter, profile),
@@ -254,6 +254,10 @@ class PdfRenderer(BaseRenderer):
             iso_date = date.strftime("%Y-%m-%dT%H:%M:%SZ")
 
             rendered_html = template.render(**render_kwargs)
+            components = handbook_components_css()
+            if components and "</head>" in rendered_html:
+                # After the template's own rules, so its specific classes still win.
+                rendered_html = rendered_html.replace("</head>", f"<style>{components}</style>\n</head>", 1)
             if '<meta name="dcterms.created"' not in rendered_html:
                 meta_tags = f'<meta name="dcterms.created" content="{iso_date}"><meta name="dcterms.modified" content="{iso_date}">'
                 if "<head>" in rendered_html:

@@ -8,7 +8,9 @@ A = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
 
 def apply_pptx_tokens(prs, tokens: Tokens) -> None:
     """Override all master theme parts, preserving layout geometry and relationships."""
-    defaults = builtin_data()
+    from docforge.design import platform_data
+
+    defaults = platform_data()
     roles = {
         slot: "pptx_" + slot
         for slot in (
@@ -64,6 +66,22 @@ def apply_pptx_tokens(prs, tokens: Tokens) -> None:
         part._blob = etree.tostring(
             root, xml_declaration=True, encoding="UTF-8", standalone=True
         )
+    paper = tokens.color_value("paper")
+    if paper.upper() != "#FFFFFF":
+        # Slides sit on the Handbook paper. The master background is painted
+        # directly, so bg1 (the light text on solid fills) stays as it is.
+        P = "{http://schemas.openxmlformats.org/presentationml/2006/main}"
+        for master in prs.slide_masters:
+            data = master._element.find(f"{P}cSld")
+            for existing in data.findall(f"{P}bg"):
+                data.remove(existing)
+            background = etree.SubElement(data, f"{P}bg")
+            data.remove(background)
+            data.insert(0, background)
+            properties = etree.SubElement(background, f"{P}bgPr")
+            fill = etree.SubElement(properties, f"{A}solidFill")
+            etree.SubElement(fill, f"{A}srgbClr", val=paper.lstrip("#").upper())
+            etree.SubElement(properties, f"{A}effectLst")
 
 
 def apply_docx_tokens(doc, tokens: Tokens) -> None:

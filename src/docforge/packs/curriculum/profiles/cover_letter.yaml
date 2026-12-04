@@ -6,6 +6,7 @@ recipient: true
 keep_role_date_with_next: false
 author_from_title: true
 tagged_pdf: true
+standard_fonts: true
 ats_sections_and_jobs: false
 display_title:
   es: "Carta de Presentación"
