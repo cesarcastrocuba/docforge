@@ -42,10 +42,11 @@ def test_the_copy_records_where_it_comes_from(tmp_path):
     assert portal.startswith("@font-face") and 'url("fonts/Inter-Regular.ttf")' in portal
 
 
-def test_example_sites_and_the_hub_load_the_theme():
-    from docforge.hub.build import QUARTO as HUB
+def test_example_sites_and_the_hub_load_the_theme(tmp_path):
+    from docforge.hub.build import hub_config
 
-    for text in (QUARTO, HUB):
+    hub = hub_config(tmp_path, {"updated": "2026-12-04", "repositories": []})
+    for text in (QUARTO, hub):
         assert "site/_theme/light.scss" in text and "site/_theme/dark.scss" in text
 
 

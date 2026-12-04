@@ -1,8 +1,9 @@
-# The hub's diagram gallery (R8): one card per diagram feature, with the YAML
-# beside the drawing. Every system here is invented; the hub test checks that
+# The DocForge site's diagram gallery: one card per diagram feature, with the YAML
+# beside the drawing. Every system here is invented; a test checks that
 # each card parses and has no diagram error.
 cards:
   - id: c4-context
+    package: architecture
     title: System context
     family: C4
     feature: "`c4-context`: the system, its people and the systems around it, with generic shapes."
@@ -18,6 +19,7 @@ cards:
         - {from: member, to: loans, label: "Borrows and returns", technology: "HTTPS"}
         - {from: loans, to: mail, label: "Sends reminders", technology: "SMTP"}
   - id: c4-container
+    package: architecture
     title: Containers in a boundary
     family: C4
     feature: "`c4-container` with a boundary: the building blocks of one system and the technology on each line."
@@ -36,7 +38,30 @@ cards:
         - {from: member, to: web, label: "Borrows", technology: "HTTPS"}
         - {from: web, to: api, label: "Sends loan requests", technology: "JSON"}
         - {from: api, to: db, label: "Reads and writes", technology: "SQL"}
+  - id: c4-component
+    package: architecture
+    title: Components in a container
+    family: C4
+    feature: "`c4-component`: the parts inside one container, level 3 of the C4 model, and what each one uses."
+    source: |
+      type: c4-component
+      title: "Loans API components"
+      alt: "Inside the loans API, the loans controller uses the loan rules and the reminder scheduler; the rules read and write the loans database."
+      boundaries:
+        - {id: api, label: "Loans API", contains: [controller, rules, reminders]}
+      elements:
+        - {id: web, kind: container, label: "Web app", technology: "TypeScript", description: "Search and loans", at: [0, 0]}
+        - {id: controller, kind: component, label: "Loans controller", technology: "FastAPI router", description: "Loan requests", at: [0, 1]}
+        - {id: rules, kind: component, label: "Loan rules", technology: "Python", description: "Limits and due dates", at: [0, 2]}
+        - {id: reminders, kind: component, label: "Reminder scheduler", technology: "Python", description: "Due-date reminders", at: [1, 1]}
+        - {id: db, kind: database, label: "Loans database", technology: "PostgreSQL", description: "Loans and copies", at: [0, 3]}
+      relations:
+        - {from: web, to: controller, label: "Sends loan requests", technology: "JSON"}
+        - {from: controller, to: rules, label: "Checks and records loans"}
+        - {from: controller, to: reminders, label: "Schedules reminders"}
+        - {from: rules, to: db, label: "Reads and writes", technology: "SQL"}
   - id: deployment
+    package: architecture
     title: Deployment nodes
     family: C4
     feature: "`deployment`: nested nodes for regions, networks and runtimes."
@@ -113,6 +138,7 @@ cards:
         - {from: pay, to: close}
         - {from: close, to: e}
   - id: capability-map
+    package: architecture
     title: Capability map
     family: Planning
     feature: "`capability-map`: capabilities in levels, coloured by a heat scale."
@@ -159,6 +185,7 @@ cards:
       relations:
         - {from: api, to: db, label: "Reads and writes loans", technology: "SQL"}
   - id: cloud-aws
+    package: architecture
     title: AWS architecture
     family: Cloud
     feature: "`style: cloud` with AWS icons: the official service icons inside region and VPC boundaries."
@@ -181,6 +208,7 @@ cards:
         - {from: fn, to: bucket, label: "Stores photos"}
         - {from: fn, to: table, label: "Writes metadata"}
   - id: cloud-azure
+    package: architecture
     title: Azure architecture
     family: Cloud
     feature: "`style: cloud` with Azure icons: subscription, virtual network and subnets as nested boundaries."
@@ -201,6 +229,7 @@ cards:
         - {from: orders, to: db, label: "Writes orders", technology: "TDS"}
         - {from: orders, to: queue, label: "Publishes events", technology: "AMQP"}
   - id: cloud-gcp
+    package: architecture
     title: Google Cloud architecture
     family: Cloud
     feature: "`style: cloud` with Google Cloud icons: a project boundary around managed services."
@@ -223,6 +252,7 @@ cards:
         - {from: run, to: sql, label: "Writes results"}
         - {from: run, to: files, label: "Stores files"}
   - id: cloud-k8s
+    package: architecture
     title: Kubernetes cluster
     family: Cloud
     feature: "`style: cloud` with Kubernetes icons: ingress, services, deployments and storage in a namespace."
