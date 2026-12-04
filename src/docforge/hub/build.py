@@ -270,13 +270,6 @@ def _type_page(name: str, item: Dict[str, Any], examples: List[str]) -> str:
     return "".join(parts)
 
 
-GALLERY_FAMILIES = {
-    "c4-context": "C4", "c4-container": "C4", "deployment": "C4",
-    "sequence": "Flow", "dataflow": "Flow", "swimlane": "Flow",
-    "capability-map": "Planning", "units": "Charts", "contrast": "Accessibility",
-}
-
-
 def _gallery(folder: Path) -> str:
     from docforge.diagrams.layout import build_scene
     from docforge.diagrams.model import parse_diagram
@@ -288,7 +281,7 @@ def _gallery(folder: Path) -> str:
         diagram = parse_diagram(card["source"])
         (folder / f"{card['id']}.svg").write_text(scene_to_svg(build_scene(diagram)), encoding="utf-8")
         alt = (getattr(diagram, "alt", None) or card["title"]).replace('"', "'")
-        family = card.get("family") or GALLERY_FAMILIES.get(card["id"], "Other")
+        family = card.get("family", "Other")
         if family not in seen:
             seen.append(family)
         tiles.append(

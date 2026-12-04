@@ -4,6 +4,7 @@
 cards:
   - id: c4-context
     title: System context
+    family: C4
     feature: "`c4-context`: the system, its people and the systems around it, with generic shapes."
     source: |
       type: c4-context
@@ -18,6 +19,7 @@ cards:
         - {from: loans, to: mail, label: "Sends reminders", technology: "SMTP"}
   - id: c4-container
     title: Containers in a boundary
+    family: C4
     feature: "`c4-container` with a boundary: the building blocks of one system and the technology on each line."
     source: |
       type: c4-container
@@ -36,6 +38,7 @@ cards:
         - {from: api, to: db, label: "Reads and writes", technology: "SQL"}
   - id: deployment
     title: Deployment nodes
+    family: C4
     feature: "`deployment`: nested nodes for regions, networks and runtimes."
     source: |
       type: deployment
@@ -51,6 +54,7 @@ cards:
         - {from: api, to: db, label: "Reads and writes", technology: "SQL"}
   - id: sequence
     title: Sequence
+    family: Flow
     feature: "`sequence`: the messages of one scenario, in time order."
     source: |
       type: sequence
@@ -67,6 +71,7 @@ cards:
         - {from: web, to: member, label: "Due in 21 days", kind: reply}
   - id: dataflow
     title: Data flow
+    family: Flow
     feature: "`dataflow`: processes, stores and external entities, as a threat model needs them."
     source: |
       type: dataflow
@@ -83,6 +88,7 @@ cards:
         - {from: loan, to: store, label: "loan record"}
   - id: swimlane
     title: Swimlane
+    family: Flow
     feature: "`swimlane`: who does each step of a process, with decisions."
     source: |
       type: swimlane
@@ -108,6 +114,7 @@ cards:
         - {from: close, to: e}
   - id: capability-map
     title: Capability map
+    family: Planning
     feature: "`capability-map`: capabilities in levels, coloured by a heat scale."
     source: |
       type: capability-map
@@ -122,6 +129,7 @@ cards:
         - {id: repair, name: "Repair", level: 2, parent: care, heat: 1}
   - id: units
     title: Unit chart
+    family: Charts
     feature: "`units`: counts of one unit across steps, such as instances moving between platforms."
     source: |
       type: units
@@ -135,6 +143,7 @@ cards:
         - {label: "New site", counts: [0, 1, 2, 3, 4]}
   - id: contrast
     title: Accessible contrast and a dated caption
+    family: Accessibility
     feature: "`contrast: aa` deepens any text and fill pair under WCAG AA; `version`, `updated` and `author` print after the caption."
     source: |
       type: c4-container
