@@ -905,8 +905,8 @@ def test_architecture_deck_example_builds_and_validates(tmp_path: Path):
 
     prs_full = Presentation(str(target / "draft.pptx"))
     prs_share = Presentation(str(target / "draft.share.pptx"))
-    assert len(prs_full.slides) == 8
-    assert len(prs_share.slides) == 7
+    assert len(prs_full.slides) == 10
+    assert len(prs_share.slides) == 9
     assert all(not s.has_notes_slide for s in prs_share.slides)
 
     validated = api.validate(target, generate_previews=True)
