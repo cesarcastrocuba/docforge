@@ -27,6 +27,9 @@ from typing import Dict, List, Optional, Tuple
 
 import yaml
 
+from docforge.packs import pack_hook
+from docforge.profiles import deck_types
+
 PROVENANCE_FILE = "provenance.yaml"
 FILES_DIR = "draft_files"
 MARKDOWN_SUFFIXES = (".md", ".markdown")
@@ -278,8 +281,9 @@ def import_document(
 
     if not source.is_file():
         raise ImportError_(f"File not found at {source}")
-    if source.suffix.lower() == ".pptx" and doc_type != "presentation":
-        raise ImportError_("a PowerPoint file becomes a deck: use --type presentation")
+    slide_types = deck_types(root)
+    if source.suffix.lower() == ".pptx" and doc_type not in slide_types:
+        raise ImportError_(f"a PowerPoint file becomes a deck: use --type {' or '.join(slide_types)}")
     converted, format_name = convert(source)
     lang = _language(root, converted.meta, language)
     slug = slug or re.sub(r"[^a-z0-9]+", "-", source.stem.lower()).strip("-") or "imported"
@@ -289,10 +293,9 @@ def import_document(
         if (to / "draft.md").exists():
             raise ImportError_(f"Refusing to overwrite existing draft: {to / 'draft.md'}")
     try:
-        if doc_type == "presentation":
-            from docforge.deck import create_deck_scaffold
-
-            created = create_deck_scaffold(root, slug, topic=converted.title or slug, lang=lang)
+        import_scaffold = pack_hook(doc_type, "import_scaffold", root)
+        if import_scaffold is not None:
+            created = import_scaffold(doc_type, root, slug, converted.title or slug, lang)
         else:
             created = create_document_scaffold(root, slug, doc_type, language=lang)
     except ScaffoldError as error:

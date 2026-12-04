@@ -20,18 +20,6 @@ CORE_PACK = "generic"
 
 # file (relative to src/docforge) -> names it may still use, and why.
 EXCEPTIONS: Dict[str, Tuple[Set[str], str]] = {
-    "deck.py": (
-        {"presentation"},
-        "presentation authoring and `docforge deck` still live in the core (follow-up)",
-    ),
-    "importing.py": (
-        {"presentation"},
-        "`docforge import --type presentation` scaffolds a deck through deck.py (follow-up)",
-    ),
-    "design/preview.py": (
-        {"presentation"},
-        "the brand preview renders a sample deck through deck.py's profile (follow-up)",
-    ),
     "api.py": (
         {"proposal"},
         "names the profile check flags (checks.ats, checks.proposal, ...), a core capability",

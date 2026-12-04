@@ -11,7 +11,7 @@ from __future__ import annotations
 import typer
 
 from docforge.cli.applications import match, prep, track
-from docforge.cli.authoring import deck, import_document, new, voice
+from docforge.cli.authoring import import_document, new, voice
 from docforge.cli.brand import brand_app
 from docforge.cli.common import app
 from docforge.cli.documents import ats_check, build, diagram, lint, validate
@@ -36,7 +36,6 @@ CORE_COMMANDS = [
     ("doctor", doctor),
     ("convert", convert),
     ("new", new),
-    ("deck", deck),
     ("import", import_document),
     ("build", build),
     ("diagram", diagram),
