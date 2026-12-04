@@ -106,14 +106,28 @@ QUARTO = """project:
     - "site/**/*.qmd"
   resources:
     - "site/downloads/**"
+    - "site/_theme/fonts/*"
 
 website:
   title: "{title}"
   page-navigation: true
+  search: true
   navbar:
     left:
       - href: site/index.qmd
         text: Cases
+        icon: briefcase
+      - href: site/types.qmd
+        text: By document type
+        icon: list-ul
+  sidebar:
+    style: docked
+    search: false
+    contents:
+      - href: site/index.qmd
+        text: Overview
+      - section: Cases
+        contents: "site/*/index.qmd"
       - href: site/types.qmd
         text: By document type
   page-footer:
@@ -124,6 +138,7 @@ format:
     theme:
       light: [cosmo, site/_theme/light.scss]
       dark: [darkly, site/_theme/dark.scss]
+    css: site/_theme/portal.css
     toc: true
     fig-cap-location: bottom
 """

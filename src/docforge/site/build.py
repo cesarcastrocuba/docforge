@@ -500,6 +500,9 @@ def _assumptions_table(case: Case) -> str:
 
 def _case_page(case: Case, release_url: Optional[str]) -> str:
     body = re.sub(r"\A#\s+.*\n+", "", case.body).strip()
+    # The generated list below is the case's one "Documents" section; a hand-written
+    # one in the case README would repeat it under the same heading.
+    body = re.sub(r"(?ms)^##\s+Documents\s*\n.*?(?=^##\s|\Z)", "", body).strip()
     rows = "\n".join(
         f"| [{document.title}]({document.slug}.qmd) | `{document.doc_type}` | {document.meta.get('summary', '').strip()} |"
         for document in case.documents
@@ -518,13 +521,35 @@ def _case_page(case: Case, release_url: Optional[str]) -> str:
 
 
 def _home_page(repo: Path, cases: List[Case], everything: Optional[Download], release_url: Optional[str]) -> str:
+    from html import escape
+
     entry = {}
     if (repo / "catalog-entry.json").is_file():
         entry = json.loads((repo / "catalog-entry.json").read_text(encoding="utf-8"))
-    rows = "\n".join(
-        f"| [{case.title}]({case.slug}/index.qmd) | {case.summary} | {len(case.documents)} |" for case in cases
+    cards = []
+    for index, case in enumerate(cases, 1):
+        types = list(dict.fromkeys(document.doc_type for document in case.documents))
+        tags = "".join(f'<span class="df-tag">{escape(name)}</span>' for name in types)
+        download = f'<a href="{escape(case.slug)}/index.html#download">Download</a>' if case.download else ""
+        cards.append(
+            f'<article class="df-card"><a class="df-cover" href="{escape(case.slug)}/index.html" '
+            f'style="background: var(--df-cover-{(index - 1) % 6 + 1})"><span>Case {index}</span>'
+            f"<b>{escape(case.title)}</b><span class=\"df-mono\">{len(case.documents)} documents</span></a>"
+            f'<div><h3><a href="{escape(case.slug)}/index.html">{escape(case.title)}</a></h3>'
+            f"<p>{escape(case.summary)}</p><div class=\"df-tags\">{tags}</div>"
+            f'<div class="df-links"><a href="{escape(case.slug)}/index.html">Read</a>{download}</div></div></article>'
+        )
+    documents = sum(len(case.documents) for case in cases)
+    hero = (
+        '<p class="df-kicker">Worked cases · built with DocForge</p>'
+        f'<p class="df-lead">{escape(entry.get("summary", ""))}</p>'
+        f'<div class="df-stats"><div><b>{len(cases)}</b><span>cases</span></div>'
+        f"<div><b>{documents}</b><span>documents</span></div></div>"
     )
-    parts = [entry.get("summary", ""), "## Cases\n\n| Case | Summary | Documents |\n| --- | --- | --- |\n" + rows]
+    parts = [
+        "```{=html}\n" + hero + "\n```",
+        "## Cases\n\n```{=html}\n<div class=\"df-cards\">" + "".join(cards) + "</div>\n```",
+    ]
     if everything:
         parts.append("## Download\n\n" + _buttons([everything], 0, release_url))
     # The alias makes Quarto's root redirect open this home page, not the last page it found.

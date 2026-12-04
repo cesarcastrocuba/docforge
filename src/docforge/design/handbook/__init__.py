@@ -9,6 +9,7 @@ from typing import Dict, List, Tuple
 from docforge.design import contrast_ratio
 
 TOKENS_FILE = Path(__file__).with_name("tokens.json")
+PORTAL_CSS = Path(__file__).with_name("portal.css")
 SCHEMES = ("light", "dark")
 
 # The pairs the derived theme draws, beyond the copy's own list: what reads on
@@ -84,6 +85,7 @@ $font-family-monospace: {code["web_family"]};
 $line-height-base: {body["line_height"]};
 
 /*-- scss:rules --*/
+:root {{ --accent: {c("accent")}; --accent-solid: {c("accent_solid")}; --muted: {c("muted")}; --border: {c("border")}; --surface: {c("surface")}; --canvas: {c("canvas")}; }}
 .navbar {{ border-bottom: 1px solid {c("border")}; }}
 .nav-footer {{ border-top: 1px solid {c("border")}; }}
 """
@@ -98,4 +100,37 @@ def write_quarto_theme(folder: Path) -> List[Path]:
         path = folder / f"{scheme}.scss"
         path.write_text(quarto_scss(scheme), encoding="utf-8")
         written.append(path)
+    written.extend(write_portal_assets(folder))
+    return written
+
+
+WEB_FONTS = (
+    ("Inter", "inter/Inter-Regular.ttf", 400, "normal"),
+    ("Inter", "inter/Inter-SemiBold.ttf", 600, "normal"),
+    ("Inter", "inter/Inter-Bold.ttf", 700, "normal"),
+    ("Inter", "inter/Inter-Italic.ttf", 400, "italic"),
+    ("Handbook Mono", "jetbrains-mono/JetBrainsMono-Regular.ttf", 400, "normal"),
+    ("Handbook Mono", "jetbrains-mono/JetBrainsMono-Bold.ttf", 700, "normal"),
+)
+
+
+def write_portal_assets(folder: Path) -> List[Path]:
+    """Write ``portal.css`` (the Handbook portal layout) and the web fonts it names into ``folder``."""
+    from docforge.design import FONTS_DIRECTORY
+
+    folder = Path(folder)
+    written = []
+    faces = []
+    for family, relative, weight, style in WEB_FONTS:
+        target = folder / "fonts" / Path(relative).name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes((FONTS_DIRECTORY / relative).read_bytes())
+        written.append(target)
+        faces.append(
+            f'@font-face {{ font-family: "{family}"; src: url("fonts/{target.name}") format("truetype"); '
+            f"font-weight: {weight}; font-style: {style}; font-display: swap; }}"
+        )
+    css = folder / "portal.css"
+    css.write_text("\n".join(faces) + "\n" + PORTAL_CSS.read_text(encoding="utf-8"), encoding="utf-8")
+    written.append(css)
     return written
