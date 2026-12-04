@@ -571,20 +571,38 @@ def _standards_table(repo: Path, cases: List[Case]) -> str:
 
 
 def _sources_section(repo: Path, cases: List[Case]) -> str:
-    seen, lines = set(), []
+    """One line per source title, with every section the cases take from it."""
+    order: List[str] = []
+    urls: Dict[str, str] = {}
+    sections: Dict[str, List[str]] = {}
     for case in cases:
         source = case.source or {}
-        key = (source.get("title"), source.get("url"))
-        if source.get("title") and key not in seen:
-            seen.add(key)
-            title = f"[*{source['title']}*]({source['url']})" if source.get("url") else f"*{source['title']}*"
-            sections = [c.source.get("section") for c in cases if (c.source or {}).get("title") == source["title"] and c.source.get("section")]
-            lines.append(f"- {title}" + (f", sections {', '.join(str(s) for s in sections)}" if sections else ""))
-    if not lines:
+        title = source.get("title")
+        if not title:
+            continue
+        if title not in order:
+            order.append(title)
+            sections[title] = []
+        url = source.get("url") or ""
+        if "/blob/" in url:
+            # Cases cite different files of one book: link the book at that release.
+            base, _, rest = url.partition("/blob/")
+            url = f"{base}/tree/{rest.split('/')[0]}"
+        urls.setdefault(title, url)
+        section = source.get("section")
+        if section and str(section) not in sections[title]:
+            sections[title].append(str(section))
+    if not order:
         return ""
-    notice = (repo / "NOTICE.md").is_file()
-    tail = " Attribution and provenance are in `NOTICE.md`." if notice else ""
-    return "## Sources\n\nThe cases are derived from:\n\n" + "\n".join(lines) + "\n\nFigures a source does not give are listed in each case's assumptions and marked illustrative." + tail
+    lines = []
+    for title in order:
+        name = f"[*{title}*]({urls[title]})" if urls[title] else f"*{title}*"
+        lines.append(f"- {name}" + (f", sections {', '.join(sections[title])}" if sections[title] else ""))
+    tail = " Attribution and provenance are in `NOTICE.md`." if (repo / "NOTICE.md").is_file() else ""
+    return (
+        "## Sources\n\nThe cases are derived from:\n\n" + "\n".join(lines)
+        + "\n\nFigures a source does not give are listed in each case's assumptions and marked illustrative." + tail
+    )
 
 
 def _home_page(repo: Path, cases: List[Case], everything: Optional[Download], release_url: Optional[str]) -> str:
