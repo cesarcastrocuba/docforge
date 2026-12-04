@@ -9,6 +9,7 @@ from typing import Dict, List, Tuple
 from docforge.design import contrast_ratio
 
 TOKENS_FILE = Path(__file__).with_name("tokens.json")
+EXTENSIONS_FILE = Path(__file__).with_name("extensions.json")
 PORTAL_CSS = Path(__file__).with_name("portal.css")
 SCHEMES = ("light", "dark")
 
@@ -28,6 +29,19 @@ THEME_PAIRS: Tuple[Tuple[str, str, float], ...] = (
 
 def handbook_tokens() -> Dict:
     return json.loads(TOKENS_FILE.read_text(encoding="utf-8"))
+
+
+CALLOUT_KINDS = ("note", "tip", "important", "warning", "caution", "review")
+
+
+def callout_tokens() -> Dict[str, Dict]:
+    """Accent and tint of every callout kind: the Handbook's five, plus DocForge's caution.
+
+    The pinned copy stays byte for byte; DocForge's additions live in ``extensions.json``.
+    """
+    callouts = dict(handbook_tokens()["callout"])
+    callouts.update(json.loads(EXTENSIONS_FILE.read_text(encoding="utf-8"))["callout"])
+    return {kind: callouts[kind] for kind in CALLOUT_KINDS}
 
 
 def _color(tokens: Dict, role: str, scheme: str) -> str:

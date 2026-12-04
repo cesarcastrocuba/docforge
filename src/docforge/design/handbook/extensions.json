@@ -1,0 +1,9 @@
+{
+  "_comment": "DocForge's additions to the pinned Handbook Hub tokens. The Handbook has five callouts; DocForge adds caution, the strongest, for a step that can lose data or break something.",
+  "callout": {
+    "caution": {
+      "accent": {"light": "#A4262C", "dark": "#F1A7AB", "print": "#A4262C"},
+      "tint": {"light": "#FDF2F3", "dark": "#2D1B1E", "print": "#FDF2F3"}
+    }
+  }
+}

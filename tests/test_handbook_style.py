@@ -47,3 +47,17 @@ def test_example_sites_and_the_hub_load_the_theme():
 
     for text in (QUARTO, HUB):
         assert "site/_theme/light.scss" in text and "site/_theme/dark.scss" in text
+
+
+def test_every_callout_kind_reads_on_its_tint_and_on_the_canvas():
+    from docforge.design import contrast_ratio
+    from docforge.design.handbook import CALLOUT_KINDS, callout_tokens
+
+    tokens = handbook_tokens()
+    callouts = callout_tokens()
+    assert tuple(callouts) == CALLOUT_KINDS
+    for kind, colours in callouts.items():
+        for scheme in ("light", "dark"):
+            accent, tint = colours["accent"][scheme], colours["tint"][scheme]
+            assert contrast_ratio(accent, tint) >= 4.5, (kind, scheme)
+            assert contrast_ratio(tokens["color"]["text"][scheme], tint) >= 4.5, (kind, scheme)
