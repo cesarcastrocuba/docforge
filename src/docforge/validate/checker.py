@@ -130,6 +130,7 @@ class DocumentValidator:
             return report
 
         self._validate_placeholders_markdown(ir, report)
+        self._validate_callouts(ir, report)
 
         profile = profile_for(ir)
         # 2. Check compiled files in output_dir
@@ -367,6 +368,27 @@ class DocumentValidator:
             )
         except (DraftError, OSError, ValueError):
             return DEFAULT_GEOMETRY
+
+    def _validate_callouts(self, ir, report: ValidationReport) -> None:
+        """Warn about a blockquote marker that names no callout kind, such as ``[!DANGER]``."""
+        from docforge.callouts import TITLES, unknown_marker
+
+        offset = getattr(ir, "body_line_offset", 0) or 0
+        for number, line in enumerate(ir.markdown_content.splitlines(), 1):
+            stripped = line.lstrip()
+            if not stripped.startswith(">"):
+                continue
+            kind = unknown_marker(stripped[1:].lstrip())
+            if kind:
+                report.issues.append(ValidationIssue(
+                    level="warning",
+                    rule="callout_unknown",
+                    message=(
+                        f"Line {number + offset}: [!{kind}] is not a callout kind; "
+                        f"use one of {', '.join(k.upper() for k in TITLES)}. It renders as a plain quote."
+                    ),
+                    details={"line": number + offset},
+                ))
 
     def _validate_placeholders_markdown(self, ir: DocumentIR, report: ValidationReport) -> None:
         """Find leftover placeholders in markdown."""

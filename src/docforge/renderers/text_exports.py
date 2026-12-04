@@ -296,6 +296,9 @@ def write_text_export(
     if flavour == "qmd":
         # Quarto prints the title from the front matter.
         text = re.sub(r"\A#\s+.*\n+", "", text)
+        from docforge.callouts import to_quarto
+
+        text = to_quarto(text)
     elif _is_deck(ir) and ir.frontmatter.title:
         # GitHub and most viewers do not show front matter; a deck has no H1 of its own.
         text = f"# {ir.frontmatter.title}\n\n{text}"
@@ -458,7 +461,7 @@ def html_page(ir: DocumentIR, notes: bool = True) -> str:
         text_family=_font(typ.text_family),
         display_family=_font(typ.display_family),
         code_family=_font(typ.code_family),
-    )
+    ) + _callout_screen_css()
     title = html_lib.escape(fm.title or "")
     subtitle = f'<p class="subtitle">{html_lib.escape(fm.subtitle)}</p>' if fm.subtitle else ""
     lang = html_lib.escape((fm.language or "en").replace("_", "-"))
@@ -469,6 +472,22 @@ def html_page(ir: DocumentIR, notes: bool = True) -> str:
         f"<title>{title}</title>\n<style>{css}</style>\n</head>\n<body>\n<main>\n"
         f"<h1>{title}</h1>\n{subtitle}\n{toc}\n{rendered}\n</main>\n</body>\n</html>\n"
     )
+
+
+def _callout_screen_css() -> str:
+    """Callout boxes for the HTML page, in the light scheme and in the dark one."""
+    from docforge.design.handbook import callout_tokens
+
+    light, dark = [
+        "blockquote.callout { color: var(--text); border-left-width: 4px; border-radius: 4px; padding: .6rem 1rem; }",
+        "blockquote.callout > p.callout-title { font-weight: 700; margin: 0 0 .25rem; }",
+    ], []
+    for kind, colours in callout_tokens().items():
+        for scheme, rules in (("light", light), ("dark", dark)):
+            accent, tint = colours["accent"][scheme], colours["tint"][scheme]
+            rules.append(f"blockquote.callout-{kind} {{ border-left-color: {accent}; background: {tint}; }}")
+            rules.append(f"blockquote.callout-{kind} > p.callout-title {{ color: {accent}; }}")
+    return "\n".join(light) + "\n@media (prefers-color-scheme: dark) {\n" + "\n".join(dark) + "\n}\n"
 
 
 def _font(family: str) -> str:

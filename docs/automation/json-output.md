@@ -101,7 +101,7 @@ The `docforge initiative` subcommands (`new`, `status`, `build`, `validate`,
 
 Validation issues use their existing `ValidationIssue.rule` unchanged; diagram
 issues use `DiagramProblem.rule` unchanged. This includes `unresolved_placeholders`,
-`markdown_syntax`, `missing_artifact`, `stale_artifact`, `max_pages_exceeded`,
+`markdown_syntax`, `callout_unknown`, `missing_artifact`, `stale_artifact`, `max_pages_exceeded`,
 `evidence_name`, `evidence_number`, the `ats_*` and `style_*` rules, and `diagram_*` rules such
 as `diagram_too_wide` and `diagram_layout_mixed`. Messages are descriptive text;
 automations should branch on codes and severity instead of matching messages.
