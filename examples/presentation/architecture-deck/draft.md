@@ -10,6 +10,7 @@ topic: "Order service moves from VMs to Kubernetes"
 variants:
   - full
   - share
+  - condensed
 sources: "sources.yaml"
 ---
 
@@ -20,6 +21,13 @@ Moving order processing from stateful VMs to managed Kubernetes
 
 Note:
 Frame the objective in thirty seconds: replace manual VM releases with declarative container rollouts while keeping the existing relational database and message broker intact during cutover.
+
+---
+
+<!-- layout: section -->
+# Choosing the runtime
+
+Three options, compared on toil, control and the work to move
 
 ---
 
@@ -60,6 +68,13 @@ Kicker: Trade-off matrix
 
 Note:
 Emphasize the two highlighted rows: operational toil drops immediately and the final verdict keeps serverless as a future option for sporadic batch jobs only.
+
+---
+
+<!-- layout: section -->
+# Moving in waves
+
+Ten weeks to cut over, then a gated optimization phase
 
 ---
 

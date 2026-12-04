@@ -2,7 +2,7 @@
 
 These checks establish extractability and flag common parsing hazards, not a
 vendor-specific ATS score. Thresholds and supported conventions are documented
-in docs/ats-checklist.md.
+in docs/packs/curriculum/ats-checklist.md.
 """
 
 from __future__ import annotations

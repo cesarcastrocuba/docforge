@@ -17,7 +17,7 @@ def known_columns(doc_type: str, root: Optional[Path] = None) -> Optional[frozen
     """The names the type's data checks read, or None for a type without a contract.
 
     The pack that owns the type answers through its ``data_columns`` hook
-    (docs/pack-api.md); a type whose pack has none has no contract.
+    (docs/packs/pack-api.md); a type whose pack has none has no contract.
     """
     from docforge.packs import pack_hook
 

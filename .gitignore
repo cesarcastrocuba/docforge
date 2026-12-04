@@ -229,6 +229,8 @@ workspace/**/.build.json
 examples/**/draft.docx
 examples/**/draft.pdf
 examples/**/draft.pptx
+examples/**/draft.*.pdf
+examples/**/draft.*.pptx
 examples/**/draft.txt
 examples/**/previews/
 examples/**/.build.json
