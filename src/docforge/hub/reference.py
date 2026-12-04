@@ -71,10 +71,10 @@ def _doc_lines(docs: Path, doc_type: str) -> Optional[List[str]]:
     from docforge.packs import pack_for
 
     pack = pack_for(doc_type).name
-    page = docs / "packs" / f"{pack}-{doc_type}.md"
+    page = docs / "packs" / pack / "types" / f"{doc_type}.md"
     if page.is_file():
         return page.read_text(encoding="utf-8").splitlines()
-    overview = docs / "packs" / f"{pack}.md"
+    overview = docs / "packs" / pack / "index.md"
     if not overview.is_file():
         return None
     lines = overview.read_text(encoding="utf-8").splitlines()
@@ -142,7 +142,7 @@ def _local_links(text: str) -> str:
 
 def _guidance(docs: Path) -> Dict[str, Any]:
     """The vendor diagram advice and, per icon pack, the terms DocForge quotes."""
-    readme = docs.parent / "README.md"
+    diagrams = docs / "diagrams" / "index.md"
     packs = Path(__file__).resolve().parents[1] / "diagrams" / "icons" / "packs"
     terms = []
     for source in sorted(packs.glob("*/SOURCE.md")):
@@ -154,8 +154,8 @@ def _guidance(docs: Path) -> Dict[str, Any]:
         link = re.search(r"\*\*Source\*\*:\s*<(https?://[^>]+)>", text)
         terms.append({"pack": source.parent.name, "title": title, "source": link.group(1) if link else None, "terms": quoted})
     return {
-        "vendor": _section(readme.read_text(encoding="utf-8"), "### Vendor diagram guidance")
-        if readme.is_file()
+        "vendor": _section(diagrams.read_text(encoding="utf-8"), "## Vendor diagram guidance")
+        if diagrams.is_file()
         else "",
         "icon_terms": terms,
     }

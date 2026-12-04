@@ -23,7 +23,7 @@ All commands discover the project root by walking up from the current directory,
 ## Code Layout
 
 - The CLI is the package `src/docforge/cli/`. `common.py` holds the Typer app, the console and the shared helpers. Each command lives in the module for its area (`environment`, `authoring`, `documents`, `releases`, `applications`) and is registered in `cli/__init__.py`, which fixes the order shown by `docforge --help`. Pack commands name the core command they follow, so that order stays stable.
-- Domain knowledge lives in `src/docforge/packs/<name>/`: document types, frontmatter fields, profiles, templates, scaffolds and optional commands and checks. The core stays generic; see `docs/packs.md`.
+- Domain knowledge lives in `src/docforge/packs/<name>/`: document types, frontmatter fields, profiles, templates, scaffolds and optional commands and checks. The core stays generic; see `docs/concepts/packages.md` and `docs/packs/authoring.md`.
 - A name that starts with `_` is private to its module. When another module needs it, give it a public name in the module that owns it, or move it to a shared module such as `renderers/base.py`. Tests may still exercise a module's private helpers directly.
 
 ## Source Reading Policy
@@ -178,8 +178,8 @@ Unknown frontmatter fields and templates that do not exist are errors.
 
 `doc_type` is a profile name, not a closed enum. Built-in profiles live in
 `src/docforge/packs/<name>/profiles/`: `curriculum`, `cover_letter`, `generic`, `proposal`,
-`presentation` and the architecture types: `adr`, `sad`, `rfc`, `tech-eval`, `tco`, `roadmap`, `arch-review`, `threat-model`, `interface-spec`, `principles`, `capability-map`, `lld`, `readiness`, `migration-plan`, `bcdr`, `arch-vision`, `arch-contract`, `app-portfolio`, `data-architecture`, `postmortem`, `reference-arch` and `risk-register` (see [docs/packs.md](docs/packs.md) and
-[docs/packs/architecture.md](docs/packs/architecture.md)). Add
+`presentation` and the architecture types: `adr`, `sad`, `rfc`, `tech-eval`, `tco`, `roadmap`, `arch-review`, `threat-model`, `interface-spec`, `principles`, `capability-map`, `lld`, `readiness`, `migration-plan`, `bcdr`, `arch-vision`, `arch-contract`, `app-portfolio`, `data-architecture`, `postmortem`, `reference-arch` and `risk-register` (see [docs/packs/authoring.md](docs/packs/authoring.md) and
+[docs/packs/architecture/index.md](docs/packs/architecture/index.md)). Add
 `profiles/<type>.yaml` at the project root to add a type or override a built-in;
 project data is deep-merged over the built-in profile of the same name (or over
 `generic` for a new type). Profiles are validated with a pydantic model that
@@ -277,7 +277,7 @@ unless `--force` is given.
 Long-document features (cover, document control, TOC depth, lists of figures and
 tables, caption numbering, `@fig-`/`@tbl-`/`@sec-`/`@ann-` cross-references,
 glossary, annexes and required sections) are opt-in per profile or frontmatter;
-see [docs/long-documents.md](docs/long-documents.md). Fix every `xref_unknown`,
+see [docs/guides/long-documents.md](docs/guides/long-documents.md). Fix every `xref_unknown`,
 `xref_duplicate` and `section_missing` error that `validate` reports.
 
 ## Plugins

@@ -1,4 +1,4 @@
-"""Hooks of the proposal pack (pack API 1, docs/pack-api.md)."""
+"""Hooks of the proposal pack (pack API 1, docs/packs/pack-api.md)."""
 
 from __future__ import annotations
 

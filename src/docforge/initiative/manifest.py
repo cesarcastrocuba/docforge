@@ -369,7 +369,7 @@ def known_record_ids(initiative: Initiative, doc_type: str) -> set[int]:
     """Numbers of a numbered type this package can refer to.
 
     The pack that owns the type lists the project's records through its
-    ``known_record_ids`` hook (docs/pack-api.md); the members' own numbers
+    ``known_record_ids`` hook (docs/packs/pack-api.md); the members' own numbers
     count too.
     """
     from docforge.packs import PackError, pack_for, pack_hook

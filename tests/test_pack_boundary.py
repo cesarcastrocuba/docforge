@@ -1,4 +1,4 @@
-"""The core does not know any concrete pack (docs/pack-api.md, "The boundary").
+"""The core does not know any concrete pack (docs/packs/pack-api.md, "The boundary").
 
 Core is every module under src/docforge/ outside src/docforge/packs/<name>/. It
 may not import a pack's modules, and may not hold a string that is exactly the

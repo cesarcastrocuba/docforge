@@ -572,7 +572,23 @@
       "purpose": "A cover letter for one offer, written from a real episode and the reason for that company.",
       "sections": [],
       "standards": [],
-      "checks": []
+      "checks": [
+        {
+          "code": "evidence_number",
+          "level": "error",
+          "when": "A figure is not in the profile"
+        },
+        {
+          "code": "evidence_name",
+          "level": "error",
+          "when": "A company or technology is not in the profile"
+        },
+        {
+          "code": "evidence_forbidden",
+          "level": "error",
+          "when": "A claim the profile lists under Limits"
+        }
+      ]
     },
     "curriculum": {
       "family": "career",
@@ -580,7 +596,38 @@
       "purpose": "A CV tailored to one job offer, built from the ingested career record and checked for ATS parsing.",
       "sections": [],
       "standards": [],
-      "checks": []
+      "checks": [
+        {
+          "code": "evidence_number",
+          "level": "error",
+          "when": "A figure is not in the profile"
+        },
+        {
+          "code": "evidence_percent",
+          "level": "error",
+          "when": "A percentage is not in the profile"
+        },
+        {
+          "code": "evidence_date",
+          "level": "error",
+          "when": "A month and year are not in the profile"
+        },
+        {
+          "code": "evidence_name",
+          "level": "error",
+          "when": "A company or technology is not in the profile"
+        },
+        {
+          "code": "evidence_contact",
+          "level": "error",
+          "when": "A contact detail is not in the profile"
+        },
+        {
+          "code": "evidence_forbidden",
+          "level": "error",
+          "when": "A claim the profile lists under Limits"
+        }
+      ]
     },
     "data-architecture": {
       "family": "architecture",

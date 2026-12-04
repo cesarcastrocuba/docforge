@@ -1,0 +1,39 @@
+# DocForge
+
+DocForge turns Markdown drafts with YAML frontmatter into Word, PDF and PowerPoint
+documents, and checks each one against the rules of its type before it is
+published. It runs on your machine, needs no network to build, and every release
+can be rebuilt byte for byte.
+
+DocForge is one **core** and a set of **packages**. The core builds, checks and
+publishes any document. A package adds what one kind of work needs: its document
+types and their sections, the standards they follow, templates, commands and
+checks. Packages do not mix: an ADR belongs to the Architecture package, a CV to
+the Career package.
+
+| Package | Code name | For | Types |
+| --- | --- | --- | --- |
+| [Architecture](packs/architecture/index.md) | `architecture` | Architects who hand documents to a review board, a delivery team or a client | 22: ADR, SAD, RFC, threat model, roadmap and more |
+| [Career](packs/curriculum/index.md) | `curriculum` | One person applying to one job offer | CV, cover letter |
+| [Presentations](packs/presentation/index.md) | `presentation` | Anyone presenting to stakeholders | Slide deck |
+| [Business](packs/proposal/index.md) | `proposal` | Teams answering a client request | Proposal |
+| [Generic](packs/generic/index.md) | `generic` | Any document that needs the house style and no domain checks | Generic document |
+
+## Where to start
+
+- [Getting started](getting-started.md): install, check the environment, build a first document.
+- [The core](concepts/core.md): how a draft becomes a checked, versioned release.
+- [Packages](concepts/packages.md): what a package contains and how to pick one.
+- [Samples and worked cases](concepts/samples-and-cases.md): what DocForge shows for each package.
+- [Tech stack](concepts/stack.md): what DocForge is built with and what it needs.
+
+## The rest of the documentation
+
+| Section | Pages |
+| --- | --- |
+| Packages | [Architecture](packs/architecture/index.md) · [Career](packs/curriculum/index.md) · [Presentations](packs/presentation/index.md) · [Business](packs/proposal/index.md) · [Generic](packs/generic/index.md) · [Write your own package](packs/authoring.md) · [Pack API](packs/pack-api.md) · [Plugins](packs/plugins.md) |
+| Diagrams | [Overview](diagrams/index.md) · [Diagram types](diagrams/types.md) · [Embedding and layout](diagrams/embedding-and-layout.md) · [Cloud icons](diagrams/icons.md) |
+| Guides | [Long documents](guides/long-documents.md) · [Data-bound documents](guides/data-bound-documents.md) · [Sources and citations](guides/sources-and-citations.md) · [Brand tokens](guides/brand-tokens.md) · [Import and convert](guides/import-and-convert.md) · [Sharing documents](guides/sharing.md) · [Releases and provenance](guides/releases-and-provenance.md) · [Initiatives](guides/initiatives.md) · [Hub and example repositories](guides/hub.md) |
+| Automation | [JSON output and Python API](automation/json-output.md) · [MCP server](automation/mcp.md) · [Coding agents](automation/agents.md) |
+| Reference | [Commands](reference/commands.md) · [Document types](concepts/document-types.md) |
+| Project | [Contributing](contributing.md) · [Design specs (internal)](specs/README.md) |

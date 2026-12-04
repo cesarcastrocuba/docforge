@@ -29,7 +29,7 @@ BUILTIN_PACK_DIR = Path(__file__).resolve().parent
 PACK_MANIFEST = "pack.yaml"
 PROJECT_PACK_DIR = "packs"
 ENTRY_POINT_GROUP = "docforge.packs"
-# Versions of the pack API (docs/pack-api.md) this DocForge reads.
+# Versions of the pack API (docs/packs/pack-api.md) this DocForge reads.
 SUPPORTED_PACK_API = (1,)
 HOOKS_MODULE = "hooks"
 

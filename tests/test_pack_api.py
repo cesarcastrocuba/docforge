@@ -1,4 +1,4 @@
-"""Pack API 1 (docs/pack-api.md), exercised by the test suite's example pack.
+"""Pack API 1 (docs/packs/pack-api.md), exercised by the test suite's example pack.
 
 The memo pack is a stand-in for a third-party pack: it is copied into a
 project's packs/ folder or exposed through an entry point, never imported by
