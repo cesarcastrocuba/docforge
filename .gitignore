@@ -246,3 +246,6 @@ resources/contact.yaml
 /published/
 /png/
 /.agent/
+
+# The DocForge site (python -m docforge.docsite build)
+_docsite/

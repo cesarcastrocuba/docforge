@@ -1,0 +1,98 @@
+"""The DocForge site generator: pages per package and type, links, samples."""
+
+from __future__ import annotations
+
+import json
+
+import pytest
+import yaml
+
+from docforge.docsite.build import all_types, build_site, check_site, type_path
+from docforge.docsite.links import github_url, rewrite
+from docforge.docsite.samples import discover
+from docforge.packs import load_packs
+
+
+def _published(path: str):
+    return None if path.startswith("specs/") else path
+
+
+def test_links_between_docs_stay_relative_and_others_go_to_github():
+    text = "[a](../guides/sharing.md#top) [b](../../src/docforge/cli/app.py) [c](https://x.org) [d](../specs/x.md)"
+    out = rewrite(text, "concepts/core.md", _published)
+    assert "[a](../guides/sharing.md#top)" in out
+    assert f"[b]({github_url('src/docforge/cli/app.py')})" in out and "/blob/main/src/docforge/cli/app.py" in out
+    assert "[c](https://x.org)" in out
+    assert "[d](" + github_url("docs/specs/x.md") + ")" in out
+
+
+def test_links_inside_code_fences_are_left_alone():
+    text = "```\n[b](../../src/x.py)\n```\n"
+    assert rewrite(text, "concepts/core.md", _published) == text
+
+
+def test_every_sample_has_a_package_and_a_known_type():
+    known = {name for pack in load_packs() for name in pack.doc_types}
+    samples = discover()
+    packages = {p.name for p in load_packs()} | {"core"}
+    assert samples and all(s.package in packages and s.doc_type in known for s in samples)
+    for pack in load_packs():
+        assert any(s.package == pack.name for s in samples), pack.name
+
+
+@pytest.fixture(scope="module")
+def site(tmp_path_factory):
+    out = tmp_path_factory.mktemp("docsite")
+    samples = []
+    for sample in discover():
+        folder = out / "samples" / sample.path
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / "draft.pdf").write_bytes(b"%PDF")
+        (folder / "page-1.png").write_bytes(b"png")
+        item = sample.__dict__ | {
+            "files": {"PDF": f"samples/{sample.path}/draft.pdf"},
+            "previews": [f"samples/{sample.path}/page-1.png"],
+        }
+        samples.append(item)
+    (out / "samples" / "samples.json").write_text(json.dumps(samples), encoding="utf-8")
+    build_site(out, log=lambda line: None)
+    return out
+
+
+def test_the_site_has_a_page_per_package_and_per_type(site):
+    for pack in load_packs():
+        assert (site / "packs" / pack.name / "index.md").is_file()
+    for doc_type in all_types():
+        page = (site / type_path(doc_type)).read_text(encoding="utf-8")
+        assert page.startswith("---\ntitle:") and 'class="df-chiprow' in page
+    assert not (site / "specs").exists()
+
+
+def test_the_architecture_page_groups_its_types_by_phase(site):
+    page = (site / "packs" / "architecture" / "index.md").read_text(encoding="utf-8")
+    assert "<b>Define</b>" in page and "<b>Across every phase</b>" in page
+    types = (site / "types" / "index.qmd").read_text(encoding="utf-8")
+    assert types.index('id="architecture"') < types.index("<b>Operate</b>") < types.index('id="curriculum"')
+
+
+def test_the_config_has_the_switcher_and_the_package_menu(site):
+    config = yaml.safe_load((site / "_quarto.yml").read_text(encoding="utf-8"))
+    navbar = config["website"]["navbar"]
+    assert [item["text"] for item in navbar["left"]] == ["DocForge", "Hub", "Examples"]
+    menu = next(item for item in navbar["right"] if item.get("text") == "Packages")["menu"]
+    assert len(menu) == len(load_packs())
+
+
+def test_the_gallery_has_the_c4_component_card(site):
+    assert (site / "diagrams" / "c4-component.svg").read_text(encoding="utf-8").startswith("<svg")
+    assert "{#c4-component}" in (site / "diagrams" / "gallery.qmd").read_text(encoding="utf-8")
+
+
+def test_every_link_resolves_and_a_broken_one_is_reported(site):
+    assert check_site(site) == []
+    broken = site / "guides" / "broken.md"
+    broken.write_text("---\ntitle: x\n---\n[nowhere](missing.md)\n", encoding="utf-8")
+    try:
+        assert check_site(site) == ["guides/broken.md: missing.md"]
+    finally:
+        broken.unlink()

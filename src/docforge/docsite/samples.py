@@ -1,0 +1,157 @@
+"""Build every sample under ``examples/`` and collect what the site shows.
+
+``python -m docforge.docsite samples`` builds and validates each sample in
+place (its outputs are git-ignored), then copies the files and the first-page
+preview into ``<out>/samples/<path>/`` and writes ``<out>/samples/samples.json``.
+The site generator only reads that manifest, so a site build never runs
+LibreOffice.
+"""
+
+from __future__ import annotations
+
+import json
+import shutil
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+from typing import Dict, List, Optional
+
+
+from docforge.site.build import front_matter
+
+REPO = Path(__file__).resolve().parents[3]
+EXAMPLES = REPO / "examples"
+SKIP = ("resources", "previews", "qmd")
+CORE = "core"
+
+
+@dataclass
+class Sample:
+    """One invented sample draft and the files its build produced."""
+
+    path: str  # relative to examples/, e.g. "architecture/adr/0001-use-postgresql"
+    package: str  # pack name, or "core" for the samples of core features
+    doc_type: str
+    title: str
+    template: str = ""
+    files: Dict[str, str] = field(default_factory=dict)  # label -> path under samples/
+    previews: List[str] = field(default_factory=list)
+    problems: List[str] = field(default_factory=list)
+
+    @property
+    def source_url(self) -> str:
+        from docforge.docsite.links import github_url
+
+        return github_url(f"examples/{self.path}/draft.md")
+
+
+def discover(examples: Path = EXAMPLES) -> List[Sample]:
+    """Every ``draft.md`` under ``examples/``, with its package and type."""
+    from docforge.packs import load_packs
+
+    packs = {pack.name for pack in load_packs()}
+    found = []
+    for draft in sorted(examples.rglob("draft.md")):
+        relative = draft.parent.relative_to(examples)
+        if any(part in SKIP for part in relative.parts):
+            continue
+        meta, _ = front_matter(draft.read_text(encoding="utf-8"))
+        top = relative.parts[0]
+        found.append(
+            Sample(
+                path=relative.as_posix(),
+                package=top if top in packs else CORE,
+                doc_type=str(meta.get("doc_type") or "generic"),
+                title=str(meta.get("title") or relative.name),
+                template=str(meta.get("template") or ""),
+            )
+        )
+    return found
+
+
+LABELS = {
+    "draft.pdf": "PDF",
+    "draft.docx": "Word",
+    "draft.pptx": "PowerPoint",
+    "draft.share.pptx": "PowerPoint (share)",
+    "draft.share.pdf": "PDF (share)",
+    "draft.condensed.pptx": "PowerPoint (condensed)",
+    "draft.condensed.pdf": "PDF (condensed)",
+}
+
+
+def collect(sample: Sample, out: Path, examples: Path = EXAMPLES) -> None:
+    folder = examples / sample.path
+    target = out / "samples" / sample.path
+    target.mkdir(parents=True, exist_ok=True)
+    for name, label in LABELS.items():
+        if (folder / name).is_file():
+            shutil.copy2(folder / name, target / name)
+            sample.files[label] = f"samples/{sample.path}/{name}"
+    previews = sorted((folder / "previews").glob("*.png")) if (folder / "previews").is_dir() else []
+    for png in previews[:3]:
+        shutil.copy2(png, target / png.name)
+        sample.previews.append(f"samples/{sample.path}/{png.name}")
+
+
+def build_samples(out: Path, log=print, only: Optional[str] = None) -> List[Sample]:
+    from docforge import api
+
+    samples = [s for s in discover() if only is None or s.path.startswith(only)]
+    for sample in samples:
+        folder = EXAMPLES / sample.path
+        log(f"· {sample.path}")
+        built = api.build(folder)
+        sample.problems += [str(p) for p in getattr(built, "problems", []) if getattr(p, "severity", "") == "error"]
+        checked = api.validate(folder)
+        sample.problems += [
+            f"{p.rule}: {p.message}" for p in checked.problems if p.severity == "error"
+        ]
+        collect(sample, out)
+    manifest = out / "samples" / "samples.json"
+    manifest.parent.mkdir(parents=True, exist_ok=True)
+    manifest.write_text(json.dumps([asdict(s) for s in samples], indent=2) + "\n", encoding="utf-8")
+    if only is None or "curriculum".startswith(only) or only.startswith("curriculum"):
+        write_match(out)
+    bad = [s for s in samples if s.problems]
+    for sample in bad:
+        log(f"✗ {sample.path}: " + "; ".join(sample.problems))
+    log(f"{len(samples)} samples, {len(bad)} with errors → {manifest}")
+    return samples
+
+
+MATCH_PROJECT = EXAMPLES / "curriculum"
+
+
+def write_match(out: Path) -> Optional[Path]:
+    """``docforge match --json`` for every CV of the Career sample, as the site shows it."""
+    import subprocess
+    import sys
+
+    folder = MATCH_PROJECT / "workspace" / "curriculum"
+    if not folder.is_dir():
+        return None
+    results = {}
+    for cv in sorted(p.name for p in folder.iterdir() if (p / "offer.md").is_file()):
+        run = subprocess.run(
+            [str(Path(sys.executable).with_name("docforge")), "match", cv, "--json"],
+            cwd=MATCH_PROJECT, capture_output=True, text=True, check=True,
+        )
+        results[cv] = json.loads(run.stdout)["data"]["requirements"]
+    target = out / "samples" / "curriculum" / "match.json"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
+    return target
+
+
+def load_match(out: Path) -> Dict[str, list]:
+    path = out / "samples" / "curriculum" / "match.json"
+    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+
+
+def load_samples(out: Path) -> List[Sample]:
+    manifest = out / "samples" / "samples.json"
+    if not manifest.is_file():
+        raise FileNotFoundError(
+            f"{manifest} is missing; run `python -m docforge.docsite samples` first"
+        )
+    return [Sample(**item) for item in json.loads(manifest.read_text(encoding="utf-8"))]
