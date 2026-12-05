@@ -266,6 +266,18 @@ def _escape_alt(text: str) -> str:
     return text.replace("[", "(").replace("]", ")").replace("\n", " ")
 
 
+def without_title_heading(text: str, title: str) -> str:
+    """Drop a top heading that repeats the title, which the front matter prints.
+
+    Only that heading goes: a draft whose first heading is a section, such as a
+    SAD's "Introduction and Goals", keeps it."""
+    if not title:
+        return text
+    return re.sub(
+        rf"\A\s*#[ \t]+{re.escape(str(title).strip())}[ \t]*(?:\{{[^}}\n]*\}})?[ \t]*\n+", "", text, count=1
+    )
+
+
 def write_text_export(
     ir: DocumentIR,
     output_path: Path,
@@ -295,7 +307,7 @@ def write_text_export(
     text = prepared_body(ir, notes)
     if flavour == "qmd":
         # Quarto prints the title from the front matter.
-        text = re.sub(r"\A#\s+.*\n+", "", text)
+        text = without_title_heading(text, ir.frontmatter.title or "")
         from docforge.callouts import to_quarto
 
         text = to_quarto(text)
@@ -443,7 +455,7 @@ def html_page(ir: DocumentIR, notes: bool = True) -> str:
     body = prepared_body(ir, notes)
     # The page title is printed once, from the front matter.
     if not _is_deck(ir):
-        body = re.sub(r"\A#\s+.*\n", "", body)
+        body = without_title_heading(body, fm.title or "")
     rendered = markdown_to_html(body, diagram_style=fm.diagram_style, icon_theme=fm.icon_theme)
     rendered, headings = _with_heading_ids(rendered)
     toc = ""
