@@ -1,6 +1,32 @@
-/* DocForge portal: the Handbook Hub's layout on the hub and example sites.
-   Colours come from the Handbook theme variables (design/handbook), so light
-   and dark schemes both work. */
+/* DocForge's layer over the Handbook look (handbook-toolkit).
+
+   Everything the Handbook already draws (type, navbar, sidebar, tables, callouts,
+   code, footer, phone chrome) comes from the toolkit's stylesheets. This file holds
+   only what the Handbook has no equivalent for: the switcher between the three
+   DocForge sites, DocForge's caution callout, package colours and the DocForge
+   components (cards for samples, types, packages and repositories). */
+
+/* The switcher is the navbar's left list: a pill group with the current site raised. */
+.navbar .navbar-nav.me-auto { background: var(--canvas); border: 1px solid var(--border); border-radius: 8px;
+  padding: 2px; margin-left: .75rem; gap: 2px; align-items: center; }
+.navbar .navbar-nav.me-auto .nav-link { padding: .2rem .65rem; border-radius: 6px; font-size: .78rem; color: var(--muted); }
+html[data-df-site="docforge"] .navbar .navbar-nav.me-auto > .nav-item:nth-child(1) > .nav-link,
+html[data-df-site="hub"] .navbar .navbar-nav.me-auto > .nav-item:nth-child(2) > .nav-link,
+html[data-df-site="examples"] .navbar .navbar-nav.me-auto > .nav-item:nth-child(3) > .nav-link {
+  background: var(--surface); color: var(--accent); font-weight: 700; box-shadow: 0 1px 2px rgba(0, 0, 0, .08); }
+@media (max-width: 900px) { .navbar .navbar-nav.me-auto { margin-left: 0; } }
+
+/* Caution, DocForge's sixth callout, drawn like the Handbook's five. */
+div.callout.callout-caution { border-left-color: var(--callout-caution-accent); background: var(--callout-caution-tint); }
+.callout-caution .callout-title-container, .callout-caution .callout-title { color: var(--callout-caution-accent); }
+.callout-caution .callout-body-container { background: transparent; }
+
+/* A portal page draws its own hero instead of Quarto's title block. */
+.df-portal #title-block-header { display: none; }
+/* The page description feeds the meta tags; the body already opens with it. */
+.quarto-title .description, #title-block-header .description { display: none; }
+
+/* ---- DocForge components ---- */
 :root { --df-cover-1: #0B5D5F; --df-cover-2: #08484A; --df-cover-3: #1F6F6B; --df-cover-4: #3D4F8F; --df-cover-5: #5B4A7A; --df-cover-6: #8A4B12; }
 .df-kicker { font-size: .75rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--accent, #0B5D5F); margin: 0 0 .75rem; }
 .df-hero { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 3rem; align-items: center; margin: 1.5rem 0 3rem; }
@@ -75,83 +101,6 @@ a.df-cover:hover { box-shadow: 0 0 0 2px var(--accent, #0B5D5F); color: #fff; }
   .df-band a { border-right: 0; border-bottom: 1px solid var(--border, #DDD3C0); }
   .df-card { grid-template-columns: 96px minmax(0, 1fr); }
 }
-/* The reading-site sidebar of the Handbook books: groups with a colour square. */
-#quarto-sidebar .sidebar-item-section > .sidebar-item-container .sidebar-item-text::before,
-#quarto-sidebar > .sidebar-menu-container > ul > li:not(.sidebar-item-section) > .sidebar-item-container .sidebar-item-text::before {
-  content: ""; display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: .55rem; vertical-align: -1px; background: #2B6CB0;
-}
-#quarto-sidebar > .sidebar-menu-container > ul > li:nth-child(2) .sidebar-item-container .sidebar-item-text::before { background: #2F855A; }
-#quarto-sidebar > .sidebar-menu-container > ul > li:nth-child(3) .sidebar-item-container .sidebar-item-text::before { background: #C2410C; }
-#quarto-sidebar .sidebar-item-section .sidebar-section .sidebar-item-text::before { content: none; }
-#quarto-sidebar .sidebar-link.active .menu-text { color: var(--accent, #0B5D5F); font-weight: 700; }
-#quarto-sidebar .sidebar-section .sidebar-link { font-size: .9rem; }
-
-/* A portal page draws its own hero instead of Quarto's title block. */
-.df-portal #title-block-header { display: none; }
-
-/* ---- Shared chrome of the three sites (design/portal.py) ---- */
-
-/* Type scale of the Handbook portal. */
-body { font-size: 16px; }
-main h1, .title { font-size: 2.1rem; letter-spacing: -.01em; }
-main h2 { font-size: 1.45rem; border-bottom: 1px solid var(--border); padding-bottom: .35rem; margin-top: 2.2rem; }
-main h3 { font-size: 1.15rem; margin-top: 1.6rem; }
-
-/* Navbar: 56 px, 1300 px wide, items .84rem, brand 1.02rem; site items right-aligned. */
-.navbar { min-height: 56px; padding-top: 0; padding-bottom: 0; }
-.navbar > .navbar-container { max-width: 1300px; margin: 0 auto; }
-.navbar .navbar-brand .navbar-title { font-size: 1.02rem; font-weight: 700; color: var(--text); }
-.navbar .nav-link { font-size: .84rem; color: var(--text); }
-.navbar .nav-link .bi { margin-right: .3rem; }
-.navbar .nav-link:hover, .navbar .nav-link.active { color: var(--accent); }
-/* The switcher is the left list: a pill group with the current site raised. */
-.navbar .navbar-nav.me-auto { background: var(--canvas); border: 1px solid var(--border); border-radius: 8px;
-  padding: 2px; margin-left: .75rem; gap: 2px; align-items: center; }
-.navbar .navbar-nav.me-auto .nav-link { padding: .2rem .65rem; border-radius: 6px; font-size: .78rem; color: var(--muted); }
-html[data-df-site="docforge"] .navbar .navbar-nav.me-auto > .nav-item:nth-child(1) > .nav-link,
-html[data-df-site="hub"] .navbar .navbar-nav.me-auto > .nav-item:nth-child(2) > .nav-link,
-html[data-df-site="examples"] .navbar .navbar-nav.me-auto > .nav-item:nth-child(3) > .nav-link {
-  background: var(--surface); color: var(--accent); font-weight: 700; box-shadow: 0 1px 2px rgba(0, 0, 0, .08); }
-
-/* Left sidebar, .82rem, groups in small caps, the current page on an accent tint. */
-#quarto-sidebar { font-size: .82rem; }
-#quarto-sidebar .sidebar-item-section > .sidebar-item-container .sidebar-item-text { font-variant: small-caps; letter-spacing: .04em; font-weight: 700; }
-#quarto-sidebar .sidebar-link.active { background: color-mix(in srgb, var(--accent) 12%, transparent); border-radius: 6px; }
-
-/* Footer: two centred lines. */
-.nav-footer { font-size: .82rem; color: var(--muted); }
-.nav-footer .nav-footer-center { text-align: center; line-height: 1.7; }
-.nav-footer a { color: var(--accent); }
-
-/* Tables: the Handbook's, on every page, generated or written in Markdown. */
-main table, #quarto-document-content table { width: 100%; border-collapse: separate; border-spacing: 0;
-  border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin: 1rem auto 1.6rem; font-size: .92rem; }
-main table caption, #quarto-document-content table caption { caption-side: bottom; color: var(--muted);
-  font-style: italic; text-align: center; padding: .4rem 0 0; font-size: .85rem; }
-main table thead th, #quarto-document-content table thead th { background: var(--accent-solid); color: var(--on-solid);
-  font-weight: 700; border: 0; border-bottom: 1px solid var(--accent-solid); padding: .55rem .8rem; text-align: left; }
-main table tbody :is(td, th), #quarto-document-content table tbody :is(td, th) { background: var(--surface);
-  color: var(--text); box-shadow: none; border: 0; border-bottom: 1px solid var(--border); padding: .5rem .8rem; vertical-align: top; }
-main table tbody tr:last-child :is(td, th) { border-bottom: 0; }
-main table code { white-space: nowrap; }
-
-/* Callouts: the five Handbook kinds and DocForge's caution, from the token variables. */
-.callout.callout-style-simple, .callout.callout-style-default { border-left-width: 4px; border-left-style: solid; }
-div.callout.callout-note { border-left-color: var(--callout-note-accent); background: var(--callout-note-tint); }
-div.callout.callout-tip { border-left-color: var(--callout-tip-accent); background: var(--callout-tip-tint); }
-div.callout.callout-important { border-left-color: var(--callout-important-accent); background: var(--callout-important-tint); }
-div.callout.callout-warning { border-left-color: var(--callout-warning-accent); background: var(--callout-warning-tint); }
-div.callout.callout-caution { border-left-color: var(--callout-caution-accent); background: var(--callout-caution-tint); }
-div.callout.review { border-left-color: var(--callout-review-accent); background: var(--callout-review-tint); }
-.callout-note :is(.callout-title-container, .callout-title) { color: var(--callout-note-accent); }
-.callout-tip :is(.callout-title-container, .callout-title) { color: var(--callout-tip-accent); }
-.callout-important :is(.callout-title-container, .callout-title) { color: var(--callout-important-accent); }
-.callout-warning :is(.callout-title-container, .callout-title) { color: var(--callout-warning-accent); }
-.callout-caution :is(.callout-title-container, .callout-title) { color: var(--callout-caution-accent); }
-.callout.review :is(.callout-title-container, .callout-title) { color: var(--callout-review-accent); }
-.callout > div.callout-header { opacity: 1; background: transparent; }
-.callout .callout-body-container { background: transparent; }
-
 /* Life: cards lift a little, packages carry their colour. */
 .df-card, .df-type, .df-tile, .df-pack, .df-sample, .df-step { transition: transform .16s ease-out, box-shadow .16s ease-out, border-color .16s ease-out; }
 .df-card:hover, .df-type:hover, .df-tile:hover, .df-pack:hover, .df-sample:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0, 0, 0, .10); }
@@ -219,7 +168,6 @@ div.callout.review { border-left-color: var(--callout-review-accent); background
 
 @media (max-width: 900px) {
   .df-stack-packs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .navbar .navbar-nav.me-auto { margin-left: 0; }
 }
 .df-hero-wide { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 2rem; margin: 2rem 0 1.5rem; }
 .df-hero-wide h1 { font-size: clamp(2rem, 3.6vw, 2.9rem); line-height: 1.06; letter-spacing: -.02em; margin: 0; border: 0; }
@@ -227,11 +175,3 @@ div.callout.review { border-left-color: var(--callout-review-accent); background
 .df-hero-wide .df-stats { border-top: 0; border-left: 1px solid var(--border); margin: 0; padding: 0 0 0 1.6rem; gap: 1.8rem; }
 .df-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; margin: 0 0 .5rem; }
 .df-toolbar .df-chips, .df-toolbar .df-search { margin: 0; }
-.nav-footer .nav-footer-left:empty, .nav-footer .nav-footer-right:empty { display: none; }
-.nav-footer .nav-footer-center { flex: 1 1 100%; max-width: 72rem; margin: 0 auto; }
-.navbar .bi-search, .navbar .aa-DetachedSearchButtonIcon { font-size: 1rem; }
-.navbar .navbar-nav .nav-link { white-space: nowrap; padding-left: .55rem; padding-right: .55rem; }
-.navbar .navbar-brand { white-space: nowrap; overflow: visible; }
-.navbar .navbar-title { overflow: visible; text-overflow: clip; }
-/* The page description feeds the meta tags; the body already opens with it. */
-.quarto-title .description, #title-block-header .description { display: none; }

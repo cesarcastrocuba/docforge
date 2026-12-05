@@ -1,15 +1,17 @@
-"""R11: the platform's web style comes from the pinned Handbook Hub tokens."""
+"""The platform's web style is the Handbook's, staged from the pinned handbook-toolkit."""
 
 from __future__ import annotations
 
-from docforge.design.handbook import (
-    TOKENS_FILE,
-    contrast_problems,
-    handbook_tokens,
-    quarto_scss,
-    write_quarto_theme,
-)
+from pathlib import Path
+
+import yaml
+from handbook_toolkit import design as toolkit
+
+from docforge.design.handbook import contrast_problems, handbook_tokens
+from docforge.design.web import TOOLKIT_STYLES, apply_chrome, chrome_page, theme_format, write_theme
 from docforge.site.template import QUARTO
+
+SRC = Path(__file__).resolve().parents[1] / "src" / "docforge"
 
 
 def test_every_pair_meets_wcag_aa_in_light_and_dark():
@@ -23,32 +25,98 @@ def test_a_pair_under_its_minimum_is_named():
     assert any(problem.startswith("muted on canvas (dark)") for problem in problems)
 
 
-def test_the_theme_uses_the_hub_roles_for_each_scheme():
-    tokens = handbook_tokens()
-    light, dark = quarto_scss("light"), quarto_scss("dark")
-    assert f"$body-bg: {tokens['color']['canvas']['light']};" in light
-    assert f"$link-color: {tokens['color']['accent']['dark']};" in dark
-    assert light.startswith("/*-- scss:defaults --*/")
+def test_the_tokens_are_the_toolkits_and_no_copy_is_kept():
+    assert handbook_tokens() == toolkit.load_tokens()
+    handbook = SRC / "design" / "handbook"
+    assert not (handbook / "tokens.json").exists() and not (handbook / "portal.css").exists()
 
 
-def test_the_copy_records_where_it_comes_from(tmp_path):
-    provenance = (TOKENS_FILE.parent / "PROVENANCE.md").read_text(encoding="utf-8")
-    assert "handbooks-hub" in provenance and "MIT" in provenance and "Commit" in provenance
-    written = write_quarto_theme(tmp_path / "_theme")
-    names = [path.name for path in written]
-    assert names[:2] == ["light.scss", "dark.scss"] and "portal.css" in names
-    assert {"favicon.svg", "og-docforge.png", "og-hub.png", "og-examples.png"} <= set(names)
-    assert "Inter-Regular.ttf" in names
-    portal = (tmp_path / "_theme" / "portal.css").read_text(encoding="utf-8")
-    assert portal.startswith("@font-face") and 'url("fonts/Inter-Regular.ttf")' in portal
+def test_the_theme_is_the_toolkits_generators_verbatim(tmp_path):
+    written = write_theme(tmp_path, "_theme")
+    theme = tmp_path / "_theme"
+    for relative, generate in TOOLKIT_STYLES:
+        assert (theme / relative).read_text(encoding="utf-8") == generate()
+    for scheme in ("light", "dark"):
+        assert (theme / f"handbook-{scheme}.scss").read_text(encoding="utf-8") == toolkit.book_scss(scheme)
+    for relative in toolkit.font_assets():
+        assert (theme / "fonts" / relative).is_file()
+    names = {path.name for path in written}
+    assert {"favicon.svg", "og-docforge.png", "og-hub.png", "og-examples.png", "docforge.css"} <= names
 
 
-def test_example_sites_and_the_hub_load_the_theme(tmp_path):
+def test_docforge_adds_only_its_own_layer(tmp_path):
+    write_theme(tmp_path, "_theme")
+    css = (tmp_path / "_theme" / "html" / "docforge.css").read_text(encoding="utf-8")
+    assert "--callout-caution-accent" in css and "div.callout.callout-caution" in css
+    assert ".df-pack-architecture" in css
+    # The Handbook draws these; DocForge must not restyle them.
+    for selector in ("#quarto-sidebar", "main table", ".nav-footer", "@font-face", "div.callout.callout-note"):
+        assert selector not in css, selector
+
+
+def test_the_format_loads_tokens_first_and_the_reading_scripts():
+    html = theme_format("site/_theme", "hub")
+    assert html["css"][0] == "site/_theme/html/design-tokens.css"
+    assert html["css"][-1] == "site/_theme/html/docforge.css"
+    assert html["theme"]["dark"] == ["cosmo", "site/_theme/handbook-dark.scss"]
+    scripts = " ".join(item["text"][:60] for item in html["include-after-body"])
+    for script in ("handbook-search-palette", "handbook-reading-nav", "handbook-theme-transition",
+                   "handbook-page-transition", "handbook-table-scrollers"):
+        assert f'id="{script}"' in scripts
+    assert html["respect-user-color-scheme"] is True
+
+
+def test_example_sites_and_the_hub_load_the_theme_and_the_chrome(tmp_path):
     from docforge.hub.build import hub_config
 
-    hub = hub_config(tmp_path, {"updated": "2026-12-04", "repositories": []})
-    for text in (QUARTO, hub):
-        assert "site/_theme/light.scss" in text and "site/_theme/dark.scss" in text
+    hub = yaml.safe_load(hub_config(tmp_path, {"updated": "2026-12-04", "repositories": []}))
+    starter = yaml.safe_load(QUARTO)
+    for config in (hub, starter):
+        html = config["format"]["html"]
+        assert html["theme"]["light"] == ["cosmo", "site/_theme/handbook-light.scss"]
+        assert "site/_theme/html/handbook.css" in html["css"]
+        assert config["project"]["post-render"] == ["docforge site chrome"]
+        assert "index.qmd" in config["project"]["render"]
+
+
+SIDEBAR_PAGE = """<html><head><title>Page – T</title></head><body>
+<header id="quarto-header"><nav class="navbar"><a class="navbar-brand" href="./index.html">
+<span class="navbar-title">DocForge</span></a><ul class="navbar-nav navbar-nav-scroll ms-auto">
+<li class="nav-item"><a class="nav-link" href="./guide.html"><span class="menu-text">Guides</span></a></li></ul></nav></header>
+<div id="quarto-content" class="page-columns"><nav id="quarto-sidebar" class="sidebar collapse">
+<div class="sidebar-menu-container"><ul class="list-unstyled mt-1">
+<li class="sidebar-item sidebar-item-section"><div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" role="navigation" aria-expanded="true">
+<span class="menu-text" id="s1">Get started</span></a>
+<a class="sidebar-item-toggle text-start" aria-expanded="true"><i class="bi bi-chevron-right ms-2"></i></a></div>
+<ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item"><div class="sidebar-item-container">
+<a href="./a.html" class="sidebar-item-text sidebar-link active"><span class="menu-text">A</span></a></div></li>
+</ul></li></ul></div></nav>
+<main id="quarto-document-content"><h1 class="title">A</h1><table><tr><td>x</td></tr></table></main></div>
+</body></html>"""
+
+
+def test_the_chrome_marks_the_sidebar_and_names_the_site_in_the_drawer(tmp_path):
+    html = chrome_page(SIDEBAR_PAGE)
+    assert 'id="handbook-phone-bar"' in html
+    assert 'class="handbook-nav sidebar' in html
+    assert '<p class="handbook-site-links-label">DocForge</p>' in html
+    assert chrome_page(html) == html
+    (tmp_path / "a.html").write_text(SIDEBAR_PAGE, encoding="utf-8")
+    (tmp_path / "search.json").write_text("[]", encoding="utf-8")
+    assert apply_chrome(tmp_path) == 1
+    page = (tmp_path / "a.html").read_text(encoding="utf-8")
+    assert "handbook-table-scroller" in page
+    assert (tmp_path / "search-index.js").read_text(encoding="utf-8").startswith("window.handbookSearchIndex")
+
+
+def test_a_page_without_a_sidebar_gets_the_drawer_with_the_navbar_links():
+    page = SIDEBAR_PAGE.replace('<nav id="quarto-sidebar"', '<nav id="not-a-sidebar"')
+    html = chrome_page(page)
+    assert 'id="handbook-phone-bar"' in html and 'id="handbook-guide-sidebar"' in html
+    assert "Handbook Hub" not in html and ">Guides</span>" in html
+    assert '<p class="handbook-guide-heading">Guides</p>' not in html
 
 
 def test_every_callout_kind_reads_on_its_tint_and_on_the_canvas():
@@ -63,3 +131,20 @@ def test_every_callout_kind_reads_on_its_tint_and_on_the_canvas():
             accent, tint = colours["accent"][scheme], colours["tint"][scheme]
             assert contrast_ratio(accent, tint) >= 4.5, (kind, scheme)
             assert contrast_ratio(tokens["color"]["text"][scheme], tint) >= 4.5, (kind, scheme)
+
+
+SWITCHER_PAGE = SIDEBAR_PAGE.replace(
+    '<ul class="navbar-nav navbar-nav-scroll ms-auto">',
+    '<ul class="navbar-nav navbar-nav-scroll me-auto"><li class="nav-item"><a class="nav-link" href="https://hub.example/">'
+    '<span class="menu-text">Hub</span></a></li></ul><ul class="navbar-nav navbar-nav-scroll ms-auto">',
+)
+
+
+def test_the_drawer_lists_the_sites_own_links_before_the_switcher():
+    for page in (SWITCHER_PAGE, SWITCHER_PAGE.replace('<nav id="quarto-sidebar"', '<nav id="none"')):
+        html = chrome_page(page)
+        drawer = html.split('<div class="handbook-site-links">', 1)[1].split("</div>", 1)[0]
+        assert drawer.index("Guides") < drawer.index("Hub")
+        # The switcher stays text only; the toolkit would give "Hub" a house.
+        switcher = html.split("me-auto", 1)[1].split("</ul>", 1)[0]
+        assert "bi-house" not in switcher

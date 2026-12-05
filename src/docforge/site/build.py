@@ -371,15 +371,16 @@ def write_downloads(repo: Path, cases: List[Case], version: str) -> List[Downloa
 # --- Pages -------------------------------------------------------------------
 
 
-def _link(name: str, depth: int, release_url: Optional[str]) -> str:
+def _link(name: str, depth: int, release_url: Optional[str], base: str = "") -> str:
+    """A download's link from a page ``depth`` folders below ``site/`` (``base="site/"``: the root)."""
     if release_url:
         return release_url.rstrip("/") + "/" + name
-    return "../" * depth + f"{DOWNLOADS}/{name}"
+    return base + "../" * depth + f"{DOWNLOADS}/{name}"
 
 
-def _buttons(items: List[Download], depth: int, release_url: Optional[str]) -> str:
+def _buttons(items: List[Download], depth: int, release_url: Optional[str], base: str = "") -> str:
     links = " ".join(
-        f"[{item.label}]({_link(item.file, depth, release_url)}){{.btn .btn-sm .btn-outline-primary}}"
+        f"[{item.label}]({_link(item.file, depth, release_url, base)}){{.btn .btn-sm .btn-outline-primary}}"
         for item in items
     )
     return f'::: {{.downloads}}\n{links}\n:::\n'
@@ -606,7 +607,10 @@ def _sources_section(repo: Path, cases: List[Case]) -> str:
 
 
 def _home_page(repo: Path, cases: List[Case], everything: Optional[Download], release_url: Optional[str]) -> str:
+    """The site's home, at the root of the site (``index.qmd``), so the root is a real page."""
     from html import escape
+
+    base = f"{SITE}/"
 
     entry = {}
     if (repo / "catalog-entry.json").is_file():
@@ -616,14 +620,15 @@ def _home_page(repo: Path, cases: List[Case], everything: Optional[Download], re
     for index, case in enumerate(cases, 1):
         types = list(dict.fromkeys(document.doc_type for document in case.documents))
         tags = "".join(f'<span class="df-tag">{escape(name)}</span>' for name in types)
-        download = f'<a href="{escape(case.slug)}/index.html#download">Download</a>' if case.download else ""
+        case_page = f"{base}{escape(case.slug)}/index.html"
+        download = f'<a href="{case_page}#download">Download</a>' if case.download else ""
         cards.append(
-            f'<article class="df-card"><a class="df-cover" href="{escape(case.slug)}/index.html" '
+            f'<article class="df-card"><a class="df-cover" href="{case_page}" '
             f'style="background: var(--df-cover-{(index - 1) % 6 + 1})"><span>Case {index}</span>'
             f"<b>{escape(case.title)}</b><span class=\"df-mono\">{len(case.documents)} documents</span></a>"
-            f'<div><h3><a href="{escape(case.slug)}/index.html">{escape(case.title)}</a></h3>'
+            f'<div><h3><a href="{case_page}">{escape(case.title)}</a></h3>'
             f"<p>{escape(case.summary)}</p><div class=\"df-tags\">{tags}</div>"
-            f'<div class="df-links"><a href="{escape(case.slug)}/index.html">Read the case</a>{download}</div></div></article>'
+            f'<div class="df-links"><a href="{case_page}">Read the case</a>{download}</div></div></article>'
         )
     documents = sum(len(case.documents) for case in cases)
     types = len({d.doc_type for case in cases for d in case.documents})
@@ -645,9 +650,9 @@ def _home_page(repo: Path, cases: List[Case], everything: Optional[Download], re
         if section:
             parts.append(section)
     if everything:
-        parts.append("## Download\n\n" + _buttons([everything], 0, release_url))
-    # The alias makes Quarto's root redirect open this home page, not the last page it found.
-    header = {"title": entry.get("title", "Examples"), "aliases": ["../index.html"], "toc": False,
+        parts.append("## Download\n\n" + _buttons([everything], 0, release_url, base))
+    # The old address of the home, site/index.html, redirects here.
+    header = {"title": entry.get("title", "Examples"), "aliases": [f"{base}index.html"], "toc": False,
               "body-classes": "df-portal"}
     return _yaml_header(header) + "\n\n".join(p for p in parts if p) + "\n"
 
@@ -689,7 +694,7 @@ def site_config(repo: Path, cases: List[Case]) -> str:
         facts.append(documents)
     if (repo / "LICENSE-CODE").is_file() and "MIT License" in (repo / "LICENSE-CODE").read_text(encoding="utf-8")[:200]:
         facts.append("Build files: MIT")
-    sidebar_contents: List = [{"href": "site/index.qmd", "text": "Overview"}]
+    sidebar_contents: List = [{"href": "index.qmd", "text": "Overview"}]
     for case in cases:
         sidebar_contents.append(
             {
@@ -704,10 +709,10 @@ def site_config(repo: Path, cases: List[Case]) -> str:
     return quarto_config(
         current="examples",
         title=title,
-        render=["site/**/*.qmd"],
+        render=["index.qmd", "site/**/*.qmd"],
         resources=["site/downloads/**"],
         nav=[
-            {"text": "Cases", "href": "site/index.qmd", "icon": "briefcase"},
+            {"text": "Cases", "href": "index.qmd", "icon": "briefcase"},
             {"text": "By document type", "href": "site/types.qmd", "icon": "list-ul"},
         ],
         footer=Footer(f"{title}: worked cases built with DocForge.", facts, repository),
@@ -754,7 +759,7 @@ def write_pages(repo: Path, cases: List[Case], downloads: List[Download], releas
     everything = next((d for d in downloads if d.kind == "repository"), None)
     pages = {
         repo / "_quarto.yml": site_config(repo, cases),
-        site / "index.qmd": _home_page(repo, cases, everything, release_url),
+        repo / "index.qmd": _home_page(repo, cases, everything, release_url),
         site / "types.qmd": _types_page(cases),
     }
     from docforge.design.portal import write_root_files
@@ -780,10 +785,10 @@ def write_pages(repo: Path, cases: List[Case], downloads: List[Download], releas
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")
         written.append(path)
-    from docforge.design.handbook import write_quarto_theme
+    from docforge.design.web import write_theme
 
     # R11: the site takes the Handbook Hub's look from the pinned tokens.
-    written.extend(write_quarto_theme(site / "_theme"))
+    written.extend(write_theme(repo, "site/_theme"))
     _catalog(repo, cases, downloads, release_url)
     return written
 

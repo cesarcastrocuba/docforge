@@ -18,6 +18,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import yaml
 
+from docforge.callouts import to_quarto
 from docforge.design.portal import Footer, example_sites, llms_txt, quarto_config, sites, type_page, write_root_files
 from docforge.docsite.links import LINK, rewrite
 from docforge.docsite.samples import CORE, REPO, Sample, load_match, load_samples
@@ -537,7 +538,9 @@ def _sidebar() -> List[Any]:
                 items.append({"section": phase.title, "contents": [type_path(t) for t in phase.types]})
         else:
             items += [type_path(t) for t in pack.doc_types if have(type_path(t))]
-        contents.append({"section": pack.display_title, "href": f"packs/{pack.name}/index.md", "contents": items})
+        # A section without its own link, like a Handbook part: the package page opens it.
+        overview = {"href": f"packs/{pack.name}/index.md", "text": "Overview"}
+        contents.append({"section": pack.display_title, "contents": [overview, *items]})
     contents.append({"section": "Document types", "contents": ["types/index.qmd", "concepts/document-types.md"]})
     contents.append(
         {"section": "Diagrams", "contents": [p for p in ["diagrams/index.md", "diagrams/types.md",
@@ -622,7 +625,7 @@ def docsite_llms(samples: List[Sample]) -> str:
 
 
 def build_site(out: Path, log=print) -> Dict[str, int]:
-    from docforge.design.handbook import write_quarto_theme
+    from docforge.design.web import write_theme
 
     out = Path(out)
     samples = load_samples(out)
@@ -631,7 +634,7 @@ def build_site(out: Path, log=print) -> Dict[str, int]:
     missing = [s.path for s in samples if not s.files]
     if missing:
         raise FileNotFoundError("samples without built files: " + ", ".join(missing))
-    write_quarto_theme(out / "_theme")
+    write_theme(out, "_theme")
     pages: Dict[Path, str] = {}
     by_pack = {p.name: p for p in _packs()}
     for source in sorted(DOCS.rglob("*.md")):
@@ -640,6 +643,8 @@ def build_site(out: Path, log=print) -> Dict[str, int]:
         if target is None or target == "index.qmd":
             continue
         text = rewrite(source.read_text(encoding="utf-8"), relative, published)
+        # GitHub alerts (> [!KIND]) read as callouts on GitHub; on the site they are Quarto callouts.
+        text = to_quarto(text)
         before = after = ""
         match = re.fullmatch(r"packs/([^/]+)/index\.md", relative)
         if match and match.group(1) in by_pack:

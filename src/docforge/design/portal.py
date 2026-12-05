@@ -2,7 +2,8 @@
 
 The DocForge site, the hub and each example site write their ``_quarto.yml``
 through :func:`quarto_config`, so the three cannot drift apart. The look itself
-is ``design/handbook/portal.css`` over the theme made from the Handbook tokens.
+is the Handbook's, staged from ``handbook-toolkit`` (``docforge.design.web``);
+after Quarto renders, ``docforge site chrome`` writes the toolkit's site chrome.
 """
 
 from __future__ import annotations
@@ -187,29 +188,27 @@ def quarto_config(
     website["twitter-card"] = {"card-style": "summary_large_image", "image": image, "image-alt": alt}
     if sidebar is not None:
         website["sidebar"] = sidebar
-    html: Dict[str, Any] = {
-        "theme": {
-            "light": ["cosmo", f"{theme_dir}/light.scss"],
-            "dark": ["darkly", f"{theme_dir}/dark.scss"],
-        },
-        "css": f"{theme_dir}/portal.css",
-        "toc": True,
-        "canonical-url": bool(site_url),
-        "code-overflow": "wrap",
-        "fig-cap-location": "bottom",
-        "tbl-cap-location": "bottom",
-        # Marks the page with its site, so the switcher highlights it (portal.css).
-        "include-in-header": {
-            "text": f'<script>document.documentElement.dataset.dfSite = "{current}";</script>'
-        },
-    }
+    from docforge.design.web import theme_format, theme_resources
+
+    html: Dict[str, Any] = theme_format(theme_dir, current)
+    html.update(
+        {
+            "toc": True,
+            "canonical-url": bool(site_url),
+            "code-overflow": "wrap",
+            "fig-cap-location": "bottom",
+            "tbl-cap-location": "bottom",
+        }
+    )
     html.update(extra_format or {})
     config = {
         "project": {
             "type": "website",
             "output-dir": "_site",
             "render": render,
-            "resources": [f"{theme_dir}/fonts/*", f"{theme_dir}/og-*.png", "robots.txt", "llms.txt", *resources],
+            "resources": [*theme_resources(theme_dir), "robots.txt", "llms.txt", *resources],
+            # The toolkit's site chrome, written into the rendered pages (docforge site chrome).
+            "post-render": ["docforge site chrome"],
         },
         "website": website,
         "format": {"html": html},

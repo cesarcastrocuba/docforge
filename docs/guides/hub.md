@@ -104,7 +104,7 @@ command:
 uv run python -m docforge.docsite samples   # build and validate every sample (LibreOffice)
 uv run python -m docforge.docsite build     # write _docsite/
 uv run python -m docforge.docsite check     # every link and page resolves
-cd _docsite && quarto render
+uv run quarto render _docsite                 # docforge must be on PATH: see below
 ```
 
 It mirrors `docs/` (without `docs/specs/`), adds the home page, the document
@@ -113,16 +113,36 @@ on each package and type page: templates, commands, samples and worked
 examples. A link to a file outside `docs/` becomes its GitHub address.
 `.github/workflows/pages.yml` builds and deploys it on GitHub-hosted runners.
 
-## Shared visual style (R11)
+## Shared visual style
 
-The three sites take their web style from a pinned copy of the
-Handbook Hub's design tokens, `src/docforge/design/handbook/tokens.json`, with
-its origin in `PROVENANCE.md` next to it. `docforge hub build` and
-`docforge site build` write `site/_theme/light.scss` and `dark.scss` from it,
-and `_quarto.yml` layers them over Bootstrap's themes. A test checks every
-contrast pair, from the copy's own list and the pairs the theme draws (links,
-navbar, buttons, code), at WCAG AA in both schemes. Updating the copy is a
-reviewed pull request; nothing syncs it automatically.
+The three sites look like the Handbook Hub because they use its code, not a
+copy of it. DocForge depends on `handbook-toolkit`, pinned in `pyproject.toml`
+to a commit of a `toolkit-vX.Y.Z` tag of the hub repository, as the handbooks
+pin it in their `requirements.txt`.
+
+- **Theme.** `docforge hub build`, `docforge site build` and the DocForge site
+  build stage the toolkit's generators as the Handbook Hub does: the Bootstrap
+  defaults (`handbook-light.scss`, `handbook-dark.scss`), the token preamble,
+  the book layout, the reading controls and the portal layout under
+  `_theme/html/`, the Inter and Handbook Mono web fonts, and the reading scripts
+  (search palette, theme and page transitions, reading navigation, table
+  scrollers).
+- **Chrome.** Every `_quarto.yml` names `docforge site chrome` as its
+  post-render command. After Quarto renders, it writes the toolkit's site chrome
+  into the pages: the marked sidebar with its counts and progress, the phone
+  bars with Back and Next, the phone drawer with the navbar links, keyboard
+  scrollers for wide tables and the search index for pages opened from disk.
+  `docforge` must therefore be on `PATH` when Quarto renders: `uv run quarto
+  render` in this repository, or the `uv tool install` the hub and example
+  workflows use.
+- **DocForge's layer.** `src/docforge/design/handbook/docforge.css` holds only
+  what the Handbook has no equivalent for: the switcher between the three
+  sites, the caution callout, the package colours and the DocForge components.
+  The documents (Word, PDF, PowerPoint) read the same tokens from the toolkit.
+
+Upgrading the look is a reviewed pull request that moves the pin to a newer
+toolkit tag. A test checks every contrast pair at WCAG AA in both schemes, and
+that the staged files equal the toolkit's generators byte for byte.
 
 ## Pinning DocForge (`docforge.lock`)
 

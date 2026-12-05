@@ -174,11 +174,14 @@ def test_pages_link_back_to_the_section_they_come_from(built):
     assert "section 2.3." in adr_page
 
 
-def test_the_site_root_url_opens_the_home_page(built):
-    # Without the alias, Quarto pointed the root of a released site at an ADR.
+def test_the_site_root_is_the_home_page(built):
+    # The root is the home itself, not a redirect; the old site/index.html redirects to it.
     repo, _ = built
-    home = (repo / "site" / "index.qmd").read_text()
-    assert yaml.safe_load(home.split("---")[1])["aliases"] == ["../index.html"]
+    home = (repo / "index.qmd").read_text()
+    assert yaml.safe_load(home.split("---")[1])["aliases"] == ["site/index.html"]
+    assert not (repo / "site" / "index.qmd").exists()
+    config = yaml.safe_load((repo / "_quarto.yml").read_text())
+    assert config["project"]["render"][0] == "index.qmd"
 
 
 def test_the_case_page_lists_its_assumptions(built):
@@ -220,8 +223,8 @@ def test_a_document_page_says_which_standards_its_type_follows(tmp_path):
 
 def test_the_home_page_shows_each_case_as_a_card(built):
     repo, _ = built
-    home = (repo / "site" / "index.qmd").read_text()
-    assert 'class="df-card"' in home and 'href="bakery/index.html"' in home
+    home = (repo / "index.qmd").read_text()
+    assert 'class="df-card"' in home and 'href="site/bakery/index.html"' in home
 
 
 def test_a_case_page_has_one_documents_section(built):

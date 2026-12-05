@@ -142,7 +142,7 @@ def builtin_data() -> dict:
 
 
 # DocForge role -> Handbook Hub role. Every document takes the platform style
-# from the pinned Handbook tokens (design/handbook/tokens.json), like the web.
+# from the Handbook tokens of the pinned handbook-toolkit, like the web.
 HANDBOOK_ROLES = {
     "canvas": "surface",
     "surface": "canvas",
@@ -172,7 +172,9 @@ DOCUMENT_CODE_FAMILY = "JetBrains Mono"
 @lru_cache(maxsize=1)
 def platform_layer() -> dict:
     """The Handbook look as a brand patch, applied over the key palette before a project brand."""
-    handbook = json.loads((DIRECTORY / "handbook" / "tokens.json").read_text(encoding="utf-8"))
+    from docforge.design.handbook import handbook_tokens
+
+    handbook = handbook_tokens()
     colors = handbook["color"]
     patch_colors = {
         role: {"light": colors[source]["light"], "print": colors[source]["print"]}
