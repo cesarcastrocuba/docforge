@@ -50,3 +50,12 @@ def test_code_blocks_keep_their_text():
 
 def test_a_draft_without_section_ids_changes_nothing():
     assert section_refs(EXPORT, "# Plain\n\nNo ids here.\n") == EXPORT
+
+
+def test_only_a_heading_that_repeats_the_title_is_dropped():
+    from docforge.renderers.text_exports import without_title_heading
+
+    assert without_title_heading("# Report\n\nText\n", "Report") == "Text\n"
+    assert without_title_heading("# Report {#sec-report}\n\nText\n", "Report") == "Text\n"
+    section = "# Introduction and Goals {#sec-intro}\n\nText\n"
+    assert without_title_heading(section, "Checkout Architecture") == section

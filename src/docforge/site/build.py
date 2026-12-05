@@ -585,8 +585,11 @@ def _document_page(
         + "</p></section>"
     )
     intro = ["```{=html}\n" + card + "\n```"]
-    # The body's own top heading repeats the title.
-    body = re.sub(r"\A#\s+.*\n+", "", body)
+    # A top heading that repeats the title would show it twice; a first
+    # section, such as a SAD's "Introduction and Goals", stays.
+    from docforge.renderers.text_exports import without_title_heading
+
+    body = without_title_heading(body, str(header["title"]))
     return _yaml_header(header) + "\n\n".join(intro) + "\n\n" + body
 
 
