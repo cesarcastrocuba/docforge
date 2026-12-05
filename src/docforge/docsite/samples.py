@@ -91,7 +91,12 @@ def collect(sample: Sample, out: Path, examples: Path = EXAMPLES) -> None:
             sample.files[label] = f"samples/{sample.path}/{name}"
     qmd = folder / "qmd" / "draft.qmd"
     if qmd.is_file():
-        shutil.copy2(qmd, target / "document.qmd.src")
+        from docforge.site.build import section_refs
+
+        text = qmd.read_text(encoding="utf-8")
+        if (folder / "draft.md").is_file():
+            text = section_refs(text, (folder / "draft.md").read_text(encoding="utf-8"))
+        (target / "document.qmd.src").write_text(text, encoding="utf-8")
         sample.page = f"samples/{sample.path}/document.qmd.src"
         for assets in ("images", "figures"):
             if (folder / assets).is_dir():

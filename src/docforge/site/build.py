@@ -404,6 +404,50 @@ def _page_links(body: str, document: Document, pages: Dict[Path, str]) -> str:
     return _MD_LINK.sub(swap, body)
 
 
+_SECTION_ID = re.compile(r"^#{1,6}[ \t]+(.+?)[ \t]*\{#(sec-[\w-]+)[^}]*\}[ \t]*$", re.MULTILINE)
+_SECTION_REF = re.compile(r"\[@(sec-[\w-]+)\]|(?<![\w@/#\[-])@(sec-[\w-]+)")
+_HEADING = re.compile(r"^(#{1,6})[ \t]+([^{\n]+?)[ \t]*$", re.MULTILINE)
+_FENCE = re.compile(r"^```.*?^```[^\n]*$", re.MULTILINE | re.DOTALL)
+
+
+def section_refs(body: str, draft: str) -> str:
+    """Make a draft's ``@sec-`` references work on a page made from its export.
+
+    The md and qmd exports drop the ``{#sec-...}`` ids from the headings but
+    keep the references, which Quarto then prints as ``?@sec-...``. Each id
+    from the draft goes back on the heading with the same title, and each
+    reference becomes a link that reads as the section's title, so it works
+    without section numbers."""
+    titles: Dict[str, str] = {}
+    anchors: Dict[str, str] = {}
+    for match in _SECTION_ID.finditer(_FENCE.sub("", draft)):
+        title, anchor = match.group(1).strip(), match.group(2)
+        titles.setdefault(anchor, title)
+        anchors.setdefault(title, anchor)
+    if not titles:
+        return body
+
+    def heading(match):
+        text = match.group(2).strip()
+        anchor = anchors.pop(text, None)  # one heading per id
+        return f"{match.group(1)} {text} {{#{anchor}}}" if anchor else match.group(0)
+
+    def reference(match):
+        anchor = match.group(1) or match.group(2)
+        title = titles.get(anchor)
+        return f"[{title}](#{anchor})" if title else match.group(0)
+
+    parts, last = [], 0
+    for fence in _FENCE.finditer(body):  # code blocks keep their text as written
+        prose = body[last:fence.start()]
+        prose = _HEADING.sub(heading, prose)
+        parts += [_SECTION_REF.sub(reference, prose), fence.group(0)]
+        last = fence.end()
+    prose = _HEADING.sub(heading, body[last:])
+    parts.append(_SECTION_REF.sub(reference, prose))
+    return "".join(parts)
+
+
 def _source_line(source: dict, section=None) -> str:
     """'Derived from <title>, section A.1.' with a link, or nothing."""
     if not source or not source.get("title"):
@@ -499,6 +543,9 @@ def _document_page(
         shutil.copytree(files_dir, target, dirs_exist_ok=True)
     body = body.replace("](draft_files/", f"]({page_files}/")
     body = _page_links(body, document, pages or {})
+    draft = document.folder / "draft.md"
+    if draft.is_file():
+        body = section_refs(body, draft.read_text(encoding="utf-8"))
     # A row of buttons under each figure.
     for number in range(1, document.figures + 1):
         items = [d for d in document.downloads if d.kind == "diagram" and d.figure == number]
