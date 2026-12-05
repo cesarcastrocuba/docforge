@@ -228,3 +228,11 @@ def test_a_case_page_has_one_documents_section(built):
     repo, _ = built
     case_page = (repo / "site" / "bakery" / "index.qmd").read_text()
     assert case_page.count("## Documents") == 1
+
+
+def test_the_catalog_entry_names_the_docforge_that_built_it(built):
+    from docforge.site.template import docforge_version
+
+    repo, _ = built
+    entry = json.loads((repo / "site" / "catalog-entry.json").read_text(encoding="utf-8"))
+    assert entry["docforge"] == docforge_version()
