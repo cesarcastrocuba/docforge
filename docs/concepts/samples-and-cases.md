@@ -8,7 +8,7 @@ DocForge shows its output at two levels.
 | Purpose | Show what a package produces and how each template looks | Show the package in real use, from problem to solution |
 | Source | Invented drafts in this repository, under [`examples/<package>/`](../../examples/README.md) | An example repository of its own |
 | Built | With every DocForge release, so they always match the tool | With every release of that repository |
-| Shown on | The page of each package on the DocForge site | The example repository's own site, listed on the hub |
+| Shown on | The page of each package on the [DocForge site](https://cesarcastrocuba.github.io/docforge/) | The example repository's own site, listed on the hub |
 | Exists for | Every package | Architecture: [Solutions Architecture Examples](https://cesarcastrocuba.github.io/docforge-solutions-architecture/) |
 
 Samples are invented. The Career samples use an invented person, Sam Rivera,

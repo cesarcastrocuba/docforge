@@ -6,6 +6,7 @@ its type, and publishes immutable versions that rebuild byte for byte. It runs
 locally, needs no network to build, and works from the command line, from
 Python, or through an MCP server for coding agents.
 
+**Site:** <https://cesarcastrocuba.github.io/docforge/> ·
 **Documentation:** [docs/index.md](docs/index.md) ·
 **Hub of example repositories:** <https://cesarcastrocuba.github.io/docforge-hub/> ·
 **Worked architecture cases:** <https://cesarcastrocuba.github.io/docforge-solutions-architecture/>
@@ -64,8 +65,8 @@ and GitHub Pages for the sites. Details: [Tech stack](docs/concepts/stack.md).
 
 ## Samples and worked cases
 
-Each package page shows samples: one invented document per type and template,
-built with every release. Full scenarios live in example repositories listed on
+Each package page of the [DocForge site](https://cesarcastrocuba.github.io/docforge/) shows samples: one invented
+document per type and template, built with every release. Full scenarios live in example repositories listed on
 the [hub](https://cesarcastrocuba.github.io/docforge-hub/); the first one is
 [Solutions Architecture Examples](https://cesarcastrocuba.github.io/docforge-solutions-architecture/).
 See [Samples and worked cases](docs/concepts/samples-and-cases.md).
