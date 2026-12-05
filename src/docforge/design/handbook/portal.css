@@ -233,3 +233,5 @@ div.callout.review { border-left-color: var(--callout-review-accent); background
 .navbar .navbar-nav .nav-link { white-space: nowrap; padding-left: .55rem; padding-right: .55rem; }
 .navbar .navbar-brand { white-space: nowrap; overflow: visible; }
 .navbar .navbar-title { overflow: visible; text-overflow: clip; }
+/* The page description feeds the meta tags; the body already opens with it. */
+.quarto-title .description, #title-block-header .description { display: none; }

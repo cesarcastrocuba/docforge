@@ -36,7 +36,8 @@ def test_the_copy_records_where_it_comes_from(tmp_path):
     assert "handbooks-hub" in provenance and "MIT" in provenance and "Commit" in provenance
     written = write_quarto_theme(tmp_path / "_theme")
     names = [path.name for path in written]
-    assert names[:2] == ["light.scss", "dark.scss"] and names[-1] == "portal.css"
+    assert names[:2] == ["light.scss", "dark.scss"] and "portal.css" in names
+    assert {"favicon.svg", "og-docforge.png", "og-hub.png", "og-examples.png"} <= set(names)
     assert "Inter-Regular.ttf" in names
     portal = (tmp_path / "_theme" / "portal.css").read_text(encoding="utf-8")
     assert portal.startswith("@font-face") and 'url("fonts/Inter-Regular.ttf")' in portal

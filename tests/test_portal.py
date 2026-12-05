@@ -24,6 +24,8 @@ def _config(current: str) -> dict:
             nav=[{"text": "Cases", "href": "site/index.qmd", "icon": "briefcase"}],
             footer=Footer("About.", ["Fact"], "https://github.com/example/repo"),
             repository="https://github.com/example/repo",
+            site_url="https://example.github.io/t/",
+            description="What the site holds.",
         )
     )
 
@@ -80,3 +82,36 @@ def test_the_architecture_phases_match_the_docs():
     pack = next(p for p in load_packs() if p.name == "architecture")
     assert [(phase.title, list(phase.types)) for phase in pack.site.phases] == documented
     assert sorted(t for _, types in documented for t in types) == sorted(pack.doc_types)
+
+
+def test_every_site_has_the_search_and_social_metadata():
+    for current in ("docforge", "hub", "examples"):
+        config = _config(current)
+        website = config["website"]
+        assert website["site-url"] == "https://example.github.io/t/"
+        assert website["description"] == "What the site holds."
+        assert website["favicon"].endswith("favicon.svg")
+        assert website["open-graph"]["image"].endswith(f"og-{current}.png")
+        assert website["open-graph"]["image-width"] == 1200 and website["open-graph"]["image-height"] == 630
+        assert website["twitter-card"]["card-style"] == "summary_large_image"
+        assert config["format"]["html"]["canonical-url"] is True
+        assert {"robots.txt", "llms.txt"} <= set(config["project"]["resources"])
+
+
+def test_robots_names_the_sitemap_and_llms_lists_linked_sections():
+    from docforge.design.portal import llms_txt, robots_txt
+
+    assert robots_txt("https://example.github.io/t/").endswith("Sitemap: https://example.github.io/t/sitemap.xml\n")
+    text = llms_txt("T", "Summary.", [("Pages", [("A", "https://x/a.html", "first")]), ("Empty", [])])
+    assert text.startswith("# T\n\n> Summary.\n") and "- [A](https://x/a.html): first" in text
+    assert "## Empty" not in text
+
+
+def test_the_social_images_are_1200_by_630():
+    import struct
+
+    from docforge.design.portal import SOCIAL
+
+    for name in ("docforge", "hub", "examples"):
+        head = (SOCIAL / f"og-{name}.png").read_bytes()[:24]
+        assert struct.unpack(">II", head[16:24]) == (1200, 630)

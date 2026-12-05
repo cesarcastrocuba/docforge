@@ -96,3 +96,9 @@ def test_every_link_resolves_and_a_broken_one_is_reported(site):
         assert check_site(site) == ["guides/broken.md: missing.md"]
     finally:
         broken.unlink()
+
+
+def test_the_site_writes_robots_and_an_llms_guide(site):
+    assert (site / "robots.txt").read_text(encoding="utf-8").endswith("/docforge/sitemap.xml\n")
+    guide = (site / "llms.txt").read_text(encoding="utf-8")
+    assert guide.startswith("# DocForge\n") and "## Packages" in guide and "/packs/architecture/types/adr.html" in guide

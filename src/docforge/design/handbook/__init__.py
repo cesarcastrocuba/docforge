@@ -166,4 +166,12 @@ def write_portal_assets(folder: Path) -> List[Path]:
         encoding="utf-8",
     )
     written.append(css)
+    # The favicon and the social images (1200x630) the sites' metadata names.
+    from docforge.design.portal import SOCIAL
+
+    for image in sorted(SOCIAL.iterdir()):
+        if image.suffix in {".svg", ".png"}:
+            target = folder / image.name
+            target.write_bytes(image.read_bytes())
+            written.append(target)
     return written
