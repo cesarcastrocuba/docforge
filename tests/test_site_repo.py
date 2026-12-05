@@ -119,7 +119,8 @@ def test_a_case_zip_carries_its_licences_and_sources(built):
 def test_pages_link_the_release_and_pass_the_check(built):
     repo, _ = built
     page = (repo / "site" / "bakery" / "adr-0001-queue.qmd").read_text()
-    assert f"({RELEASE}bakery--adr-0001-queue.docx)" in page
+    # The header card links each format of the release.
+    assert f'href="{RELEASE}bakery--adr-0001-queue.docx"' in page
     # Buttons under the figure.
     assert f"({RELEASE}bakery--adr-0001-queue--figure-1.mmd)" in page
     assert "](adr-0001-queue_files/diagram-1.svg)" in page
@@ -169,7 +170,7 @@ def test_links_between_documents_point_to_their_pages_and_stale_outputs_stay_out
 def test_pages_link_back_to_the_section_they_come_from(built):
     repo, _ = built
     case_page = (repo / "site" / "bakery" / "index.qmd").read_text()
-    assert "Derived from [*Invented bakery book*](https://example.org/bakery-book), section 2." in case_page
+    assert 'Derived from <a href="https://example.org/bakery-book"><i>Invented bakery book</i></a>, section 2.' in case_page
     adr_page = next((repo / "site" / "bakery").glob("adr-0001*.qmd")).read_text()
     assert "section 2.3." in adr_page
 
@@ -248,3 +249,26 @@ def test_the_site_writes_robots_and_an_llms_guide_of_its_cases(built):
     assert guide.startswith("# ") and "## Cases" in guide and "/site/bakery/index.html" in guide
     config = yaml.safe_load((repo / "_quarto.yml").read_text(encoding="utf-8"))
     assert config["website"]["open-graph"]["image"].endswith("og-examples.png")
+
+
+def test_the_case_page_has_the_brief_and_the_document_map(built):
+    repo, _ = built
+    case_page = (repo / "site" / "bakery" / "index.qmd").read_text()
+    assert 'class="df-case-hero"' in case_page and "## Documents {#documents}" in case_page
+    assert case_page.count('class="df-doc"') == len(list((repo / "site" / "bakery").glob("*.qmd"))) - 1
+    adr = next((repo / "site" / "bakery").glob("adr-0001*.qmd")).read_text()
+    assert 'class="df-doc-head"' in adr and "document 1 of" in adr or "document 2 of" in adr
+
+
+def test_the_home_filters_cases_by_document_type(built):
+    repo, _ = built
+    home = (repo / "index.qmd").read_text()
+    # The fixture's documents are generic: a type outside the packs' order still gets its chip.
+    assert 'data-type="generic"' in home and 'data-types="generic"' in home
+
+
+def test_the_sidebar_holds_the_cases_in_one_collapsible_section(built):
+    repo, _ = built
+    sidebar = yaml.safe_load((repo / "_quarto.yml").read_text())["website"]["sidebar"]["contents"]
+    cases = next(entry for entry in sidebar if entry.get("section") == "Cases")
+    assert cases["contents"][0]["contents"][0]["text"] == "The case"

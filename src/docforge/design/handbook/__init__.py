@@ -73,12 +73,17 @@ def contrast_problems(tokens: Dict | None = None) -> List[str]:
 
 
 def pack_colour_css() -> str:
-    """``.df-pack-<name> { --pack: … }`` for every installed pack that declares a colour."""
+    """Each package's colour: ``.df-pack-<name> { --pack: … }`` and a mark beside it in the navbar menu."""
     from docforge.packs import load_packs
 
-    rules = [
-        f".df-pack-{pack.name} {{ --pack: {pack.site.colour}; }}"
-        for pack in load_packs()
-        if pack.site and pack.site.colour
-    ]
+    rules = []
+    for pack in load_packs():
+        if not (pack.site and pack.site.colour):
+            continue
+        rules.append(f".df-pack-{pack.name} {{ --pack: {pack.site.colour}; }}")
+        rules.append(
+            f'.navbar .dropdown-menu a.dropdown-item[href$="packs/{pack.name}/index.html"]::before '
+            f'{{ content: ""; display: inline-block; width: 12px; height: 12px; border-radius: 3px; '
+            f"margin-right: .55rem; vertical-align: -1px; background: {pack.site.colour}; }}"
+        )
     return "\n/* Package colours, from each pack.yaml (site.colour). */\n" + "\n".join(rules) + "\n"

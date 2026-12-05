@@ -234,6 +234,7 @@ examples/**/draft.*.pptx
 examples/**/draft.txt
 examples/**/previews/
 examples/**/.build.json
+examples/**/qmd/
 
 # Personal contact details used by `docforge new`
 resources/contact.yaml

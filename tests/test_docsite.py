@@ -81,6 +81,20 @@ def test_the_config_has_the_switcher_and_the_package_menu(site):
     assert [item["text"] for item in navbar["left"]] == ["DocForge", "Hub", "Examples"]
     menu = next(item for item in navbar["right"] if item.get("text") == "Packages")["menu"]
     assert len(menu) == len(load_packs())
+    # Three entries before the GitHub link: Get started, Packages, Reference.
+    assert [item.get("text") for item in navbar["right"][:3]] == ["Get started", "Packages", "Reference"]
+    reference = navbar["right"][2]["menu"]
+    assert [item["text"] for item in reference] == ["Document types", "Diagrams", "Guides", "Automation", "Commands"]
+    sidebar = config["website"]["sidebar"]["contents"]
+    titles = [entry["section"] for entry in sidebar]
+    assert titles[0] == "Get started" and titles[-1] == "Reference"
+    assert titles[1:-1] == [p.display_title for p in sorted(load_packs(), key=lambda p: (p.family is None, -len(p.doc_types), p.name))]
+
+
+def test_guides_and_automation_have_an_index_of_their_pages(site):
+    guides = (site / "guides" / "index.qmd").read_text(encoding="utf-8")
+    assert 'href="callouts.html"' in guides and "<b>Callouts</b>" in guides
+    assert 'href="mcp.html"' in (site / "automation" / "index.qmd").read_text(encoding="utf-8")
 
 
 def test_the_gallery_has_the_c4_component_card(site):
@@ -102,3 +116,35 @@ def test_the_site_writes_robots_and_an_llms_guide(site):
     assert (site / "robots.txt").read_text(encoding="utf-8").endswith("/docforge/sitemap.xml\n")
     guide = (site / "llms.txt").read_text(encoding="utf-8")
     assert guide.startswith("# DocForge\n") and "## Packages" in guide and "/packs/architecture/types/adr.html" in guide
+
+
+def test_diagram_pages_draw_each_example_beside_its_yaml(site):
+    types = (site / "diagrams" / "types.md").read_text(encoding="utf-8")
+    assert ":::: {.df-split}" in types and "![](types-diagram-1.svg)" in types
+    assert (site / "diagrams" / "types-diagram-1.svg").read_text(encoding="utf-8").startswith("<svg")
+
+
+def test_the_gallery_groups_diagrams_by_owner_and_packages_link_theirs(site):
+    gallery = (site / "diagrams" / "gallery.qmd").read_text(encoding="utf-8")
+    assert gallery.index('id="owner-core"') < gallery.index('id="owner-architecture"')
+    package = (site / "packs" / "architecture" / "index.md").read_text(encoding="utf-8")
+    assert "## Diagrams of this package" in package and "gallery.html#c4-context" in package
+
+
+def test_samples_page_filters_by_package_and_type_and_cards_open_a_page(site):
+    page = (site / "samples.qmd").read_text(encoding="utf-8")
+    assert 'data-package=""' in page and 'id="df-sample-type"' in page
+
+
+def test_sample_page_has_header_card_and_section_headings_below_the_title(tmp_path):
+    from docforge.docsite.build import sample_page
+    from docforge.docsite.samples import Sample
+
+    target = tmp_path / "samples" / "architecture" / "adr" / "x"
+    target.mkdir(parents=True)
+    (target / "document.qmd.src").write_text(
+        "---\ntitle: Use a queue\n---\n\n# Context\n\nSee [the other](../y/draft.md).\n", encoding="utf-8")
+    sample = Sample(path="architecture/adr/x", package="architecture", doc_type="adr", title="Use a queue",
+                    template="", page="samples/architecture/adr/x/document.qmd.src")
+    page = sample_page(sample, tmp_path)
+    assert 'class="df-doc-head"' in page and "\n## Context\n" in page and "(../y/index.qmd)" in page

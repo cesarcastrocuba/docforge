@@ -30,3 +30,10 @@ def known_record_ids(doc_type: str, root: Optional[Path], base: Optional[Path]) 
     from docforge.packs.architecture.adr_registry import get_known_adr_ids
 
     return get_known_adr_ids(root, base)
+
+
+def review_depth(doc_type: str, markdown: str) -> list:
+    """``(rule, message)`` pairs: what a review board would still ask of the draft."""
+    from docforge.packs.architecture.depth import review
+
+    return review(doc_type, markdown)
