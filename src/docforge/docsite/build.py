@@ -332,6 +332,17 @@ def types_index() -> str:
     return "\n".join(parts)
 
 
+def _owner(card: Dict[str, Any], titles: Dict[str, str]) -> str:
+    package = card.get("package", CORE)
+    return "Core" if package == CORE else titles.get(package, package)
+
+
+def gallery_cards(package: str) -> List[Dict[str, Any]]:
+    """The gallery's cards of one owner (``core`` or a package name)."""
+    cards = yaml.safe_load(GALLERY_FILE.read_text(encoding="utf-8"))["cards"]
+    return [card for card in cards if card.get("package", CORE) == package]
+
+
 def gallery_page(folder: Path) -> str:
     from docforge.diagrams.layout import build_scene
     from docforge.diagrams.model import parse_diagram
@@ -339,7 +350,7 @@ def gallery_page(folder: Path) -> str:
 
     cards = yaml.safe_load(GALLERY_FILE.read_text(encoding="utf-8"))["cards"]
     folder.mkdir(parents=True, exist_ok=True)
-    tiles, details, seen = [], [], []
+    tiles, details = [], []
     titles = {p.name: p.display_title for p in _packs()}
     for card in cards:
         diagram = parse_diagram(card["source"])
@@ -347,9 +358,7 @@ def gallery_page(folder: Path) -> str:
         alt = (getattr(diagram, "alt", None) or card["title"]).replace('"', "'")
         family = card.get("family", "Other")
         package = card.get("package", CORE)
-        owner = "Core" if package == CORE else titles.get(package, package)
-        if family not in seen:
-            seen.append(family)
+        owner = _owner(card, titles)
         tiles.append(
             f'<a class="df-tile df-pack-{escape(package)}" href="#{escape(card["id"])}" data-family="{escape(family)}">'
             f'<div class="df-thumb"><img src="{escape(card["id"])}.svg" alt="" loading="lazy"></div>'
@@ -360,20 +369,21 @@ def gallery_page(folder: Path) -> str:
             f":::: {{.df-split}}\n::: {{}}\n![]({card['id']}.svg){{fig-alt=\"{alt}\"}}\n:::\n"
             f"::: {{}}\n```yaml\n{card['source'].rstrip()}\n```\n:::\n::::\n\n"
         )
-    chips = ['<button type="button" aria-pressed="true" data-family="">All</button>'] + [
-        f'<button type="button" aria-pressed="false" data-family="{escape(n)}">{escape(n)}</button>' for n in seen
-    ]
-    script = (
-        "<script>document.querySelectorAll('.df-chips button').forEach(b=>b.addEventListener('click',()=>{"
-        "document.querySelectorAll('.df-chips button').forEach(o=>o.setAttribute('aria-pressed',String(o===b)));"
-        "const f=b.dataset.family;document.querySelectorAll('.df-tile').forEach(t=>{t.hidden=!!f&&t.dataset.family!==f;});}));</script>"
-    )
+    owners = ["Core"] + [titles[p.name] for p in _packs()]
+    grouped = []
+    for owner in owners:
+        mine = [tile for tile, card in zip(tiles, cards) if _owner(card, titles) == owner]
+        if not mine:
+            continue
+        anchor = "core" if owner == "Core" else next(p.name for p in _packs() if titles[p.name] == owner)
+        lead = ("Every package can draw these." if owner == "Core"
+                else f"Only documents of the {owner} package draw these.")
+        grouped.append(f'<h2 id="owner-{escape(anchor)}" class="df-owner">{escape(owner)}</h2>'
+                       f'<p class="df-meta">{escape(lead)}</p><div class="df-grid">{"".join(mine)}</div>')
     overview = (
         '<p class="df-lead">A few lines of YAML in a draft; DocForge draws the diagram the same way in Word, '
-        "PDF, slides and HTML, with a legend, a caption and alt text. Each card says whether the diagram "
-        "comes with the core or with a package.</p>"
-        f'<div class="df-chips" role="group" aria-label="Filter diagrams">{"".join(chips)}</div>'
-        f'<div class="df-grid">{"".join(tiles)}</div>{script}'
+        "PDF, slides and HTML, with a legend, a caption and alt text. The core draws the general diagrams; "
+        "a package adds the ones its documents need.</p>" + "".join(grouped)
     )
     return "---\ntitle: Diagram gallery\n---\n" + _html(overview) + "\n" + "".join(details)
 
@@ -397,6 +407,17 @@ def package_extras(pack, samples: List[Sample]) -> Tuple[str, str]:
     chips.append(f"<span>{count} {'sample' if count == 1 else 'samples'}</span>")
     before = _html(f'<div class="df-chiprow df-pack-{pack.name}">{"".join(chips)}</div>')
     parts = ["\n## All the types at a glance\n", _html(_phase_grid(pack, reference, 2))]
+    own = gallery_cards(pack.name)
+    if own:
+        tiles = "".join(
+            f'<a class="df-tile df-pack-{escape(pack.name)}" href="../../diagrams/gallery.html#{escape(c["id"])}">'
+            f'<div class="df-thumb"><img src="../../diagrams/{escape(c["id"])}.svg" alt="" loading="lazy"></div>'
+            f'<div class="df-name">{escape(c["title"])}</div></a>'
+            for c in own
+        )
+        parts += [f"\n## Diagrams of this package\n\nThe package adds {len(own)} diagram kinds to the core's. "
+                  "Each opens with its YAML in the [diagram gallery](../../diagrams/gallery.qmd).\n",
+                  _html(f'<div class="df-grid">{tiles}</div>')]
     rows = "\n".join(
         f"| [`{name}`](types/{name}.md) | {', '.join(f'`{t}`' for t in templates[name]) or '—'} |"
         for name in pack.doc_types
@@ -516,6 +537,46 @@ def section_index(folder: str) -> str:
         )
     header = yaml.safe_dump({"title": title, "description": intro}, sort_keys=False, allow_unicode=True)
     return f"---\n{header}---\n\n{intro}\n" + _html('<div class="df-grid">' + "".join(cards) + "</div>")
+
+
+DIAGRAM_BLOCK = re.compile(
+    r"(?P<block>````markdown\n```diagram\n(?P<inner>.*?)\n```\n````|```yaml\n(?P<yaml>type: [a-z0-9-]+\n.*?)\n```)",
+    re.S,
+)
+
+
+def draw_examples(text: str, target: Path, log=print) -> str:
+    """Each diagram example in a docs page, drawn at site build beside its YAML.
+
+    A ``diagram`` block shown as Markdown, or a YAML block that starts with a
+    diagram ``type``, becomes a two-column split: the drawing on the left, the
+    block as written on the right. The SVGs are written next to the page as
+    ``<page>-diagram-<n>.svg``. A block that does not parse stays as it is.
+    """
+    from docforge.diagrams.layout import build_scene
+    from docforge.diagrams.model import parse_diagram
+    from docforge.diagrams.svg import scene_to_svg
+
+    count = 0
+
+    def draw(match: re.Match) -> str:
+        nonlocal count
+        source = match.group("inner") or match.group("yaml")
+        try:
+            diagram = parse_diagram(source)
+            svg = scene_to_svg(build_scene(diagram))
+        except Exception as error:  # noqa: BLE001 - a docs example that cannot be drawn stays text
+            log(f"  {target.name}: example not drawn ({error})")
+            return match.group(0)
+        count += 1
+        name = f"{target.stem}-diagram-{count}.svg"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        (target.parent / name).write_text(svg, encoding="utf-8")
+        alt = (getattr(diagram, "alt", None) or getattr(diagram, "title", None) or "Diagram").replace('"', "'")
+        return (f':::: {{.df-split}}\n::: {{}}\n![]({name}){{fig-alt="{alt}"}}\n:::\n'
+                f"::: {{}}\n{match.group('block')}\n:::\n::::")
+
+    return DIAGRAM_BLOCK.sub(draw, text)
 
 
 def _sidebar() -> List[Any]:
@@ -652,6 +713,8 @@ def build_site(out: Path, log=print) -> Dict[str, int]:
         text = rewrite(source.read_text(encoding="utf-8"), relative, published)
         # GitHub alerts (> [!KIND]) read as callouts on GitHub; on the site they are Quarto callouts.
         text = to_quarto(text)
+        if relative.startswith("diagrams/"):
+            text = draw_examples(text, out / target, log)
         before = after = ""
         match = re.fullmatch(r"packs/([^/]+)/index\.md", relative)
         if match and match.group(1) in by_pack:

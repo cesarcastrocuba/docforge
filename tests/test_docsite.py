@@ -116,3 +116,16 @@ def test_the_site_writes_robots_and_an_llms_guide(site):
     assert (site / "robots.txt").read_text(encoding="utf-8").endswith("/docforge/sitemap.xml\n")
     guide = (site / "llms.txt").read_text(encoding="utf-8")
     assert guide.startswith("# DocForge\n") and "## Packages" in guide and "/packs/architecture/types/adr.html" in guide
+
+
+def test_diagram_pages_draw_each_example_beside_its_yaml(site):
+    types = (site / "diagrams" / "types.md").read_text(encoding="utf-8")
+    assert ":::: {.df-split}" in types and "![](types-diagram-1.svg)" in types
+    assert (site / "diagrams" / "types-diagram-1.svg").read_text(encoding="utf-8").startswith("<svg")
+
+
+def test_the_gallery_groups_diagrams_by_owner_and_packages_link_theirs(site):
+    gallery = (site / "diagrams" / "gallery.qmd").read_text(encoding="utf-8")
+    assert gallery.index('id="owner-core"') < gallery.index('id="owner-architecture"')
+    package = (site / "packs" / "architecture" / "index.md").read_text(encoding="utf-8")
+    assert "## Diagrams of this package" in package and "gallery.html#c4-context" in package
