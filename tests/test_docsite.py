@@ -129,3 +129,22 @@ def test_the_gallery_groups_diagrams_by_owner_and_packages_link_theirs(site):
     assert gallery.index('id="owner-core"') < gallery.index('id="owner-architecture"')
     package = (site / "packs" / "architecture" / "index.md").read_text(encoding="utf-8")
     assert "## Diagrams of this package" in package and "gallery.html#c4-context" in package
+
+
+def test_samples_page_filters_by_package_and_type_and_cards_open_a_page(site):
+    page = (site / "samples.qmd").read_text(encoding="utf-8")
+    assert 'data-package=""' in page and 'id="df-sample-type"' in page
+
+
+def test_sample_page_has_header_card_and_section_headings_below_the_title(tmp_path):
+    from docforge.docsite.build import sample_page
+    from docforge.docsite.samples import Sample
+
+    target = tmp_path / "samples" / "architecture" / "adr" / "x"
+    target.mkdir(parents=True)
+    (target / "document.qmd.src").write_text(
+        "---\ntitle: Use a queue\n---\n\n# Context\n\nSee [the other](../y/draft.md).\n", encoding="utf-8")
+    sample = Sample(path="architecture/adr/x", package="architecture", doc_type="adr", title="Use a queue",
+                    template="", page="samples/architecture/adr/x/document.qmd.src")
+    page = sample_page(sample, tmp_path)
+    assert 'class="df-doc-head"' in page and "\n## Context\n" in page and "(../y/index.qmd)" in page

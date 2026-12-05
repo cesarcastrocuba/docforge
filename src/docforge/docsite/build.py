@@ -176,11 +176,64 @@ def _sample_card(sample: Sample, wide: bool = False, depth: int = 0) -> str:
     links = [f'<a href="{up}{escape(path)}">{escape(label)}</a>' for label, path in sample.files.items()]
     links.append(f'<a href="{escape(sample.source_url)}">Markdown</a>')
     template = f" · {escape(sample.template)}" if sample.template else ""
+    title = escape(sample.title)
+    if sample.page:
+        page = f"{up}samples/{escape(sample.path)}/index.html"
+        title = f'<a href="{page}">{title}</a>'
+        if image:
+            image = f'<a href="{page}" tabindex="-1" aria-hidden="true">{image}</a>'
+        links.insert(0, f'<a href="{page}">Read</a>')
     return (
-        f'<article class="df-sample{" df-wide" if wide else ""}">{image}<div><b>{escape(sample.title)}</b>'
+        f'<article class="df-sample{" df-wide" if wide else ""}" data-package="{escape(sample.package)}" '
+        f'data-type="{escape(sample.doc_type)}">{image}<div><b>{title}</b>'
         f'<code>{escape(sample.doc_type)}</code>{template}'
         f'<div class="df-links">{" ".join(links)}</div></div></article>'
     )
+
+
+def sample_page(sample: Sample, out: Path) -> Optional[str]:
+    """The sample as a page of the site: a header card, its first pages, then the whole document."""
+    from docforge.site.build import front_matter as split
+
+    if not sample.page or not (out / sample.page).is_file():
+        return None
+    meta, body = split((out / sample.page).read_text(encoding="utf-8"))
+    title = str(meta.get("title", sample.title))
+    # A heading that repeats the title would show it twice.
+    body = re.sub(rf"\A\s*#\s+{re.escape(title)}\s*\n+", "", body)
+    # The page title is the document's; its top-level sections become level 2.
+    if re.search(r"^# ", body, re.M):
+        body = re.sub(r"^(#{1,5}) ", r"#\1 ", body, flags=re.M)
+    # A link to another sample's draft opens that sample's page.
+    body = re.sub(r"\]\(((?:\.\./|[\w.-]+/)*)draft\.md(#[^)]*)?\)", r"](\1index.qmd\2)", body)
+    titles = {p.name: (p.display_title, p.site.colour if p.site else None) for p in _packs()}
+    package, colour = titles.get(sample.package, ("Core features", None))
+    style = f' style="--type: {colour}"' if colour else ""
+    downloads = "".join(
+        f'<a class="btn btn-sm btn-outline-primary" href="{escape(Path(path).name)}">{escape(label)}</a>'
+        for label, path in sample.files.items()
+    ) + f'<a class="btn btn-sm btn-outline-primary" href="{escape(sample.source_url)}">Markdown source</a>'
+    depth = "../" * (sample.path.count("/") + 2)
+    type_link = f"{depth}{type_page(sample.doc_type)}" if sample.doc_type in all_types() else ""
+    tag = (f'<a class="df-type-tag" href="{escape(type_link)}">{escape(sample.doc_type)}</a>' if type_link
+           else f'<span class="df-type-tag">{escape(sample.doc_type)}</span>')
+    pages = "".join(
+        f'<img src="{escape(Path(preview).name)}" alt="Page {index} of {escape(sample.title)}" loading="lazy">'
+        for index, preview in enumerate(sample.previews, 1)
+    )
+    card = (
+        f'<section class="df-doc-head"{style}><p class="df-doc-kicker"><a href="{depth}samples.html">Samples</a> · {escape(package)}</p>'
+        f'<div class="df-doc-tags">{tag}' + (f"<span>{escape(sample.template)}</span>" if sample.template else "")
+        + "</div><p class=\"df-doc-summary\">An invented document, rebuilt with every DocForge release. "
+        "Every person, company and figure in it is invented.</p>"
+        f'<div class="df-doc-downloads"><span class="df-doc-label">Download</span>{downloads}</div></section>'
+        + (f'<div class="df-sample-pages">{pages}</div>' if pages else "")
+    )
+    header = {"title": meta.get("title", sample.title)}
+    if meta.get("subtitle"):
+        header["subtitle"] = meta["subtitle"]
+    return "---\n" + yaml.safe_dump(header, sort_keys=False, allow_unicode=True) + "---\n" + _html(card) + "\n" + body
+
 
 
 def _samples_grid(samples: List[Sample], depth: int) -> str:
@@ -295,20 +348,47 @@ def home_page(samples: List[Sample]) -> str:
 
 
 def samples_page(samples: List[Sample]) -> str:
-    parts = [
-        "---\ntitle: Samples\n---\n\n"
-        "One invented document per document type, rebuilt with every release. Every person, "
-        "company and figure in them is invented. Each card has the first page, the built files "
-        "and the Markdown source.\n"
-    ]
+    """Every sample, filterable by package and by document type; each card opens its page."""
     titles = {p.name: p.display_title for p in _packs()}
     titles[CORE] = "Core features"
-    for package in [CORE] + [p.name for p in _packs()]:
+    order = [CORE] + [p.name for p in _packs()]
+    packages = [name for name in order if any(s.package == name for s in samples)]
+    types = sorted({s.doc_type for s in samples})
+    package_chips = ['<button type="button" aria-pressed="true" data-package="">All packages</button>'] + [
+        f'<button type="button" aria-pressed="false" data-package="{escape(n)}">{escape(titles[n])}</button>' for n in packages
+    ]
+    type_options = '<option value="">All document types</option>' + "".join(
+        f'<option value="{escape(t)}">{escape(t)}</option>' for t in types
+    )
+    script = (
+        "<script>(()=>{let pack='';const sel=document.getElementById('df-sample-type');"
+        "const apply=()=>{const t=sel.value;let n=0;document.querySelectorAll('.df-samples .df-sample').forEach(c=>{"
+        "c.hidden=(pack&&c.dataset.package!==pack)||(t&&c.dataset.type!==t);if(!c.hidden)n++;});"
+        "document.querySelectorAll('[data-sample-group]').forEach(g=>{g.hidden=![...g.querySelectorAll('.df-sample')].some(c=>!c.hidden);});"
+        "document.getElementById('df-sample-count').textContent=`Showing ${n} of "
+        f"{len(samples)} samples`;}};"
+        "document.querySelectorAll('[data-package]').forEach(b=>{if(b.tagName!=='BUTTON')return;b.addEventListener('click',()=>{"
+        "document.querySelectorAll('button[data-package]').forEach(o=>o.setAttribute('aria-pressed',String(o===b)));pack=b.dataset.package;apply();});});"
+        "sel.addEventListener('change',apply);})();</script>"
+    )
+    toolbar = (
+        '<div class="df-toolbar"><div class="df-chips" role="group" aria-label="Filter by package">'
+        + "".join(package_chips)
+        + '</div><label class="df-search"><span class="visually-hidden">Document type</span>'
+        f'<select id="df-sample-type">{type_options}</select></label></div>'
+        f'<p id="df-sample-count" class="df-meta" aria-live="polite">Showing {len(samples)} of {len(samples)} samples</p>'
+    )
+    groups = []
+    for package in packages:
         members = [s for s in samples if s.package == package]
-        if members:
-            parts.append(f"\n## {titles[package]}\n")
-            parts.append(_html(_samples_grid(members, 0)))
-    return "\n".join(parts)
+        groups.append(f'<section data-sample-group="{escape(package)}"><h2 id="{escape(package)}">{escape(titles[package])}</h2>'
+                      + _samples_grid(members, 0) + "</section>")
+    return (
+        "---\ntitle: Samples\ndescription: One invented document per document type, each readable as a page.\n---\n\n"
+        "One invented document per document type, rebuilt with every release. Every person, company and figure "
+        "in them is invented. Open a sample to read it as a page; its Word, PDF or PowerPoint file is a download.\n"
+        + _html(toolbar + "".join(groups) + script)
+    )
 
 
 def types_index() -> str:
@@ -729,6 +809,10 @@ def build_site(out: Path, log=print) -> Dict[str, int]:
         pages[out / target] = page.rstrip() + "\n" + after
     pages[out / "index.qmd"] = home_page(samples)
     pages[out / "samples.qmd"] = samples_page(samples)
+    for sample in samples:
+        page = sample_page(sample, out)
+        if page:
+            pages[out / "samples" / sample.path / "index.qmd"] = page
     pages[out / "types" / "index.qmd"] = types_index()
     for folder in SECTION_INTROS:
         pages[out / folder / "index.qmd"] = section_index(folder)

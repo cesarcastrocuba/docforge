@@ -36,6 +36,8 @@ class Sample:
     files: Dict[str, str] = field(default_factory=dict)  # label -> path under samples/
     previews: List[str] = field(default_factory=list)
     problems: List[str] = field(default_factory=list)
+    # The document as Quarto Markdown, read by the site to make the sample's own page.
+    page: str = ""
 
     @property
     def source_url(self) -> str:
@@ -87,6 +89,16 @@ def collect(sample: Sample, out: Path, examples: Path = EXAMPLES) -> None:
         if (folder / name).is_file():
             shutil.copy2(folder / name, target / name)
             sample.files[label] = f"samples/{sample.path}/{name}"
+    qmd = folder / "qmd" / "draft.qmd"
+    if qmd.is_file():
+        shutil.copy2(qmd, target / "document.qmd.src")
+        sample.page = f"samples/{sample.path}/document.qmd.src"
+        for assets in ("images", "figures"):
+            if (folder / assets).is_dir():
+                shutil.copytree(folder / assets, target / assets, dirs_exist_ok=True)
+        files = folder / "qmd" / "draft_files"
+        if files.is_dir():
+            shutil.copytree(files, target / "draft_files", dirs_exist_ok=True)
     previews = sorted((folder / "previews").glob("*.png")) if (folder / "previews").is_dir() else []
     for png in previews[:3]:
         shutil.copy2(png, target / png.name)
@@ -102,6 +114,10 @@ def build_samples(out: Path, log=print, only: Optional[str] = None) -> List[Samp
         log(f"· {sample.path}")
         built = api.build(folder)
         sample.problems += [str(p) for p in getattr(built, "problems", []) if getattr(p, "severity", "") == "error"]
+        # The Quarto export, for the sample's page on the site (before validation,
+        # whose page previews a later build would clear).
+        exported = api.build(folder, ["qmd"])
+        sample.problems += [str(p) for p in getattr(exported, "problems", []) if getattr(p, "severity", "") == "error"]
         checked = api.validate(folder)
         sample.problems += [
             f"{p.rule}: {p.message}" for p in checked.problems if p.severity == "error"
