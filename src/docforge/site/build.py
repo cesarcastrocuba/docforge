@@ -658,6 +658,21 @@ def _pack_of_family(family: str) -> str:
     return next((p.name for p in load_packs() if p.family and p.family.id == family), "")
 
 
+def _listed_site(repo: Path, entry: dict) -> dict:
+    """This repository's entry in sites.yaml: by folder name, else the first site of its package."""
+    from docforge.design.portal import example_sites
+
+    known = {e["name"]: e for e in example_sites()}
+    return known.get(repo.resolve().name) or next(iter(example_sites(_pack_of_family(entry.get("family", "")))), {})
+
+
+def site_url_of(repo: Path) -> str:
+    entry = {}
+    if (repo / "catalog-entry.json").is_file():
+        entry = json.loads((repo / "catalog-entry.json").read_text(encoding="utf-8"))
+    return _listed_site(repo, entry).get("url") or entry.get("site_url", "")
+
+
 def site_config(repo: Path, cases: List[Case]) -> str:
     """The example site's ``_quarto.yml``, through the shared portal template."""
     from docforge.design.portal import Footer, example_sites, licence_fact, quarto_config
@@ -666,8 +681,7 @@ def site_config(repo: Path, cases: List[Case]) -> str:
     entry = {}
     if (repo / "catalog-entry.json").is_file():
         entry = json.loads((repo / "catalog-entry.json").read_text(encoding="utf-8"))
-    known = {e["name"]: e for e in example_sites()}
-    me = known.get(repo.resolve().name) or next(iter(example_sites(_pack_of_family(entry.get("family", "")))), {})
+    me = _listed_site(repo, entry)
     repository = me.get("repository", "")
     facts = [f"DocForge {docforge_version()}"]
     documents = licence_fact(repo, "Documents")
@@ -686,6 +700,7 @@ def site_config(repo: Path, cases: List[Case]) -> str:
         )
     sidebar_contents.append({"href": "site/types.qmd", "text": "By document type"})
     title = entry.get("title", "Examples")
+    site_url = me.get("url") or entry.get("site_url", "")
     return quarto_config(
         current="examples",
         title=title,
@@ -698,7 +713,26 @@ def site_config(repo: Path, cases: List[Case]) -> str:
         footer=Footer(f"{title}: worked cases built with DocForge.", facts, repository),
         repository=repository,
         sidebar={"style": "docked", "search": False, "collapse-level": 1, "contents": sidebar_contents},
+        site_url=site_url,
+        description=entry.get("summary", ""),
     )
+
+
+def site_llms(repo: Path, cases: List[Case], site_url: str) -> str:
+    """The example site's llms.txt: each case page, then each document page."""
+    from docforge.design.portal import llms_txt, sites
+
+    entry = {}
+    if (repo / "catalog-entry.json").is_file():
+        entry = json.loads((repo / "catalog-entry.json").read_text(encoding="utf-8"))
+    base = site_url.rstrip("/") + "/site"
+    sections = [("Cases", [(c.title, f"{base}/{c.slug}/index.html", c.summary) for c in cases])]
+    for case in cases:
+        sections.append(
+            (case.title, [(d.title, f"{base}/{case.slug}/{d.slug}.html", d.doc_type) for d in case.documents])
+        )
+    sections.append(("Optional", [("DocForge", sites()["docforge"]["url"], "the tool and its document types")]))
+    return llms_txt(entry.get("title", "Examples"), entry.get("summary", "Worked cases built with DocForge."), sections)
 
 
 def _types_page(cases: List[Case]) -> str:
@@ -723,6 +757,10 @@ def write_pages(repo: Path, cases: List[Case], downloads: List[Download], releas
         site / "index.qmd": _home_page(repo, cases, everything, release_url),
         site / "types.qmd": _types_page(cases),
     }
+    from docforge.design.portal import write_root_files
+
+    url = site_url_of(repo)
+    written.extend(write_root_files(repo, url, site_llms(repo, cases, url)))
     targets = {
         document.folder.resolve(): (f"{document.slug}.qmd", case.slug)
         for case in cases

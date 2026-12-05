@@ -236,3 +236,12 @@ def test_the_catalog_entry_names_the_docforge_that_built_it(built):
     repo, _ = built
     entry = json.loads((repo / "site" / "catalog-entry.json").read_text(encoding="utf-8"))
     assert entry["docforge"] == docforge_version()
+
+
+def test_the_site_writes_robots_and_an_llms_guide_of_its_cases(built):
+    repo, _ = built
+    assert "Sitemap: " in (repo / "robots.txt").read_text(encoding="utf-8")
+    guide = (repo / "llms.txt").read_text(encoding="utf-8")
+    assert guide.startswith("# ") and "## Cases" in guide and "/site/bakery/index.html" in guide
+    config = yaml.safe_load((repo / "_quarto.yml").read_text(encoding="utf-8"))
+    assert config["website"]["open-graph"]["image"].endswith("og-examples.png")

@@ -18,7 +18,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import yaml
 
-from docforge.design.portal import Footer, example_sites, quarto_config, sites, type_page
+from docforge.design.portal import Footer, example_sites, llms_txt, quarto_config, sites, type_page, write_root_files
 from docforge.docsite.links import LINK, rewrite
 from docforge.docsite.samples import CORE, REPO, Sample, load_match, load_samples
 
@@ -132,12 +132,29 @@ def published(path: str) -> Optional[str]:
     return "index.qmd" if path == "index.md" else path
 
 
+def page_description(body: str, limit: int = 160) -> str:
+    """The first prose paragraph as plain text, cut at a word near ``limit`` characters."""
+    for block in re.split(r"\n\s*\n", body):
+        block = block.strip()
+        if not block or block.startswith(("#", "|", "```", "-", "*", ">", "<", "!", ":::", "1.")):
+            continue
+        text = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", block)
+        text = re.sub(r"[`*_]", "", " ".join(text.split()))
+        if len(text) <= limit:
+            return text
+        return text[: limit - 1].rsplit(" ", 1)[0].rstrip(",;:") + "…"
+    return ""
+
+
 def _title_header(text: str, extra: Optional[Dict[str, Any]] = None) -> str:
-    """Move the page's first ``# Title`` into the YAML header Quarto reads."""
+    """Move the page's first ``# Title`` into the YAML header Quarto reads, with a description."""
     match = re.match(r"\A#\s+(.+?)\s*\n+", text)
     title = match.group(1) if match else "DocForge"
     body = text[match.end():] if match else text
     header = {"title": title, **(extra or {})}
+    description = page_description(body)
+    if description:
+        header.setdefault("description", description)
     return "---\n" + yaml.safe_dump(header, sort_keys=False, allow_unicode=True) + "---\n\n" + body
 
 
@@ -564,6 +581,43 @@ def site_config() -> str:
         repository=repository,
         sidebar={"style": "docked", "search": False, "collapse-level": 1, "contents": _sidebar()},
         theme_dir="_theme",
+        site_url=data["docforge"]["url"],
+        description=DESCRIPTION,
+    )
+
+
+DESCRIPTION = (
+    "DocForge turns Markdown drafts into Word, PDF and PowerPoint and checks each one against "
+    "the rules of its type: one core and five packages."
+)
+
+
+def docsite_llms(samples: List[Sample]) -> str:
+    """The DocForge site's llms.txt: packages, document types, guides and reference."""
+    base = sites()["docforge"]["url"].rstrip("/")
+    packages = [
+        (p.display_title, f"{base}/packs/{p.name}/index.html", p.description or "") for p in _packs()
+    ]
+    types = [(type_title(t), f"{base}/{type_path(t)[:-3]}.html", f"`{t}`") for t in all_types()]
+    def pages(folder: str) -> List[tuple]:
+        found = []
+        for path in sorted((DOCS / folder).glob("*.md")):
+            first = path.read_text(encoding="utf-8").splitlines()[0].lstrip("# ").strip()
+            found.append((first, f"{base}/{folder}/{path.stem}.html", ""))
+        return found
+    start = [("Getting started", f"{base}/getting-started.html", "install, check the environment, build a first document")]
+    return llms_txt(
+        "DocForge",
+        DESCRIPTION,
+        [
+            ("Start", start + pages("concepts")),
+            ("Packages", packages),
+            ("Document types", types),
+            ("Guides", pages("guides")),
+            ("Reference", pages("reference") + pages("automation")),
+            ("Optional", [("Samples", f"{base}/samples.html", f"{len(samples)} invented documents, one per type"),
+                          ("Source", sites()["docforge"]["repository"], "")]),
+        ],
     )
 
 
@@ -603,6 +657,7 @@ def build_site(out: Path, log=print) -> Dict[str, int]:
     pages[out / "types" / "index.qmd"] = types_index()
     pages[out / "diagrams" / "gallery.qmd"] = gallery_page(out / "diagrams")
     pages[out / "_quarto.yml"] = site_config()
+    write_root_files(out, sites()["docforge"]["url"], docsite_llms(samples))
     for path, text in pages.items():
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")

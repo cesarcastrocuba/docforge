@@ -17,6 +17,26 @@ apart. Each package's display name and colour are in its `pack.yaml` (`site.titl
 The hub lives in its own repository, `docforge-hub`, and uses these commands of
 the installed DocForge.
 
+## Search engines and link previews
+
+Every site is set up for search engines and for the preview a chat or social
+network shows when a link is shared, as the Handbook Hub is. The shared template
+writes, for each site:
+
+| What | Where it comes from |
+| --- | --- |
+| `site-url` and a canonical URL on every page | The site's address in `src/docforge/design/sites.yaml` |
+| `sitemap.xml` | Written by Quarto from `site-url`, one entry per page |
+| `robots.txt` | Allows every crawler and names the sitemap |
+| `llms.txt` | A summary and linked list for language models: packages, types and guides on the DocForge site; repositories on the hub; cases and documents on an example site |
+| Page description | The site's description by default; on the DocForge site, each page's first paragraph |
+| Open Graph and Twitter card | Title, description and a 1200×630 image per site, with its alternative text |
+| Favicon | `src/docforge/design/social/favicon.svg` |
+
+The images and the favicon live in `src/docforge/design/social/` and are copied
+into each site's theme folder. Redraw them after a change of look with
+`uv run --with playwright python scripts/generate_social_images.py`.
+
 ## Catalog (R9)
 
 `catalog/catalog.json` lists every **released** example repository:

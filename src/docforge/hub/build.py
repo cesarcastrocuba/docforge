@@ -18,7 +18,7 @@ import yaml
 
 from docforge.hub.catalog import CatalogError, check_catalog, load_catalog
 from docforge.hub.reference import load_reference
-from docforge.design.portal import Footer, licence_fact, quarto_config, sites
+from docforge.design.portal import Footer, licence_fact, llms_txt, quarto_config, sites, write_root_files
 
 SITE = "site"
 # Quarto writes this redirect at the website root, so the bare site URL opens the
@@ -181,6 +181,29 @@ def hub_config(hub: Path, catalog: Dict[str, Any]) -> str:
         footer=Footer("DocForge Hub: the catalog of repositories built with DocForge.", facts,
                       data["hub"]["repository"]),
         repository=data["hub"]["repository"],
+        site_url=data["hub"]["url"],
+        description=HUB_DESCRIPTION,
+    )
+
+
+HUB_DESCRIPTION = "The catalog of repositories built with DocForge, grouped by package, each with its latest release."
+
+
+def hub_llms(catalog: Dict[str, Any]) -> str:
+    """The hub's llms.txt: every listed repository's site and release."""
+    links = [
+        (
+            entry["title"],
+            entry["site_url"],
+            f"{entry['summary']} Release {entry['release']['version']}, built with DocForge {entry.get('docforge', '')}.",
+        )
+        for entry in catalog.get("repositories", [])
+    ]
+    docforge = sites()["docforge"]
+    return llms_txt(
+        "DocForge Hub",
+        HUB_DESCRIPTION,
+        [("Repositories", links), ("Optional", [("DocForge", docforge["url"], "the tool, its packages and document types")])],
     )
 
 
@@ -199,6 +222,7 @@ def hub_build(hub: Path, log=print) -> Dict[str, int]:
 
     write_quarto_theme(site / "_theme")
     pages = {hub / "_quarto.yml": hub_config(hub, catalog), site / "index.qmd": _home(catalog)}
+    write_root_files(hub, sites()["hub"]["url"], hub_llms(catalog))
     for path, text in pages.items():
         path.write_text(text, encoding="utf-8")
     log(f"Wrote the catalog of {len(catalog['repositories'])} repositories (DocForge {docforge_version()}).")

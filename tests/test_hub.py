@@ -142,6 +142,9 @@ def test_the_hub_config_has_the_switcher_footer_and_docforge_links(tmp_path):
     footer = config["website"]["page-footer"]["center"]
     assert "Catalog of " in footer and "DocForge" in footer and "Report an issue" in footer
     assert 'dfSite = "hub"' in config["format"]["html"]["include-in-header"]["text"]
+    assert config["website"]["site-url"].endswith("/docforge-hub/")
+    assert "Sitemap: " in (tmp_path / "robots.txt").read_text(encoding="utf-8")
+    assert (tmp_path / "llms.txt").read_text(encoding="utf-8").startswith("# DocForge Hub")
 
 
 def test_an_empty_catalog_builds_and_says_nothing_is_released(tmp_path):

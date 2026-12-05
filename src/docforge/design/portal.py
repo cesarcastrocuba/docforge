@@ -16,6 +16,8 @@ from typing import Any, Dict, List, Optional
 import yaml
 
 SITES_FILE = Path(__file__).with_name("sites.yaml")
+SOCIAL = Path(__file__).with_name("social")
+IMAGE_SIZE = (1200, 630)
 SITE_KEYS = ("docforge", "hub", "examples")
 FONT_LINKS = (
     '<a href="https://github.com/rsms/inter/blob/master/LICENSE.txt">Inter OFL</a>, '
@@ -105,6 +107,34 @@ def licence_fact(repo: Path, label: str = "Licence") -> Optional[str]:
     return None
 
 
+def robots_txt(site_url: str) -> str:
+    """Allow every crawler and name the sitemap Quarto writes."""
+    return f"User-agent: *\nAllow: /\nSitemap: {site_url.rstrip('/')}/sitemap.xml\n"
+
+
+def llms_txt(title: str, summary: str, sections: List[tuple]) -> str:
+    """An ``llms.txt`` (llmstxt.org): a title, a one-line summary and linked sections.
+
+    ``sections`` is ``[(heading, [(text, url, note), ...]), ...]``.
+    """
+    parts = [f"# {title}\n\n> {summary.strip()}\n"]
+    for heading, links in sections:
+        if not links:
+            continue
+        lines = "\n".join(f"- [{text}]({url})" + (f": {note}" if note else "") for text, url, note in links)
+        parts.append(f"## {heading}\n\n{lines}\n")
+    return "\n".join(parts)
+
+
+def write_root_files(folder: Path, site_url: str, llms: str) -> List[Path]:
+    """``robots.txt`` and ``llms.txt`` at the project root; ``quarto_config`` lists them as resources."""
+    folder = Path(folder)
+    robots, guide = folder / "robots.txt", folder / "llms.txt"
+    robots.write_text(robots_txt(site_url), encoding="utf-8")
+    guide.write_text(llms, encoding="utf-8")
+    return [robots, guide]
+
+
 def quarto_config(
     *,
     current: str,
@@ -117,6 +147,8 @@ def quarto_config(
     sidebar: Optional[Any] = None,
     theme_dir: str = "site/_theme",
     extra_format: Optional[Dict[str, Any]] = None,
+    site_url: str = "",
+    description: str = "",
 ) -> str:
     """A whole ``_quarto.yml`` for one of the three sites.
 
@@ -136,7 +168,23 @@ def quarto_config(
         "search": {"location": "navbar", "type": "overlay"},
         "navbar": {"left": switcher(), "right": right},
         "page-footer": {"center": footer.html(current)},
+        "favicon": f"{theme_dir}/favicon.svg",
     }
+    # Search engines and link previews: canonical URLs and the sitemap need site-url.
+    if site_url:
+        website["site-url"] = site_url
+    if description:
+        website["description"] = description
+    image = f"{theme_dir}/og-{current}.png"
+    alt = f"{title}: {description}" if description else title
+    website["open-graph"] = {
+        "image": image,
+        "image-alt": alt,
+        "image-width": IMAGE_SIZE[0],
+        "image-height": IMAGE_SIZE[1],
+        "site-name": title,
+    }
+    website["twitter-card"] = {"card-style": "summary_large_image", "image": image, "image-alt": alt}
     if sidebar is not None:
         website["sidebar"] = sidebar
     html: Dict[str, Any] = {
@@ -146,6 +194,7 @@ def quarto_config(
         },
         "css": f"{theme_dir}/portal.css",
         "toc": True,
+        "canonical-url": bool(site_url),
         "code-overflow": "wrap",
         "fig-cap-location": "bottom",
         "tbl-cap-location": "bottom",
@@ -160,9 +209,12 @@ def quarto_config(
             "type": "website",
             "output-dir": "_site",
             "render": render,
-            "resources": [f"{theme_dir}/fonts/*", *resources],
+            "resources": [f"{theme_dir}/fonts/*", f"{theme_dir}/og-*.png", "robots.txt", "llms.txt", *resources],
         },
         "website": website,
         "format": {"html": html},
     }
+    if description:
+        # Project metadata: every page without its own description gets the site's.
+        config["description"] = description
     return yaml.safe_dump(config, sort_keys=False, allow_unicode=True, width=120)
