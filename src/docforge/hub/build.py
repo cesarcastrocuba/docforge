@@ -1,8 +1,9 @@
 """Write the hub's Quarto website from the catalog (R8, R10).
 
 ``docforge hub build <hub>`` reads ``catalog/catalog.json`` and writes the
-pages under ``site/`` of the hub repository; ``quarto render`` then makes the
-website. The build makes no network request, and the same catalog and the same
+catalog page under ``site/`` of the hub repository; ``quarto render`` then makes
+the website. The hub is only the catalog, grouped by package: document types,
+diagrams and guidance live on the DocForge site. The build makes no network request, and the same catalog and the same
 DocForge give the same files.
 """
 
@@ -11,61 +12,18 @@ from __future__ import annotations
 import json
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict
 
 import yaml
 
 from docforge.hub.catalog import CatalogError, check_catalog, load_catalog
 from docforge.hub.reference import load_reference
+from docforge.design.portal import Footer, licence_fact, quarto_config, sites
 
 SITE = "site"
-GALLERY_FILE = Path(__file__).with_name("gallery.yaml")
 # Quarto writes this redirect at the website root, so the bare site URL opens the
 # home page; without it Quarto points the root at whichever page it found last.
 ROOT_ALIAS = "../index.html"
-
-QUARTO = """project:
-  type: website
-  output-dir: _site
-  render:
-    - "site/**/*.qmd"
-  resources:
-    - "site/gallery/*.svg"
-    - "site/_theme/fonts/*"
-    - "catalog/catalog.json"
-
-website:
-  title: "DocForge hub"
-  page-navigation: true
-  search: true
-  navbar:
-    left:
-      - href: site/index.qmd
-        text: Examples
-        icon: folder2-open
-      - href: site/types/index.qmd
-        text: Document types
-        icon: file-earmark-text
-      - href: site/gallery/index.qmd
-        text: Diagrams
-        icon: diagram-3
-      - href: site/guidance.qmd
-        text: Guidance
-        icon: book
-  page-footer:
-    left: "{footer}"
-    right: "Pages MIT · example documents under each repository's licence"
-
-format:
-  html:
-    theme:
-      light: [cosmo, site/_theme/light.scss]
-      dark: [darkly, site/_theme/dark.scss]
-    css: site/_theme/portal.css
-    toc: true
-    code-overflow: wrap
-"""
-
 
 def docforge_version() -> str:
     try:
@@ -77,23 +35,6 @@ def docforge_version() -> str:
 def _header(title: str, **extra: Any) -> str:
     data = {"title": title, **extra}
     return "---\n" + yaml.safe_dump(data, sort_keys=False, allow_unicode=True) + "---\n\n"
-
-
-def _cell(text: Any) -> str:
-    return str(text or "").replace("|", "\\|").replace("\n", " ")
-
-
-def _examples_by_type(catalog: Dict[str, Any]) -> Dict[str, List[str]]:
-    found: Dict[str, List[str]] = {}
-    for entry in catalog.get("repositories", []):
-        base = entry["site_url"].rstrip("/")
-        for case in entry["cases"]:
-            for document in case["documents"]:
-                found.setdefault(document["type"], []).append(
-                    f"[{document['title']}]({base}/site/{case['slug']}/{document['slug']}.html) "
-                    f"({case['title']}, {entry['title']})"
-                )
-    return found
 
 
 def _esc(text: Any) -> str:
@@ -109,232 +50,142 @@ def _inline_code(text: Any) -> str:
     return re.sub(r"`([^`]+)`", r"<code>\1</code>", _esc(text))
 
 
-def _cover(kicker: str, title: str, foot: str, index: int = 1, href: str = "") -> str:
-    tag = f'a href="{_esc(href)}"' if href else "div"
-    end = "a" if href else "div"
-    style = f' style="background: var(--df-cover-{(index - 1) % 6 + 1})"'
+
+
+def _packs_by_family() -> Dict[str, Any]:
+    """The pack behind each repository family: its name, display title and page."""
+    from docforge.packs import load_packs
+
+    return {pack.family.id: pack for pack in load_packs() if pack.family is not None}
+
+
+def _licence(text: str) -> str:
+    return {"CC-BY-SA-4.0": "CC BY-SA 4.0", "MIT": "MIT"}.get(text, text)
+
+
+def _card(entry: Dict[str, Any], pack_name: str, family_title: str) -> str:
+    release = entry["release"]
+    count = sum(len(case.get("documents", [])) for case in entry["cases"])
+    links = []
+    if entry.get("download"):
+        links.append(f'<a href="{_esc(entry["download"])}">Download all (zip)</a>')
+    links.append(f'<a href="{_esc(entry["repository"])}">GitHub</a>')
+    links.append(f'<a href="{_esc(release["url"])}">Release notes</a>')
+    types = sorted({d["type"] for case in entry["cases"] for d in case.get("documents", [])})
+    tags = "".join(f'<span class="df-tag">{_esc(t)}</span>' for t in types)
+    text = " ".join([entry["title"], entry["summary"], *types]).lower()
     return (
-        f'<{tag} class="df-cover"{style}><span>{_esc(kicker)}</span><b>{_esc(title)}</b>'
-        f'<span class="df-mono">{_esc(foot)}</span></{end}>'
+        f'<article class="df-card df-pack-{_esc(pack_name)}" data-family="{_esc(entry["family"])}" data-text="{_esc(text)}">'
+        f'<a class="df-cover" href="{_esc(entry["site_url"])}" style="background: var(--pack)" '
+        f'aria-label="Open the {_esc(entry["title"])} site"><span>{_esc(family_title)}</span>'
+        f'<b>{_esc(entry["title"])}</b><span class="df-mono">{_esc(release["version"])}</span></a>'
+        f'<div><h3><a href="{_esc(entry["site_url"])}">{_esc(entry["title"])}</a></h3>'
+        f'<div class="df-meta">{_esc(release["version"])} · {_esc(release.get("published_at", ""))} · '
+        f'DocForge {_esc(entry.get("docforge", ""))} · {_esc(_licence(entry.get("licence", "")))}</div>'
+        f"<p>{_esc(entry['summary'])}</p>"
+        f'<div class="df-tags">{tags}</div>'
+        f'<div class="df-links">{"".join(links)}<span class="df-meta">{len(entry["cases"])} cases · {count} documents</span></div>'
+        "</div></article>"
     )
 
 
-def _home(catalog: Dict[str, Any], reference: Dict[str, Any]) -> str:
-    families = reference["families"]
-    types = reference["types"]
+def _home(catalog: Dict[str, Any]) -> str:
     repositories = catalog.get("repositories", [])
-    cases = [case for entry in repositories for case in entry["cases"]]
-    documents = [document for case in cases for document in case.get("documents", [])]
-    shelf_documents = documents[:3] if len(documents) >= 3 else []
-    shelf = "".join(
-        _cover(types.get(d["type"], {}).get("title", d["type"]), d["title"], d["type"], i)
-        for i, d in enumerate(shelf_documents, 1)
-    )
-    stats = [(len(types), "document types"), (len(cases), "worked cases"), (len(documents), "example documents")]
-    stats_html = "".join(f"<div><b>{value}</b><span>{label}</span></div>" for value, label in stats)
-    present = sorted({entry["family"] for entry in repositories})
-    chips = ['<button type="button" aria-pressed="true" data-family="">All families</button>'] + [
-        f'<button type="button" aria-pressed="false" data-family="{_esc(name)}">{_esc(families.get(name, name))}</button>'
-        for name in present
+    packs = _packs_by_family()
+    docforge_url = sites()["docforge"]["url"].rstrip("/")
+    documents = sum(len(c.get("documents", [])) for e in repositories for c in e["cases"])
+    stats = [(len(repositories), "repositories" if len(repositories) != 1 else "repository"),
+             (documents, "documents"), (docforge_version(), "DocForge")]
+    stats_html = "".join(f"<div><b>{_esc(v)}</b><span>{_esc(label)}</span></div>" for v, label in stats)
+    present = [family for family in packs if any(e["family"] == family for e in repositories)]
+    chips = ['<button type="button" aria-pressed="true" data-family="">All packages</button>'] + [
+        f'<button type="button" aria-pressed="false" data-family="{_esc(f)}">'
+        f'{_esc(packs[f].display_title)} · {sum(1 for e in repositories if e["family"] == f)}</button>'
+        for f in present
     ]
-    cards = []
-    for index, entry in enumerate(repositories, 1):
-        count = sum(len(case.get("documents", [])) for case in entry["cases"])
-        release = entry["release"]
-        download = f'<a href="{_esc(entry["download"])}">Download all (zip)</a>' if entry.get("download") else ""
-        cards.append(
-            f'<article class="df-card" data-family="{_esc(entry["family"])}">'
-            + _cover(families.get(entry["family"], entry["family"]), entry["title"], release["version"], index, entry["site_url"])
-            + f'<div><h3><a href="{_esc(entry["site_url"])}">{_esc(entry["title"])}</a></h3>'
-            f'<div class="df-meta">{_esc(release["version"])} · {_esc(release.get("published_at", ""))} · DocForge {_esc(entry.get("docforge", ""))}</div>'
-            f'<p>{_esc(entry["summary"])}</p>'
-            f'<div class="df-tags"><span class="df-tag">{len(entry["cases"])} cases</span><span class="df-tag">{count} documents</span></div>'
-            f'<div class="df-links"><a class="btn btn-primary" href="{_esc(entry["site_url"])}">Open site</a>'
-            + download + f'<a href="{_esc(entry["repository"])}">GitHub</a>'
-            f'<a href="{_esc(release["url"])}">Release notes</a></div></div></article>'
+    sections = []
+    for family in present:
+        pack = packs[family]
+        members = [e for e in repositories if e["family"] == family]
+        cards = "".join(_card(e, pack.name, pack.display_title) for e in members)
+        sections.append(
+            f'<section class="df-pack-{_esc(pack.name)}" data-family-section="{_esc(family)}">'
+            f'<div class="df-family"><span class="df-dot"></span><h2 id="{_esc(family)}">{_esc(pack.display_title)}</h2>'
+            f'<span class="df-count">{len(members)} {"repository" if len(members) == 1 else "repositories"}</span>'
+            f'<a class="df-about" href="{_esc(docforge_url)}/packs/{_esc(pack.name)}/index.html">'
+            f"What the {_esc(pack.display_title)} package does →</a></div>"
+            f'<div class="df-cards">{cards}</div></section>'
         )
-    if not cards:
-        cards.append('<div class="df-empty">No example repository has been released yet.</div>')
-    missing = [families[name] for name in families if name not in present]
-    if repositories and missing:
-        cards.append(
-            f'<div class="df-empty"><b>{_esc(", ".join(missing))}</b><br>No public example yet. '
-            "A family appears here when its first repository releases.</div>"
-        )
-    filter_js = (
-        "<script>document.querySelectorAll('.df-chips button').forEach(b=>b.addEventListener('click',()=>{"
-        "document.querySelectorAll('.df-chips button').forEach(o=>o.setAttribute('aria-pressed',String(o===b)));"
-        "const f=b.dataset.family;document.querySelectorAll('.df-card').forEach(c=>{c.hidden=!!f&&c.dataset.family!==f;});}));</script>"
-    )
-    html = (
-        '<section class="df-hero"><div>'
-        '<p class="df-kicker">Markdown in · checked documents out</p>'
-        '<h1>Architecture documents<br><span class="df-accent">that pass review first time.</span></h1>'
-        '<p class="df-lead">DocForge builds architecture records, reviews, plans, CVs, proposals and decks '
-        "from Markdown into Word, PDF and PowerPoint, and checks each one against the standard its type follows.</p>"
-        '<div class="df-actions"><a class="btn btn-primary" href="#examples">Browse the examples</a>'
-        f'<a class="btn btn-outline-primary" href="types/index.html">See all {len(types)} document types</a></div>'
-        f'<div class="df-stats">{stats_html}</div></div>'
-        f'<div class="df-shelf" aria-hidden="true">{shelf}</div></section>'
-        '<nav class="df-band" aria-label="Start here">'
-        '<a href="#examples"><b>Read an example →</b><span>Open a worked case in the browser or download every document.</span></a>'
-        '<a href="types/index.html"><b>Pick a document type →</b><span>What each type answers, the standard it follows and what it checks.</span></a>'
-        '<a href="gallery/index.html"><b>Draw a diagram →</b><span>C4, flows, plans and cloud diagrams from a few lines of YAML.</span></a></nav>'
-        f'<h2 id="examples">Example repositories</h2><div class="df-chips" role="group" aria-label="Filter by family">{"".join(chips)}</div>'
-        f'<div class="df-cards">{"".join(cards)}</div>'
-        '<h2>From draft to release</h2><ol class="df-steps">'
-        "<li><code>docforge new</code><b>Scaffold</b><span>The type's sections, its data file and [TODO] markers.</span></li>"
-        "<li><code>docforge build</code><b>Build</b><span>Word, PDF, HTML and diagrams from one Markdown file.</span></li>"
-        "<li><code>docforge validate</code><b>Check</b><span>The standard and the type's own rules, before anyone reads it.</span></li>"
-        "<li><code>docforge publish</code><b>Release</b><span>Versioned files with a manifest and checksums.</span></li></ol>"
-        + filter_js
-    )
-    return _header("DocForge hub", aliases=[ROOT_ALIAS], toc=False, **{"page-layout": "full", "body-classes": "df-portal"}) + "```{=html}\n" + html + "\n```\n"
+    if not repositories:
+        sections.append('<div class="df-empty">No example repository has been released yet.</div>')
+    from docforge.packs import load_packs
 
-
-def _types_index(reference: Dict[str, Any]) -> str:
-    families = reference["families"]
-    types = reference["types"]
-    counts: Dict[str, int] = {}
-    for item in types.values():
-        counts[item["family"]] = counts.get(item["family"], 0) + 1
-    chips = [f'<button type="button" aria-pressed="true" data-family="">All {len(types)}</button>'] + [
-        f'<button type="button" aria-pressed="false" data-family="{_esc(name)}">{_esc(title)} {counts[name]}</button>'
-        for name, title in families.items()
-        if counts.get(name)
-    ]
-    parts = [
-        '<p class="df-kicker">Catalog</p>',
-        '<p class="df-lead">What each type answers, the standard it follows and the checks it runs. '
-        "Open one for its sections, checks and examples.</p>",
-        '<label class="df-search"><i class="bi bi-search" aria-hidden="true"></i>'
-        '<span class="visually-hidden">Search document types</span>'
-        '<input type="search" id="df-type-search" placeholder="Search: decision, cost, risk…"></label>',
-        f'<div class="df-chips" role="group" aria-label="Filter by family">{"".join(chips)}</div>',
-    ]
-    for family, title in families.items():
-        members = [(name, item) for name, item in types.items() if item["family"] == family]
-        if not members:
-            continue
-        tiles = "".join(
-            f'<a class="df-type" href="{_esc(name)}.html" data-family="{_esc(family)}" '
-            f'data-text="{_esc((name + " " + item["title"] + " " + item["purpose"]).lower())}">'
-            f'<span class="df-tag">{_esc(name)}</span><b>{_esc(item["title"])}</b>'
-            f'<span class="df-purpose">{_inline_code(item["purpose"])}</span>'
-            f'<span class="df-follows">{"".join("<span>" + _esc(std["name"]) + "</span>" for std in item["standards"])}</span></a>'
-            for name, item in members
+    without = [p.display_title for p in load_packs() if not (p.family and p.family.id in present)]
+    note = ""
+    if without:
+        names = ", ".join(without[:-1]) + (" and " + without[-1] if len(without) > 1 else without[0])
+        note = (
+            f'\n\n::: {{.callout-note title="{names}"}}\n'
+            "No worked-case repository yet. Their samples, one per document type, are on each "
+            f"[package page of the DocForge site]({docforge_url}/concepts/packages.html).\n:::\n"
         )
-        parts.append(f'<h2 data-family-heading="{_esc(family)}">{_esc(title)} <small class="text-muted">{len(members)}</small></h2><div class="df-grid">{tiles}</div>')
-    parts.append(
-        "<script>(()=>{const q=document.getElementById('df-type-search');let fam='';"
-        "const apply=()=>{const t=q.value.trim().toLowerCase();document.querySelectorAll('.df-type').forEach(c=>{"
-        "c.hidden=(fam&&c.dataset.family!==fam)||(t&&!c.dataset.text.includes(t));});"
-        "document.querySelectorAll('[data-family-heading]').forEach(h=>{const g=h.nextElementSibling;"
-        "const any=[...g.children].some(c=>!c.hidden);h.hidden=!any;g.hidden=!any;});};"
+    script = (
+        "<script>(()=>{const q=document.getElementById('df-repo-search');let fam='';"
+        "const apply=()=>{const t=(q.value||'').trim().toLowerCase();"
+        "document.querySelectorAll('.df-card').forEach(c=>{c.hidden=(fam&&c.dataset.family!==fam)||(t&&!c.dataset.text.includes(t));});"
+        "document.querySelectorAll('[data-family-section]').forEach(s=>{s.hidden=![...s.querySelectorAll('.df-card')].some(c=>!c.hidden);});};"
         "q.addEventListener('input',apply);document.querySelectorAll('.df-chips button').forEach(b=>b.addEventListener('click',()=>{"
         "document.querySelectorAll('.df-chips button').forEach(o=>o.setAttribute('aria-pressed',String(o===b)));fam=b.dataset.family;apply();}));})();</script>"
     )
-    return _header("Document types", toc=False, **{"page-layout": "full"}) + "```{=html}\n" + "".join(parts) + "\n```\n"
-
-
-def _type_page(name: str, item: Dict[str, Any], examples: List[str]) -> str:
-    parts = [_header(item["title"], subtitle=f"`{name}`"), item["purpose"] + "\n\n"]
-    from docforge.packs import families
-
-    family = families().get(item["family"])
-    command = f"docforge new <slug> --type {name}" if family is not None and family.new_command else None
-    if command:
-        parts.append(f"Start one with `{command}`.\n\n")
-    if item["standards"]:
-        names = [f"[{s['name']}]({s['url']})" if s.get("url") else s["name"] for s in item["standards"]]
-        parts.append(
-            "## Standards\n\nThe type follows "
-            + ", ".join(names)
-            + ". It is aligned with their structure and vocabulary; it is not a certification of conformance.\n\n"
-        )
-    if item["sections"]:
-        rows = "\n".join(
-            f"| {_cell(section['title'])} | {'yes' if section['required'] else 'no'} |" for section in item["sections"]
-        )
-        parts.append(f"## Sections\n\n| Section | Required |\n| --- | --- |\n{rows}\n\n")
-    if item["checks"]:
-        rows = "\n".join(
-            f"| `{check['code']}` | {check['level']} | {_cell(check['when'])} |" for check in item["checks"]
-        )
-        parts.append(f"## Checks\n\n| Rule | Level | When |\n| --- | --- | --- |\n{rows}\n\n")
-    parts.append(
-        "## Examples\n\n"
-        + ("\n".join(f"- {line}" for line in examples) if examples else "_No released example yet._")
-        + "\n"
+    hero = (
+        '<section class="df-hero df-hero-wide"><div><p class="df-kicker">Catalog</p>'
+        "<h1>Repositories built with DocForge</h1>"
+        '<p class="df-lead">Each repository owns its sources, its releases and its licence. The hub lists '
+        "the latest release of each one, grouped by the DocForge package it uses.</p></div>"
+        f'<div class="df-stats">{stats_html}</div></section>'
+        '<div class="df-toolbar"><div class="df-chips" role="group" aria-label="Filter by package">'
+        f'{"".join(chips)}</div><label class="df-search"><i class="bi bi-search" aria-hidden="true"></i>'
+        '<span class="visually-hidden">Search repositories</span>'
+        '<input type="search" id="df-repo-search" placeholder="Search repositories"></label></div>'
     )
-    return "".join(parts)
-
-
-def _gallery(folder: Path) -> str:
-    from docforge.diagrams.layout import build_scene
-    from docforge.diagrams.model import parse_diagram
-    from docforge.diagrams.svg import scene_to_svg
-
-    cards = yaml.safe_load(GALLERY_FILE.read_text(encoding="utf-8"))["cards"]
-    tiles, details, seen = [], [], []
-    for card in cards:
-        diagram = parse_diagram(card["source"])
-        (folder / f"{card['id']}.svg").write_text(scene_to_svg(build_scene(diagram)), encoding="utf-8")
-        alt = (getattr(diagram, "alt", None) or card["title"]).replace('"', "'")
-        family = card.get("family", "Other")
-        if family not in seen:
-            seen.append(family)
-        tiles.append(
-            f'<a class="df-tile" href="#{_esc(card["id"])}" data-family="{_esc(family)}">'
-            f'<div class="df-thumb"><img src="{_esc(card["id"])}.svg" alt="" loading="lazy"></div>'
-            f'<div class="df-name">{_esc(card["title"])} <span class="df-tag">{_esc(family)}</span></div></a>'
-        )
-        details.append(
-            f"## {card['title']} {{#{card['id']}}}\n\n{card['feature']}\n\n"
-            f":::: {{.df-split}}\n::: {{}}\n![]({card['id']}.svg){{fig-alt=\"{alt}\"}}\n:::\n"
-            f"::: {{}}\n```yaml\n{card['source'].rstrip()}\n```\n:::\n::::\n\n"
-        )
-    chips = ['<button type="button" aria-pressed="true" data-family="">All</button>'] + [
-        f'<button type="button" aria-pressed="false" data-family="{_esc(name)}">{_esc(name)}</button>' for name in seen
-    ]
-    script = (
-        "<script>document.querySelectorAll('.df-chips button').forEach(b=>b.addEventListener('click',()=>{"
-        "document.querySelectorAll('.df-chips button').forEach(o=>o.setAttribute('aria-pressed',String(o===b)));"
-        "const f=b.dataset.family;document.querySelectorAll('.df-tile').forEach(t=>{t.hidden=!!f&&t.dataset.family!==f;});}));</script>"
+    body = "```{=html}\n" + hero + "".join(sections) + script + "\n```" + note
+    add = (
+        "\n\n## Add a repository\n\nA repository joins the catalog once it publishes a release:\n\n"
+        "```bash\ndocforge init-repo my-examples --pack architecture\n"
+        "docforge hub add catalog-entry.json --repository … --site-url … --version v1.0.0\n```\n"
     )
-    overview = (
-        '<p class="df-kicker">Diagrams as code</p>'
-        '<p class="df-lead">Write a few lines of YAML in a draft; DocForge draws the diagram the same way in Word, '
-        "PDF, slides and HTML, with a legend, a caption and alt text. Cloud diagrams use the vendors' official icons.</p>"
-        f'<div class="df-chips" role="group" aria-label="Filter diagrams">{"".join(chips)}</div>'
-        f'<div class="df-grid">{"".join(tiles)}</div>{script}'
+    header = _header("DocForge Hub", aliases=[ROOT_ALIAS], toc=False,
+                     **{"page-layout": "full", "body-classes": "df-portal"})
+    return header + body + add
+
+
+def hub_config(hub: Path, catalog: Dict[str, Any]) -> str:
+    """The hub's ``_quarto.yml``, through the shared portal template."""
+    data = sites()
+    docforge_url = data["docforge"]["url"].rstrip("/")
+    facts = [f"Catalog of {catalog.get('updated', '')}", f"DocForge {docforge_version()}"]
+    licence = licence_fact(hub, "Pages")
+    if licence:
+        facts.append(licence)
+    facts.append("Each repository under its own licence")
+    return quarto_config(
+        current="hub",
+        title="DocForge Hub",
+        render=["site/**/*.qmd"],
+        resources=["catalog/catalog.json"],
+        nav=[
+            {"text": "Catalog", "href": "site/index.qmd", "icon": "grid"},
+            {"text": "Packages", "href": f"{docforge_url}/concepts/packages.html", "icon": "boxes"},
+            {"text": "Document types", "href": f"{docforge_url}/types/index.html", "icon": "file-earmark-text"},
+        ],
+        footer=Footer("DocForge Hub: the catalog of repositories built with DocForge.", facts,
+                      data["hub"]["repository"]),
+        repository=data["hub"]["repository"],
     )
-    return _header("Diagram gallery") + "```{=html}\n" + overview + "\n```\n\n" + "".join(details)
-
-
-def _guidance(reference: Dict[str, Any]) -> str:
-    guidance = reference.get("guidance", {})
-    parts = [
-        _header("Guidance"),
-        "DocForge's checks follow published guidance. Each document type names the standards it "
-        "follows on its [type page](types/index.qmd); this page covers the diagrams.\n\n",
-        "## Vendor diagram guidance\n\n" + guidance.get("vendor", "") + "\n\n",
-    ]
-    terms = guidance.get("icon_terms", [])
-    if terms:
-        parts.append(
-            "## Vendor icon terms\n\nDocForge ships no vendor icon. `docforge icons sync <pack>` "
-            "downloads a pack into the user's cache after the user accepts its terms. "
-            "These are the terms DocForge quotes for each pack.\n\n"
-        )
-        for item in terms:
-            source = f" ([source]({item['source']}))" if item.get("source") else ""
-            parts.append(f"### {item['title']}{source}\n\n{item['terms']}\n\n")
-    return "".join(parts)
 
 
 def hub_build(hub: Path, log=print) -> Dict[str, int]:
-    """Write ``_quarto.yml`` and every page; refuse a catalog that fails its checks."""
+    """Write ``_quarto.yml`` and the catalog page; refuse a catalog that fails its checks."""
     hub = Path(hub)
     catalog_path = hub / "catalog" / "catalog.json"
     reference = load_reference()
@@ -343,25 +194,14 @@ def hub_build(hub: Path, log=print) -> Dict[str, int]:
         raise CatalogError("\n".join(problems))
     catalog = load_catalog(catalog_path)
     site = hub / SITE
-    (site / "types").mkdir(parents=True, exist_ok=True)
-    (site / "gallery").mkdir(parents=True, exist_ok=True)
-    footer = f"Built with DocForge {docforge_version()} · catalog of {catalog['updated']}"
+    site.mkdir(parents=True, exist_ok=True)
     from docforge.design.handbook import write_quarto_theme
 
     write_quarto_theme(site / "_theme")
-    pages = {
-        hub / "_quarto.yml": QUARTO.format(footer=footer),
-        site / "index.qmd": _home(catalog, reference),
-        site / "types" / "index.qmd": _types_index(reference),
-        site / "guidance.qmd": _guidance(reference),
-        site / "gallery" / "index.qmd": _gallery(site / "gallery"),
-    }
-    examples = _examples_by_type(catalog)
-    for name, item in reference["types"].items():
-        pages[site / "types" / f"{name}.qmd"] = _type_page(name, item, examples.get(name, []))
+    pages = {hub / "_quarto.yml": hub_config(hub, catalog), site / "index.qmd": _home(catalog)}
     for path, text in pages.items():
         path.write_text(text, encoding="utf-8")
-    log(f"Wrote {len(pages)} files for {len(catalog['repositories'])} repositories ({footer}).")
+    log(f"Wrote the catalog of {len(catalog['repositories'])} repositories (DocForge {docforge_version()}).")
     return {"pages": len(pages), "repositories": len(catalog["repositories"])}
 
 

@@ -13,4 +13,6 @@ family:
 purposes:
   presentation: A slide deck with one idea per slide, built to PPTX and PDF, with a condensed one-sheet variant.
 site:
+  title: Presentations
+  colour: "#CE3901"
   order: [presentation]

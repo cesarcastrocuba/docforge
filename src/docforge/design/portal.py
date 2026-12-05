@@ -1,0 +1,168 @@
+"""The chrome every DocForge site shares: navbar with the site switcher, sidebar, footer.
+
+The DocForge site, the hub and each example site write their ``_quarto.yml``
+through :func:`quarto_config`, so the three cannot drift apart. The look itself
+is ``design/handbook/portal.css`` over the theme made from the Handbook tokens.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from functools import lru_cache
+from html import escape
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+import yaml
+
+SITES_FILE = Path(__file__).with_name("sites.yaml")
+SITE_KEYS = ("docforge", "hub", "examples")
+FONT_LINKS = (
+    '<a href="https://github.com/rsms/inter/blob/master/LICENSE.txt">Inter OFL</a>, '
+    '<a href="https://github.com/JetBrains/JetBrainsMono/blob/master/OFL.txt">JetBrains Mono OFL</a>'
+)
+
+
+@lru_cache(maxsize=1)
+def sites() -> Dict[str, Any]:
+    """The three sites from ``sites.yaml``: DocForge, the hub and the example sites."""
+    return yaml.safe_load(SITES_FILE.read_text(encoding="utf-8"))
+
+
+def example_sites(pack: Optional[str] = None) -> List[Dict[str, str]]:
+    """The example sites, optionally only those of one package."""
+    return [entry for entry in sites()["examples"] if pack is None or entry.get("pack") == pack]
+
+
+def type_page(doc_type: str) -> str:
+    """The type's page on the DocForge site, relative to its root: ``packs/<pack>/types/<type>.html``."""
+    from docforge.packs import load_packs
+
+    pack = next((p.name for p in load_packs() if doc_type in p.doc_types), "generic")
+    return f"packs/{pack}/types/{doc_type}.html"
+
+
+def type_url(doc_type: str) -> str:
+    """The type's page on the published DocForge site."""
+    return f"{sites()['docforge']['url'].rstrip('/')}/{type_page(doc_type)}"
+
+
+def switcher() -> List[Dict[str, Any]]:
+    """The navbar's left items: DocForge · Hub · Examples, always in this order."""
+    data = sites()
+    examples = data["examples"]
+    items: List[Dict[str, Any]] = [
+        {"text": "DocForge", "href": data["docforge"]["url"]},
+        {"text": "Hub", "href": data["hub"]["url"]},
+    ]
+    if len(examples) == 1:
+        items.append({"text": "Examples", "href": examples[0]["url"]})
+    else:
+        items.append(
+            {"text": "Examples", "menu": [{"text": e["title"], "href": e["url"]} for e in examples]}
+        )
+    return items
+
+
+@dataclass
+class Footer:
+    """The two centred footer lines of the Handbook portal."""
+
+    about: str
+    facts: List[str] = field(default_factory=list)
+    repository: str = ""
+
+    def html(self, current: str) -> str:
+        data = sites()
+        links = list(self.facts)
+        links.append(f"Fonts: {FONT_LINKS}")
+        if self.repository:
+            links.append(f'<a href="{escape(self.repository)}">Source</a>')
+            links.append(f'<a href="{escape(self.repository)}/issues">Report an issue</a>')
+        others = {
+            "docforge": ("DocForge", data["docforge"]["url"]),
+            "hub": ("Hub", data["hub"]["url"]),
+            "examples": ("Examples", data["examples"][0]["url"] if data["examples"] else ""),
+        }
+        for key in SITE_KEYS:
+            text, url = others[key]
+            if key != current and url:
+                links.append(f'<a href="{escape(url)}">{text}</a>')
+        return f"{escape(self.about)}<br>" + " · ".join(links)
+
+
+def licence_fact(repo: Path, label: str = "Licence") -> Optional[str]:
+    """``"Licence: MIT"`` (or CC BY-SA) read from the repository's licence file; None without one."""
+    for name in ("LICENSE", "LICENSE.md", "LICENCE"):
+        path = Path(repo) / name
+        if path.is_file():
+            head = path.read_text(encoding="utf-8", errors="replace")[:400]
+            if "MIT License" in head:
+                return f"{label}: MIT"
+            if "Attribution-ShareAlike 4.0" in head:
+                return f"{label}: CC BY-SA 4.0"
+            return f"{label}: see {name}"
+    return None
+
+
+def quarto_config(
+    *,
+    current: str,
+    title: str,
+    render: List[str],
+    resources: List[str],
+    nav: List[Dict[str, Any]],
+    footer: Footer,
+    repository: str = "",
+    sidebar: Optional[Any] = None,
+    theme_dir: str = "site/_theme",
+    extra_format: Optional[Dict[str, Any]] = None,
+) -> str:
+    """A whole ``_quarto.yml`` for one of the three sites.
+
+    ``current`` is ``docforge``, ``hub`` or ``examples``: it highlights the
+    switcher and leaves that site out of the footer links. ``nav`` are the
+    site's own items, drawn right-aligned with their icons, before the source
+    link.
+    """
+    if current not in SITE_KEYS:
+        raise ValueError(f"unknown site {current!r}")
+    right = list(nav)
+    if repository:
+        right.append({"icon": "github", "href": repository, "aria-label": "Source on GitHub"})
+    website: Dict[str, Any] = {
+        "title": title,
+        "page-navigation": True,
+        "search": {"location": "navbar", "type": "overlay"},
+        "navbar": {"left": switcher(), "right": right},
+        "page-footer": {"center": footer.html(current)},
+    }
+    if sidebar is not None:
+        website["sidebar"] = sidebar
+    html: Dict[str, Any] = {
+        "theme": {
+            "light": ["cosmo", f"{theme_dir}/light.scss"],
+            "dark": ["darkly", f"{theme_dir}/dark.scss"],
+        },
+        "css": f"{theme_dir}/portal.css",
+        "toc": True,
+        "code-overflow": "wrap",
+        "fig-cap-location": "bottom",
+        "tbl-cap-location": "bottom",
+        # Marks the page with its site, so the switcher highlights it (portal.css).
+        "include-in-header": {
+            "text": f'<script>document.documentElement.dataset.dfSite = "{current}";</script>'
+        },
+    }
+    html.update(extra_format or {})
+    config = {
+        "project": {
+            "type": "website",
+            "output-dir": "_site",
+            "render": render,
+            "resources": [f"{theme_dir}/fonts/*", *resources],
+        },
+        "website": website,
+        "format": {"html": html},
+    }
+    return yaml.safe_dump(config, sort_keys=False, allow_unicode=True, width=120)

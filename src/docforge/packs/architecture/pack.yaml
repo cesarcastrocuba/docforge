@@ -36,6 +36,32 @@ family:
   repositories: true
   new_command: true
 site:
+  title: Architecture
+  colour: "#0B5D5F"
+  # The DocForge site groups the types by the phase of an initiative, as
+  # docs/packs/architecture/index.md does; a test keeps the two in step.
+  phases:
+    - title: Define
+      summary: Where the organization is going, what it already has and the rules every decision follows.
+      types: [arch-vision, reference-arch, principles, capability-map, app-portfolio]
+    - title: Design
+      summary: How one solution is built and why, at the level a team can implement and secure.
+      types: [sad, adr, lld, interface-spec, data-architecture, threat-model]
+    - title: Decide
+      summary: Proposals, comparisons and costs that settle an open choice.
+      types: [rfc, tech-eval, tco]
+    - title: Deliver
+      summary: How to get from today to the target, and the agreement that governs delivery.
+      types: [migration-plan, roadmap, arch-contract]
+    - title: Validate
+      summary: Whether the design is sound and the system is ready to run and to recover.
+      types: [arch-review, readiness, bcdr]
+    - title: Operate
+      summary: What the team learns from each incident.
+      types: [postmortem]
+    - title: Across every phase
+      summary: Opened in Define and kept current until Operate.
+      types: [risk-register]
   order:
     - arch-vision
     - principles

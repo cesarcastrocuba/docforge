@@ -1,0 +1,246 @@
+{
+  "adr": [
+    {
+      "case": "Resilient checkout with external payment",
+      "site": "DocForge solutions architecture examples",
+      "title": "Publish order events using a transactional outbox",
+      "url": "https://cesarcastrocuba.github.io/docforge-solutions-architecture/site/checkout/adr-0021-transactional-outbox.html"
+    },
+    {
+      "case": "Resilient checkout with external payment",
+      "site": "DocForge solutions architecture examples",
+      "title": "Authorize payment asynchronously after acknowledging the order",
+      "url": "https://cesarcastrocuba.github.io/docforge-solutions-architecture/site/checkout/adr-0022-asynchronous-payment.html"
+    },
+    {
+      "case": "Cloud-to-cloud migration of a claims service",
+      "site": "DocForge solutions architecture examples",
+      "title": "Consolidate the claims service on Azure, choosing the option per workload",
+      "url": "https://cesarcastrocuba.github.io/docforge-solutions-architecture/site/cloud-migration/adr-0001-azure-consolidation.html"
+    }
+  ],
+  "app-portfolio": [
+    {
+      "case": "Multi-tenant SaaS",
+      "site": "DocForge solutions architecture examples",
+      "title": "Application Portfolio Assessment: Multi-Tenant Case Management",
+      "url": "https://cesarcastrocuba.github.io/docforge-solutions-architecture/site/multi-tenant-saas/app-portfolio.html"
+    }
+  ],
+  "arch-contract": [
+    {
+      "case": "Legacy ERP integration through an integration platform",
+      "site": "DocForge solutions architecture examples",
+      "title": "Architecture Contract: Distributor Order Integration",
+      "url": "https://cesarcastrocuba.github.io/docforge-solutions-architecture/site/erp-integration/arch-contract.html"
+    }
+  ],
+  "arch-review": [
+    {
+      "case": "Legacy ERP integration through an integration platform",
+      "site": "DocForge solutions architecture examples",
+      "title": "Architecture Review: Distributor Order Integration",
+      "url": "https://cesarcastrocuba.github.io/docforge-solutions-architecture/site/erp-integration/arch-review.html"
+    }
+  ],
+  "arch-vision": [
+    {
+      "case": "Multi-tenant SaaS",
+      "site": "DocForge solutions architecture examples",
+      "title": "Architecture Vision: Multi-Tenant Case Management",
+      "url": "https://cesarcastrocuba.github.io/docforge-solutions-architecture/site/multi-tenant-saas/arch-vision.html"
+    }
+  ],
+  "bcdr": [
+    {
+      "case": "Multi-region SaaS resilience",
+      "site": "DocForge solutions architecture examples",
+      "title": "Business Continuity and Disaster Recovery Plan: Tenant Records Platform",
+      "url": "https://cesarcastrocuba.github.io/docforge-solutions-architecture/site/multi-region-saas/bcdr.html"
+    }
+  ],
+  "capability-map": [
+    {
+      "case": "Multi-tenant SaaS",
+      "site": "DocForge solutions architecture examples",
+      "title": "Capability Map: Multi-Tenant Case Management",
+      "url": "https://cesarcastrocuba.github.io/docforge-solutions-architecture/site/multi-tenant-saas/capability-map.html"
+    }
+  ],
+  "data-architecture": [
+    {
+      "case": "Streaming telemetry platform",
+      "site": "DocForge solutions architecture examples",
+      "title": "Data Architecture: Streaming Telemetry Platform",
+      "url": "https://cesarcastrocuba.github.io/docforge-solutions-architecture/site/telemetry/data-architecture.html"
+    }
+  ],
+  "interface-spec": [
+    {
+      "case": "Resilient checkout with external payment",
+      "site": "DocForge solutions architecture examples",
+      "title": "PAYMENT-AUTH-v1: Payments Service to External Payment Provider",
+      "url": "https://cesarcastrocuba.github.io/docforge-solutions-architecture/site/checkout/interface-spec.html"
+    }
+  ],
+  "lld": [
+    {
+      "case": "Streaming telemetry platform",
+      "site": "DocForge solutions architecture examples",
+      "title": "Low-Level Design: Alerting Processor",
+      "url": "https://cesarcastrocuba.github.io/docforge-solutions-architecture/site/telemetry/lld.html"
+    }
+  ],
+  "migration-plan": [
+    {
+      "case": "Cloud-to-cloud migration of a claims service",
+      "site": "DocForge solutions architecture examples",
+      "title": "Migration Plan: Claims Service",
+      "url": "https://cesarcastrocuba.github.io/docforge-solutions-architecture/site/cloud-migration/migration-plan.html"
+    },
+    {
+      "case": "Legacy ERP integration through an integration platform",
+      "site": "DocForge solutions architecture examples",
+      "title": "Migration Plan: Distributor Order Integration",
+      "url": "https://cesarcastrocuba.github.io/docforge-solutions-architecture/site/erp-integration/migration-plan.html"
+    }
+  ],
+  "postmortem": [
+    {
+      "case": "Streaming telemetry platform",
+      "site": "DocForge solutions architecture examples",
+      "title": "Incident Postmortem: Late alerts from a hot partition",
+      "url": "https://cesarcastrocuba.github.io/docforge-solutions-architecture/site/telemetry/postmortem.html"
+    }
+  ],
+  "presentation": [
+    {
+      "case": "Resilient checkout with external payment",
+      "site": "DocForge solutions architecture examples",
+      "title": "Checkout that never loses an order or charges twice",
+      "url": "https://cesarcastrocuba.github.io/docforge-solutions-architecture/site/checkout/deck.html"
+    },
+    {
+      "case": "Cloud-to-cloud migration of a claims service",
+      "site": "DocForge solutions architecture examples",
+      "title": "The claims service moves to Azure in three waves, one workload at a time",
+      "url": "https://cesarcastrocuba.github.io/docforge-solutions-architecture/site/cloud-migration/deck.html"
+    },
+    {
+      "case": "Legacy ERP integration through an integration platform",
+      "site": "DocForge solutions architecture examples",
+      "title": "An online store on a three-year-old promise",
+      "url": "https://cesarcastrocuba.github.io/docforge-solutions-architecture/site/erp-integration/deck.html"
+    },
+    {
+      "case": "Multi-region SaaS resilience",
+      "site": "DocForge solutions architecture examples",
+      "title": "Each tenant recovers in its own region, at the speed it pays for",
+      "url": "https://cesarcastrocuba.github.io/docforge-solutions-architecture/site/multi-region-saas/deck.html"
+    },
+    {
+      "case": "Multi-tenant SaaS",
+      "site": "DocForge solutions architecture examples",
+      "title": "Pooled where it pays, separate where the contract says",
+      "url": "https://cesarcastrocuba.github.io/docforge-solutions-architecture/site/multi-tenant-saas/deck.html"
+    },
+    {
+      "case": "Streaming telemetry platform",
+      "site": "DocForge solutions architecture examples",
+      "title": "Alerts in seconds, history on demand, from millions of devices",
+      "url": "https://cesarcastrocuba.github.io/docforge-solutions-architecture/site/telemetry/deck.html"
+    }
+  ],
+  "principles": [
+    {
+      "case": "Multi-tenant SaaS",
+      "site": "DocForge solutions architecture examples",
+      "title": "Architecture Principles: Multi-Tenant Case Management",
+      "url": "https://cesarcastrocuba.github.io/docforge-solutions-architecture/site/multi-tenant-saas/principles.html"
+    }
+  ],
+  "readiness": [
+    {
+      "case": "Resilient checkout with external payment",
+      "site": "DocForge solutions architecture examples",
+      "title": "Production Readiness Review: Checkout Platform 1.0",
+      "url": "https://cesarcastrocuba.github.io/docforge-solutions-architecture/site/checkout/readiness.html"
+    }
+  ],
+  "reference-arch": [
+    {
+      "case": "Multi-region SaaS resilience",
+      "site": "DocForge solutions architecture examples",
+      "title": "Reference Architecture: Multi-Region Tenant Records Platform",
+      "url": "https://cesarcastrocuba.github.io/docforge-solutions-architecture/site/multi-region-saas/reference-arch.html"
+    }
+  ],
+  "rfc": [
+    {
+      "case": "Multi-tenant SaaS",
+      "site": "DocForge solutions architecture examples",
+      "title": "Tenancy Model per Layer and Quotas per Tier",
+      "url": "https://cesarcastrocuba.github.io/docforge-solutions-architecture/site/multi-tenant-saas/rfc.html"
+    }
+  ],
+  "risk-register": [
+    {
+      "case": "Cloud-to-cloud migration of a claims service",
+      "site": "DocForge solutions architecture examples",
+      "title": "Risk Register: Claims Service Migration",
+      "url": "https://cesarcastrocuba.github.io/docforge-solutions-architecture/site/cloud-migration/risk-register.html"
+    },
+    {
+      "case": "Multi-region SaaS resilience",
+      "site": "DocForge solutions architecture examples",
+      "title": "Risk Register: Multi-Region Tenant Records Platform",
+      "url": "https://cesarcastrocuba.github.io/docforge-solutions-architecture/site/multi-region-saas/risk-register.html"
+    }
+  ],
+  "roadmap": [
+    {
+      "case": "Legacy ERP integration through an integration platform",
+      "site": "DocForge solutions architecture examples",
+      "title": "Architecture Roadmap: Distributor Order Integration",
+      "url": "https://cesarcastrocuba.github.io/docforge-solutions-architecture/site/erp-integration/roadmap.html"
+    }
+  ],
+  "sad": [
+    {
+      "case": "Resilient checkout with external payment",
+      "site": "DocForge solutions architecture examples",
+      "title": "Checkout Platform Architecture Document",
+      "url": "https://cesarcastrocuba.github.io/docforge-solutions-architecture/site/checkout/sad.html"
+    }
+  ],
+  "tco": [
+    {
+      "case": "Cloud-to-cloud migration of a claims service",
+      "site": "DocForge solutions architecture examples",
+      "title": "Total Cost of Ownership: Claims Service",
+      "url": "https://cesarcastrocuba.github.io/docforge-solutions-architecture/site/cloud-migration/tco.html"
+    },
+    {
+      "case": "Multi-region SaaS resilience",
+      "site": "DocForge solutions architecture examples",
+      "title": "Total Cost of Ownership: EU Records Recovery Strategy",
+      "url": "https://cesarcastrocuba.github.io/docforge-solutions-architecture/site/multi-region-saas/tco.html"
+    }
+  ],
+  "tech-eval": [
+    {
+      "case": "Streaming telemetry platform",
+      "site": "DocForge solutions architecture examples",
+      "title": "Technology Evaluation: Telemetry Ingestion",
+      "url": "https://cesarcastrocuba.github.io/docforge-solutions-architecture/site/telemetry/tech-eval.html"
+    }
+  ],
+  "threat-model": [
+    {
+      "case": "Resilient checkout with external payment",
+      "site": "DocForge solutions architecture examples",
+      "title": "Threat Model: Checkout Platform",
+      "url": "https://cesarcastrocuba.github.io/docforge-solutions-architecture/site/checkout/threat-model.html"
+    }
+  ]
+}

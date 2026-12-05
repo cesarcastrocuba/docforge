@@ -10,7 +10,8 @@ import yaml
 
 from docforge.diagrams.model import parse_diagram
 from docforge.diagrams.validate import check_diagram
-from docforge.hub.build import GALLERY_FILE, hub_build
+from docforge.docsite.build import GALLERY_FILE
+from docforge.hub.build import hub_build
 from docforge.hub.catalog import CatalogError, add_entry, check_catalog
 from docforge.hub.reference import build_reference, load_reference
 
@@ -115,21 +116,32 @@ def test_every_gallery_card_draws_without_a_problem(card):
     assert problems == []
 
 
-def test_the_build_writes_every_page_with_examples_and_the_footer(tmp_path):
+def test_the_hub_writes_only_the_catalog_grouped_by_package(tmp_path):
     _released(tmp_path, _hub(tmp_path))
     summary = hub_build(tmp_path, log=lambda line: None)
     site = tmp_path / "site"
-    assert summary["repositories"] == 1
-    adr = (site / "types" / "adr.qmd").read_text(encoding="utf-8")
-    assert "https://example.github.io/library/site/loans/adr-0001.html" in adr
-    assert "MADR 4.0.0" in adr
-    assert "_No released example yet._" in (site / "types" / "sad.qmd").read_text(encoding="utf-8")
-    assert (site / "gallery" / "c4-context.svg").read_text(encoding="utf-8").startswith("<svg")
-    quarto = (tmp_path / "_quarto.yml").read_text(encoding="utf-8")
-    assert "Built with DocForge" in quarto and "catalog of " in quarto
+    assert summary == {"pages": 2, "repositories": 1}
+    assert sorted(p.relative_to(site).as_posix() for p in site.rglob("*.qmd")) == ["index.qmd"]
+    assert not (site / "types").exists() and not (site / "gallery").exists()
     home = (site / "index.qmd").read_text(encoding="utf-8")
     assert 'href="https://github.com/example/library/releases/tag/v1.0.0">Release notes</a>' in home
-    assert 'class="df-card" data-family="architecture"' in home and "class=\"df-hero\"" in home
+    assert 'class="df-card df-pack-architecture" data-family="architecture"' in home
+    assert 'data-family-section="architecture"' in home and "/packs/architecture/index.html" in home
+    assert "Open site" not in home
+    # The packages without a repository point to their samples.
+    assert "Career" in home and "callout-note" in home
+
+
+def test_the_hub_config_has_the_switcher_footer_and_docforge_links(tmp_path):
+    (tmp_path / "catalog").mkdir()
+    hub_build(tmp_path, log=lambda line: None)
+    config = yaml.safe_load((tmp_path / "_quarto.yml").read_text(encoding="utf-8"))
+    navbar = config["website"]["navbar"]
+    assert [item["text"] for item in navbar["left"]] == ["DocForge", "Hub", "Examples"]
+    assert any("types/index.html" in item.get("href", "") for item in navbar["right"])
+    footer = config["website"]["page-footer"]["center"]
+    assert "Catalog of " in footer and "DocForge" in footer and "Report an issue" in footer
+    assert 'dfSite = "hub"' in config["format"]["html"]["include-in-header"]["text"]
 
 
 def test_an_empty_catalog_builds_and_says_nothing_is_released(tmp_path):

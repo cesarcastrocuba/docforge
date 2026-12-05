@@ -82,12 +82,25 @@ class FamilySpec(BaseModel):
     new_command: bool = Field(False, description="The hub suggests `docforge new` for its types")
 
 
-class SiteSpec(BaseModel):
-    """How an example site orders a case's documents of this pack."""
+class PhaseSpec(BaseModel):
+    """One group of document types on the DocForge site (an architecture lifecycle phase)."""
 
     model_config = ConfigDict(extra="forbid")
 
-    order: List[str] = Field(default_factory=list)
+    title: str = Field(..., min_length=1)
+    summary: str = ""
+    types: List[str] = Field(..., min_length=1)
+
+
+class SiteSpec(BaseModel):
+    """How the sites show this pack: its name, colour, type groups and reading order."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    order: List[str] = Field(default_factory=list, description="Example site reading order")
+    title: Optional[str] = Field(None, description="Display name on the DocForge site")
+    colour: Optional[str] = Field(None, pattern=r"^#[0-9A-Fa-f]{6}$", description="Package colour")
+    phases: List[PhaseSpec] = Field(default_factory=list, description="Types grouped on the site")
 
 
 class PackSpec(BaseModel):
@@ -161,6 +174,12 @@ class PackSpec(BaseModel):
             unknown = sorted(set(value.order) - set(doc_types))
             if unknown:
                 raise ValueError(f"site.order names doc types not in doc_types: {', '.join(unknown)}")
+            grouped = [name for phase in value.phases for name in phase.types]
+            unknown = sorted(set(grouped) - set(doc_types))
+            if unknown:
+                raise ValueError(f"site.phases names doc types not in doc_types: {', '.join(unknown)}")
+            if len(grouped) != len(set(grouped)):
+                raise ValueError("site.phases lists a doc type twice")
         return value
 
 
@@ -184,6 +203,16 @@ class Pack:
     family: Optional[FamilySpec] = None
     site_order: Tuple[str, ...] = ()
     purposes: Tuple[Tuple[str, str], ...] = ()
+    site: Optional[SiteSpec] = None
+
+    @property
+    def display_title(self) -> str:
+        """The name the sites print: ``site.title``, else the family's, else the pack name."""
+        if self.site and self.site.title:
+            return self.site.title
+        if self.family:
+            return self.family.title
+        return self.name.title()
 
     def id_field(self, doc_type: str) -> Optional[str]:
         """The frontmatter id of a numbered doc type (``adr_id``), or None."""
@@ -269,6 +298,7 @@ def _load_pack_directory(path: Path, source: str, detail: str = "") -> Pack:
         family=spec.family,
         site_order=tuple(spec.site.order) if spec.site else (),
         purposes=tuple(spec.purposes.items()),
+        site=spec.site,
     )
 
 

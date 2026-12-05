@@ -1,8 +1,21 @@
 # DocForge hub (`docforge hub`)
 
-The hub is the portal of the example repositories (platform O, phase 21c). It
-lives in its own repository, `docforge-hub`, and uses these commands of the
-installed DocForge.
+DocForge has three kinds of site, built with Quarto from the same template and
+linked to each other by the switcher at the top left of every page:
+
+| Site | Repository | What it shows |
+| --- | --- | --- |
+| DocForge | `docforge` | The core, the packages, every document type (Architecture by phase), diagrams, the tech stack, guides, the command reference and one sample per type |
+| Hub | `docforge-hub` | Only the catalog: the released example repositories, grouped by package |
+| Example sites | one per repository, such as `docforge-solutions-architecture` | Worked cases: overview, cases, the standards each document follows, sources and downloads |
+
+The sites' addresses are in `src/docforge/design/sites.yaml`; the navbar,
+sidebar and footer come from `docforge.design.portal`, so the three cannot drift
+apart. Each package's display name and colour are in its `pack.yaml` (`site.title`,
+`site.colour`).
+
+The hub lives in its own repository, `docforge-hub`, and uses these commands of
+the installed DocForge.
 
 ## Catalog (R9)
 
@@ -29,30 +42,60 @@ does not know, is refused, so the portal never links to unreleased work.
 `docforge hub check` validates the whole catalog against the JSON Schema in
 `docforge.hub.catalog`; the hub's CI runs it on every pull request.
 
-## Portal (R8, R10)
+## Catalog page
 
-`docforge hub build` writes `_quarto.yml` and the pages under `site/`;
-`quarto render` makes the website:
+`docforge hub build` writes `_quarto.yml` and one page, `site/index.qmd`;
+`quarto render` makes the website. The page has:
 
-| Page | Content |
-| --- | --- |
-| Home | What DocForge is, the families, and the released repositories with their release |
-| Document types | One page per type: purpose, the standards it follows, sections, checks, and every released example of that type |
-| Diagram gallery | One card per diagram feature, the drawing with its YAML |
-| Guidance | The vendor diagram guidance the checks follow and the icon terms DocForge quotes per pack |
+- the number of repositories and documents and the DocForge version;
+- filter chips per package and a search box, both in the browser;
+- one section per package with repositories, its heading linking to the
+  package page on the DocForge site;
+- a card per repository: a cover in the package colour that opens its site, the
+  release, date, DocForge version and licence, the summary, the document types,
+  download, GitHub and release notes links;
+- a note naming the packages without a repository yet, pointing to their
+  samples on the DocForge site;
+- how to add a repository.
 
-The footer shows the DocForge version and the catalog date. The build makes no
-network request.
+The document type pages, the diagram gallery and the vendor guidance are on the
+DocForge site. The footer shows the catalog date and the DocForge version. The
+build makes no network request.
 
-The type pages come from DocForge's documentation, extracted into the packaged
-`reference.json`. After changing a pack page, the README's vendor guidance or
-an icon pack's `SOURCE.md`, run `docforge hub reference --write` in the
-DocForge repository; a test fails while the file is out of date. Links into the
-DocForge repository become plain text, because the portal is public.
+The DocForge site lists, on each type page, the released documents of that
+type. It reads them from `src/docforge/docsite/worked-examples.json`, an offline
+copy refreshed from the hub's catalog:
+
+```bash
+uv run python -m docforge.docsite refresh-examples --catalog ../docforge-hub/catalog/catalog.json
+```
+
+The hub's type data still comes from DocForge's documentation, extracted into
+the packaged `reference.json`. After changing a pack page, the README's vendor
+guidance or an icon pack's `SOURCE.md`, run `docforge hub reference --write` in
+the DocForge repository; a test fails while the file is out of date.
+
+## The DocForge site
+
+The DocForge site is built from this repository, not with a `docforge`
+command:
+
+```bash
+uv run python -m docforge.docsite samples   # build and validate every sample (LibreOffice)
+uv run python -m docforge.docsite build     # write _docsite/
+uv run python -m docforge.docsite check     # every link and page resolves
+cd _docsite && quarto render
+```
+
+It mirrors `docs/` (without `docs/specs/`), adds the home page, the document
+types index, the diagram gallery and the samples page, and puts generated facts
+on each package and type page: templates, commands, samples and worked
+examples. A link to a file outside `docs/` becomes its GitHub address.
+`.github/workflows/pages.yml` builds and deploys it on GitHub-hosted runners.
 
 ## Shared visual style (R11)
 
-The hub and every example site take their web style from a pinned copy of the
+The three sites take their web style from a pinned copy of the
 Handbook Hub's design tokens, `src/docforge/design/handbook/tokens.json`, with
 its origin in `PROVENANCE.md` next to it. `docforge hub build` and
 `docforge site build` write `site/_theme/light.scss` and `dark.scss` from it,
