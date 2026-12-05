@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import shutil
+
 from pathlib import Path
 
 import pytest
@@ -369,6 +371,4 @@ def test_example_builds_and_validates():
                     pass
         previews = example_dir / "previews"
         if previews.is_dir():
-            for path in previews.iterdir():
-                path.unlink()
-            previews.rmdir()
+            shutil.rmtree(previews)

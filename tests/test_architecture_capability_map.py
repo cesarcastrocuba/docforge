@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import shutil
+
 import csv
 from pathlib import Path
 
@@ -329,9 +331,8 @@ def test_example_builds_and_validates():
                 path.unlink()
         previews = example / "previews"
         if previews.is_dir():
-            for path in previews.iterdir():
-                path.unlink()
-            previews.rmdir()
+            # validate also writes previews/diagrams/ when a sample build ran before.
+            shutil.rmtree(previews)
 
 
 def test_heat_levels_meet_wcag_contrast():
