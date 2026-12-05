@@ -7,7 +7,7 @@ from pathlib import Path
 
 import yaml
 
-from docforge.design.handbook import CALLOUT_KINDS, pack_colour_css, quarto_scss
+from docforge.design.handbook import CALLOUT_KINDS, pack_colour_css
 from docforge.design.portal import Footer, licence_fact, quarto_config, sites, switcher
 from docforge.packs import load_packs
 
@@ -37,7 +37,7 @@ def test_every_site_has_the_switcher_on_the_left_and_its_own_items_on_the_right(
         assert [item["text"] for item in navbar["left"]] == ["DocForge", "Hub", "Examples"]
         assert navbar["right"][0]["icon"] == "briefcase"
         assert navbar["right"][-1]["icon"] == "github"
-        assert f'dfSite = "{current}"' in config["format"]["html"]["include-in-header"]["text"]
+        assert any(f'dfSite = "{current}"' in item["text"] for item in config["format"]["html"]["include-in-header"])
 
 
 def test_the_footer_links_the_other_two_sites_and_the_fonts():
@@ -59,10 +59,13 @@ def test_a_licence_is_printed_only_when_the_repository_has_one(tmp_path):
 
 
 def test_the_theme_carries_the_callout_colours_for_both_schemes():
-    for scheme in ("light", "dark"):
-        scss = quarto_scss(scheme)
-        for kind in CALLOUT_KINDS:
-            assert f"--callout-{kind}-accent" in scss and f"--callout-{kind}-tint" in scss
+    from handbook_toolkit import design as toolkit
+
+    from docforge.design.web import extension_css
+
+    css = toolkit.book_theme_css() + extension_css()
+    for kind in CALLOUT_KINDS:
+        assert f"--callout-{kind}-accent" in css and f"--callout-{kind}-tint" in css
 
 
 def test_each_package_has_a_name_and_a_colour_class():

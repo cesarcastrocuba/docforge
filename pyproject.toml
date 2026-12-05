@@ -26,6 +26,9 @@ dependencies = [
     "weasyprint>=61.0",
     "python-pptx>=1.0.2",
     "jsonschema>=4.23",
+    # The web look and site chrome of the Handbook Hub, reused, never copied.
+    # Hub tag toolkit-v0.22.1 at e6b83b6322ad88dfcc1a643716eca992d68c9524.
+    "handbook-toolkit @ git+https://github.com/cesarcastrocuba/handbooks-hub.git@e6b83b6322ad88dfcc1a643716eca992d68c9524#subdirectory=tools",
 ]
 
 [project.optional-dependencies]
@@ -48,6 +51,10 @@ dev = [
 
 [project.scripts]
 docforge = "docforge.cli:app"
+
+[tool.hatch.metadata]
+# handbook-toolkit is a direct reference to a tagged commit of the hub.
+allow-direct-references = true
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/docforge"]

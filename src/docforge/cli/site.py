@@ -98,3 +98,23 @@ def site_clean(repo: Path = typer.Argument(Path("."), help="Example repository")
     if target.is_dir():
         shutil.rmtree(target)
     console.print(f"Removed {escape(str(target))}")
+
+
+@site_app.command("chrome")
+def site_chrome(
+    folder: Optional[Path] = typer.Argument(
+        None, help="Rendered site folder (default: the one Quarto names to a post-render command)"
+    ),
+):
+    "Write the Handbook site chrome (sidebar, phone bars, table scrollers, search index) into rendered pages."
+    from docforge.design.web import apply_chrome, post_render_dir
+
+    target = folder or post_render_dir()
+    if target is None:
+        console.print("[red]Name the rendered site folder, e.g. _site.[/red]")
+        raise typer.Exit(code=1)
+    if not target.is_dir():
+        console.print(f"[red]{escape(str(target))} is not a folder.[/red]")
+        raise typer.Exit(code=1)
+    changed = apply_chrome(target)
+    console.print(f"Site chrome written into {changed} pages of {escape(str(target))}.")

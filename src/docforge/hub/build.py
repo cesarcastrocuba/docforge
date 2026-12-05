@@ -23,7 +23,8 @@ from docforge.design.portal import Footer, licence_fact, llms_txt, quarto_config
 SITE = "site"
 # Quarto writes this redirect at the website root, so the bare site URL opens the
 # home page; without it Quarto points the root at whichever page it found last.
-ROOT_ALIAS = "../index.html"
+# The catalog used to live at site/index.html; that address now redirects to the root.
+ROOT_ALIAS = "site/index.html"
 
 def docforge_version() -> str:
     try:
@@ -171,10 +172,10 @@ def hub_config(hub: Path, catalog: Dict[str, Any]) -> str:
     return quarto_config(
         current="hub",
         title="DocForge Hub",
-        render=["site/**/*.qmd"],
+        render=["index.qmd"],
         resources=["catalog/catalog.json"],
         nav=[
-            {"text": "Catalog", "href": "site/index.qmd", "icon": "grid"},
+            {"text": "Catalog", "href": "index.qmd", "icon": "grid"},
             {"text": "Packages", "href": f"{docforge_url}/concepts/packages.html", "icon": "boxes"},
             {"text": "Document types", "href": f"{docforge_url}/types/index.html", "icon": "file-earmark-text"},
         ],
@@ -218,10 +219,10 @@ def hub_build(hub: Path, log=print) -> Dict[str, int]:
     catalog = load_catalog(catalog_path)
     site = hub / SITE
     site.mkdir(parents=True, exist_ok=True)
-    from docforge.design.handbook import write_quarto_theme
+    from docforge.design.web import write_theme
 
-    write_quarto_theme(site / "_theme")
-    pages = {hub / "_quarto.yml": hub_config(hub, catalog), site / "index.qmd": _home(catalog)}
+    write_theme(hub, "site/_theme")
+    pages = {hub / "_quarto.yml": hub_config(hub, catalog), hub / "index.qmd": _home(catalog)}
     write_root_files(hub, sites()["hub"]["url"], hub_llms(catalog))
     for path, text in pages.items():
         path.write_text(text, encoding="utf-8")

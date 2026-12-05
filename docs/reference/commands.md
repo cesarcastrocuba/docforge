@@ -411,6 +411,14 @@ Check every download against the manifest and every download link on the pages.
 | `repo` | optional argument |
 | `--release-url` | Base URL the pages link to |
 
+### `docforge site chrome`
+
+Write the Handbook site chrome (sidebar, phone bars, table scrollers, search index) into rendered pages.
+
+| Argument or option | Meaning |
+| --- | --- |
+| `folder` | optional argument |
+
 ### `docforge site clean`
 
 Remove the generated site/ folder.

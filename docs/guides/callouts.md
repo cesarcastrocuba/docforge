@@ -14,6 +14,17 @@ first line names its kind, as on GitHub; a title may follow the marker:
 > - `docforge validate` checks them.
 ```
 
+They read like this (on GitHub and on the DocForge site alike):
+
+> [!WARNING]
+> The job had no time limit, so nobody was alerted until a shop called.
+
+> [!TIP] Faster builds
+> Build one folder at a time while you write.
+>
+> - `docforge build` writes every format.
+> - `docforge validate` checks them.
+
 A callout may hold several paragraphs, lists, code and links. A blockquote
 without a marker stays a quote.
 

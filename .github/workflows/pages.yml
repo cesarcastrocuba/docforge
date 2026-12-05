@@ -55,8 +55,9 @@ jobs:
 
       - uses: quarto-dev/quarto-actions/setup@v2
 
+      # uv run puts docforge on PATH for the post-render step (docforge site chrome).
       - name: Render
-        run: quarto render _docsite
+        run: uv run quarto render _docsite
 
       - uses: actions/upload-pages-artifact@v3
         with:

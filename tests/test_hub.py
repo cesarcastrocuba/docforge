@@ -121,9 +121,11 @@ def test_the_hub_writes_only_the_catalog_grouped_by_package(tmp_path):
     summary = hub_build(tmp_path, log=lambda line: None)
     site = tmp_path / "site"
     assert summary == {"pages": 2, "repositories": 1}
-    assert sorted(p.relative_to(site).as_posix() for p in site.rglob("*.qmd")) == ["index.qmd"]
+    # The catalog is the root page; site/ holds only the theme.
+    assert sorted(p.relative_to(tmp_path).as_posix() for p in tmp_path.rglob("*.qmd")) == ["index.qmd"]
     assert not (site / "types").exists() and not (site / "gallery").exists()
-    home = (site / "index.qmd").read_text(encoding="utf-8")
+    home = (tmp_path / "index.qmd").read_text(encoding="utf-8")
+    assert "aliases:\n- site/index.html" in home
     assert 'href="https://github.com/example/library/releases/tag/v1.0.0">Release notes</a>' in home
     assert 'class="df-card df-pack-architecture" data-family="architecture"' in home
     assert 'data-family-section="architecture"' in home and "/packs/architecture/index.html" in home
@@ -141,7 +143,7 @@ def test_the_hub_config_has_the_switcher_footer_and_docforge_links(tmp_path):
     assert any("types/index.html" in item.get("href", "") for item in navbar["right"])
     footer = config["website"]["page-footer"]["center"]
     assert "Catalog of " in footer and "DocForge" in footer and "Report an issue" in footer
-    assert 'dfSite = "hub"' in config["format"]["html"]["include-in-header"]["text"]
+    assert any('dfSite = "hub"' in item["text"] for item in config["format"]["html"]["include-in-header"])
     assert config["website"]["site-url"].endswith("/docforge-hub/")
     assert "Sitemap: " in (tmp_path / "robots.txt").read_text(encoding="utf-8")
     assert (tmp_path / "llms.txt").read_text(encoding="utf-8").startswith("# DocForge Hub")
@@ -150,14 +152,16 @@ def test_the_hub_config_has_the_switcher_footer_and_docforge_links(tmp_path):
 def test_an_empty_catalog_builds_and_says_nothing_is_released(tmp_path):
     (tmp_path / "catalog").mkdir()
     hub_build(tmp_path, log=lambda line: None)
-    assert "No example repository has been released yet" in (tmp_path / "site" / "index.qmd").read_text(encoding="utf-8")
+    assert "No example repository has been released yet" in (tmp_path / "index.qmd").read_text(encoding="utf-8")
 
 
-def test_the_hub_root_url_opens_the_home_page(tmp_path):
-    # Quarto points a website's root at the last index page it renders unless a
-    # page claims the root with an alias; the hub root opened the gallery.
+def test_the_hub_root_url_is_the_home_page(tmp_path):
+    # The root is the catalog itself, with its own title and description, not a
+    # redirect page; the old address site/index.html redirects to it.
     (tmp_path / "catalog").mkdir()
     hub_build(tmp_path, log=lambda line: None)
-    home = (tmp_path / "site" / "index.qmd").read_text(encoding="utf-8")
+    home = (tmp_path / "index.qmd").read_text(encoding="utf-8")
     header = yaml.safe_load(home.split("---")[1])
-    assert header["aliases"] == ["../index.html"]
+    assert header["aliases"] == ["site/index.html"]
+    config = yaml.safe_load((tmp_path / "_quarto.yml").read_text(encoding="utf-8"))
+    assert config["project"]["render"] == ["index.qmd"]

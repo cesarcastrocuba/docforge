@@ -8,6 +8,7 @@ import zipfile
 
 import docx
 
+from docforge.design.handbook import handbook_tokens
 from docforge.design import (
     DIRECTORY,
     DOCUMENT_FONTS,
@@ -22,7 +23,8 @@ from docforge.design import (
 )
 from docforge.design.docx_fonts import embed_fonts, font_key, obfuscate
 
-HANDBOOK = json.loads((DIRECTORY / "handbook" / "tokens.json").read_text(encoding="utf-8"))
+# The documents take the Handbook tokens from the pinned toolkit, as the web does.
+HANDBOOK = handbook_tokens()
 
 
 def test_every_mapped_role_has_the_handbook_print_colour():
