@@ -385,9 +385,26 @@ blockquote > :last-child { margin-bottom: 0; }
 """
 
 
+def callout_css() -> str:
+    """One rule per callout kind, from the Handbook tokens and DocForge's caution."""
+    from docforge.design.handbook import callout_tokens
+
+    rules = [
+        "blockquote.callout { border-left-width: 4pt; page-break-inside: auto; }",
+        "blockquote.callout > p.callout-title { font-weight: 700; margin: 0 0 4pt; }",
+    ]
+    for kind, colours in callout_tokens().items():
+        accent, tint = colours["accent"]["print"], colours["tint"]["print"]
+        rules.append(
+            f"blockquote.callout-{kind} {{ border-left-color: {accent}; background: {tint}; }}"
+        )
+        rules.append(f"blockquote.callout-{kind} > p.callout-title {{ color: {accent}; }}")
+    return "\n".join(rules) + "\n"
+
+
 def handbook_components_css(tokens: Tokens | None = None) -> str:
     """The components sheet, placed after a template's own rules; empty for standard documents."""
-    return HANDBOOK_COMPONENTS_CSS if handbook_components(tokens) else ""
+    return HANDBOOK_COMPONENTS_CSS + callout_css() if handbook_components(tokens) else ""
 
 
 def paper_css(tokens: Tokens | None = None) -> str:

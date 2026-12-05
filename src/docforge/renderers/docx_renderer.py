@@ -296,6 +296,8 @@ class _DocxBuilder:
         self.icon_theme = icon_theme
         self.diagram_ids = DiagramIds()
         self.quote_depth = 0
+        # The callout kind of each open blockquote, None for a plain quote.
+        self.callout_kinds: List[Optional[str]] = []
         self._bookmark_id = 0
         # Section settings to restore when the current landscape run ends.
         self._landscape_original = None
@@ -314,7 +316,19 @@ class _DocxBuilder:
             fmt.keep_with_next = True
         if self.quote_depth:
             fmt.left_indent = QUOTE_INDENT * self.quote_depth
-            _handbook_box(paragraph, "quote_accent", "quote_tint", 32)
+            style_name = paragraph.style.name if paragraph.style is not None else ""
+            if style_name.startswith("List"):
+                # A list inside a quote keeps its hanging bullet inside the box:
+                # the paragraph indent replaces the numbering's, so add it back.
+                level = int(style_name[-1]) if style_name[-1].isdigit() else 1
+                fmt.left_indent = QUOTE_INDENT * self.quote_depth + Inches(0.25 * level)
+                if not style_name.startswith("List Continue"):
+                    fmt.first_line_indent = -Inches(0.2)
+            kind = self.callout_kinds[-1] if self.callout_kinds else None
+            if kind:
+                _callout_box(paragraph, kind)
+            else:
+                _handbook_box(paragraph, "quote_accent", "quote_tint", 32)
 
     def new_paragraph(self, spec: BlockStyle, word_style: Optional[str] = None):
         paragraph = self.doc.add_paragraph(style=word_style or spec.word_style)
@@ -509,7 +523,9 @@ class _DocxBuilder:
             self._render_table(node)
         elif tag == "blockquote":
             self.quote_depth += 1
+            self.callout_kinds.append(_callout_kind(node))
             self.render_children(node)
+            self.callout_kinds.pop()
             self.quote_depth -= 1
         elif tag == "pre":
             self._render_preformatted(node)
@@ -604,6 +620,13 @@ class _DocxBuilder:
             and not (only_child.tail or "").strip()
         ):
             spec = replace(spec, keep_with_next=True)
+        if "callout-title" in (node.get("class") or "").split():
+            spec = replace(spec, bold=True, keep_with_next=True)
+            paragraph = self.new_paragraph(spec)
+            self.fill_inline(paragraph, node, spec)
+            kind = self.callout_kinds[-1] if self.callout_kinds else None
+            _colour_callout_title(paragraph, kind)
+            return
         self.fill_inline(self.new_paragraph(spec), node, spec)
 
     def _diagram_scene(self, node):
@@ -1100,6 +1123,48 @@ def _handbook_box(paragraph, accent_role: str, fill_role: str, accent_size: int)
         edges.append(node)
     _put(properties, edges, _PPR_ORDER)
     _put(properties, _shade(tokens.color_value(fill_role)), _PPR_ORDER)
+
+
+def _callout_kind(node) -> Optional[str]:
+    """The kind of a ``blockquote.callout-<kind>``, or None for a plain quote."""
+    from docforge.design.handbook import CALLOUT_KINDS
+
+    classes = (node.get("class") or "").split()
+    if "callout" not in classes:
+        return None
+    return next((name[len("callout-"):] for name in classes if name[len("callout-"):] in CALLOUT_KINDS), None)
+
+
+def _callout_box(paragraph, kind: str) -> None:
+    """Box a callout paragraph: the kind's accent on the left, its tint behind."""
+    from docforge.design import handbook_components
+    from docforge.design.handbook import callout_tokens
+
+    if not handbook_components():
+        return
+    colours = callout_tokens()[kind]
+    accent, tint = colours["accent"]["print"], colours["tint"]["print"]
+    border = current_tokens().color_value("border")
+    properties = paragraph._p.get_or_add_pPr()
+    edges = OxmlElement("w:pBdr")
+    for side in ("top", "left", "bottom", "right"):
+        node = _border(side, accent if side == "left" else border, 32 if side == "left" else 4)
+        node.set(qn("w:space"), "8" if side in ("left", "right") else "4")
+        edges.append(node)
+    _put(properties, edges, _PPR_ORDER)
+    _put(properties, _shade(tint), _PPR_ORDER)
+
+
+def _colour_callout_title(paragraph, kind: Optional[str]) -> None:
+    """Paint a callout's title in its accent, in documents that take the Handbook look."""
+    from docforge.design import handbook_components
+    from docforge.design.handbook import callout_tokens
+
+    if not kind or not handbook_components():
+        return
+    accent = RGBColor.from_string(callout_tokens()[kind]["accent"]["print"].lstrip("#"))
+    for run in paragraph.runs:
+        run.font.color.rgb = accent
 
 
 class DocxRenderer(BaseRenderer):

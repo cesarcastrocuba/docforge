@@ -38,10 +38,12 @@ _FRONT = re.compile(r"\A---\s*\n(.*?)\n---\s*\n", re.DOTALL)
 _HEADING = re.compile(r"^(#{1,6})\s+(.+?)\s*(\{#[^}]*\})?\s*#*\s*$")
 _IMAGE = re.compile(r"!\[(?P<alt>[^\]]*)\]\((?P<src>[^)\s]+)(?:\s+\"[^\"]*\")?\)(?P<attrs>\{[^}]*\})?")
 _FENCE = re.compile(r"^(\s*)(`{3,}|~{3,})(.*)$")
-_CALLOUT = re.compile(r"^:::+\s*\{\.callout-(?P<kind>note|tip|warning|important|caution)(?P<rest>[^}]*)\}\s*$")
+_CALLOUT = re.compile(
+    r"^:::+\s*\{\.callout-(?P<kind>note|tip|warning|important|caution)(?P<rest>[^}]*)\}\s*$"
+)
 _SHORTCODE = re.compile(r"\{\{<\s*(?P<name>[\w-]+)[^>]*>\}\}")
 _FOOTNOTE_DEF = re.compile(r"^\[\^(?P<id>[^\]]+)\]:\s*(?P<text>.+)$")
-_CALLOUT_TITLES = {"note": "Note", "tip": "Tip", "warning": "Warning", "important": "Important", "caution": "Caution"}
+from docforge.callouts import TITLES as _CALLOUT_TITLES
 
 
 class ImportError_(ValueError):
@@ -136,10 +138,13 @@ def convert_markdown(source: Path, quarto: bool = False) -> Converted:
             callout = _CALLOUT.match(line.strip())
             if callout:
                 kind = callout.group("kind")
+                if re.search(r"(^|\s)\.review(\s|$)", callout.group("rest")):
+                    kind = "review"  # the Handbook's review callout is a note with .review
                 titled = re.search(r'title="([^"]*)"', callout.group("rest"))
-                label = titled.group(1) if titled else _CALLOUT_TITLES[kind]
-                out.append(f"> **{label}:**")
-                out.append(">")
+                label = titled.group(1) if titled else ""
+                if label == _CALLOUT_TITLES.get(kind, kind.title()):
+                    label = ""
+                out.append(f"> [!{kind.upper()}]" + (f" {label}" if label else ""))
                 callouts.append(kind)
                 continue
             if callouts and re.fullmatch(r":::+\s*", line.strip()):

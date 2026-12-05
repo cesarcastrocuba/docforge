@@ -29,14 +29,18 @@ forty minutes; its follow-up actions are listed below.
 - **Reminders.** Text-message reminders now go out two hours before pickup
   instead of the evening before; late pickups fell.
 
+> [!TIP] Reading the figures
+> Q2 and Q3 are whole quarters; the target column is the objective agreed with
+> the bakeries for the year.
+
 # Incident on 14 September
 
 The evening job that sends the baking lists waited on a locked table for forty
 minutes. Shops received their lists at 20:40 instead of 20:00.
 
-> **Warning:** The job had no time limit, so nobody was alerted until a shop
-> called. A job that sends something a person waits for needs a deadline and an
-> alert.
+> [!WARNING]
+> The job had no time limit, so nobody was alerted until a shop called. A job
+> that sends something a person waits for needs a deadline and an alert.
 
 | Action | Owner | Due |
 | --- | --- | --- |

@@ -138,7 +138,7 @@ def test_a_quarto_chapter_maps_callouts_figures_and_keeps_quarto_only_syntax(pro
     res = api.import_document(source, doc_type="generic", to=project / "workspace" / "generic" / "ops")
     assert res.ok, res.problems
     text = (project / "workspace" / "generic" / "ops" / "draft.md").read_text(encoding="utf-8")
-    assert "> **Ojo:**" in text and "> El horno se apaga a las 22:00." in text
+    assert "> [!WARNING] Ojo" in text and "> El horno se apaga a las 22:00." in text
     assert "![Horno](draft_files/oven.png){#fig-oven} <!-- fig-alt: Un horno inventado -->" in text
     assert "Véase @fig-oven." in text
     assert "```text\n{{< include _extra.qmd >}}\n```" in text

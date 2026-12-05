@@ -169,6 +169,8 @@ class BodyItem:
     text: str
     kind: str = "paragraph"  # "paragraph", "bullet" or "numbered"
     level: int = 0
+    # A callout is a paragraph whose text opens with its bold title; this names its kind.
+    callout: Optional[str] = None
 
 
 @dataclass
@@ -1724,6 +1726,21 @@ def _parse_slide(
             else:
                 add_item(BodyItem(heading))
             continue
+
+        if line.startswith(">"):
+            from docforge.callouts import parse_marker
+
+            quoted = line[1:].strip()
+            callout = parse_marker(quoted)
+            if callout is not None:
+                add_item(BodyItem(f"**{callout.title}**", callout=callout.kind))
+                continue
+            last = slide.body[-1] if slide.body else None
+            if last is not None and last.callout and quoted:
+                last.text = f"{last.text} {quoted}"
+                continue
+            if last is not None and last.callout and not quoted:
+                continue
 
         marker = _BULLET_RE.match(raw_line)
         kind = "bullet"
