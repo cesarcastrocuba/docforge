@@ -48,9 +48,11 @@ def test_a_sad_without_failure_path_or_scenarios_is_flagged():
     assert {"depth_sad_failure", "depth_sad_scenarios", "depth_sad_sections"} <= found
 
 
-def test_tables_and_code_do_not_count_as_prose():
-    text = "| a | b |\n|---|---|\n" + "| word word word |\n" * 500 + "```yaml\n" + "x: y\n" * 500 + "```\n"
-    assert "depth_thin" in rules("adr", text)
+def test_code_does_not_count_but_hand_written_tables_do():
+    code = "```yaml\n" + "x: y\n" * 500 + "```\n"
+    assert "depth_thin" in rules("adr", code)
+    table = "| a | b |\n|---|---|\n" + "| word word word |\n" * 200
+    assert "depth_thin" not in rules("adr", table)
 
 
 def test_types_without_a_floor_or_checks_are_left_alone():

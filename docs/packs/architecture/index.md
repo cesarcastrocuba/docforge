@@ -170,7 +170,7 @@ answer is missing. The warnings never block a build or a publish.
 
 | Rule | Type | What it asks for |
 | --- | --- | --- |
-| `depth_thin` | ADR, SAD, RFC, tech-eval, threat model, interface spec, readiness and other prose-led types | Enough prose to explain why, for whom and with what evidence; tables and diagrams are not counted |
+| `depth_thin` | ADR, SAD, RFC, tech-eval, threat model, interface spec, readiness and other prose-led types | Enough text, in prose and hand-written tables, to explain why, for whom and with what evidence; code and diagram blocks are not counted |
 | `depth_adr_options` | ADR | At least three considered options |
 | `depth_adr_drivers`, `depth_adr_pros_cons` | ADR | The drivers that rank the options, and pros and cons for each |
 | `depth_adr_consequences`, `depth_adr_confirmation` | ADR | A cost or downside among the consequences, and how compliance is checked |

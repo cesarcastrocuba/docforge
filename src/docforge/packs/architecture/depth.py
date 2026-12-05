@@ -14,8 +14,8 @@ from typing import Callable, Dict, List, Optional, Tuple
 
 Finding = Tuple[str, str]
 
-# Words below which a whole document of the type reads as an outline. Generated
-# tables (from data files) are not counted, so the floors are for prose only.
+# Words below which a whole document of the type reads as an outline. Code and
+# diagram blocks are not counted.
 MIN_WORDS: Dict[str, int] = {
     "sad": 2500,
     "adr": 450,
@@ -51,10 +51,12 @@ HEADING = re.compile(r"^(#{1,6})\s+(.*?)\s*(?:\{[^}]*\})?\s*$", re.M)
 
 
 def _prose(markdown: str) -> str:
-    """The text a reader reads: no fenced blocks, comments or table rows."""
+    """The text a reader reads: prose and hand-written table cells, without code,
+    diagrams, comments or table rules. Tables a type generates from its data
+    files are markers in the draft, so they never count."""
     text = FENCE.sub("", markdown)
     text = re.sub(r"<!--.*?-->", "", text, flags=re.S)
-    return "\n".join(line for line in text.splitlines() if not line.lstrip().startswith("|"))
+    return "\n".join(line for line in text.splitlines() if not re.fullmatch(r"\s*\|[\s:|-]*", line))
 
 
 def _words(text: str) -> int:
