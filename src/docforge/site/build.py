@@ -755,6 +755,10 @@ def _catalog(repo: Path, cases: List[Case], downloads: List[Download], release_u
     entry = {}
     if (repo / "catalog-entry.json").is_file():
         entry = json.loads((repo / "catalog-entry.json").read_text(encoding="utf-8"))
+    from docforge.site.template import docforge_version
+
+    # The DocForge that built this release, not the one the file was written with.
+    entry["docforge"] = docforge_version()
     entry["cases"] = [
         {
             "slug": case.slug,
