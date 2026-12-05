@@ -49,7 +49,8 @@ from docforge.functions import (
     track_application,
 )
 from docforge.models.document import ValidationReport
-from docforge.packs import application_doc_types
+from docforge.models.document import ValidationIssue
+from docforge.packs import application_doc_types, pack_hook
 from docforge.profiles import resolve_base_pptx
 from docforge.project import find_project_root, require_project_root
 from docforge.provenance import VerificationResult, verify_release
@@ -354,6 +355,11 @@ def lint(target: Path | str) -> Result:
         raise DocforgeError("draft_not_found", f"Draft markdown not found at {draft}")
     ir = parse_draft_markdown(draft, root=root)
     report = StyleLinter().lint(ir, root)
+    doc_type = getattr(ir.frontmatter, "doc_type", "") or ""
+    depth = pack_hook(doc_type, "review_depth", root)
+    if depth is not None:
+        for rule, message in depth(doc_type, ir.markdown_content):
+            report.issues.append(ValidationIssue(level="warning", rule=rule, message=message))
     problems = validation_problems(report, root)
     for problem in problems:
         problem.severity = "warning"

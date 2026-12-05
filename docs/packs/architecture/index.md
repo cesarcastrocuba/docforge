@@ -162,6 +162,25 @@ Opened in Define and kept current until Operate.
 | --- | --- | --- |
 | [`risk-register`](types/risk-register.md) | Risk Register | ISO 31000:2018 |
 
+## Depth review
+
+`docforge validate` checks that a document is well formed. `docforge lint`
+also asks what an architecture review board would ask, and warns when the
+answer is missing. The warnings never block a build or a publish.
+
+| Rule | Type | What it asks for |
+| --- | --- | --- |
+| `depth_thin` | ADR, SAD, RFC, tech-eval, threat model, interface spec, readiness and other prose-led types | Enough prose to explain why, for whom and with what evidence; tables and diagrams are not counted |
+| `depth_adr_options` | ADR | At least three considered options |
+| `depth_adr_drivers`, `depth_adr_pros_cons` | ADR | The drivers that rank the options, and pros and cons for each |
+| `depth_adr_consequences`, `depth_adr_confirmation` | ADR | A cost or downside among the consequences, and how compliance is checked |
+| `depth_sad_sections` | SAD | Each arc42 section with at least 60 words |
+| `depth_sad_scenarios`, `depth_sad_failure`, `depth_sad_risk_owner` | SAD | Quality scenarios with stimulus and response measure, a failure path in the runtime view, an owner per risk |
+| `depth_rfc_alternatives`, `depth_rfc_section` | RFC | Three alternatives, and sections on rollout, security and unresolved questions |
+| `depth_threat_*` | Threat model | Trust boundaries, residual risk, assumptions and out-of-scope |
+| `depth_interface_gap` | Interface spec | Errors, idempotency, timeouts and retries, versioning, rate limits, authentication |
+| `depth_readiness_*` | Readiness | A go/no-go rule and a rollback |
+
 ## End-to-End Walkthrough
 
 ### 1. Scaffold an ADR
