@@ -630,31 +630,56 @@ def _home_page(repo: Path, cases: List[Case], everything: Optional[Download], re
             f"<p>{escape(case.summary)}</p><div class=\"df-tags\">{tags}</div>"
             f'<div class="df-links"><a href="{case_page}">Read the case</a>{download}</div></div></article>'
         )
+    from docforge.design.home import Cover, Path as Route, features, front_matter, hero as home_hero, paths
+
     documents = sum(len(case.documents) for case in cases)
     types = len({d.doc_type for case in cases for d in case.documents})
-    hero = (
-        f'<section class="df-center{" df-pack-" + escape(pack) if pack else ""}">'
-        '<p class="df-kicker">Worked cases · built with DocForge</p>'
-        f'<h1>{escape(entry.get("title", "Examples"))}</h1>'
-        f'<p class="df-lead">{escape(entry.get("summary", ""))}</p>'
-        f'<div class="df-stats"><div><b>{len(cases)}</b><span>cases</span></div>'
-        f"<div><b>{documents}</b><span>documents</span></div>"
-        f"<div><b>{types}</b><span>document types</span></div></div></section>"
+    colour = None
+    if pack:
+        from docforge.packs import load_packs
+
+        found = next((p for p in load_packs() if p.name == pack), None)
+        colour = found.site.colour if found and found.site else None
+    shades = [colour, f"color-mix(in srgb, {colour} 70%, black)", f"color-mix(in srgb, {colour} 82%, white)"] if colour else [None] * 3
+    covers = [
+        Cover(f"Case {index}", case.title, f"{len(case.documents)} documents", shades[(index - 1) % 3])
+        for index, case in enumerate(cases[:3], 1)
+    ]
+    title = entry.get("title", "Examples")
+    top = home_hero(
+        eyebrow="Worked cases · built with DocForge",
+        title=title,
+        accent="",
+        lede=entry.get("summary", ""),
+        actions=[("Read the first case", f"{base}{cases[0].slug}/index.html" if cases else "#cases"),
+                 ("By document type", f"{base}types.html")],
+        facts=[(str(len(cases)), "cases"), (str(documents), "documents"), (str(types), "document types")],
+        covers=covers,
     )
+    routes = paths([
+        Route("#cases", "Read a case", "The brief, then every document as a web page", "read"),
+        Route(f"{base}types.html", "Find a document type", "Every document of the cases, by type", "list"),
+        Route("#download", "Download", "Word, PDF, PowerPoint and sources of every case", "download"),
+    ])
+    hero = top + routes
     parts = ["```{=html}\n" + hero + "\n```"]
     overview = _overview(repo)
     if overview:
         parts.append("## Overview\n\n" + overview)
-    parts.append("## Cases\n\n```{=html}\n<div class=\"df-cards\">" + "".join(cards) + "</div>\n```")
+    parts.append("## Cases {#cases}\n\n```{=html}\n<div class=\"df-cards\">" + "".join(cards) + "</div>\n```")
     for section in (_standards_table(repo, cases), _sources_section(repo, cases)):
         if section:
             parts.append(section)
     if everything:
-        parts.append("## Download\n\n" + _buttons([everything], 0, release_url, base))
+        parts.append("## Download {#download}\n\n" + _buttons([everything], 0, release_url, base))
+    parts.append("```{=html}\n" + features("What every case gives", [
+        ("chapter", "A full brief", "The client, the problem, the requirements and what is asked of the architect."),
+        ("editions", "Readable documents", "Every document is a web page here; Word, PDF and PowerPoint are downloads."),
+        ("check", "Standards followed", "Each document follows the standard of its DocForge type and is validated."),
+        ("shield", "Verified release", "Every file of a release is listed with its SHA-256 checksum."),
+    ]) + "\n```")
     # The old address of the home, site/index.html, redirects here.
-    header = {"title": entry.get("title", "Examples"), "aliases": [f"{base}index.html"], "toc": False,
-              "body-classes": "df-portal"}
-    return _yaml_header(header) + "\n\n".join(p for p in parts if p) + "\n"
+    return front_matter(title, entry.get("summary", ""), aliases=[f"{base}index.html"]) + "\n\n".join(p for p in parts if p) + "\n"
 
 
 def _pack_of_family(family: str) -> str:

@@ -138,26 +138,57 @@ def _home(catalog: Dict[str, Any]) -> str:
         "q.addEventListener('input',apply);document.querySelectorAll('.df-chips button').forEach(b=>b.addEventListener('click',()=>{"
         "document.querySelectorAll('.df-chips button').forEach(o=>o.setAttribute('aria-pressed',String(o===b)));fam=b.dataset.family;apply();}));})();</script>"
     )
-    hero = (
-        '<section class="df-hero df-hero-wide"><div><p class="df-kicker">Catalog</p>'
-        "<h1>Repositories built with DocForge</h1>"
-        '<p class="df-lead">Each repository owns its sources, its releases and its licence. The hub lists '
-        "the latest release of each one, grouped by the DocForge package it uses.</p></div>"
-        f'<div class="df-stats">{stats_html}</div></section>'
+    from docforge.design.home import Cover, Path as Route, features, front_matter, hero, paths
+
+    covers = []
+    for entry in repositories:
+        pack = packs.get(entry["family"])
+        colour = pack.site.colour if pack and pack.site else None
+        family = pack.display_title if pack else entry["family"]
+        covers.append(Cover(family, entry["title"], f"Release {entry['release']['version']}", colour))
+        # With few repositories, the first one's cases fill the shelf.
+        for case in entry["cases"]:
+            if len(repositories) + len(covers) > 3:
+                break
+            covers.append(Cover(family, case["title"], f"{len(case.get('documents', []))} documents", colour))
+    top = hero(
+        eyebrow="Catalog · built with DocForge",
+        title="Worked documents,",
+        accent="released as repositories.",
+        lede="Each repository owns its sources, its releases and its licence. The hub lists the latest "
+        "release of each one, grouped by the DocForge package it uses.",
+        actions=[("Browse the catalog", "#catalog"), ("Add a repository", "#add-a-repository")],
+        facts=[(str(v), label) for v, label in stats],
+        covers=covers[:3],
+    )
+    routes = paths([
+        Route("#catalog", "Read", "Open a repository's site: every case and document as a web page", "read"),
+        Route("#add-a-repository", "Publish one", "Create a repository, release it and add it here", "write"),
+        Route(f"{docforge_url}/concepts/packages.html", "Pick a package", "What each DocForge package writes", "grid"),
+    ])
+    toolbar = (
         '<div class="df-toolbar"><div class="df-chips" role="group" aria-label="Filter by package">'
         f'{"".join(chips)}</div><label class="df-search"><i class="bi bi-search" aria-hidden="true"></i>'
         '<span class="visually-hidden">Search repositories</span>'
         '<input type="search" id="df-repo-search" placeholder="Search repositories"></label></div>'
     )
-    body = "```{=html}\n" + hero + "".join(sections) + script + "\n```" + note
+    band = features("What a repository gives", [
+        ("editions", "Every document as a page", "Each document reads on the site; Word, PDF and PowerPoint are downloads."),
+        ("check", "Built and checked", "Every document is built and validated by the release workflow."),
+        ("shield", "Verified releases", "A manifest and SHA-256 checksums for every file of a release."),
+        ("door", "Open", "Documents under CC BY-SA 4.0, build files under MIT."),
+    ])
+    body = (
+        "```{=html}\n" + top + routes + "\n```\n\n## Catalog {#catalog}\n\n```{=html}\n" + toolbar
+        + "".join(sections) + script + "\n```" + note
+    )
     add = (
-        "\n\n## Add a repository\n\nA repository joins the catalog once it publishes a release:\n\n"
+        "\n\n## Add a repository {#add-a-repository}\n\nA repository joins the catalog once it publishes a release:\n\n"
         "```bash\ndocforge init-repo my-examples --pack architecture\n"
         "docforge hub add catalog-entry.json --repository … --site-url … --version v1.0.0\n```\n"
     )
-    header = _header("DocForge Hub", aliases=[ROOT_ALIAS], toc=False,
-                     **{"page-layout": "full", "body-classes": "df-portal"})
-    return header + body + add
+    header = front_matter("DocForge Hub", HUB_DESCRIPTION, aliases=[ROOT_ALIAS])
+    return header + body + add + "\n```{=html}\n" + band + "\n```\n"
 
 
 def hub_config(hub: Path, catalog: Dict[str, Any]) -> str:

@@ -235,95 +235,63 @@ def _phase_grid(pack, reference, depth: int) -> str:
 # --------------------------------------------------------------------------- generated pages
 
 
-def _section(text: str, heading: str) -> str:
-    """The body of ``## heading`` in a docs page, without the heading."""
-    match = re.search(rf"^## {re.escape(heading)}\s*\n(.*?)(?=^## |\Z)", text, re.S | re.M)
-    return match.group(1).strip() if match else ""
+def _shelf(samples: List[Sample]) -> list:
+    """Three sample covers for the hero, one per package with the most types, in its colour."""
+    from docforge.design.home import Cover
 
-
-def _stack_cards() -> str:
-    text = (DOCS / "concepts" / "stack.md").read_text(encoding="utf-8")
-    cards = []
-    for heading in ("Language and command line", "Documents", "Diagrams", "Optional system tools"):
-        body = _section(text, heading)
-        rows = [line for line in body.splitlines() if line.startswith("|") and not line.startswith("| ---")]
-        if rows:
-            items = [row.strip("|").split("|")[0].strip() for row in rows[1:]]
-            listed = "".join(f"<li>{_inline(i)}</li>" for i in items)
-        else:
-            first = body.split("\n\n")[0].replace("\n", " ")
-            sentences = [s.strip().rstrip(".") for s in first.split(". ") if s.strip()]
-            listed = "".join(f"<li>{_inline(s)}.</li>" for s in sentences[:4])
-        cards.append(f'<div class="df-phase"><b>{escape(heading)}</b><ul>{listed}</ul></div>')
-    return f'<div class="df-phases df-stack-cards">{"".join(cards)}</div>'
-
-
-def _inline(text: str) -> str:
-    text = escape(text)
-    text = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", text)
-    return re.sub(r"`([^`]+)`", r"<code>\1</code>", text)
+    covers = []
+    for pack in _packs():
+        mine = [s for s in samples if s.package == pack.name]
+        if not mine:
+            continue
+        sample = mine[0]
+        colour = pack.site.colour if pack.site else None
+        covers.append(Cover(pack.display_title, sample.title, f"{type_title(sample.doc_type)} · sample", colour))
+        if len(covers) == 3:
+            break
+    return covers
 
 
 def home_page(samples: List[Sample]) -> str:
+    """The DocForge home on the Handbook Hub's pattern: hero and covers, paths, packages, features."""
+    from docforge.design.home import Path as Route, features, front_matter, hero, html, page, paths
+
     reference = _reference()
     packs = _packs()
     index = (DOCS / "index.md").read_text(encoding="utf-8")
     lead = re.sub(r"\A#.*\n+", "", index).split("\n\n")[0].replace("\n", " ")
-    plugs = "".join(
-        f'<a class="df-pack-{p.name}" href="packs/{p.name}/index.html">{escape(p.display_title)}'
-        f"<span>{len(p.doc_types)} {'type' if len(p.doc_types) == 1 else 'types'}</span></a>"
-        for p in packs
+    lead = re.sub(r"[*`]", "", lead)
+    examples = example_sites()
+    cases = examples[0]["url"] if examples else sites()["hub"]["url"]
+    top = hero(
+        eyebrow=f"One core · {len(packs)} packages",
+        title="Checked documents",
+        accent="from Markdown.",
+        lede=lead.split(". ")[0] + ".",
+        actions=[("Get started", "getting-started.html"), ("Browse the samples", "samples.html")],
+        facts=[(str(len(packs)), "packages"), (str(len(all_types())), "document types"),
+               (str(len(samples)), "samples")],
+        covers=_shelf(samples),
     )
-    core = (
-        "<b>Core</b><span>build</span><span>validate</span><span>publish</span>"
-        "<span>diagrams</span><span>design tokens</span><span>import and convert</span>"
-    )
-    hero = (
-        f'<section class="df-center"><p class="df-kicker">One core · {len(packs)} packages</p>'
-        "<h1>Checked documents from Markdown</h1>"
-        f'<p class="df-lead">{_inline(lead)}</p>'
-        '<div class="df-actions"><a class="btn btn-primary" href="getting-started.html">Get started</a>'
-        '<a class="btn btn-outline-primary" href="types/index.html">Document types</a></div>'
-        f'<div class="df-stats"><div><b>{len(packs)}</b><span>packages</span></div>'
-        f"<div><b>{len(all_types())}</b><span>document types</span></div>"
-        f"<div><b>{len(samples)}</b><span>samples</span></div>"
-        f'<div><b>{escape(_version())}</b><span>version</span></div></div></section>'
-        f'<div class="df-stack"><div class="df-stack-packs">{plugs}</div>'
-        '<div class="df-stack-plug">each package plugs into the same core</div>'
-        f'<div class="df-stack-core">{core}</div></div>'
-    )
+    routes = paths([
+        Route("getting-started.html", "Write a document", "Install, scaffold, build and check a first draft", "write"),
+        Route("concepts/packages.html", "Pick a package", "Architecture, career, decks, business or generic", "grid"),
+        Route(cases, "Read worked cases", "Full scenarios written with DocForge", "read"),
+    ])
     cards = "".join(_pack_card(p, reference, samples) for p in packs)
-    steps = (
-        '<ol class="df-run">'
-        "<li><b>Scaffold</b><code>docforge new &lt;slug&gt; --type adr</code></li>"
-        "<li><b>Write</b><code>draft.md</code> with YAML frontmatter</li>"
-        "<li><b>Build</b><code>docforge build &lt;folder&gt;</code></li>"
-        "<li><b>Check</b><code>docforge validate &lt;folder&gt;</code></li>"
-        "<li><b>Release</b><code>docforge publish &lt;folder&gt;</code></li></ol>"
-    )
-    which = _section((DOCS / "concepts" / "packages.md").read_text(encoding="utf-8"), "Which package do I need?")
-    which = rewrite(which, "concepts/packages.md", published)
-    core_samples = [s for s in samples if s.package == CORE]
-    parts = [
-        "---\ntitle: DocForge\npage-layout: full\ntoc: false\nbody-classes: df-portal\n---\n",
-        _html(hero),
-        "## Packages\n",
-        _html(f'<div class="df-packs">{cards}</div>'),
-        "## How a document is made\n",
-        _html(steps),
-        "## Which package do I need?\n\n" + which + "\n",
-        "## Tech stack\n",
-        _html(_stack_cards()),
-        "Python 3.11+, run with uv; no network needed to build. "
-        "[The whole stack](concepts/stack.md) lists every library and optional tool.\n",
-    ]
-    if core_samples:
-        parts += [
-            "## Samples of the core\n\nInvented documents that show what every package gets. "
-            "[All samples](samples.qmd), one per document type.\n",
-            _html(_samples_grid(core_samples, 0)),
-        ]
-    return "\n".join(parts)
+    band = features("What DocForge does", [
+        ("editions", "One draft, every format", "Word, PDF and PowerPoint from the same Markdown, in the Handbook style."),
+        ("check", "Checked against its type", "Sections, evidence, placeholders and overflow before anything is published."),
+        ("shield", "Reproducible releases", "Immutable versions with a manifest and SHA-256 checksums, rebuilt byte for byte."),
+        ("door", "Local and open", "Runs on your machine with no network to build. MIT licence."),
+    ])
+    return page([
+        front_matter("DocForge", DESCRIPTION),
+        html(top + routes),
+        "## Packages {#packages}\n",
+        html(f'<div class="df-packs">{cards}</div>'),
+        html(band),
+    ])
 
 
 def samples_page(samples: List[Sample]) -> str:
