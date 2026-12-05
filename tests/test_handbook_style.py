@@ -148,3 +148,12 @@ def test_the_drawer_lists_the_sites_own_links_before_the_switcher():
         # The switcher stays text only; the toolkit would give "Hub" a house.
         switcher = html.split("me-auto", 1)[1].split("</ul>", 1)[0]
         assert "bi-house" not in switcher
+
+
+def test_a_package_section_takes_its_package_colour():
+    from docforge.packs import load_packs
+
+    pack = next(p for p in load_packs() if p.name == "architecture")
+    page = SIDEBAR_PAGE.replace(">Get started<", f">{pack.display_title}<")
+    assert f"--handbook-nav-mark: {pack.site.colour}" in chrome_page(page)
+    assert "--handbook-nav-mark: var(--callout-" in chrome_page(SIDEBAR_PAGE)

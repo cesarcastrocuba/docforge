@@ -517,6 +517,39 @@ def type_extras(doc_type: str, samples: List[Sample]) -> Tuple[str, str]:
 # --------------------------------------------------------------------------- the site
 
 
+def _pages(folder: str) -> List[str]:
+    """The docs pages of a folder, in file-name order."""
+    return sorted(f"{folder}/{p.name}" for p in (DOCS / folder).glob("*.md") if p.name != "index.md")
+
+
+SECTION_INTROS = {
+    "guides": ("Guides", "How to do one thing well with DocForge, from brands and callouts to long documents and releases."),
+    "automation": ("Automation", "Running DocForge from agents, scripts and other tools: the agent workflow, JSON output and the MCP server."),
+}
+
+
+def section_index(folder: str) -> str:
+    """A generated index of a docs folder: each page with its title and opening sentence."""
+    title, intro = SECTION_INTROS[folder]
+    cards = []
+    for relative in _pages(folder):
+        text = (DOCS / relative).read_text(encoding="utf-8")
+        match = re.match(r"\A#\s+(.+?)\s*\n+", text)
+        name = re.sub(r"\s*\(`[^`]+`\)$", "", match.group(1)) if match else relative
+        summary = page_description(text[match.end():] if match else text)
+        if summary.endswith(":"):
+            # A paragraph that introduces a list or example: keep its complete sentences.
+            sentences = re.split(r"(?<=[.!?])\s+", summary)
+            summary = " ".join(sentences[:-1]) or summary.rstrip(":") + "."
+        href = Path(relative).with_suffix(".html").name
+        cards.append(
+            f'<a class="df-type" href="{escape(href)}"><b>{escape(name)}</b>'
+            f'<span class="df-purpose">{escape(summary)}</span></a>'
+        )
+    header = yaml.safe_dump({"title": title, "description": intro}, sort_keys=False, allow_unicode=True)
+    return f"---\n{header}---\n\n{intro}\n" + _html('<div class="df-grid">' + "".join(cards) + "</div>")
+
+
 def _sidebar() -> List[Any]:
     have = lambda p: (DOCS / p).is_file()  # noqa: E731
     contents: List[Any] = [
@@ -541,18 +574,18 @@ def _sidebar() -> List[Any]:
         # A section without its own link, like a Handbook part: the package page opens it.
         overview = {"href": f"packs/{pack.name}/index.md", "text": "Overview"}
         contents.append({"section": pack.display_title, "contents": [overview, *items]})
-    contents.append({"section": "Document types", "contents": ["types/index.qmd", "concepts/document-types.md"]})
-    contents.append(
+    # Reference: everything that is not a package, grouped as the navbar's Reference menu.
+    reference: List[Any] = [
+        {"section": "Document types", "contents": ["types/index.qmd", "concepts/document-types.md"]},
         {"section": "Diagrams", "contents": [p for p in ["diagrams/index.md", "diagrams/types.md",
                                                        "diagrams/embedding-and-layout.md", "diagrams/icons.md"] if have(p)]
-         + ["diagrams/gallery.qmd"]}
-    )
-    contents.append({"section": "Guides", "contents": sorted(f"guides/{p.name}" for p in (DOCS / "guides").glob("*.md"))})
-    contents.append({"section": "Automation", "contents": sorted(f"automation/{p.name}" for p in (DOCS / "automation").glob("*.md"))})
-    contents.append(
-        {"section": "Reference", "contents": [p for p in ["reference/commands.md", "packs/authoring.md",
-                                                        "packs/pack-api.md", "packs/plugins.md", "contributing.md"] if have(p)]}
-    )
+         + ["diagrams/gallery.qmd"]},
+        {"section": "Guides", "contents": ["guides/index.qmd", *_pages("guides")]},
+        {"section": "Automation", "contents": ["automation/index.qmd", *_pages("automation")]},
+        {"section": "Commands", "contents": [p for p in ["reference/commands.md", "packs/authoring.md",
+                                                       "packs/pack-api.md", "packs/plugins.md", "contributing.md"] if have(p)]},
+    ]
+    contents.append({"section": "Reference", "contents": reference})
     return contents
 
 
@@ -572,13 +605,19 @@ def site_config() -> str:
         render=["*.qmd", "*.md", "**/*.qmd", "**/*.md"],
         resources=["samples/**"],
         nav=[
-            {"text": "Start", "href": "getting-started.md", "icon": "rocket-takeoff"},
+            {"text": "Get started", "href": "getting-started.md", "icon": "rocket-takeoff"},
             {"text": "Packages", "icon": "boxes", "menu": packages},
-            {"text": "Types", "href": "types/index.qmd", "icon": "file-earmark-text"},
-            {"text": "Diagrams", "href": "diagrams/gallery.qmd", "icon": "diagram-3"},
-            {"text": "Stack", "href": "concepts/stack.md", "icon": "layers"},
-            {"text": "Guides", "href": "guides/long-documents.md", "icon": "book"},
-            {"text": "Reference", "href": "reference/commands.md", "icon": "terminal"},
+            {
+                "text": "Reference",
+                "icon": "journal-code",
+                "menu": [
+                    {"text": "Document types", "href": "types/index.qmd", "icon": "file-earmark-text"},
+                    {"text": "Diagrams", "href": "diagrams/index.md", "icon": "diagram-3"},
+                    {"text": "Guides", "href": "guides/index.qmd", "icon": "book"},
+                    {"text": "Automation", "href": "automation/index.qmd", "icon": "robot"},
+                    {"text": "Commands", "href": "reference/commands.md", "icon": "terminal"},
+                ],
+            },
         ],
         footer=Footer("DocForge: Markdown in, checked Word, PDF and PowerPoint out.", facts, repository),
         repository=repository,
@@ -660,6 +699,8 @@ def build_site(out: Path, log=print) -> Dict[str, int]:
     pages[out / "index.qmd"] = home_page(samples)
     pages[out / "samples.qmd"] = samples_page(samples)
     pages[out / "types" / "index.qmd"] = types_index()
+    for folder in SECTION_INTROS:
+        pages[out / folder / "index.qmd"] = section_index(folder)
     pages[out / "diagrams" / "gallery.qmd"] = gallery_page(out / "diagrams")
     pages[out / "_quarto.yml"] = site_config()
     write_root_files(out, sites()["docforge"]["url"], docsite_llms(samples))

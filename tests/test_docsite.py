@@ -81,6 +81,20 @@ def test_the_config_has_the_switcher_and_the_package_menu(site):
     assert [item["text"] for item in navbar["left"]] == ["DocForge", "Hub", "Examples"]
     menu = next(item for item in navbar["right"] if item.get("text") == "Packages")["menu"]
     assert len(menu) == len(load_packs())
+    # Three entries before the GitHub link: Get started, Packages, Reference.
+    assert [item.get("text") for item in navbar["right"][:3]] == ["Get started", "Packages", "Reference"]
+    reference = navbar["right"][2]["menu"]
+    assert [item["text"] for item in reference] == ["Document types", "Diagrams", "Guides", "Automation", "Commands"]
+    sidebar = config["website"]["sidebar"]["contents"]
+    titles = [entry["section"] for entry in sidebar]
+    assert titles[0] == "Get started" and titles[-1] == "Reference"
+    assert titles[1:-1] == [p.display_title for p in sorted(load_packs(), key=lambda p: (p.family is None, -len(p.doc_types), p.name))]
+
+
+def test_guides_and_automation_have_an_index_of_their_pages(site):
+    guides = (site / "guides" / "index.qmd").read_text(encoding="utf-8")
+    assert 'href="callouts.html"' in guides and "<b>Callouts</b>" in guides
+    assert 'href="mcp.html"' in (site / "automation" / "index.qmd").read_text(encoding="utf-8")
 
 
 def test_the_gallery_has_the_c4_component_card(site):

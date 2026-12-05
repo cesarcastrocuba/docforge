@@ -200,6 +200,27 @@ def _plain_switcher(html: str) -> str:
     return html
 
 
+_MARK = re.compile(
+    r'<span class="handbook-nav-mark" style="--handbook-nav-mark: [^"]*" aria-hidden="true"></span>'
+    r'(<span class="menu-text" id="[^"]*">)(.*?)(</span>)', re.S)
+
+
+def pack_marks(html: str) -> str:
+    """A sidebar section named after a package takes the package's colour, not the toolkit's cycle."""
+    from docforge.packs import load_packs
+
+    colours = {p.display_title: p.site.colour for p in load_packs() if p.site and p.site.colour}
+
+    def recolour(match: re.Match) -> str:
+        colour = colours.get(site_chrome.plain_text(match.group(2)))
+        if not colour:
+            return match.group(0)
+        return (f'<span class="handbook-nav-mark" style="--handbook-nav-mark: {colour}" aria-hidden="true"></span>'
+                + match.group(1) + match.group(2) + match.group(3))
+
+    return _MARK.sub(recolour, html)
+
+
 def chrome_page(html: str) -> str:
     """The toolkit chrome for one rendered page; idempotent, unknown pages unchanged.
 
@@ -213,7 +234,7 @@ def chrome_page(html: str) -> str:
     title = _site_title(html)
     links = drawer_links(html)
     if 'id="quarto-sidebar"' in html and 'class="sidebar-menu-container"' in html:
-        html = site_chrome.apply_book_chrome(html)
+        html = pack_marks(site_chrome.apply_book_chrome(html))
     else:
         home = _home_href(html) or "index.html"
         html = site_chrome.apply_portal_chrome(html, current=None, groups=(), order=(), site=links)
