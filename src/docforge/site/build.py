@@ -429,6 +429,64 @@ def _standards_line(repo: Path, document: Document) -> str:
     return f"**Follows** {names} (alignment, not a certification)."
 
 
+# ----------------------------------------------------------------- presentation
+
+PHASE_MARKS = ("note", "tip", "important", "warning", "caution", "review")
+
+
+def type_phase(doc_type: str) -> tuple:
+    """The type's phase in its package (``("Design", "var(--callout-tip-accent)")``); colour by phase."""
+    from docforge.packs import load_packs
+
+    for pack in load_packs():
+        if doc_type not in pack.doc_types:
+            continue
+        phases = list(pack.site.phases) if pack.site and pack.site.phases else []
+        for index, phase in enumerate(phases):
+            if doc_type in phase.types:
+                return phase.title, f"var(--callout-{PHASE_MARKS[index % len(PHASE_MARKS)]}-accent)"
+        return pack.display_title, "var(--accent-solid)"
+    return "", "var(--accent-solid)"
+
+
+def _first_page(document: Document, target: Path) -> Optional[str]:
+    """A PNG of the document's first page (from its PDF), for the case's document map."""
+    import subprocess
+
+    pdf = document.folder / "draft.pdf"
+    tool = shutil.which("pdftoppm")
+    if not pdf.is_file() or tool is None:
+        return None
+    target.parent.mkdir(parents=True, exist_ok=True)
+    result = subprocess.run(
+        [tool, "-png", "-singlefile", "-f", "1", "-l", "1", "-scale-to", "520", str(pdf), str(target.with_suffix(""))],
+        capture_output=True,
+    )
+    return target.name if result.returncode == 0 and target.is_file() else None
+
+
+def _anchor_buttons(items: List[Download], depth: int, release_url: Optional[str]) -> str:
+    return "".join(
+        f'<a class="btn btn-sm btn-outline-primary" href="{_esc(_link(item.file, depth, release_url))}">{_esc(item.label)}</a>'
+        for item in items
+    )
+
+
+def _esc(value) -> str:
+    from html import escape
+
+    return escape(str(value), quote=True).replace("\n", "&#10;")
+
+
+def _standard_names(repo: Path, doc_type: str) -> List[str]:
+    from docforge.profiles import ProfileError, get_profile
+
+    try:
+        return [item.name for item in get_profile(doc_type, repo).standards]
+    except ProfileError:
+        return []
+
+
 def _document_page(
     repo: Path, case: Case, document: Document, release_url: Optional[str], pages: Optional[Dict[Path, str]] = None
 ) -> str:
@@ -451,25 +509,38 @@ def _document_page(
         header["subtitle"] = meta["subtitle"]
     if meta.get("lang"):
         header["lang"] = meta["lang"]
-    intro = []
-    if document.meta.get("summary"):
-        intro.append(str(document.meta["summary"]).strip())
-    shows = document.meta.get("shows")
-    if shows:
-        intro.append("**What this example shows**\n\n" + "\n".join(f"- {item}" for item in shows))
-    follows = _standards_line(repo, document)
-    type_link = f"A [`{document.doc_type}`]({docforge_type_url(document.doc_type)}) document on the DocForge site."
-    intro.append(f"{follows} {type_link}" if follows else type_link)
+    position = case.documents.index(document) + 1 if document in case.documents else 0
+    phase, colour = type_phase(document.doc_type)
+    shows = document.meta.get("shows") or []
+    standards = _standard_names(repo, document.doc_type)
     files = [d for d in document.downloads if d.kind == "document"]
-    intro.append("**Download**\n\n" + _buttons(files, 1, release_url))
     relative = document.folder.relative_to(repo).as_posix()
-    derived = _source_line(case.source, document.meta.get("section"))
-    if derived:
-        intro.append(derived)
-    intro.append(f"Built with `docforge build {relative}/`. [Back to the case](index.qmd)")
+    source = case.source or {}
+    section = document.meta.get("section") or source.get("section")
+    derived = ""
+    if source.get("title"):
+        name = _esc(source["title"])
+        if source.get("url"):
+            name = f'<a href="{_esc(source["url"])}"><i>{name}</i></a>'
+        derived = f"Derived from {name}" + (f", section {_esc(section)}." if section else ".")
+    card = (
+        f'<section class="df-doc-head" style="--type: {colour}">'
+        f'<p class="df-doc-kicker"><a href="index.html">{_esc(case.title)}</a> · document {position} of {len(case.documents)}</p>'
+        f'<div class="df-doc-tags"><a class="df-type-tag" href="{_esc(docforge_type_url(document.doc_type))}">{_esc(document.doc_type)}</a>'
+        + (f"<span>{_esc(phase)}</span>" if phase else "")
+        + "".join(f"<span>{_esc(name)}</span>" for name in standards)
+        + "</div>"
+        + (f'<p class="df-doc-summary">{_esc(str(document.meta.get("summary")).strip())}</p>' if document.meta.get("summary") else "")
+        + (("<p class=\"df-doc-label\">What this example shows</p><ul>" + "".join(f"<li>{_esc(item)}</li>" for item in shows) + "</ul>") if shows else "")
+        + (f'<div class="df-doc-downloads"><span class="df-doc-label">Download</span>{_anchor_buttons(files, 1, release_url)}</div>' if files else "")
+        + f'<p class="df-doc-foot">{derived} Built with <code>docforge build {_esc(relative)}/</code>'
+        + (" · standards followed for alignment, not certification." if standards else ".")
+        + "</p></section>"
+    )
+    intro = ["```{=html}\n" + card + "\n```"]
     # The body's own top heading repeats the title.
     body = re.sub(r"\A#\s+.*\n+", "", body)
-    return _yaml_header(header) + "\n\n".join(intro) + "\n\n---\n\n" + body
+    return _yaml_header(header) + "\n\n".join(intro) + "\n\n" + body
 
 
 def _cell(value) -> str:
@@ -499,26 +570,61 @@ def _assumptions_table(case: Case) -> str:
     )
 
 
-def _case_page(case: Case, release_url: Optional[str]) -> str:
+def _case_page(case: Case, release_url: Optional[str], repo: Optional[Path] = None, number: int = 1) -> str:
+    """The case: a hero, the full brief, the document map in reading order, assumptions, download."""
     body = re.sub(r"\A#\s+.*\n+", "", case.body).strip()
-    # The generated list below is the case's one "Documents" section; a hand-written
-    # one in the case README would repeat it under the same heading.
+    # The document map is the case's one "Documents" section; a hand-written one would repeat it.
     body = re.sub(r"(?ms)^##\s+Documents\s*\n.*?(?=^##\s|\Z)", "", body).strip()
-    rows = "\n".join(
-        f"| [{document.title}]({document.slug}.qmd) | `{document.doc_type}` | {document.meta.get('summary', '').strip()} |"
-        for document in case.documents
+    types = list(dict.fromkeys(d.doc_type for d in case.documents))
+    standards = list(dict.fromkeys(name for t in types for name in (_standard_names(repo, t) if repo else [])))
+    actions = '<a class="btn btn-primary" href="#documents">The documents</a>'
+    if case.download:
+        actions += f'<a class="btn btn-outline-primary" href="{_esc(_link(case.download.file, 1, release_url))}">Download the case</a>'
+    source = case.source or {}
+    derived = ""
+    if source.get("title"):
+        name = _esc(source["title"])
+        if source.get("url"):
+            name = f'<a href="{_esc(source["url"])}"><i>{name}</i></a>'
+        derived = f'<p class="df-case-source">Derived from {name}' + (f", section {_esc(source['section'])}" if source.get("section") else "") + ".</p>"
+    hero = (
+        '<section class="df-case-hero">'
+        f'<div class="cover"><span class="cover-kicker">Case {number}</span><span class="cover-title">{_esc(case.title)}</span>'
+        f'<span class="cover-foot">{len(case.documents)} documents</span></div>'
+        f'<div class="df-case-copy"><p class="hero-eyebrow">Worked case {number}</p><h1 class="df-case-title">{_esc(case.title)}</h1>'
+        f'<p class="hero-lede">{_esc(case.summary)}</p>'
+        f'<ul class="hero-facts"><li><b>{len(case.documents)}</b>documents</li><li><b>{len(types)}</b>document types</li>'
+        f'<li><b>{len(standards)}</b>standards</li></ul>'
+        f'<div class="df-doc-tags">{"".join(f"<span>{_esc(s)}</span>" for s in standards)}</div>'
+        f'<p class="hero-actions">{actions}</p>{derived}</div></section>'
     )
-    parts = [body] if body else []
-    derived = _source_line(case.source)
-    if derived:
-        parts.insert(0, derived)
-    parts.append("## Documents\n\nIn reading order.\n\n| Document | Type | Summary |\n| --- | --- | --- |\n" + rows)
+    cards = []
+    for index, document in enumerate(case.documents, 1):
+        phase, colour = type_phase(document.doc_type)
+        image = document.meta.get("_cover")
+        picture = (f'<img src="{_esc(image)}" alt="" loading="lazy">' if image
+                   else f'<span class="df-doc-blank">{_esc(document.doc_type)}</span>')
+        cards.append(
+            f'<a class="df-doc" href="{_esc(document.slug)}.html" style="--type: {colour}">'
+            f'<span class="df-doc-page">{picture}</span><span class="df-doc-body">'
+            f'<span class="df-doc-step">{index:02d}</span><b>{_esc(document.title)}</b>'
+            f'<span class="df-doc-tags"><span class="df-type-tag">{_esc(document.doc_type)}</span>'
+            + (f"<span>{_esc(phase)}</span>" if phase else "")
+            + f'</span><span class="df-doc-text">{_esc(str(document.meta.get("summary", "")).strip())}</span></span></a>'
+        )
+    parts = ["```{=html}\n" + hero + "\n```"]
+    if body:
+        parts.append("## The brief {#brief}\n\n" + body)
+    parts.append("## Documents {#documents}\n\nIn reading order: each one builds on the ones before it.\n\n"
+                 "```{=html}\n<div class=\"df-docmap\">" + "".join(cards) + "</div>\n```")
     assumptions = _assumptions_table(case)
     if assumptions:
         parts.append(assumptions)
     if case.download:
-        parts.append("## Download\n\n" + _buttons([case.download], 1, release_url))
-    return _yaml_header({"title": case.title}) + "\n\n".join(parts) + "\n"
+        parts.append("## Download {#download}\n\n" + _buttons([case.download], 1, release_url))
+    header = {"title": case.title, "description": case.summary, "title-block-style": "none",
+              "body-classes": "df-portal df-case-page"}
+    return _yaml_header(header) + "\n\n".join(parts) + "\n"
 
 
 def _overview(repo: Path) -> str:
@@ -623,7 +729,7 @@ def _home_page(repo: Path, cases: List[Case], everything: Optional[Download], re
         case_page = f"{base}{escape(case.slug)}/index.html"
         download = f'<a href="{case_page}#download">Download</a>' if case.download else ""
         cards.append(
-            f'<article class="df-card"><a class="df-cover" href="{case_page}" '
+            f'<article class="df-card" data-types="{escape(" ".join(types))}"><a class="df-cover" href="{case_page}" '
             f'style="background: var(--df-cover-{(index - 1) % 6 + 1})"><span>Case {index}</span>'
             f"<b>{escape(case.title)}</b><span class=\"df-mono\">{len(case.documents)} documents</span></a>"
             f'<div><h3><a href="{case_page}">{escape(case.title)}</a></h3>'
@@ -666,7 +772,24 @@ def _home_page(repo: Path, cases: List[Case], everything: Optional[Download], re
     overview = _overview(repo)
     if overview:
         parts.append("## Overview\n\n" + overview)
-    parts.append("## Cases {#cases}\n\n```{=html}\n<div class=\"df-cards\">" + "".join(cards) + "</div>\n```")
+    used = list(dict.fromkeys(d.doc_type for c in cases for d in c.documents))
+    known = type_order()
+    every_type = sorted(used, key=lambda t: (known.index(t) if t in known else len(known), t))
+    chips = ['<button type="button" aria-pressed="true" data-type="">All types</button>'] + [
+        f'<button type="button" aria-pressed="false" data-type="{escape(t)}">{escape(t)}</button>' for t in every_type
+    ]
+    script = (
+        "<script>(()=>{document.querySelectorAll('.df-type-filter button').forEach(b=>b.addEventListener('click',()=>{"
+        "document.querySelectorAll('.df-type-filter button').forEach(o=>o.setAttribute('aria-pressed',String(o===b)));"
+        "const t=b.dataset.type;let n=0;document.querySelectorAll('.df-cards .df-card').forEach(c=>{"
+        "c.hidden=Boolean(t)&&!c.dataset.types.split(' ').includes(t);if(!c.hidden)n++;});"
+        "document.getElementById('df-case-count').textContent=`Showing ${n} of ${document.querySelectorAll('.df-cards .df-card').length} cases`;}));})();</script>"
+    )
+    toolbar = (
+        '<div class="df-chips df-type-filter" role="group" aria-label="Filter cases by document type">'
+        + "".join(chips) + f'</div><p id="df-case-count" class="df-meta" aria-live="polite">Showing {len(cases)} of {len(cases)} cases</p>'
+    )
+    parts.append("## Cases {#cases}\n\n```{=html}\n" + toolbar + "<div class=\"df-cards\">" + "".join(cards) + "</div>" + script + "\n```")
     for section in (_standards_table(repo, cases), _sources_section(repo, cases)):
         if section:
             parts.append(section)
@@ -720,14 +843,19 @@ def site_config(repo: Path, cases: List[Case]) -> str:
     if (repo / "LICENSE-CODE").is_file() and "MIT License" in (repo / "LICENSE-CODE").read_text(encoding="utf-8")[:200]:
         facts.append("Build files: MIT")
     sidebar_contents: List = [{"href": "index.qmd", "text": "Overview"}]
-    for case in cases:
-        sidebar_contents.append(
-            {
-                "section": case.title,
-                "href": f"site/{case.slug}/index.qmd",
-                "contents": [f"site/{case.slug}/{d.slug}.qmd" for d in case.documents],
-            }
-        )
+    sidebar_contents.append(
+        {
+            "section": "Cases",
+            "contents": [
+                {
+                    "section": case.title,
+                    "contents": [{"href": f"site/{case.slug}/index.qmd", "text": "The case"}]
+                    + [f"site/{case.slug}/{d.slug}.qmd" for d in case.documents],
+                }
+                for case in cases
+            ],
+        }
+    )
     sidebar_contents.append({"href": "site/types.qmd", "text": "By document type"})
     title = entry.get("title", "Examples")
     site_url = me.get("url") or entry.get("site_url", "")
@@ -797,7 +925,11 @@ def write_pages(repo: Path, cases: List[Case], downloads: List[Download], releas
         for document in case.documents
     }
     for case in cases:
-        pages[site / case.slug / "index.qmd"] = _case_page(case, release_url)
+        for document in case.documents:
+            cover = _first_page(document, site / case.slug / f"{document.slug}-page-1.png")
+            if cover:
+                document.meta["_cover"] = cover
+        pages[site / case.slug / "index.qmd"] = _case_page(case, release_url, repo, cases.index(case) + 1)
         local = {
             folder: name if owner == case.slug else f"../{owner}/{name}"
             for folder, (name, owner) in targets.items()
