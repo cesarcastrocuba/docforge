@@ -48,7 +48,8 @@ the phone rings, and about one order in twenty is collected late or not at all.
 - Payment online: customers pay at the shop, as today.
 - Delivery to the customer's door.
 
-> **Note:** Online payment can be added in a second project; the order service
+> [!NOTE]
+> Online payment can be added in a second project; the order service
 > keeps a payment status from the start so no data has to move later.
 
 # Approach
