@@ -84,10 +84,10 @@ def test_an_option_named_only_in_the_consequences_is_not_a_choice(tmp_path: Path
 
 @pytest.mark.parametrize("language,headings", [
     ("en", ["Context and Problem Statement", "Decision Drivers", "Considered Options",
-            "Decision Outcome", "### Consequences", "### Confirmation",
+            "Decision Outcome", "## Consequences", "## Confirmation",
             "Pros and Cons of the Options", "More Information", "Neutral, because"]),
     ("es", ["Contexto y Planteamiento del Problema", "Criterios de Decisión", "Opciones Consideradas",
-            "Decisión Tomada", "### Consecuencias", "### Confirmación",
+            "Decisión Tomada", "## Consecuencias", "## Confirmación",
             "Pros y Contras de las Opciones", "Más Información", "Neutral, porque"]),
 ])
 def test_scaffold_is_the_madr4_template(tmp_path: Path, language: str, headings: list):
