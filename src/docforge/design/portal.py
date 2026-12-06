@@ -162,7 +162,11 @@ def quarto_config(
         raise ValueError(f"unknown site {current!r}")
     right = list(nav)
     if repository:
-        right.append({"icon": "github", "href": repository, "aria-label": "Source on GitHub"})
+        # The Handbooks Hub's own repository link: "Source" with the GitHub mark, aligned by the
+        # toolkit's .source-link rules. No star count: a site build stays offline.
+        from handbook_toolkit.stars import source_item
+
+        right.append(source_item(repository, repository.removeprefix("https://github.com/"), None))
     website: Dict[str, Any] = {
         "title": title,
         "page-navigation": True,

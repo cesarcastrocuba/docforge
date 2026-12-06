@@ -36,7 +36,7 @@ def test_every_site_has_the_switcher_on_the_left_and_its_own_items_on_the_right(
         navbar = config["website"]["navbar"]
         assert [item["text"] for item in navbar["left"]] == ["DocForge", "Hub", "Examples"]
         assert navbar["right"][0]["icon"] == "briefcase"
-        assert navbar["right"][-1]["icon"] == "github"
+        assert "source-link" in navbar["right"][-1]["text"]
         assert any(f'dfSite = "{current}"' in item["text"] for item in config["format"]["html"]["include-in-header"])
 
 
@@ -139,7 +139,32 @@ def test_a_cover_card_draws_its_text_outside_the_link_colour():
     from docforge.design.home import cover_card
 
     card = cover_card(href="a.html", kicker="Case 1", title="T", foot="3 documents", body="<h3>T</h3>",
-                      colour="#1F5F8B", spine="#0B5D5F")
-    assert card.startswith('<article class="book df-card">')
-    assert '<a class="cover-link" href="a.html" tabindex="-1" aria-hidden="true"><div class="cover df-spine" ' in card
-    assert 'style="background: #1F5F8B; --pack: #0B5D5F"' in card
+                      colour="#1F5F8B")
+    # The card carries its cover's hue for the hover; the cover has no spine (review 2026-12-06).
+    assert card.startswith('<article class="book df-card" style="--df-hue: #1F5F8B">')
+    assert '<a class="cover-link" href="a.html" tabindex="-1" aria-hidden="true"><div class="cover" style="background: #1F5F8B">' in card
+    assert "spine" not in card and "--pack" not in card
+
+
+def test_the_card_hover_takes_the_cover_hue_and_no_cover_has_a_spine():
+    from pathlib import Path
+
+    import docforge.design.handbook as handbook
+
+    css = (Path(handbook.__file__).parent / "docforge.css").read_text(encoding="utf-8")
+    assert "df-spine" not in css
+    assert "border-color: var(--df-hue" in css
+
+
+def test_the_navbar_source_link_is_the_handbook_hub_one():
+    import yaml
+
+    from docforge.design.portal import Footer, quarto_config
+
+    config = yaml.safe_load(quarto_config(current="docforge", title="DocForge", render=["index.qmd"],
+                                          resources=[], nav=[], footer=Footer(about="About."),
+                                          repository="https://github.com/acme/docforge"))
+    right = config["website"]["navbar"]["right"]
+    assert right[-1] == {"text": "[Source]{.source-link}[ on GitHub]{.visually-hidden}",
+                         "href": "https://github.com/acme/docforge"}
+    assert not any(item.get("icon") == "github" for item in right)

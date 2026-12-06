@@ -17,8 +17,7 @@ from handbook_toolkit.portal_markup import icon
 
 
 # Covers differ by hue, so two cases or two repositories never look alike. Every hue keeps
-# white text at a contrast of at least 4.5:1 (tests/test_portal.py checks it). The package
-# colour is kept as the cover's spine.
+# white text at a contrast of at least 4.5:1 (tests/test_portal.py checks it).
 COVER_HUES = ("#1F5F8B", "#8A4B12", "#5B4A7A", "#2F6B3A", "#9B2C2C", "#0B5D5F", "#3D4F8F", "#7A3E65")
 
 
@@ -29,36 +28,31 @@ def cover_hue(index: int) -> str:
 
 @dataclass
 class Cover:
-    """One fanned cover: a kicker, a title, a foot line, its colour and its package's spine."""
+    """One fanned cover: a kicker, a title, a foot line and its colour."""
 
     kicker: str
     title: str
     foot: str
     colour: Optional[str] = None
-    spine: Optional[str] = None
 
 
-def _cover_style(colour: Optional[str], spine: Optional[str]) -> str:
-    rules = []
-    if colour:
-        rules.append(f"background: {colour}")
-    if spine:
-        rules.append(f"--pack: {spine}")
-    return f' style="{_text("; ".join(rules))}"' if rules else ""
+def _cover_style(colour: Optional[str]) -> str:
+    return f' style="background: {_text(colour)}"' if colour else ""
 
 
 def cover_card(*, href: str, kicker: str, title: str, foot: str, body: str, colour: Optional[str] = None,
-               spine: Optional[str] = None, classes: str = "", attrs: str = "") -> str:
+               classes: str = "", attrs: str = "") -> str:
     """A card with a cover on the left, on the Handbook Hub's ``card.html`` pattern.
 
     The cover is a ``div`` inside a link, as the Hub draws it, so the page's link colour never
-    reaches the cover's text. ``body`` is the HTML of the details column.
+    reaches the cover's text. ``body`` is the HTML of the details column. The card carries its
+    cover's hue (``--df-hue``) so its hover takes the same colour.
     """
-    spined = " df-spine" if spine else ""
+    hue = f' style="--df-hue: {_text(colour)}"' if colour else ""
     return (
-        f'<article class="book df-card{" " + classes if classes else ""}"{attrs}>'
+        f'<article class="book df-card{" " + classes if classes else ""}"{hue}{attrs}>'
         f'<a class="cover-link" href="{_text(href)}" tabindex="-1" aria-hidden="true">'
-        f'<div class="cover{spined}"{_cover_style(colour, spine)}><span class="cover-kicker">{_text(kicker)}</span>'
+        f'<div class="cover"{_cover_style(colour)}><span class="cover-kicker">{_text(kicker)}</span>'
         f'<span class="cover-title">{_text(title)}</span><span class="cover-foot">{_text(foot)}</span></div></a>'
         f'<div class="details">{body}</div></article>'
     )
@@ -100,8 +94,8 @@ def hero(*, eyebrow: str, title: str, accent: str, lede: str, actions: Sequence[
     )
     facts_html = "".join(f"<li><b>{_text(value)}</b>{_text(label)}</li>" for value, label in facts)
     shelf = "".join(
-        f'<div class="shelf-book shelf-{index}"><div class="cover{" df-spine" if cover.spine else ""}"'
-        + _cover_style(cover.colour, cover.spine)
+        f'<div class="shelf-book shelf-{index}"><div class="cover"'
+        + _cover_style(cover.colour)
         + f'><span class="cover-kicker">{_text(cover.kicker)}</span>'
         f'<span class="cover-title">{_text(cover.title)}</span>'
         f'<span class="cover-foot">{_text(cover.foot)}</span></div></div>'
