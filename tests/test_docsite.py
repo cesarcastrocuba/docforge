@@ -162,6 +162,20 @@ def test_diagram_pages_draw_each_example_beside_its_yaml(site):
     assert "::: {.panel-tabset .df-example}\n\n###### Preview\n\n![](types-diagram-1.svg)" in types
     assert ".df-split" not in types
     assert (site / "diagrams" / "types-diagram-1.svg").read_text(encoding="utf-8").startswith("<svg")
+    for heading in ("## C4 context", "## C4 container", "## C4 component", "## Deployment", "## Sequence",
+                    "## The 4+1 view model", "## Swimlanes", "## Data flow", "## Capability maps",
+                    "## Unit charts", "## Cloud styles", "### AWS", "### Azure", "### Google Cloud", "### Kubernetes"):
+        assert heading in types
+    assert types.count("::: {.panel-tabset .df-example}") == 13
+
+
+def test_diagram_docs_log_no_unrendered_examples(tmp_path):
+    from docforge.docsite.build import DOCS, draw_examples
+
+    logs = []
+    for source in sorted((DOCS / "diagrams").glob("*.md")):
+        draw_examples(source.read_text(encoding="utf-8"), tmp_path / source.name, log=logs.append)
+    assert not [line for line in logs if "not drawn" in line], logs
 
 
 def test_the_gallery_groups_diagrams_by_owner_and_packages_link_theirs(site):
