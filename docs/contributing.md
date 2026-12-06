@@ -1,6 +1,6 @@
 # Contributing
 
-# Continuous Integration
+## Continuous Integration
 
 `.github/workflows/ci.yml` runs on every pull request and on pushes to `main`:
 
@@ -11,7 +11,7 @@
 
 The test suite uses fictitious applications in `tests/fixtures/applications/`, so it never reads the real drafts in `workspace/`, `published/` or `resources/`.
 
-# Sensitive Data
+## Sensitive Data
 
 `scripts/pii_scan.py` finds Spanish DNI and NIE numbers (checking the control letter), Spanish and US social security numbers, IBANs, payment card numbers, and labelled passport numbers or birth dates, also inside `.docx`, `.pptx` and `.pdf` files. Phone numbers and email addresses are expected in a CV and are not blocked.
 
@@ -22,12 +22,12 @@ python3 scripts/pii_scan.py --history        # check every version in the Git hi
 python3 scripts/pii_scan.py --hash VALUE     # hash for .pii-allowlist, which never stores the value
 ```
 
-# Running Tests
+## Running Tests
 ```bash
 uv run pytest -v
 ```
 
-## Freshness of render inputs
+### Freshness of render inputs
 
 Each successful build records `input_sha256` per format in `.build.json` for
 local draft images, configured `base_docx`/`base_pptx` templates, and the document

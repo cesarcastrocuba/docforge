@@ -58,3 +58,33 @@ def test_relative_links_resolve():
             if path and not (page.parent / path).exists():
                 broken.append(f"{page.relative_to(ROOT)}: {target}")
     assert not broken, "broken links:\n" + "\n".join(broken)
+
+
+def _headings(path):
+    """(level, line) of each Markdown heading outside code fences and front matter."""
+    text = path.read_text(encoding="utf-8")
+    if text.startswith("---\n"):
+        text = text[text.find("\n---", 4) + 4:]
+    out, fenced = [], False
+    for line in text.splitlines():
+        if line.startswith(("```", "~~~")):
+            fenced = not fenced
+        elif not fenced and re.match(r"#{1,6}\s+\S", line):
+            out.append((len(line) - len(line.lstrip("#")), line))
+    return out
+
+
+def test_every_page_has_one_title_and_headings_in_order():
+    # Owner review 2026-12-06: the page outline comes from the Markdown. One "#" title, then
+    # sections that never skip a level (## then ####), so every site page has one h1.
+    problems = []
+    for page in _user_pages():
+        headings = _headings(page)
+        if [level for level, _ in headings].count(1) != 1 or headings[0][0] != 1:
+            problems.append(f"{page.relative_to(ROOT)}: one '#' title first")
+        previous = 1
+        for level, line in headings[1:]:
+            if level > previous + 1:
+                problems.append(f"{page.relative_to(ROOT)}: '{line}' skips a level")
+            previous = level
+    assert problems == []
