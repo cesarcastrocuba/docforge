@@ -27,8 +27,8 @@ dependencies = [
     "python-pptx>=1.0.2",
     "jsonschema>=4.23",
     # The web look and site chrome of the Handbook Hub, reused, never copied.
-    # Hub tag toolkit-v0.22.1 at e6b83b6322ad88dfcc1a643716eca992d68c9524.
-    "handbook-toolkit @ git+https://github.com/cesarcastrocuba/handbooks-hub.git@e6b83b6322ad88dfcc1a643716eca992d68c9524#subdirectory=tools",
+    # Hub tag toolkit-v0.22.2 at cca07751e7a21dd7df07e63ae6ecc0e9b5e2d615.
+    "handbook-toolkit @ git+https://github.com/cesarcastrocuba/handbooks-hub.git@cca07751e7a21dd7df07e63ae6ecc0e9b5e2d615#subdirectory=tools",
 ]
 
 [project.optional-dependencies]
