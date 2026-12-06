@@ -49,9 +49,14 @@ def site(tmp_path_factory):
         folder.mkdir(parents=True, exist_ok=True)
         (folder / "draft.pdf").write_bytes(b"%PDF")
         (folder / "page-1.png").write_bytes(b"png")
+        (folder / "document.qmd.src").write_text(
+            "---\n" + yaml.safe_dump({"title": sample.title}, sort_keys=False) + "---\n\nBody.\n",
+            encoding="utf-8",
+        )
         item = sample.__dict__ | {
             "files": {"PDF": f"samples/{sample.path}/draft.pdf"},
             "previews": [f"samples/{sample.path}/page-1.png"],
+            "page": f"samples/{sample.path}/document.qmd.src",
         }
         samples.append(item)
     (out / "samples" / "samples.json").write_text(json.dumps(samples), encoding="utf-8")
@@ -98,6 +103,31 @@ def test_the_config_has_the_switcher_and_the_package_menu(site):
     assert packages["contents"][0] == {"href": "concepts/packages.md", "text": "All packages"}
     order = sorted(load_packs(), key=lambda p: (p.family is None, -len(p.doc_types), p.name))
     assert [entry["section"] for entry in packages["contents"][1:]] == [p.display_title for p in order]
+
+
+def test_samples_live_in_the_sidebar_under_their_package(site):
+    config = yaml.safe_load((site / "_quarto.yml").read_text(encoding="utf-8"))
+    sidebar = config["website"]["sidebar"]["contents"]
+    get_started, packages, reference = sidebar
+    assert "samples.qmd" not in get_started["contents"]
+
+    ref_samples = next(item for item in reference["contents"] if item.get("section") == "Samples")
+    core_samples = [s for s in discover() if s.package == "core"]
+    assert ref_samples["contents"][0] == "samples.qmd"
+    assert ref_samples["contents"][1:] == [
+        {"href": f"samples/{s.path}/index.qmd", "text": s.title} for s in core_samples
+    ]
+
+    listed_hrefs = [item["href"] for item in ref_samples["contents"][1:]]
+    for pack_entry in packages["contents"][1:]:
+        samples_sec = [item for item in pack_entry["contents"] if isinstance(item, dict) and item.get("section") == "Samples"]
+        assert len(samples_sec) == 1
+        assert pack_entry["contents"][-1] == samples_sec[0]
+        listed_hrefs.extend(item["href"] for item in samples_sec[0]["contents"])
+
+    expected = [f"samples/{s.path}/index.qmd" for s in discover()]
+    assert sorted(listed_hrefs) == sorted(expected)
+    assert len(listed_hrefs) == len(set(listed_hrefs))
 
 
 def test_guides_and_automation_have_an_index_of_their_pages(site):

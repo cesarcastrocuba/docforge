@@ -729,15 +729,20 @@ def draw_examples(text: str, target: Path, log=print) -> str:
     return DIAGRAM_BLOCK.sub(draw, text)
 
 
-def _sidebar() -> List[Any]:
+def _sidebar(samples: Optional[List[Sample]] = None) -> List[Any]:
     """Three sections, as the navbar: Get started, Packages (one section per package), Reference."""
     have = lambda p: (DOCS / p).is_file()  # noqa: E731
+    by_pack: Dict[str, List[Dict[str, str]]] = {}
+    for sample in samples or []:
+        if sample.page:
+            by_pack.setdefault(sample.package, []).append(
+                {"href": f"samples/{sample.path}/index.qmd", "text": sample.title}
+            )
     contents: List[Any] = [
         {
             "section": "Get started",
             "contents": [p for p in ["getting-started.md", "concepts/core.md",
-                                     "concepts/samples-and-cases.md", "concepts/stack.md"] if have(p)]
-            + ["samples.qmd"],
+                                     "concepts/samples-and-cases.md", "concepts/stack.md"] if have(p)],
         }
     ]
     packages: List[Any] = []
@@ -753,6 +758,8 @@ def _sidebar() -> List[Any]:
                               "contents": [type_path(t) for t in phase.types]})
         else:
             items += [type_path(t) for t in pack.doc_types if have(type_path(t))]
+        if by_pack.get(pack.name):
+            items.append({"section": "Samples", "contents": by_pack[pack.name]})
         overview = {"href": f"packs/{pack.name}/index.md", "text": "Overview"}
         packages.append({"section": pack.display_title, "contents": [overview, *items]})
     contents.append({"section": "Packages", "contents": [{"href": "concepts/packages.md", "text": "All packages"}, *packages]})
@@ -762,6 +769,7 @@ def _sidebar() -> List[Any]:
         {"section": "Diagrams", "contents": [p for p in ["diagrams/index.md", "diagrams/types.md",
                                                        "diagrams/embedding-and-layout.md", "diagrams/icons.md"] if have(p)]
          + ["diagrams/gallery.qmd"]},
+        {"section": "Samples", "contents": ["samples.qmd", *by_pack.get(CORE, [])]},
         {"section": "Guides", "contents": ["guides/index.qmd", *_pages("guides")]},
         {"section": "Automation", "contents": ["automation/index.qmd", *_pages("automation")]},
         {"section": "Commands", "contents": [p for p in ["reference/commands.md", "packs/authoring.md",
@@ -771,7 +779,7 @@ def _sidebar() -> List[Any]:
     return contents
 
 
-def site_config() -> str:
+def site_config(samples: Optional[List[Sample]] = None) -> str:
     data = sites()
     repository = data["docforge"]["repository"]
     facts = [f"DocForge {_version()}"]
@@ -805,7 +813,7 @@ def site_config() -> str:
         ],
         footer=Footer("DocForge: Markdown in, checked Word, PDF and PowerPoint out.", facts, repository),
         repository=repository,
-        sidebar={"style": "floating", "search": False, "collapse-level": 1, "contents": _sidebar()},
+        sidebar={"style": "floating", "search": False, "collapse-level": 1, "contents": _sidebar(samples)},
         theme_dir="_theme",
         site_url=data["docforge"]["url"],
         description=DESCRIPTION,
@@ -898,7 +906,7 @@ def build_site(out: Path, log=print) -> Dict[str, int]:
     for folder in SECTION_INTROS:
         pages[out / folder / "index.qmd"] = section_index(folder)
     pages[out / "diagrams" / "gallery.qmd"] = gallery_page(out / "diagrams")
-    pages[out / "_quarto.yml"] = site_config()
+    pages[out / "_quarto.yml"] = site_config([s for s in samples if (out / "samples" / s.path / "index.qmd") in pages])
     write_root_files(out, sites()["docforge"]["url"], docsite_llms(samples))
     for path, text in pages.items():
         path.parent.mkdir(parents=True, exist_ok=True)
