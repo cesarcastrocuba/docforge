@@ -21,7 +21,8 @@ import yaml
 from docforge.callouts import to_quarto
 from docforge.design.portal import Footer, example_sites, llms_txt, quarto_config, sites, type_page, write_root_files
 from docforge.docsite.links import LINK, rewrite
-from docforge.docsite.samples import CORE, REPO, Sample, load_match, load_samples
+from docforge.docsite.samples import CORE, EXAMPLES, REPO, Sample, load_match, load_samples
+from docforge.renderers.text_exports import example_tabs
 
 DOCS = REPO / "docs"
 INTERNAL = ("specs/", "schemas/")
@@ -175,11 +176,15 @@ def _html(block: str) -> str:
 
 def _sample_card(sample: Sample, wide: bool = False, depth: int = 0) -> str:
     up = "../" * depth
+    pdf = sample.files.get("PDF")
+    alt = f"First page of {escape(sample.title)}, opens the PDF" if pdf else f"First page of {escape(sample.title)}"
     image = (
-        f'<img src="{up}{escape(sample.previews[0])}" alt="First page of {escape(sample.title)}" loading="lazy">'
+        f'<img src="{up}{escape(sample.previews[0])}" alt="{alt}" loading="lazy">'
         if sample.previews
         else ""
     )
+    if image and pdf:
+        image = f'<a href="{up}{escape(pdf)}#page=1">{image}</a>'
     links = [f'<a href="{up}{escape(path)}">{escape(label)}</a>' for label, path in sample.files.items()]
     links.append(f'<a href="{escape(sample.source_url)}">Markdown</a>')
     template = f" · {escape(sample.template)}" if sample.template else ""
@@ -187,7 +192,7 @@ def _sample_card(sample: Sample, wide: bool = False, depth: int = 0) -> str:
     if sample.page:
         page = f"{up}samples/{escape(sample.path)}/index.html"
         title = f'<a href="{page}">{title}</a>'
-        if image:
+        if image and not pdf:
             image = f'<a href="{page}" tabindex="-1" aria-hidden="true">{image}</a>'
         links.insert(0, f'<a href="{page}">Read</a>')
     return (
@@ -198,7 +203,7 @@ def _sample_card(sample: Sample, wide: bool = False, depth: int = 0) -> str:
     )
 
 
-def sample_page(sample: Sample, out: Path) -> Optional[str]:
+def sample_page(sample: Sample, out: Path, examples: Path = EXAMPLES) -> Optional[str]:
     """The sample as a page of the site: a header card, its first pages, then the whole document."""
     from docforge.site.build import front_matter as split
 
@@ -213,6 +218,12 @@ def sample_page(sample: Sample, out: Path) -> Optional[str]:
         body = re.sub(r"^(#{1,5}) ", r"#\1 ", body, flags=re.M)
     # A link to another sample's draft opens that sample's page.
     body = re.sub(r"\]\(((?:\.\./|[\w.-]+/)*)draft\.md(#[^)]*)?\)", r"](\1index.qmd\2)", body)
+    draft = examples / sample.path / "draft.md"
+    if draft.is_file():
+        from docforge.renderers.base import parse_draft_markdown
+        from docforge.renderers.text_exports import diagram_sources, site_figure_tabs
+
+        body = site_figure_tabs(body, diagram_sources(parse_draft_markdown(draft)))
     titles = {p.name: (p.display_title, p.site.colour if p.site else None) for p in _packs()}
     package, colour = titles.get(sample.package, ("Core features", None))
     style = f' style="--type: {colour}"' if colour else ""
@@ -224,8 +235,16 @@ def sample_page(sample: Sample, out: Path) -> Optional[str]:
     type_link = f"{depth}{type_page(sample.doc_type)}" if sample.doc_type in all_types() else ""
     tag = (f'<a class="df-type-tag" href="{escape(type_link)}">{escape(sample.doc_type)}</a>' if type_link
            else f'<span class="df-type-tag">{escape(sample.doc_type)}</span>')
+    pdf = sample.files.get("PDF")
+    pdf_name = Path(pdf).name if pdf else ""
     pages = "".join(
-        f'<img src="{escape(Path(preview).name)}" alt="Page {index} of {escape(sample.title)}" loading="lazy">'
+        (
+            f'<a href="{escape(pdf_name)}#page={index}">'
+            f'<img src="{escape(Path(preview).name)}" alt="Page {index} of {escape(sample.title)}, opens the PDF" loading="lazy">'
+            f"</a>"
+            if pdf_name
+            else f'<img src="{escape(Path(preview).name)}" alt="Page {index} of {escape(sample.title)}" loading="lazy">'
+        )
         for index, preview in enumerate(sample.previews, 1)
     )
     card = (
@@ -417,22 +436,31 @@ def samples_page(samples: List[Sample]) -> str:
     titles[CORE] = "Core features"
     order = [CORE] + [p.name for p in _packs()]
     packages = [name for name in order if any(s.package == name for s in samples)]
-    types = sorted({s.doc_type for s in samples})
+    type_packages: Dict[str, List[str]] = {}
+    for s in samples:
+        pkgs = type_packages.setdefault(s.doc_type, [])
+        if s.package not in pkgs:
+            pkgs.append(s.package)
+    types = sorted(type_packages)
     package_chips = ['<button type="button" aria-pressed="true" data-package="">All packages</button>'] + [
         f'<button type="button" aria-pressed="false" data-package="{escape(n)}">{escape(titles[n])}</button>' for n in packages
     ]
     type_options = '<option value="">All document types</option>' + "".join(
-        f'<option value="{escape(t)}">{escape(t)}</option>' for t in types
+        f'<option value="{escape(t)}" data-packages="{escape(",".join(type_packages[t]))}">{escape(t)}</option>'
+        for t in types
     )
     script = (
         "<script>(()=>{let pack='';const sel=document.getElementById('df-sample-type');"
+        "const syncTypes=()=>{[...sel.options].forEach(o=>{if(!o.value){o.hidden=false;o.disabled=false;return;}"
+        "const ok=!pack||o.dataset.packages.split(',').includes(pack);o.hidden=!ok;o.disabled=!ok;});"
+        "if(sel.value&&sel.selectedOptions[0]?.hidden){sel.value='';}};"
         "const apply=()=>{const t=sel.value;let n=0;document.querySelectorAll('.df-samples .df-sample').forEach(c=>{"
         "c.hidden=(pack&&c.dataset.package!==pack)||(t&&c.dataset.type!==t);if(!c.hidden)n++;});"
         "document.querySelectorAll('[data-sample-group]').forEach(g=>{g.hidden=![...g.querySelectorAll('.df-sample')].some(c=>!c.hidden);});"
         "document.getElementById('df-sample-count').textContent=`Showing ${n} of "
         f"{len(samples)} samples`;}};"
         "document.querySelectorAll('[data-package]').forEach(b=>{if(b.tagName!=='BUTTON')return;b.addEventListener('click',()=>{"
-        "document.querySelectorAll('button[data-package]').forEach(o=>o.setAttribute('aria-pressed',String(o===b)));pack=b.dataset.package;apply();});});"
+        "document.querySelectorAll('button[data-package]').forEach(o=>o.setAttribute('aria-pressed',String(o===b)));pack=b.dataset.package;syncTypes();apply();});});"
         "sel.addEventListener('change',apply);})();</script>"
     )
     toolbar = (
@@ -690,13 +718,6 @@ DIAGRAM_BLOCK = re.compile(
 )
 
 
-def example_tabs(preview: str, source: str, label: str) -> str:
-    """A drawn example and its source as two tabs (Quarto's panel-tabset): the drawing first."""
-    # Level-6 tab headings stay out of the page's table of contents.
-    return (f"::: {{.panel-tabset .df-example}}\n\n###### Preview\n\n{preview}\n\n"
-            f"###### {label}\n\n{source}\n\n:::")
-
-
 FRONTMATTER_FENCE = re.compile(r"^```yaml\n(?=---\n)", re.M)
 
 
@@ -738,15 +759,20 @@ def draw_examples(text: str, target: Path, log=print) -> str:
     return DIAGRAM_BLOCK.sub(draw, text)
 
 
-def _sidebar() -> List[Any]:
+def _sidebar(samples: Optional[List[Sample]] = None) -> List[Any]:
     """Three sections, as the navbar: Get started, Packages (one section per package), Reference."""
     have = lambda p: (DOCS / p).is_file()  # noqa: E731
+    by_pack: Dict[str, List[Dict[str, str]]] = {}
+    for sample in samples or []:
+        if sample.page:
+            by_pack.setdefault(sample.package, []).append(
+                {"href": f"samples/{sample.path}/index.qmd", "text": sample.title}
+            )
     contents: List[Any] = [
         {
             "section": "Get started",
             "contents": [p for p in ["getting-started.md", "concepts/core.md",
-                                     "concepts/samples-and-cases.md", "concepts/stack.md"] if have(p)]
-            + ["samples.qmd"],
+                                     "concepts/samples-and-cases.md", "concepts/stack.md"] if have(p)],
         }
     ]
     packages: List[Any] = []
@@ -762,6 +788,8 @@ def _sidebar() -> List[Any]:
                               "contents": [type_path(t) for t in phase.types]})
         else:
             items += [type_path(t) for t in pack.doc_types if have(type_path(t))]
+        if by_pack.get(pack.name):
+            items.append({"section": "Samples", "contents": by_pack[pack.name]})
         overview = {"href": f"packs/{pack.name}/index.md", "text": "Overview"}
         packages.append({"section": pack.display_title, "contents": [overview, *items]})
     contents.append({"section": "Packages", "contents": [{"href": "concepts/packages.md", "text": "All packages"}, *packages]})
@@ -771,6 +799,7 @@ def _sidebar() -> List[Any]:
         {"section": "Diagrams", "contents": [p for p in ["diagrams/index.md", "diagrams/types.md",
                                                        "diagrams/embedding-and-layout.md", "diagrams/icons.md"] if have(p)]
          + ["diagrams/gallery.qmd"]},
+        {"section": "Samples", "contents": ["samples.qmd", *by_pack.get(CORE, [])]},
         {"section": "Guides", "contents": ["guides/index.qmd", *_pages("guides")]},
         {"section": "Automation", "contents": ["automation/index.qmd", *_pages("automation")]},
         {"section": "Commands", "contents": [p for p in ["reference/commands.md", "packs/authoring.md",
@@ -780,7 +809,7 @@ def _sidebar() -> List[Any]:
     return contents
 
 
-def site_config() -> str:
+def site_config(samples: Optional[List[Sample]] = None) -> str:
     data = sites()
     repository = data["docforge"]["repository"]
     facts = [f"DocForge {_version()}"]
@@ -814,7 +843,7 @@ def site_config() -> str:
         ],
         footer=Footer("DocForge: Markdown in, checked Word, PDF and PowerPoint out.", facts, repository),
         repository=repository,
-        sidebar={"style": "floating", "search": False, "collapse-level": 1, "contents": _sidebar()},
+        sidebar={"style": "floating", "search": False, "collapse-level": 1, "contents": _sidebar(samples)},
         theme_dir="_theme",
         site_url=data["docforge"]["url"],
         description=DESCRIPTION,
@@ -907,7 +936,7 @@ def build_site(out: Path, log=print) -> Dict[str, int]:
     for folder in SECTION_INTROS:
         pages[out / folder / "index.qmd"] = section_index(folder)
     pages[out / "diagrams" / "gallery.qmd"] = gallery_page(out / "diagrams")
-    pages[out / "_quarto.yml"] = site_config()
+    pages[out / "_quarto.yml"] = site_config([s for s in samples if (out / "samples" / s.path / "index.qmd") in pages])
     write_root_files(out, sites()["docforge"]["url"], docsite_llms(samples))
     for path, text in pages.items():
         path.parent.mkdir(parents=True, exist_ok=True)

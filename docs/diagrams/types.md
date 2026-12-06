@@ -1,5 +1,49 @@
 # Diagram types
 
+## C4 context
+
+Use a `c4-context` diagram to show a software system in its environment: the
+people who use it and the external systems it exchanges data with. It leaves out
+internal containers and implementation details, so stakeholders can agree on
+scope and system boundaries before design begins.
+
+```yaml
+type: c4-context
+title: "Library loans"
+alt: "Members borrow through the loans system, which sends reminders through an email service."
+elements:
+  - {id: member, kind: person, label: "Member", description: "Borrows books", at: [0, 0]}
+  - {id: loans, kind: system, label: "Loans system", description: "Records loans and returns", at: [0, 1]}
+  - {id: mail, kind: system, external: true, label: "Email service", description: "Sends reminders", at: [0, 2]}
+relations:
+  - {from: member, to: loans, label: "Borrows and returns", technology: "HTTPS"}
+  - {from: loans, to: mail, label: "Sends reminders", technology: "SMTP"}
+```
+
+## C4 container
+
+Use a `c4-container` diagram to zoom into one software system and show its
+separately runnable or deployable units: web applications, APIs, workers,
+databases, and message queues. It shows how responsibilities are split across
+processes and which protocols connect them.
+
+```yaml
+type: c4-container
+title: "Loans system containers"
+alt: "Inside the loans system, the web app calls the loans API, which stores loans in a database."
+boundaries:
+  - {id: loans, label: "Loans system", contains: [web, api, db]}
+elements:
+  - {id: member, kind: person, label: "Member", description: "Borrows books", at: [0, 0]}
+  - {id: web, kind: container, label: "Web app", technology: "TypeScript", description: "Search and loans", at: [0, 1]}
+  - {id: api, kind: container, label: "Loans API", technology: "Python", description: "Loan rules", at: [0, 2]}
+  - {id: db, kind: database, label: "Loans database", technology: "PostgreSQL", description: "Loans and copies", at: [0, 3]}
+relations:
+  - {from: member, to: web, label: "Borrows", technology: "HTTPS"}
+  - {from: web, to: api, label: "Sends loan requests", technology: "JSON"}
+  - {from: api, to: db, label: "Reads and writes", technology: "SQL"}
+```
+
 ## C4 component
 
 `c4-component` uses the same syntax as `c4-container` and adds the `component`
@@ -242,3 +286,106 @@ categorical roles of the diagram tokens in order (`series1` to `series4`), and
 `tone: <role>` picks another named role (`accent`, `positive`, `warning`,
 `critical`, `muted`). The layout is automatic, there are no `at` coordinates,
 and the chart works in documents, full slides and condensed panels.
+
+## Cloud styles
+
+Set `style: cloud` on a `deployment` diagram to render vendor icons from synced
+icon packs alongside group frames styled with each provider's conventions.
+
+### AWS
+
+Use the `aws` icon pack when documenting workloads deployed on Amazon Web
+Services, grouping services inside AWS region, account, or VPC nodes.
+
+```yaml
+type: deployment
+title: "Fictional photo service on AWS"
+alt: "Users reach a CDN, which calls an API gateway and a function that stores photos in a bucket and metadata in a table, inside one region."
+style: cloud
+elements:
+  - {id: cdn, kind: container, label: "CDN", technology: "Amazon CloudFront", icon: aws/cloudfront, description: "Caches and serves photos", at: [0, 0]}
+  - {id: api, kind: container, label: "Photo API", technology: "Amazon API Gateway", icon: aws/api-gateway, description: "Accepts uploads", at: [0, 1]}
+  - {id: fn, kind: container, label: "Upload function", technology: "AWS Lambda", icon: aws/lambda, description: "Checks and stores each upload", at: [0, 2]}
+  - {id: bucket, kind: database, label: "Photo bucket", technology: "Amazon S3", icon: aws/s3, description: "Original photos", at: [1, 2]}
+  - {id: table, kind: database, label: "Photo metadata", technology: "Amazon DynamoDB", icon: aws/dynamodb, description: "Owner, size and tags", at: [1, 1]}
+nodes:
+  - {id: region, label: "eu-west-1", technology: "AWS region", contains: [api, fn, bucket, table], icon: aws/region}
+relations:
+  - {from: cdn, to: api, label: "Forwards uploads", technology: "HTTPS"}
+  - {from: api, to: fn, label: "Invokes", technology: "HTTPS"}
+  - {from: fn, to: bucket, label: "Stores photos"}
+  - {from: fn, to: table, label: "Writes metadata"}
+```
+
+### Azure
+
+Use the `azure` icon pack when documenting Microsoft Azure topologies across
+subscriptions, virtual networks, and managed PaaS or AKS services.
+
+```yaml
+type: deployment
+title: "Fictional order platform on Azure"
+alt: "An application gateway routes orders to a Kubernetes service that writes to an SQL database and publishes events to a service bus, inside one virtual network."
+style: cloud
+elements:
+  - {id: gateway, kind: container, label: "API gateway", technology: "Azure Application Gateway", icon: azure/application-gateways, description: "TLS ingress and routing", at: [0, 0]}
+  - {id: orders, kind: container, label: "Order service", technology: "Azure Kubernetes Service", icon: azure/aks, description: "Validates and stores orders", at: [0, 1]}
+  - {id: db, kind: database, label: "Orders database", technology: "Azure SQL Database", icon: azure/azure-sql, description: "System of record", at: [1, 0]}
+  - {id: queue, kind: queue, label: "Order events", technology: "Azure Service Bus", icon: azure/service-bus, description: "Outbox to downstream services", at: [1, 1]}
+nodes:
+  - {id: vnet, label: "Order VNet", technology: "10.20.0.0/16", contains: [gateway, orders, db, queue], icon: azure/virtual-networks}
+relations:
+  - {from: gateway, to: orders, label: "Routes requests", technology: "HTTP"}
+  - {from: orders, to: db, label: "Writes orders", technology: "TDS"}
+  - {from: orders, to: queue, label: "Publishes events", technology: "AMQP"}
+```
+
+### Google Cloud
+
+Use the `gcp` icon pack when documenting Google Cloud architectures inside
+project, region, or VPC boundaries.
+
+```yaml
+type: deployment
+title: "Fictional event pipeline on Google Cloud"
+alt: "A load balancer sends requests to a Cloud Run service, which publishes to Pub/Sub and stores results in Cloud SQL and Cloud Storage, inside one project."
+style: cloud
+elements:
+  - {id: lb, kind: container, label: "Load balancer", technology: "Cloud Load Balancing", icon: gcp/cloud-load-balancing, description: "Public HTTPS entry", at: [0, 0]}
+  - {id: run, kind: container, label: "Ingest service", technology: "Cloud Run", icon: gcp/cloud-run, description: "Parses incoming events", at: [0, 1]}
+  - {id: topic, kind: queue, label: "Events", technology: "Pub/Sub", icon: gcp/pubsub, description: "Fans events out", at: [0, 2]}
+  - {id: sql, kind: database, label: "Results", technology: "Cloud SQL", icon: gcp/cloud-sql, description: "Aggregated results", at: [1, 1]}
+  - {id: files, kind: database, label: "Raw files", technology: "Cloud Storage", icon: gcp/cloud-storage, description: "Original payloads", at: [1, 2]}
+nodes:
+  - {id: project, label: "events-prod", technology: "Google Cloud project", contains: [lb, run, topic, sql, files], icon: gcp/project}
+relations:
+  - {from: lb, to: run, label: "Routes requests", technology: "HTTPS"}
+  - {from: run, to: topic, label: "Publishes"}
+  - {from: run, to: sql, label: "Writes results"}
+  - {from: run, to: files, label: "Stores files"}
+```
+
+### Kubernetes
+
+Use the `k8s` icon pack when documenting cluster resources such as ingresses,
+services, deployments, config maps, and persistent volumes inside a namespace.
+
+```yaml
+type: deployment
+title: "Fictional shop in one namespace"
+alt: "An ingress routes traffic to the web service and its pods; the pods read a config map and write to a persistent volume claim, inside one namespace."
+style: cloud
+elements:
+  - {id: ing, kind: container, label: "Ingress", technology: "Ingress", icon: k8s/ingress, description: "Public entry for the shop", at: [0, 0]}
+  - {id: svc, kind: container, label: "web", technology: "Service", icon: k8s/service, description: "Stable address for the pods", at: [0, 1]}
+  - {id: deploy, kind: container, label: "web", technology: "Deployment, 3 pods", icon: k8s/deployment, description: "Serves the shop", at: [0, 2]}
+  - {id: cfg, kind: container, label: "web-config", technology: "ConfigMap", icon: k8s/config-map, description: "Feature flags and URLs", at: [1, 1]}
+  - {id: pvc, kind: database, label: "uploads", technology: "PersistentVolumeClaim", icon: k8s/persistent-volume-claim, description: "Customer uploads", at: [1, 2]}
+nodes:
+  - {id: ns, label: "shop", technology: "Namespace", contains: [ing, svc, deploy, cfg, pvc], icon: k8s/namespace}
+relations:
+  - {from: ing, to: svc, label: "Routes traffic", technology: "HTTP"}
+  - {from: svc, to: deploy, label: "Balances across pods", technology: "HTTP"}
+  - {from: deploy, to: cfg, label: "Reads settings", technology: "Volume mount"}
+  - {from: deploy, to: pvc, label: "Writes files", technology: "Volume mount"}
+```
