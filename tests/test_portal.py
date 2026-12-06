@@ -77,11 +77,11 @@ def test_each_package_has_a_name_and_a_colour_class():
 
 def test_the_architecture_phases_match_the_docs():
     text = (DOCS / "packs" / "architecture" / "index.md").read_text(encoding="utf-8")
-    section = text.split("## Document types by phase", 1)[1].split("\n## ", 1)[0]
-    documented = []
-    for block in re.split(r"^### ", section, flags=re.M)[1:]:
-        title, _, body = block.partition("\n")
-        documented.append((title.strip(), re.findall(r"^\| \[`([a-z-]+)`\]", body, flags=re.M)))
+    section = text.split("## Phases", 1)[1].split("\n## ", 1)[0]
+    documented = [
+        (title, re.findall(r"`([a-z-]+)`", types))
+        for title, types in re.findall(r"^- \*\*(.+?)\*\*: .*?\(([^()]*)\)\.$", section, flags=re.M)
+    ]
     pack = next(p for p in load_packs() if p.name == "architecture")
     assert [(phase.title, list(phase.types)) for phase in pack.site.phases] == documented
     assert sorted(t for _, types in documented for t in types) == sorted(pack.doc_types)
@@ -118,3 +118,28 @@ def test_the_social_images_are_1200_by_630():
     for name in ("docforge", "hub", "examples"):
         head = (SOCIAL / f"og-{name}.png").read_bytes()[:24]
         assert struct.unpack(">II", head[16:24]) == (1200, 630)
+
+
+def _luminance(colour: str) -> float:
+    channels = [int(colour[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    linear = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in channels]
+    return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+
+
+def test_cover_hues_are_distinct_and_keep_white_text_readable():
+    from docforge.design.home import COVER_HUES, cover_hue
+
+    assert len(set(COVER_HUES)) == len(COVER_HUES) >= 6
+    for hue in COVER_HUES:
+        assert (1.05) / (_luminance(hue) + 0.05) >= 4.5, hue
+    assert cover_hue(0) != cover_hue(1) != cover_hue(2) and cover_hue(len(COVER_HUES)) == cover_hue(0)
+
+
+def test_a_cover_card_draws_its_text_outside_the_link_colour():
+    from docforge.design.home import cover_card
+
+    card = cover_card(href="a.html", kicker="Case 1", title="T", foot="3 documents", body="<h3>T</h3>",
+                      colour="#1F5F8B", spine="#0B5D5F")
+    assert card.startswith('<article class="book df-card">')
+    assert '<a class="cover-link" href="a.html" tabindex="-1" aria-hidden="true"><div class="cover df-spine" ' in card
+    assert 'style="background: #1F5F8B; --pack: #0B5D5F"' in card

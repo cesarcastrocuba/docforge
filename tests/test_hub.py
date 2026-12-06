@@ -127,7 +127,11 @@ def test_the_hub_writes_only_the_catalog_grouped_by_package(tmp_path):
     home = (tmp_path / "index.qmd").read_text(encoding="utf-8")
     assert "aliases:\n- site/index.html" in home
     assert 'href="https://github.com/example/library/releases/tag/v1.0.0">Release notes</a>' in home
-    assert 'class="df-card df-pack-architecture" data-family="architecture"' in home
+    assert 'class="book df-card df-pack-architecture" data-family="architecture"' in home
+    # The cover is a div inside the link, so the page's link colour never reaches its text.
+    assert '<a class="cover-link"' in home and 'class="df-cover"' not in home
+    # No mark and no rule on the package heading; no search box for a one-repository catalog.
+    assert "df-dot" not in home and 'id="df-repo-search"' not in home
     assert 'data-family-section="architecture"' in home and "/packs/architecture/index.html" in home
     assert "Open site" not in home
     # The packages without a repository point to their samples.

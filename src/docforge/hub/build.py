@@ -12,7 +12,7 @@ from __future__ import annotations
 import json
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any, Dict, Optional
 
 import yaml
 
@@ -64,7 +64,10 @@ def _licence(text: str) -> str:
     return {"CC-BY-SA-4.0": "CC BY-SA 4.0", "MIT": "MIT"}.get(text, text)
 
 
-def _card(entry: Dict[str, Any], pack_name: str, family_title: str) -> str:
+def _card(entry: Dict[str, Any], pack_name: str, family_title: str, index: int = 0,
+          spine: Optional[str] = None) -> str:
+    from docforge.design.home import cover_card, cover_hue
+
     release = entry["release"]
     count = sum(len(case.get("documents", [])) for case in entry["cases"])
     links = []
@@ -75,19 +78,26 @@ def _card(entry: Dict[str, Any], pack_name: str, family_title: str) -> str:
     types = sorted({d["type"] for case in entry["cases"] for d in case.get("documents", [])})
     tags = "".join(f'<span class="df-tag">{_esc(t)}</span>' for t in types)
     text = " ".join([entry["title"], entry["summary"], *types]).lower()
-    return (
-        f'<article class="df-card df-pack-{_esc(pack_name)}" data-family="{_esc(entry["family"])}" data-text="{_esc(text)}">'
-        f'<a class="df-cover" href="{_esc(entry["site_url"])}" style="background: var(--pack)" '
-        f'aria-label="Open the {_esc(entry["title"])} site"><span>{_esc(family_title)}</span>'
-        f'<b>{_esc(entry["title"])}</b><span class="df-mono">{_esc(release["version"])}</span></a>'
-        f'<div><h3><a href="{_esc(entry["site_url"])}">{_esc(entry["title"])}</a></h3>'
+    body = (
+        f'<h3><a href="{_esc(entry["site_url"])}">{_esc(entry["title"])}</a></h3>'
         f'<div class="df-meta">{_esc(release["version"])} · {_esc(release.get("published_at", ""))} · '
         f'DocForge {_esc(entry.get("docforge", ""))} · {_esc(_licence(entry.get("licence", "")))}</div>'
         f"<p>{_esc(entry['summary'])}</p>"
         f'<div class="df-tags">{tags}</div>'
         f'<div class="df-links">{"".join(links)}<span class="df-meta">{len(entry["cases"])} cases · {count} documents</span></div>'
-        "</div></article>"
     )
+    return cover_card(
+        href=entry["site_url"], kicker=family_title, title=entry["title"], foot=release["version"], body=body,
+        colour=cover_hue(index), spine=spine, classes=f"df-pack-{pack_name}",
+        attrs=f' data-family="{_esc(entry["family"])}" data-text="{_esc(text)}"',
+    )
+
+
+# The Handbooks Hub shows its search box from this many entries (TOOLS_MIN_BOOKS).
+try:
+    from handbook_toolkit.portal_markup import TOOLS_MIN_BOOKS as SEARCH_MIN_REPOSITORIES
+except ImportError:  # pragma: no cover - the toolkit is a dependency
+    SEARCH_MIN_REPOSITORIES = 6
 
 
 def _home(catalog: Dict[str, Any]) -> str:
@@ -108,10 +118,11 @@ def _home(catalog: Dict[str, Any]) -> str:
     for family in present:
         pack = packs[family]
         members = [e for e in repositories if e["family"] == family]
-        cards = "".join(_card(e, pack.name, pack.display_title) for e in members)
+        spine = pack.site.colour if pack.site else None
+        cards = "".join(_card(e, pack.name, pack.display_title, repositories.index(e), spine) for e in members)
         sections.append(
             f'<section class="df-pack-{_esc(pack.name)}" data-family-section="{_esc(family)}">'
-            f'<div class="df-family"><span class="df-dot"></span><h2 id="{_esc(family)}">{_esc(pack.display_title)}</h2>'
+            f'<div class="df-family"><h3 id="{_esc(family)}">{_esc(pack.display_title)}</h3>'
             f'<span class="df-count">{len(members)} {"repository" if len(members) == 1 else "repositories"}</span>'
             f'<a class="df-about" href="{_esc(docforge_url)}/packs/{_esc(pack.name)}/index.html">'
             f"What the {_esc(pack.display_title)} package does →</a></div>"
@@ -132,25 +143,29 @@ def _home(catalog: Dict[str, Any]) -> str:
         )
     script = (
         "<script>(()=>{const q=document.getElementById('df-repo-search');let fam='';"
-        "const apply=()=>{const t=(q.value||'').trim().toLowerCase();"
+        "const apply=()=>{const t=((q&&q.value)||'').trim().toLowerCase();"
         "document.querySelectorAll('.df-card').forEach(c=>{c.hidden=(fam&&c.dataset.family!==fam)||(t&&!c.dataset.text.includes(t));});"
         "document.querySelectorAll('[data-family-section]').forEach(s=>{s.hidden=![...s.querySelectorAll('.df-card')].some(c=>!c.hidden);});};"
-        "q.addEventListener('input',apply);document.querySelectorAll('.df-chips button').forEach(b=>b.addEventListener('click',()=>{"
+        "if(q)q.addEventListener('input',apply);document.querySelectorAll('.df-chips button').forEach(b=>b.addEventListener('click',()=>{"
         "document.querySelectorAll('.df-chips button').forEach(o=>o.setAttribute('aria-pressed',String(o===b)));fam=b.dataset.family;apply();}));})();</script>"
     )
     from docforge.design.home import Cover, Path as Route, features, front_matter, hero, paths
 
+    from docforge.design.home import cover_hue
+
     covers = []
     for entry in repositories:
         pack = packs.get(entry["family"])
-        colour = pack.site.colour if pack and pack.site else None
+        spine = pack.site.colour if pack and pack.site else None
         family = pack.display_title if pack else entry["family"]
-        covers.append(Cover(family, entry["title"], f"Release {entry['release']['version']}", colour))
+        covers.append(Cover(family, entry["title"], f"Release {entry['release']['version']}",
+                            cover_hue(len(covers)), spine))
         # With few repositories, the first one's cases fill the shelf.
         for case in entry["cases"]:
             if len(repositories) + len(covers) > 3:
                 break
-            covers.append(Cover(family, case["title"], f"{len(case.get('documents', []))} documents", colour))
+            covers.append(Cover(family, case["title"], f"{len(case.get('documents', []))} documents",
+                                cover_hue(len(covers)), spine))
     top = hero(
         eyebrow="Catalog · built with DocForge",
         title="Worked documents,",
@@ -166,11 +181,16 @@ def _home(catalog: Dict[str, Any]) -> str:
         Route("#add-a-repository", "Publish one", "Create a repository, release it and add it here", "write"),
         Route(f"{docforge_url}/concepts/packages.html", "Pick a package", "What each DocForge package writes", "grid"),
     ])
+    # As on the Handbooks Hub, a search box only once the catalog is long enough to need one.
+    search = (
+        '<label class="df-search"><i class="bi bi-search" aria-hidden="true"></i>'
+        '<span class="visually-hidden">Search repositories</span>'
+        '<input type="search" id="df-repo-search" placeholder="Search repositories"></label>'
+        if len(repositories) >= SEARCH_MIN_REPOSITORIES else ""
+    )
     toolbar = (
         '<div class="df-toolbar"><div class="df-chips" role="group" aria-label="Filter by package">'
-        f'{"".join(chips)}</div><label class="df-search"><i class="bi bi-search" aria-hidden="true"></i>'
-        '<span class="visually-hidden">Search repositories</span>'
-        '<input type="search" id="df-repo-search" placeholder="Search repositories"></label></div>'
+        f'{"".join(chips)}</div>{search}</div>'
     )
     band = features("What a repository gives", [
         ("editions", "Every document as a page", "Each document reads on the site; Word, PDF and PowerPoint are downloads."),
