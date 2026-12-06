@@ -151,7 +151,14 @@ def _title_header(text: str, extra: Optional[Dict[str, Any]] = None) -> str:
     """Move the page's first ``# Title`` into the YAML header Quarto reads, with a description."""
     match = re.match(r"\A#\s+(.+?)\s*\n+", text)
     title = match.group(1) if match else "DocForge"
+    # "Architecture package (`architecture`)" reads "Architecture package" on the site: the code
+    # name is a chip under the title (package_extras, type_extras), not part of the heading.
+    title = re.sub(r"\s*\(`[^`]+`\)\s*$", "", title)
     body = text[match.end():] if match else text
+    # The title is the page's only h1: a page that uses ``#`` again moves every heading down a level.
+    from docforge.renderers.text_exports import page_headings
+
+    body = page_headings(body)
     header = {"title": title, **(extra or {})}
     description = page_description(body)
     if description:
@@ -532,7 +539,8 @@ def package_extras(pack, samples: List[Sample]) -> Tuple[str, str]:
     """(before, after) the package page's prose."""
     reference = _reference()
     templates = {name: templates_of(pack, name) for name in pack.doc_types}
-    chips = [f"<span>{len(pack.doc_types)} document {'type' if len(pack.doc_types) == 1 else 'types'}</span>"]
+    chips = [f"<span><code>{escape(pack.name)}</code></span>",
+             f"<span>{len(pack.doc_types)} document {'type' if len(pack.doc_types) == 1 else 'types'}</span>"]
     used = sorted({t for v in templates.values() for t in v})
     if used:
         chips.append(f"<span>Templates: {escape(', '.join(used))}</span>")
@@ -612,7 +620,8 @@ def type_extras(doc_type: str, samples: List[Sample]) -> Tuple[str, str]:
     reference = _reference()
     item = reference["types"].get(doc_type, {})
     pack = next(p for p in _packs() if p.name == pack_of(doc_type))
-    chips = [f'<a href="../index.html">{escape(pack.display_title)} package</a>']
+    chips = [f"<span><code>{escape(doc_type)}</code></span>",
+             f'<a href="../index.html">{escape(pack.display_title)} package</a>']
     for standard in item.get("standards", []):
         chips.append(f"<span>{escape(standard['name'])}</span>")
     sections = item.get("sections", [])

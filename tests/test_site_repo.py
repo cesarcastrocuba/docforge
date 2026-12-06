@@ -5,6 +5,7 @@ All content is invented.
 
 from __future__ import annotations
 
+import re
 import json
 import shutil
 from pathlib import Path
@@ -225,7 +226,7 @@ def test_a_document_page_says_which_standards_its_type_follows(tmp_path):
 def test_the_home_page_shows_each_case_as_a_card(built):
     repo, _ = built
     home = (repo / "index.qmd").read_text()
-    assert '<article class="book df-card" data-types=' in home and 'href="site/bakery/index.html"' in home
+    assert '<article class="book df-card" style="--df-hue: #1F5F8B" data-types=' in home and 'href="site/bakery/index.html"' in home
     assert '<div class="cover' in home and 'class="df-cover"' not in home
     # The README's opening is on the Overview page, not repeated on the home.
     assert "## Overview" not in home
@@ -280,3 +281,13 @@ def test_the_sidebar_holds_the_cases_in_one_collapsible_section(built):
     assert sidebar[0] == {"href": "site/overview.qmd", "text": "Overview"}
     overview = (repo / "site" / "overview.qmd").read_text()
     assert overview.startswith("---\ntitle: Overview\n") and "## The cases" in overview and "(bakery/index.qmd)" in overview
+
+
+def test_a_case_page_offers_its_download_once_and_document_pages_keep_one_h1(built):
+    # Owner review 2026-12-06: the hero holds the download; a document's sections are h2.
+    repo, _ = built
+    case_page = (repo / "site" / "bakery" / "index.qmd").read_text()
+    assert "{#download}" not in case_page
+    for page in (repo / "site" / "bakery").glob("*.qmd"):
+        if page.name != "index.qmd":
+            assert not re.search(r"^# ", page.read_text(), re.M), page.name

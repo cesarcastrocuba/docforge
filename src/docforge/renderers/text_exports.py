@@ -143,7 +143,7 @@ def export_figures(
 
 
 def _deck_sections(text: str, notes: bool) -> str:
-    """One section per slide: headings one level down, notes as a quote."""
+    """One section per slide: headings one level down, notes as a note callout."""
     slides = []
     for slide in _SLIDE_BREAK.split(text):
         slide = slide.strip("\n")
@@ -158,7 +158,8 @@ def _deck_sections(text: str, notes: bool) -> str:
         part = body.strip()
         if notes and note.strip():
             quoted = "\n".join(f"> {line}" if line.strip() else ">" for line in note.strip().splitlines())
-            part += "\n\n> **Notes**\n>\n" + quoted
+            # A note callout: a box on the site and in HTML, a GitHub alert in Markdown.
+            part += "\n\n> [!NOTE] Speaker notes\n" + quoted
         slides.append(part)
     return "\n\n".join(slides) + "\n"
 
@@ -276,6 +277,36 @@ def without_title_heading(text: str, title: str) -> str:
     return re.sub(
         rf"\A\s*#[ \t]+{re.escape(str(title).strip())}[ \t]*(?:\{{[^}}\n]*\}})?[ \t]*\n+", "", text, count=1
     )
+
+
+def page_headings(text: str) -> str:
+    """Headings for a web page whose title is the page's only ``h1``.
+
+    A body that uses ``#`` for its sections moves every heading one level down
+    (``#`` to ``##`` … ``#####`` to ``######``), outside code fences, so the
+    page keeps one ``h1`` and its sections are ``h2``. A body without ``#``
+    headings is returned unchanged.
+    """
+    lines = text.splitlines(keepends=True)
+    fenced = False
+    top = False
+    for line in lines:
+        if _FENCE.match(line):
+            fenced = not fenced
+        elif not fenced and re.match(r"#[ \t]", line):
+            top = True
+            break
+    if not top:
+        return text
+    out = []
+    fenced = False
+    for line in lines:
+        if _FENCE.match(line):
+            fenced = not fenced
+        elif not fenced and re.match(r"#{1,5}[ \t]", line):
+            line = "#" + line
+        out.append(line)
+    return "".join(out)
 
 
 def write_text_export(

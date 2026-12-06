@@ -174,3 +174,11 @@ def test_frontmatter_blocks_are_labelled_on_the_site():
     text = "```yaml\n---\ntitle: A\n---\n```\n\n```yaml\ntype: sequence\n```\n"
     labelled = label_frontmatter(text)
     assert labelled.count('{.yaml filename="draft.md · frontmatter"}') == 1 and "```yaml\ntype: sequence" in labelled
+
+
+def test_a_site_title_drops_the_code_name_and_keeps_one_h1():
+    from docforge.docsite.build import _title_header
+
+    page = _title_header("# Architecture package (`architecture`)\n\nIntro.\n\n# Phases\n\nText.\n")
+    assert "title: Architecture package\n" in page
+    assert "## Phases" in page and "\n# Phases" not in page
