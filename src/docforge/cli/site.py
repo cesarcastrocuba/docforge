@@ -76,6 +76,29 @@ def site_check(
     console.print("[green]Every download opens and matches the manifest; every link resolves.[/green]")
 
 
+@site_app.command("audit")
+def site_audit(
+    folder: Path = typer.Argument(Path("_site"), help="Rendered site folder"),
+    no_canonical: bool = typer.Option(
+        False, "--no-canonical", help="Skip the canonical URL and og:title checks (a site without site-url)"
+    ),
+):
+    "Check the HTML structure and search metadata of every rendered page: one h1, no skipped heading level, lang, title, description, canonical, og:title, image alt."
+    from docforge.design.html_audit import audit_site
+
+    if not folder.is_dir():
+        console.print(f"[red]{escape(str(folder))} is not a folder; render the site first.[/red]")
+        raise typer.Exit(code=1)
+    problems = audit_site(folder, canonical=not no_canonical)
+    for problem in problems:
+        console.print(f"[red]{escape(problem)}[/red]")
+    if problems:
+        console.print(f"[red]{len(problems)} problems.[/red]")
+        raise typer.Exit(code=1)
+    pages = sum(1 for _ in folder.rglob("*.html"))
+    console.print(f"[green]{pages} pages: one h1 each, headings in order, search metadata present.[/green]")
+
+
 @site_app.command("coverage")
 def site_coverage(repo: Path = typer.Argument(Path("."), help="Example repository")):
     "List the document types, diagram types, styles and icon packs the examples show; fail on a gap."
