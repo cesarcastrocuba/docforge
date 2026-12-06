@@ -410,22 +410,31 @@ def samples_page(samples: List[Sample]) -> str:
     titles[CORE] = "Core features"
     order = [CORE] + [p.name for p in _packs()]
     packages = [name for name in order if any(s.package == name for s in samples)]
-    types = sorted({s.doc_type for s in samples})
+    type_packages: Dict[str, List[str]] = {}
+    for s in samples:
+        pkgs = type_packages.setdefault(s.doc_type, [])
+        if s.package not in pkgs:
+            pkgs.append(s.package)
+    types = sorted(type_packages)
     package_chips = ['<button type="button" aria-pressed="true" data-package="">All packages</button>'] + [
         f'<button type="button" aria-pressed="false" data-package="{escape(n)}">{escape(titles[n])}</button>' for n in packages
     ]
     type_options = '<option value="">All document types</option>' + "".join(
-        f'<option value="{escape(t)}">{escape(t)}</option>' for t in types
+        f'<option value="{escape(t)}" data-packages="{escape(",".join(type_packages[t]))}">{escape(t)}</option>'
+        for t in types
     )
     script = (
         "<script>(()=>{let pack='';const sel=document.getElementById('df-sample-type');"
+        "const syncTypes=()=>{[...sel.options].forEach(o=>{if(!o.value){o.hidden=false;o.disabled=false;return;}"
+        "const ok=!pack||o.dataset.packages.split(',').includes(pack);o.hidden=!ok;o.disabled=!ok;});"
+        "if(sel.value&&sel.selectedOptions[0]?.hidden){sel.value='';}};"
         "const apply=()=>{const t=sel.value;let n=0;document.querySelectorAll('.df-samples .df-sample').forEach(c=>{"
         "c.hidden=(pack&&c.dataset.package!==pack)||(t&&c.dataset.type!==t);if(!c.hidden)n++;});"
         "document.querySelectorAll('[data-sample-group]').forEach(g=>{g.hidden=![...g.querySelectorAll('.df-sample')].some(c=>!c.hidden);});"
         "document.getElementById('df-sample-count').textContent=`Showing ${n} of "
         f"{len(samples)} samples`;}};"
         "document.querySelectorAll('[data-package]').forEach(b=>{if(b.tagName!=='BUTTON')return;b.addEventListener('click',()=>{"
-        "document.querySelectorAll('button[data-package]').forEach(o=>o.setAttribute('aria-pressed',String(o===b)));pack=b.dataset.package;apply();});});"
+        "document.querySelectorAll('button[data-package]').forEach(o=>o.setAttribute('aria-pressed',String(o===b)));pack=b.dataset.package;syncTypes();apply();});});"
         "sel.addEventListener('change',apply);})();</script>"
     )
     toolbar = (
