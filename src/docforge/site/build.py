@@ -674,7 +674,10 @@ def _case_page(case: Case, release_url: Optional[str], repo: Optional[Path] = No
     if assumptions:
         parts.append(assumptions)
     # The hero holds the case's download; a second one at the foot repeated it.
-    header = {"title": case.title, "description": case.summary, "title-block-style": "none",
+    from docforge.docsite.build import page_description
+
+    # Search engines show about 160 characters; the full summary stays in the hero.
+    header = {"title": case.title, "description": page_description(case.summary or ""), "title-block-style": "none",
               "body-classes": "df-portal df-case-page"}
     return _yaml_header(header) + "\n\n".join(parts) + "\n"
 

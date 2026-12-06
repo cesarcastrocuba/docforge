@@ -291,3 +291,11 @@ def test_a_case_page_offers_its_download_once_and_document_pages_keep_one_h1(bui
     for page in (repo / "site" / "bakery").glob("*.qmd"):
         if page.name != "index.qmd":
             assert not re.search(r"^# ", page.read_text(), re.M), page.name
+
+
+def test_a_long_case_summary_is_cut_for_the_meta_description(tmp_path):
+    from docforge.docsite.build import page_description
+
+    summary = "A bakery " + "sells bread every morning and " * 10 + "closes at noon."
+    short = page_description(summary)
+    assert len(short) <= 160 and short.endswith("…")
