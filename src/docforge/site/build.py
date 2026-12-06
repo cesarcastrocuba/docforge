@@ -637,9 +637,12 @@ def _case_page(case: Case, release_url: Optional[str], repo: Optional[Path] = No
         if source.get("url"):
             name = f'<a href="{_esc(source["url"])}"><i>{name}</i></a>'
         derived = f'<p class="df-case-source">Derived from {name}' + (f", section {_esc(source['section'])}" if source.get("section") else "") + ".</p>"
+    from docforge.design.home import cover_hue
+
+    spine = _pack_colour(_pack_of_family(_family(repo))) if repo else None
     hero = (
         '<section class="df-case-hero">'
-        f'<div class="cover"><span class="cover-kicker">Case {number}</span><span class="cover-title">{_esc(case.title)}</span>'
+        f'<div class="cover{" df-spine" if spine else ""}" style="background: {cover_hue(number - 1)}{"; --pack: " + spine if spine else ""}"><span class="cover-kicker">Case {number}</span><span class="cover-title">{_esc(case.title)}</span>'
         f'<span class="cover-foot">{len(case.documents)} documents</span></div>'
         f'<div class="df-case-copy"><p class="hero-eyebrow">Worked case {number}</p><h1 class="df-case-title">{_esc(case.title)}</h1>'
         f'<p class="hero-lede">{_esc(case.summary)}</p>'
@@ -772,33 +775,30 @@ def _home_page(repo: Path, cases: List[Case], everything: Optional[Download], re
     if (repo / "catalog-entry.json").is_file():
         entry = json.loads((repo / "catalog-entry.json").read_text(encoding="utf-8"))
     pack = _pack_of_family(entry.get("family", ""))
+    from docforge.design.home import cover_card, cover_hue
+
+    spine = _pack_colour(pack)
     cards = []
     for index, case in enumerate(cases, 1):
         types = list(dict.fromkeys(document.doc_type for document in case.documents))
         tags = "".join(f'<span class="df-tag">{escape(name)}</span>' for name in types)
         case_page = f"{base}{escape(case.slug)}/index.html"
         download = f'<a href="{case_page}#download">Download</a>' if case.download else ""
-        cards.append(
-            f'<article class="df-card" data-types="{escape(" ".join(types))}"><a class="df-cover" href="{case_page}" '
-            f'style="background: var(--df-cover-{(index - 1) % 6 + 1})"><span>Case {index}</span>'
-            f"<b>{escape(case.title)}</b><span class=\"df-mono\">{len(case.documents)} documents</span></a>"
-            f'<div><h3><a href="{case_page}">{escape(case.title)}</a></h3>'
+        body = (
+            f'<h3><a href="{case_page}">{escape(case.title)}</a></h3>'
             f"<p>{escape(case.summary)}</p><div class=\"df-tags\">{tags}</div>"
-            f'<div class="df-links"><a href="{case_page}">Read the case</a>{download}</div></div></article>'
+            f'<div class="df-links"><a href="{case_page}">Read the case</a>{download}</div>'
         )
+        cards.append(cover_card(
+            href=case_page, kicker=f"Case {index}", title=case.title, foot=f"{len(case.documents)} documents",
+            body=body, colour=cover_hue(index - 1), spine=spine, attrs=f' data-types="{escape(" ".join(types))}"',
+        ))
     from docforge.design.home import Cover, Path as Route, features, front_matter, hero as home_hero, paths
 
     documents = sum(len(case.documents) for case in cases)
     types = len({d.doc_type for case in cases for d in case.documents})
-    colour = None
-    if pack:
-        from docforge.packs import load_packs
-
-        found = next((p for p in load_packs() if p.name == pack), None)
-        colour = found.site.colour if found and found.site else None
-    shades = [colour, f"color-mix(in srgb, {colour} 70%, black)", f"color-mix(in srgb, {colour} 82%, white)"] if colour else [None] * 3
     covers = [
-        Cover(f"Case {index}", case.title, f"{len(case.documents)} documents", shades[(index - 1) % 3])
+        Cover(f"Case {index}", case.title, f"{len(case.documents)} documents", cover_hue(index - 1), spine)
         for index, case in enumerate(cases[:3], 1)
     ]
     title = entry.get("title", "Examples")
@@ -813,15 +813,13 @@ def _home_page(repo: Path, cases: List[Case], everything: Optional[Download], re
         covers=covers,
     )
     routes = paths([
+        Route(f"{base}overview.html", "Start here", "What the cases are and how to read one", "list"),
         Route("#cases", "Read a case", "The brief, then every document as a web page", "read"),
-        Route(f"{base}types.html", "Find a document type", "Every document of the cases, by type", "list"),
         Route("#download", "Download", "Word, PDF, PowerPoint and sources of every case", "download"),
     ])
     hero = top + routes
+    # The README's opening is the Overview page; the home goes straight to the cases.
     parts = ["```{=html}\n" + hero + "\n```"]
-    overview = _overview(repo)
-    if overview:
-        parts.append("## Overview\n\n" + overview)
     used = list(dict.fromkeys(d.doc_type for c in cases for d in c.documents))
     known = type_order()
     every_type = sorted(used, key=lambda t: (known.index(t) if t in known else len(known), t))
@@ -853,6 +851,24 @@ def _home_page(repo: Path, cases: List[Case], everything: Optional[Download], re
     ]) + "\n```")
     # The old address of the home, site/index.html, redirects here.
     return front_matter(title, entry.get("summary", ""), aliases=[f"{base}index.html"]) + "\n\n".join(p for p in parts if p) + "\n"
+
+
+def _family(repo: Path) -> str:
+    """The repository's family, from its catalog entry."""
+    path = repo / "catalog-entry.json"
+    if not path.is_file():
+        return ""
+    return json.loads(path.read_text(encoding="utf-8")).get("family", "")
+
+
+def _pack_colour(pack: str) -> Optional[str]:
+    """The colour of the package ``pack`` (its name), or None."""
+    if not pack:
+        return None
+    from docforge.packs import load_packs
+
+    found = next((p for p in load_packs() if p.name == pack), None)
+    return found.site.colour if found and found.site else None
 
 
 def _pack_of_family(family: str) -> str:
@@ -892,7 +908,8 @@ def site_config(repo: Path, cases: List[Case]) -> str:
         facts.append(documents)
     if (repo / "LICENSE-CODE").is_file() and "MIT License" in (repo / "LICENSE-CODE").read_text(encoding="utf-8")[:200]:
         facts.append("Build files: MIT")
-    sidebar_contents: List = [{"href": "index.qmd", "text": "Overview"}]
+    # The overview is a page of its own: the toolkit drops a first entry that links the home.
+    sidebar_contents: List = [{"href": f"{SITE}/overview.qmd", "text": "Overview"}]
     sidebar_contents.append(
         {
             "section": "Cases",
@@ -920,7 +937,7 @@ def site_config(repo: Path, cases: List[Case]) -> str:
         ],
         footer=Footer(f"{title}: worked cases built with DocForge.", facts, repository),
         repository=repository,
-        sidebar={"style": "docked", "search": False, "collapse-level": 1, "contents": sidebar_contents},
+        sidebar={"style": "floating", "search": False, "collapse-level": 1, "contents": sidebar_contents},
         site_url=site_url,
         description=entry.get("summary", ""),
     )
@@ -941,6 +958,31 @@ def site_llms(repo: Path, cases: List[Case], site_url: str) -> str:
         )
     sections.append(("Optional", [("DocForge", sites()["docforge"]["url"], "the tool and its document types")]))
     return llms_txt(entry.get("title", "Examples"), entry.get("summary", "Worked cases built with DocForge."), sections)
+
+
+def _overview_page(repo: Path, cases: List[Case]) -> str:
+    """What the examples are, how to read a case, and every case in one table."""
+    entry = {}
+    if (repo / "catalog-entry.json").is_file():
+        entry = json.loads((repo / "catalog-entry.json").read_text(encoding="utf-8"))
+    parts = []
+    overview = _overview(repo)
+    if overview:
+        parts.append(overview)
+    parts.append(
+        "## How to read a case\n\nEach case opens with its brief: the client, the problem, the requirements "
+        "and what is asked of the architect. Its documents follow in reading order, each one building on the "
+        "ones before it, and each reads as a page here; Word, PDF and PowerPoint are downloads. Figures the "
+        "source does not give are listed in the case's assumptions."
+    )
+    rows = "\n".join(
+        f"| {index} | [{_cell(case.title)}]({case.slug}/index.qmd) | {_cell(case.summary)} | {len(case.documents)} | "
+        f"{_cell(', '.join(dict.fromkeys(f'`{d.doc_type}`' for d in case.documents)))} |"
+        for index, case in enumerate(cases, 1)
+    )
+    parts.append("## The cases\n\n| # | Case | Problem | Documents | Types |\n| --- | --- | --- | --- | --- |\n" + rows)
+    header = {"title": "Overview", "description": entry.get("summary", "") or "The worked cases of this site."}
+    return _yaml_header(header) + "\n\n".join(parts) + "\n"
 
 
 def _types_page(cases: List[Case]) -> str:
@@ -964,6 +1006,7 @@ def write_pages(repo: Path, cases: List[Case], downloads: List[Download], releas
         repo / "_quarto.yml": site_config(repo, cases),
         repo / "index.qmd": _home_page(repo, cases, everything, release_url),
         site / "types.qmd": _types_page(cases),
+        site / "overview.qmd": _overview_page(repo, cases),
     }
     from docforge.design.portal import write_root_files
 
