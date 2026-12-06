@@ -168,11 +168,15 @@ def _html(block: str) -> str:
 
 def _sample_card(sample: Sample, wide: bool = False, depth: int = 0) -> str:
     up = "../" * depth
+    pdf = sample.files.get("PDF")
+    alt = f"First page of {escape(sample.title)}, opens the PDF" if pdf else f"First page of {escape(sample.title)}"
     image = (
-        f'<img src="{up}{escape(sample.previews[0])}" alt="First page of {escape(sample.title)}" loading="lazy">'
+        f'<img src="{up}{escape(sample.previews[0])}" alt="{alt}" loading="lazy">'
         if sample.previews
         else ""
     )
+    if image and pdf:
+        image = f'<a href="{up}{escape(pdf)}#page=1">{image}</a>'
     links = [f'<a href="{up}{escape(path)}">{escape(label)}</a>' for label, path in sample.files.items()]
     links.append(f'<a href="{escape(sample.source_url)}">Markdown</a>')
     template = f" · {escape(sample.template)}" if sample.template else ""
@@ -180,7 +184,7 @@ def _sample_card(sample: Sample, wide: bool = False, depth: int = 0) -> str:
     if sample.page:
         page = f"{up}samples/{escape(sample.path)}/index.html"
         title = f'<a href="{page}">{title}</a>'
-        if image:
+        if image and not pdf:
             image = f'<a href="{page}" tabindex="-1" aria-hidden="true">{image}</a>'
         links.insert(0, f'<a href="{page}">Read</a>')
     return (
@@ -217,8 +221,16 @@ def sample_page(sample: Sample, out: Path) -> Optional[str]:
     type_link = f"{depth}{type_page(sample.doc_type)}" if sample.doc_type in all_types() else ""
     tag = (f'<a class="df-type-tag" href="{escape(type_link)}">{escape(sample.doc_type)}</a>' if type_link
            else f'<span class="df-type-tag">{escape(sample.doc_type)}</span>')
+    pdf = sample.files.get("PDF")
+    pdf_name = Path(pdf).name if pdf else ""
     pages = "".join(
-        f'<img src="{escape(Path(preview).name)}" alt="Page {index} of {escape(sample.title)}" loading="lazy">'
+        (
+            f'<a href="{escape(pdf_name)}#page={index}">'
+            f'<img src="{escape(Path(preview).name)}" alt="Page {index} of {escape(sample.title)}, opens the PDF" loading="lazy">'
+            f"</a>"
+            if pdf_name
+            else f'<img src="{escape(Path(preview).name)}" alt="Page {index} of {escape(sample.title)}" loading="lazy">'
+        )
         for index, preview in enumerate(sample.previews, 1)
     )
     card = (
