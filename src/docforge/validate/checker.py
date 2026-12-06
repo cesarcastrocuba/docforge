@@ -399,9 +399,9 @@ class DocumentValidator:
         front matter, so the body may start at ``#`` or ``##``. Decks are skipped:
         their headings are slide titles.
         """
-        from docforge.renderers.text_exports import _is_deck
+        from docforge.renderers.text_exports import is_deck
 
-        if _is_deck(ir):
+        if is_deck(ir):
             return
         offset = getattr(ir, "body_line_offset", 0) or 0
         fenced = False

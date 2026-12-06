@@ -56,7 +56,8 @@ class ExportedFigure:
     mermaid: Optional[str] = None
 
 
-def _is_deck(ir: DocumentIR) -> bool:
+def is_deck(ir: DocumentIR) -> bool:
+    """True when the draft is a slide deck: its headings are slide titles, not an outline."""
     profile = ir.profile
     formats = list(getattr(profile, "default_formats", ()) or ())
     # A slide profile builds PPTX or runs the deck checks.
@@ -74,7 +75,7 @@ def source_markdown(ir: DocumentIR) -> str:
     from docforge.sources import deck_markdown, document_markdown
 
     root = _project_root(ir)
-    return deck_markdown(ir, root) if _is_deck(ir) else document_markdown(ir, root)
+    return deck_markdown(ir, root) if is_deck(ir) else document_markdown(ir, root)
 
 
 def _figure_id(diagram, number: int) -> str:
@@ -188,7 +189,7 @@ def prepared_body(ir: DocumentIR, notes: bool = True) -> str:
     text = _COMMENT.sub("", text)
     text = _HEADING_ATTRS.sub(r"\1", text)
     text = _without_attributes(text)
-    if _is_deck(ir):
+    if is_deck(ir):
         text = _deck_sections(text, notes)
         # The title slide repeats the document title, which the front matter holds.
         title = ir.frontmatter.title or ""
@@ -388,7 +389,7 @@ def write_text_export(
         from docforge.callouts import to_quarto
 
         text = to_quarto(text)
-    elif _is_deck(ir) and ir.frontmatter.title:
+    elif is_deck(ir) and ir.frontmatter.title:
         # GitHub and most viewers do not show front matter; a deck has no H1 of its own.
         text = f"# {ir.frontmatter.title}\n\n{text}"
     body, figures = export_figures(text, ir, mermaid if flavour == "md" else None)
@@ -531,7 +532,7 @@ def html_page(ir: DocumentIR, notes: bool = True) -> str:
     tokens = current_tokens()
     body = prepared_body(ir, notes)
     # The page title is printed once, from the front matter.
-    if not _is_deck(ir):
+    if not is_deck(ir):
         body = without_title_heading(body, fm.title or "")
     rendered = markdown_to_html(body, diagram_style=fm.diagram_style, icon_theme=fm.icon_theme)
     rendered, headings = _with_heading_ids(rendered)
