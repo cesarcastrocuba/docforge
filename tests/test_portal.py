@@ -168,3 +168,11 @@ def test_the_navbar_source_link_is_the_handbook_hub_one():
     assert right[-1] == {"text": "[Source]{.source-link}[ on GitHub]{.visually-hidden}",
                          "href": "https://github.com/acme/docforge"}
     assert not any(item.get("icon") == "github" for item in right)
+
+
+def test_the_source_link_gets_the_github_mark_once():
+    from docforge.design.web import _source_icon
+
+    html = '<a class="nav-link" href="x"><span class="menu-text"><span class="source-link">Source</span></span></a>'
+    once = _source_icon(html)
+    assert once.count("bi-github") == 1 and _source_icon(once) == once

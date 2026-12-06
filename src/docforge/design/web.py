@@ -257,7 +257,21 @@ def chrome_page(html: str) -> str:
         html = html.replace('href="index.html" title="Handbook Hub">Handbook Hub</a>',
                             f'href="{home}" title="{escape(title)}">{escape(title)}</a>', 1)
     html = _SITE_LINKS.sub(lambda m: site_chrome.site_links(links, title), html, count=1)
-    return _plain_switcher(html)
+    return _plain_switcher(_source_icon(html))
+
+
+_SOURCE_TEXT = '<span class="menu-text"><span class="source-link">'
+
+
+def _source_icon(html: str) -> str:
+    """The GitHub mark before the navbar's Source link, as the Handbooks Hub draws it.
+
+    The toolkit's ``navbar_icons`` decorates only the first navbar list, which on
+    DocForge's sites is the site switcher; the Source link sits in the second.
+    """
+    if _SOURCE_TEXT not in html or 'bi-github" aria-hidden="true"></i><span class="menu-text"><span class="source-link"' in html:
+        return html
+    return html.replace(_SOURCE_TEXT, '<i class="bi bi-github" aria-hidden="true"></i>' + _SOURCE_TEXT, 1)
 
 
 def apply_chrome(site: Path) -> int:
