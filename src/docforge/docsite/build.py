@@ -22,6 +22,7 @@ from docforge.callouts import to_quarto
 from docforge.design.portal import Footer, example_sites, llms_txt, quarto_config, sites, type_page, write_root_files
 from docforge.docsite.links import LINK, rewrite
 from docforge.docsite.samples import CORE, REPO, Sample, load_match, load_samples
+from docforge.renderers.text_exports import example_tabs
 
 DOCS = REPO / "docs"
 INTERNAL = ("specs/", "schemas/")
@@ -700,13 +701,6 @@ DIAGRAM_BLOCK = re.compile(
     r"(?P<block>````markdown\n```diagram\n(?P<inner>.*?)\n```\n````|```yaml\n(?P<yaml>type: [a-z0-9-]+\n.*?)\n```)",
     re.S,
 )
-
-
-def example_tabs(preview: str, source: str, label: str) -> str:
-    """A drawn example and its source as two tabs (Quarto's panel-tabset): the drawing first."""
-    # Level-6 tab headings stay out of the page's table of contents.
-    return (f"::: {{.panel-tabset .df-example}}\n\n###### Preview\n\n{preview}\n\n"
-            f"###### {label}\n\n{source}\n\n:::")
 
 
 FRONTMATTER_FENCE = re.compile(r"^```yaml\n(?=---\n)", re.M)

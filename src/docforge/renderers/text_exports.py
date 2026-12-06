@@ -52,6 +52,7 @@ class ExportedFigure:
     caption: str
     alt: str
     figure_id: str
+    source: str = ""
     mermaid: Optional[str] = None
 
 
@@ -134,6 +135,7 @@ def export_figures(
                 caption=diagram_caption(diagram),
                 alt=getattr(diagram, "alt", None) or scene_description(scene),
                 figure_id=_figure_id(diagram, number),
+                source=block.source,
                 mermaid=mermaid(diagram) if mermaid else None,
             )
         )
@@ -257,9 +259,21 @@ def _md_figure(figure: ExportedFigure, files: str, diagrams: str, language: str 
     )
 
 
+def example_tabs(preview: str, source: str, label: str) -> str:
+    """A drawn example and its source as two tabs (Quarto's panel-tabset): the drawing first."""
+    # Level-6 tab headings stay out of the page's table of contents.
+    return (
+        f"::: {{.panel-tabset .df-example}}\n\n###### Preview\n\n{preview}\n\n"
+        f"###### {label}\n\n{source}\n\n:::"
+    )
+
+
 def _qmd_figure(figure: ExportedFigure, files: str) -> str:
     alt = figure.alt.replace('"', "'")
-    return f'![{figure.caption}]({files}/{figure.file_name}){{#{figure.figure_id} fig-alt="{alt}"}}'
+    preview = f'![{figure.caption}]({files}/{figure.file_name}){{#{figure.figure_id} fig-alt="{alt}"}}'
+    if not figure.source:
+        return preview
+    return example_tabs(preview, f"```yaml\n{figure.source.rstrip()}\n```", "YAML")
 
 
 def _escape_alt(text: str) -> str:

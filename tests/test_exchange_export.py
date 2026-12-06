@@ -93,6 +93,11 @@ def test_quarto_figure_has_an_id_and_alt_text(adr):
         text,
     )
     assert 'lang: "en"' in text.split("---")[1]
+    assert "::: {.panel-tabset .df-example}" in text
+    assert "###### Preview" in text and "###### YAML" in text
+    assert "type: c4-container" in text
+    assert "::: {.panel-tabset" not in (adr / "md" / "draft.md").read_text()
+    assert "panel-tabset" not in (adr / "draft.html").read_text()
 
 
 def test_a_deck_becomes_one_document_with_notes_under_each_slide(deck):
