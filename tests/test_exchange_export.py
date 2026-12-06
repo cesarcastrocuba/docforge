@@ -93,12 +93,15 @@ def test_quarto_figure_has_an_id_and_alt_text(adr):
         text,
     )
     assert 'lang: "en"' in text.split("---")[1]
+    assert "::: {.panel-tabset" not in text
+    assert "::: {.panel-tabset" not in (adr / "md" / "draft.md").read_text()
+    assert "panel-tabset" not in (adr / "draft.html").read_text()
 
 
 def test_a_deck_becomes_one_document_with_notes_under_each_slide(deck):
     text = (deck / "md" / "draft.md").read_text()
     assert "## 1 · Where we start" in text
-    assert "> **Notes**" in text
+    assert "> [!NOTE] Speaker notes" in text
     assert "<!-- layout" not in text and "Note:" not in text and "Kicker:" not in text
     assert "{.highlight" not in text
 
@@ -154,7 +157,7 @@ def test_markdown_can_carry_mermaid_instead_of_or_beside_the_svg(tmp_path):
 def test_no_notes_leaves_speaker_notes_out(tmp_path):
     folder = _copy(tmp_path, FIXTURES / "decks" / "phase11")
     assert build(folder, "md,html", template_dir=TEMPLATES, notes=False).ok
-    assert "**Notes**" not in (folder / "md" / "draft.md").read_text()
+    assert "Speaker notes" not in (folder / "md" / "draft.md").read_text()
     assert "Notes</strong>" not in (folder / "draft.html").read_text()
 
 

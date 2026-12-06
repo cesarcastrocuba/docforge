@@ -49,9 +49,14 @@ def site(tmp_path_factory):
         folder.mkdir(parents=True, exist_ok=True)
         (folder / "draft.pdf").write_bytes(b"%PDF")
         (folder / "page-1.png").write_bytes(b"png")
+        (folder / "document.qmd.src").write_text(
+            "---\n" + yaml.safe_dump({"title": sample.title}, sort_keys=False) + "---\n\nBody.\n",
+            encoding="utf-8",
+        )
         item = sample.__dict__ | {
             "files": {"PDF": f"samples/{sample.path}/draft.pdf"},
             "previews": [f"samples/{sample.path}/page-1.png"],
+            "page": f"samples/{sample.path}/document.qmd.src",
         }
         samples.append(item)
     (out / "samples" / "samples.json").write_text(json.dumps(samples), encoding="utf-8")
@@ -100,6 +105,31 @@ def test_the_config_has_the_switcher_and_the_package_menu(site):
     assert [entry["section"] for entry in packages["contents"][1:]] == [p.display_title for p in order]
 
 
+def test_samples_live_in_the_sidebar_under_their_package(site):
+    config = yaml.safe_load((site / "_quarto.yml").read_text(encoding="utf-8"))
+    sidebar = config["website"]["sidebar"]["contents"]
+    get_started, packages, reference = sidebar
+    assert "samples.qmd" not in get_started["contents"]
+
+    ref_samples = next(item for item in reference["contents"] if item.get("section") == "Samples")
+    core_samples = [s for s in discover() if s.package == "core"]
+    assert ref_samples["contents"][0] == "samples.qmd"
+    assert ref_samples["contents"][1:] == [
+        {"href": f"samples/{s.path}/index.qmd", "text": s.title} for s in core_samples
+    ]
+
+    listed_hrefs = [item["href"] for item in ref_samples["contents"][1:]]
+    for pack_entry in packages["contents"][1:]:
+        samples_sec = [item for item in pack_entry["contents"] if isinstance(item, dict) and item.get("section") == "Samples"]
+        assert len(samples_sec) == 1
+        assert pack_entry["contents"][-1] == samples_sec[0]
+        listed_hrefs.extend(item["href"] for item in samples_sec[0]["contents"])
+
+    expected = [f"samples/{s.path}/index.qmd" for s in discover()]
+    assert sorted(listed_hrefs) == sorted(expected)
+    assert len(listed_hrefs) == len(set(listed_hrefs))
+
+
 def test_guides_and_automation_have_an_index_of_their_pages(site):
     guides = (site / "guides" / "index.qmd").read_text(encoding="utf-8")
     assert 'href="callouts.html"' in guides and "<b>Callouts</b>" in guides
@@ -132,6 +162,20 @@ def test_diagram_pages_draw_each_example_beside_its_yaml(site):
     assert "::: {.panel-tabset .df-example}\n\n###### Preview\n\n![](types-diagram-1.svg)" in types
     assert ".df-split" not in types
     assert (site / "diagrams" / "types-diagram-1.svg").read_text(encoding="utf-8").startswith("<svg")
+    for heading in ("## C4 context", "## C4 container", "## C4 component", "## Deployment", "## Sequence",
+                    "## The 4+1 view model", "## Swimlanes", "## Data flow", "## Capability maps",
+                    "## Unit charts", "## Cloud styles", "### AWS", "### Azure", "### Google Cloud", "### Kubernetes"):
+        assert heading in types
+    assert types.count("::: {.panel-tabset .df-example}") == 13
+
+
+def test_diagram_docs_log_no_unrendered_examples(tmp_path):
+    from docforge.docsite.build import DOCS, draw_examples
+
+    logs = []
+    for source in sorted((DOCS / "diagrams").glob("*.md")):
+        draw_examples(source.read_text(encoding="utf-8"), tmp_path / source.name, log=logs.append)
+    assert not [line for line in logs if "not drawn" in line], logs
 
 
 def test_the_gallery_groups_diagrams_by_owner_and_packages_link_theirs(site):
@@ -144,6 +188,48 @@ def test_the_gallery_groups_diagrams_by_owner_and_packages_link_theirs(site):
 def test_samples_page_filters_by_package_and_type_and_cards_open_a_page(site):
     page = (site / "samples.qmd").read_text(encoding="utf-8")
     assert 'data-package=""' in page and 'id="df-sample-type"' in page
+    assert '<option value="adr" data-packages="architecture">adr</option>' in page
+    assert '<option value="generic" data-packages="architecture,core,generic">generic</option>' in page
+    assert 'draft.pdf#page=1"><img src="samples/' in page
+    assert ', opens the PDF" loading="lazy">' in page
+
+
+def test_sample_images_link_to_pdf_when_present_and_keep_fallback_when_absent(tmp_path):
+    from docforge.docsite.build import _sample_card, sample_page
+    from docforge.docsite.samples import Sample
+
+    target = tmp_path / "samples" / "core" / "x"
+    target.mkdir(parents=True)
+    (target / "document.qmd.src").write_text("---\ntitle: Sample X\n---\n\nBody.\n", encoding="utf-8")
+    with_pdf = Sample(
+        path="core/x",
+        package="core",
+        doc_type="generic",
+        title="Sample X",
+        files={"PDF": "samples/core/x/draft.pdf"},
+        previews=["samples/core/x/page-1.png", "samples/core/x/page-2.png"],
+        page="samples/core/x/document.qmd.src",
+    )
+    card_pdf = _sample_card(with_pdf)
+    assert '<a href="samples/core/x/draft.pdf#page=1"><img src="samples/core/x/page-1.png" alt="First page of Sample X, opens the PDF"' in card_pdf
+    page_pdf = sample_page(with_pdf, tmp_path)
+    assert '<a href="draft.pdf#page=1"><img src="page-1.png" alt="Page 1 of Sample X, opens the PDF"' in page_pdf
+    assert '<a href="draft.pdf#page=2"><img src="page-2.png" alt="Page 2 of Sample X, opens the PDF"' in page_pdf
+
+    without_pdf = Sample(
+        path="core/x",
+        package="core",
+        doc_type="generic",
+        title="Sample X",
+        files={"Word": "samples/core/x/draft.docx"},
+        previews=["samples/core/x/page-1.png"],
+        page="samples/core/x/document.qmd.src",
+    )
+    card_no_pdf = _sample_card(without_pdf)
+    assert '<a href="samples/core/x/index.html" tabindex="-1" aria-hidden="true"><img src="samples/core/x/page-1.png" alt="First page of Sample X"' in card_no_pdf
+    page_no_pdf = sample_page(without_pdf, tmp_path)
+    assert 'draft.pdf#page=' not in page_no_pdf
+    assert '<img src="page-1.png" alt="Page 1 of Sample X"' in page_no_pdf
 
 
 def test_sample_page_has_header_card_and_section_headings_below_the_title(tmp_path):
@@ -160,6 +246,53 @@ def test_sample_page_has_header_card_and_section_headings_below_the_title(tmp_pa
     assert 'class="df-doc-head"' in page and "\n## Context\n" in page and "(../y/index.qmd)" in page
 
 
+def test_sample_page_wraps_drawn_diagrams_in_preview_and_yaml_tabs(tmp_path):
+    from docforge.docsite.build import sample_page
+    from docforge.docsite.samples import Sample
+
+    examples_dir = tmp_path / "examples"
+    sample_src = examples_dir / "architecture" / "adr" / "x"
+    sample_src.mkdir(parents=True)
+    (sample_src / "draft.md").write_text(
+        "---\n"
+        "title: Use a queue\n"
+        "doc_type: adr\n"
+        "adr_id: 1\n"
+        "status: Accepted\n"
+        "date: 2026-11-20\n"
+        "language: en\n"
+        "---\n\n"
+        "# Context\n\n"
+        "```diagram\n"
+        "id: orders-flow\n"
+        "type: c4-container\n"
+        "title: Orders\n"
+        "elements:\n"
+        "  - {id: app, kind: container, label: Ordering app, technology: Python, at: [0, 0]}\n"
+        "```\n",
+        encoding="utf-8",
+    )
+    target = tmp_path / "site" / "samples" / "architecture" / "adr" / "x"
+    target.mkdir(parents=True)
+    (target / "document.qmd.src").write_text(
+        "---\ntitle: Use a queue\n---\n\n"
+        "## Context\n\n"
+        '![Container diagram: Orders](draft_files/diagram-1.svg){#fig-orders-flow fig-alt="Orders"}\n',
+        encoding="utf-8",
+    )
+    sample = Sample(
+        path="architecture/adr/x",
+        package="architecture",
+        doc_type="adr",
+        title="Use a queue",
+        page="samples/architecture/adr/x/document.qmd.src",
+    )
+    page = sample_page(sample, tmp_path / "site", examples=examples_dir)
+    assert "::: {.panel-tabset .df-example}\n\n###### Preview\n\n" in page
+    assert '![Container diagram: Orders](draft_files/diagram-1.svg){#fig-orders-flow fig-alt="Orders"}' in page
+    assert "###### YAML\n\n```yaml\nid: orders-flow\ntype: c4-container" in page
+
+
 def test_the_packages_page_shows_each_package_as_a_card(site):
     page = (site / "concepts" / "packages.md").read_text(encoding="utf-8")
     assert page.count('<article class="book df-card df-pack-') == len(load_packs())
@@ -174,3 +307,11 @@ def test_frontmatter_blocks_are_labelled_on_the_site():
     text = "```yaml\n---\ntitle: A\n---\n```\n\n```yaml\ntype: sequence\n```\n"
     labelled = label_frontmatter(text)
     assert labelled.count('{.yaml filename="draft.md · frontmatter"}') == 1 and "```yaml\ntype: sequence" in labelled
+
+
+def test_a_site_title_drops_the_code_name_and_keeps_one_h1():
+    from docforge.docsite.build import _title_header
+
+    page = _title_header("# Architecture package (`architecture`)\n\nIntro.\n\n# Phases\n\nText.\n")
+    assert "title: Architecture package\n" in page
+    assert "## Phases" in page and "\n# Phases" not in page

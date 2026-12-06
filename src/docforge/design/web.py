@@ -257,7 +257,36 @@ def chrome_page(html: str) -> str:
         html = html.replace('href="index.html" title="Handbook Hub">Handbook Hub</a>',
                             f'href="{home}" title="{escape(title)}">{escape(title)}</a>', 1)
     html = _SITE_LINKS.sub(lambda m: site_chrome.site_links(links, title), html, count=1)
-    return _plain_switcher(html)
+    return _plain_switcher(_source_icon(_one_title(html)))
+
+
+_TITLE_BLOCK_H1 = re.compile(r'(<header id="title-block-header"[^>]*>.*?)<h1 class="title[^"]*">.*?</h1>', re.S)
+
+
+def _one_title(html: str) -> str:
+    """A page that draws its own title (a case hero) keeps one h1.
+
+    With ``title-block-style: none`` Quarto still writes the title block for the
+    breadcrumbs, with an empty-height ``h1``; screen readers and search engines
+    would read the title twice.
+    """
+    if 'class="df-case-title"' not in html:
+        return html
+    return _TITLE_BLOCK_H1.sub(r"\1", html, count=1)
+
+
+_SOURCE_TEXT = '<span class="menu-text"><span class="source-link">'
+
+
+def _source_icon(html: str) -> str:
+    """The GitHub mark before the navbar's Source link, as the Handbooks Hub draws it.
+
+    The toolkit's ``navbar_icons`` decorates only the first navbar list, which on
+    DocForge's sites is the site switcher; the Source link sits in the second.
+    """
+    if _SOURCE_TEXT not in html or 'bi-github" aria-hidden="true"></i><span class="menu-text"><span class="source-link"' in html:
+        return html
+    return html.replace(_SOURCE_TEXT, '<i class="bi bi-github" aria-hidden="true"></i>' + _SOURCE_TEXT, 1)
 
 
 def apply_chrome(site: Path) -> int:

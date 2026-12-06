@@ -59,6 +59,9 @@ jobs:
       - name: Render
         run: uv run quarto render _docsite
 
+      - name: Check the HTML structure and search metadata
+        run: uv run docforge site audit _docsite/_site
+
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _docsite/_site

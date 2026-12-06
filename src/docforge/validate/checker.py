@@ -131,6 +131,7 @@ class DocumentValidator:
 
         self._validate_placeholders_markdown(ir, report)
         self._validate_callouts(ir, report)
+        self._validate_headings(ir, report)
 
         profile = profile_for(ir)
         # 2. Check compiled files in output_dir
@@ -389,6 +390,41 @@ class DocumentValidator:
                     ),
                     details={"line": number + offset},
                 ))
+
+    def _validate_headings(self, ir, report: ValidationReport) -> None:
+        """Warn when a heading skips a level (``#`` then ``###``).
+
+        Word, PDF, screen readers and the web pages all read the outline from the
+        headings; a skipped level leaves a hole in it. The title comes from the
+        front matter, so the body may start at ``#`` or ``##``. Decks are skipped:
+        their headings are slide titles.
+        """
+        from docforge.renderers.text_exports import is_deck
+
+        if is_deck(ir):
+            return
+        offset = getattr(ir, "body_line_offset", 0) or 0
+        fenced = False
+        previous = None
+        for number, line in enumerate(ir.markdown_content.splitlines(), 1):
+            if line.startswith(("```", "~~~")):
+                fenced = not fenced
+                continue
+            match = None if fenced else re.match(r"(#{1,6})[ \t]+\S", line)
+            if not match:
+                continue
+            level = len(match.group(1))
+            if previous is None:
+                previous = min(level, 2) - 1
+            if level > previous + 1:
+                report.issues.append(ValidationIssue(
+                    level="warning",
+                    rule="heading_level_skip",
+                    message=(f"Line {number + offset}: '{line.strip()[:60]}' is level {level} after level "
+                             f"{previous}; use {'#' * (previous + 1)} so the outline has no gap."),
+                    details={"line": number + offset},
+                ))
+            previous = level
 
     def _validate_placeholders_markdown(self, ir: DocumentIR, report: ValidationReport) -> None:
         """Find leftover placeholders in markdown."""

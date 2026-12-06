@@ -546,6 +546,15 @@ def _document_page(
     draft = document.folder / "draft.md"
     if draft.is_file():
         body = section_refs(body, draft.read_text(encoding="utf-8"))
+        # Each drawn diagram shows as Preview | YAML tabs on the page (not in the downloads).
+        from docforge.diagrams.model import DiagramError
+        from docforge.renderers.base import DraftError, parse_draft_markdown
+        from docforge.renderers.text_exports import diagram_sources, site_figure_tabs
+
+        try:
+            body = site_figure_tabs(body, diagram_sources(parse_draft_markdown(draft)))
+        except (DraftError, DiagramError) as error:
+            raise SiteError(f"{draft}: {error}") from error
     # A row of buttons under each figure.
     for number in range(1, document.figures + 1):
         items = [d for d in document.downloads if d.kind == "diagram" and d.figure == number]
@@ -587,9 +596,10 @@ def _document_page(
     intro = ["```{=html}\n" + card + "\n```"]
     # A top heading that repeats the title would show it twice; a first
     # section, such as a SAD's "Introduction and Goals", stays.
-    from docforge.renderers.text_exports import without_title_heading
+    from docforge.renderers.text_exports import page_headings, without_title_heading
 
-    body = without_title_heading(body, str(header["title"]))
+    # The page title is the only h1: a document's top-level sections become h2 (HTML structure).
+    body = page_headings(without_title_heading(body, str(header["title"])))
     return _yaml_header(header) + "\n\n".join(intro) + "\n\n" + body
 
 
@@ -639,10 +649,9 @@ def _case_page(case: Case, release_url: Optional[str], repo: Optional[Path] = No
         derived = f'<p class="df-case-source">Derived from {name}' + (f", section {_esc(source['section'])}" if source.get("section") else "") + ".</p>"
     from docforge.design.home import cover_hue
 
-    spine = _pack_colour(_pack_of_family(_family(repo))) if repo else None
     hero = (
         '<section class="df-case-hero">'
-        f'<div class="cover{" df-spine" if spine else ""}" style="background: {cover_hue(number - 1)}{"; --pack: " + spine if spine else ""}"><span class="cover-kicker">Case {number}</span><span class="cover-title">{_esc(case.title)}</span>'
+        f'<div class="cover" style="background: {cover_hue(number - 1)}"><span class="cover-kicker">Case {number}</span><span class="cover-title">{_esc(case.title)}</span>'
         f'<span class="cover-foot">{len(case.documents)} documents</span></div>'
         f'<div class="df-case-copy"><p class="hero-eyebrow">Worked case {number}</p><h1 class="df-case-title">{_esc(case.title)}</h1>'
         f'<p class="hero-lede">{_esc(case.summary)}</p>'
@@ -673,9 +682,11 @@ def _case_page(case: Case, release_url: Optional[str], repo: Optional[Path] = No
     assumptions = _assumptions_table(case)
     if assumptions:
         parts.append(assumptions)
-    if case.download:
-        parts.append("## Download {#download}\n\n" + _buttons([case.download], 1, release_url))
-    header = {"title": case.title, "description": case.summary, "title-block-style": "none",
+    # The hero holds the case's download; a second one at the foot repeated it.
+    from docforge.docsite.build import page_description
+
+    # Search engines show about 160 characters; the full summary stays in the hero.
+    header = {"title": case.title, "description": page_description(case.summary or ""), "title-block-style": "none",
               "body-classes": "df-portal df-case-page"}
     return _yaml_header(header) + "\n\n".join(parts) + "\n"
 
@@ -774,16 +785,15 @@ def _home_page(repo: Path, cases: List[Case], everything: Optional[Download], re
     entry = {}
     if (repo / "catalog-entry.json").is_file():
         entry = json.loads((repo / "catalog-entry.json").read_text(encoding="utf-8"))
-    pack = _pack_of_family(entry.get("family", ""))
     from docforge.design.home import cover_card, cover_hue
 
-    spine = _pack_colour(pack)
     cards = []
     for index, case in enumerate(cases, 1):
         types = list(dict.fromkeys(document.doc_type for document in case.documents))
         tags = "".join(f'<span class="df-tag">{escape(name)}</span>' for name in types)
         case_page = f"{base}{escape(case.slug)}/index.html"
-        download = f'<a href="{case_page}#download">Download</a>' if case.download else ""
+        download = (f'<a href="{escape(_link(case.download.file, 0, release_url, base))}">Download</a>'
+                    if case.download else "")
         body = (
             f'<h3><a href="{case_page}">{escape(case.title)}</a></h3>'
             f"<p>{escape(case.summary)}</p><div class=\"df-tags\">{tags}</div>"
@@ -791,14 +801,14 @@ def _home_page(repo: Path, cases: List[Case], everything: Optional[Download], re
         )
         cards.append(cover_card(
             href=case_page, kicker=f"Case {index}", title=case.title, foot=f"{len(case.documents)} documents",
-            body=body, colour=cover_hue(index - 1), spine=spine, attrs=f' data-types="{escape(" ".join(types))}"',
+            body=body, colour=cover_hue(index - 1), attrs=f' data-types="{escape(" ".join(types))}"',
         ))
     from docforge.design.home import Cover, Path as Route, features, front_matter, hero as home_hero, paths
 
     documents = sum(len(case.documents) for case in cases)
     types = len({d.doc_type for case in cases for d in case.documents})
     covers = [
-        Cover(f"Case {index}", case.title, f"{len(case.documents)} documents", cover_hue(index - 1), spine)
+        Cover(f"Case {index}", case.title, f"{len(case.documents)} documents", cover_hue(index - 1))
         for index, case in enumerate(cases[:3], 1)
     ]
     title = entry.get("title", "Examples")
@@ -851,24 +861,6 @@ def _home_page(repo: Path, cases: List[Case], everything: Optional[Download], re
     ]) + "\n```")
     # The old address of the home, site/index.html, redirects here.
     return front_matter(title, entry.get("summary", ""), aliases=[f"{base}index.html"]) + "\n\n".join(p for p in parts if p) + "\n"
-
-
-def _family(repo: Path) -> str:
-    """The repository's family, from its catalog entry."""
-    path = repo / "catalog-entry.json"
-    if not path.is_file():
-        return ""
-    return json.loads(path.read_text(encoding="utf-8")).get("family", "")
-
-
-def _pack_colour(pack: str) -> Optional[str]:
-    """The colour of the package ``pack`` (its name), or None."""
-    if not pack:
-        return None
-    from docforge.packs import load_packs
-
-    found = next((p for p in load_packs() if p.name == pack), None)
-    return found.site.colour if found and found.site else None
 
 
 def _pack_of_family(family: str) -> str:

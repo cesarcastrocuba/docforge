@@ -12,7 +12,7 @@ from __future__ import annotations
 import json
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any, Dict
 
 import yaml
 
@@ -64,8 +64,7 @@ def _licence(text: str) -> str:
     return {"CC-BY-SA-4.0": "CC BY-SA 4.0", "MIT": "MIT"}.get(text, text)
 
 
-def _card(entry: Dict[str, Any], pack_name: str, family_title: str, index: int = 0,
-          spine: Optional[str] = None) -> str:
+def _card(entry: Dict[str, Any], pack_name: str, family_title: str, index: int = 0) -> str:
     from docforge.design.home import cover_card, cover_hue
 
     release = entry["release"]
@@ -88,7 +87,7 @@ def _card(entry: Dict[str, Any], pack_name: str, family_title: str, index: int =
     )
     return cover_card(
         href=entry["site_url"], kicker=family_title, title=entry["title"], foot=release["version"], body=body,
-        colour=cover_hue(index), spine=spine, classes=f"df-pack-{pack_name}",
+        colour=cover_hue(index), classes=f"df-pack-{pack_name}",
         attrs=f' data-family="{_esc(entry["family"])}" data-text="{_esc(text)}"',
     )
 
@@ -118,8 +117,7 @@ def _home(catalog: Dict[str, Any]) -> str:
     for family in present:
         pack = packs[family]
         members = [e for e in repositories if e["family"] == family]
-        spine = pack.site.colour if pack.site else None
-        cards = "".join(_card(e, pack.name, pack.display_title, repositories.index(e), spine) for e in members)
+        cards = "".join(_card(e, pack.name, pack.display_title, repositories.index(e)) for e in members)
         sections.append(
             f'<section class="df-pack-{_esc(pack.name)}" data-family-section="{_esc(family)}">'
             f'<div class="df-family"><h3 id="{_esc(family)}">{_esc(pack.display_title)}</h3>'
@@ -156,16 +154,15 @@ def _home(catalog: Dict[str, Any]) -> str:
     covers = []
     for entry in repositories:
         pack = packs.get(entry["family"])
-        spine = pack.site.colour if pack and pack.site else None
         family = pack.display_title if pack else entry["family"]
         covers.append(Cover(family, entry["title"], f"Release {entry['release']['version']}",
-                            cover_hue(len(covers)), spine))
+                            cover_hue(len(covers))))
         # With few repositories, the first one's cases fill the shelf.
         for case in entry["cases"]:
             if len(repositories) + len(covers) > 3:
                 break
             covers.append(Cover(family, case["title"], f"{len(case.get('documents', []))} documents",
-                                cover_hue(len(covers)), spine))
+                                cover_hue(len(covers))))
     top = hero(
         eyebrow="Catalog · built with DocForge",
         title="Worked documents,",

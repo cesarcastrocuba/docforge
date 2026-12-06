@@ -20,7 +20,7 @@ import html as html_lib
 import re
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Callable, List, Optional, Tuple
+from typing import Callable, Dict, List, Optional, Tuple
 
 from docforge.models.document import DocumentIR, RenderResult
 from docforge.renderers.base import BaseRenderer, DraftError, markdown_to_html
@@ -52,10 +52,12 @@ class ExportedFigure:
     caption: str
     alt: str
     figure_id: str
+    source: str = ""
     mermaid: Optional[str] = None
 
 
-def _is_deck(ir: DocumentIR) -> bool:
+def is_deck(ir: DocumentIR) -> bool:
+    """True when the draft is a slide deck: its headings are slide titles, not an outline."""
     profile = ir.profile
     formats = list(getattr(profile, "default_formats", ()) or ())
     # A slide profile builds PPTX or runs the deck checks.
@@ -73,7 +75,7 @@ def source_markdown(ir: DocumentIR) -> str:
     from docforge.sources import deck_markdown, document_markdown
 
     root = _project_root(ir)
-    return deck_markdown(ir, root) if _is_deck(ir) else document_markdown(ir, root)
+    return deck_markdown(ir, root) if is_deck(ir) else document_markdown(ir, root)
 
 
 def _figure_id(diagram, number: int) -> str:
@@ -134,6 +136,7 @@ def export_figures(
                 caption=diagram_caption(diagram),
                 alt=getattr(diagram, "alt", None) or scene_description(scene),
                 figure_id=_figure_id(diagram, number),
+                source=block.source,
                 mermaid=mermaid(diagram) if mermaid else None,
             )
         )
@@ -143,7 +146,7 @@ def export_figures(
 
 
 def _deck_sections(text: str, notes: bool) -> str:
-    """One section per slide: headings one level down, notes as a quote."""
+    """One section per slide: headings one level down, notes as a note callout."""
     slides = []
     for slide in _SLIDE_BREAK.split(text):
         slide = slide.strip("\n")
@@ -158,7 +161,8 @@ def _deck_sections(text: str, notes: bool) -> str:
         part = body.strip()
         if notes and note.strip():
             quoted = "\n".join(f"> {line}" if line.strip() else ">" for line in note.strip().splitlines())
-            part += "\n\n> **Notes**\n>\n" + quoted
+            # A note callout: a box on the site and in HTML, a GitHub alert in Markdown.
+            part += "\n\n> [!NOTE] Speaker notes\n" + quoted
         slides.append(part)
     return "\n\n".join(slides) + "\n"
 
@@ -185,7 +189,7 @@ def prepared_body(ir: DocumentIR, notes: bool = True) -> str:
     text = _COMMENT.sub("", text)
     text = _HEADING_ATTRS.sub(r"\1", text)
     text = _without_attributes(text)
-    if _is_deck(ir):
+    if is_deck(ir):
         text = _deck_sections(text, notes)
         # The title slide repeats the document title, which the front matter holds.
         title = ir.frontmatter.title or ""
@@ -257,9 +261,53 @@ def _md_figure(figure: ExportedFigure, files: str, diagrams: str, language: str 
     )
 
 
+def example_tabs(preview: str, source: str, label: str) -> str:
+    """A drawn example and its source as two tabs (Quarto's panel-tabset): the drawing first."""
+    # Level-6 tab headings stay out of the page's table of contents.
+    return (
+        f"::: {{.panel-tabset .df-example}}\n\n###### Preview\n\n{preview}\n\n"
+        f"###### {label}\n\n{source}\n\n:::"
+    )
+
+
 def _qmd_figure(figure: ExportedFigure, files: str) -> str:
     alt = figure.alt.replace('"', "'")
     return f'![{figure.caption}]({files}/{figure.file_name}){{#{figure.figure_id} fig-alt="{alt}"}}'
+
+
+def diagram_sources(ir: DocumentIR) -> Dict[str, str]:
+    """Map each drawn figure's id (matching export_figures, models skipped) to its block source."""
+    from docforge.diagrams.model import find_diagram_blocks, parse_diagram
+
+    sources: Dict[str, str] = {}
+    number = 0
+    for block in find_diagram_blocks(prepared_body(ir, notes=True)):
+        diagram = parse_diagram(block.source)
+        if getattr(diagram, "type", None) == "infra-model":
+            continue
+        number += 1
+        sources[_figure_id(diagram, number)] = block.source
+    return sources
+
+
+_QMD_FIGURE_LINE = re.compile(
+    r"^(!\[[^\n]*\]\([^\n)]+\)\{#(?P<id>[a-z0-9-]+)(?:[ \t][^\n}]*)?\})$",
+    re.MULTILINE,
+)
+
+
+def site_figure_tabs(body: str, sources: Dict[str, str]) -> str:
+    """Wrap each Quarto figure whose id is in ``sources`` in Preview | YAML tabs."""
+    if not sources:
+        return body
+
+    def wrap(match: re.Match) -> str:
+        source = sources.get(match.group("id"))
+        if source is None:
+            return match.group(0)
+        return example_tabs(match.group(1), f"```yaml\n{source.rstrip()}\n```", "YAML")
+
+    return _QMD_FIGURE_LINE.sub(wrap, body)
 
 
 def _escape_alt(text: str) -> str:
@@ -276,6 +324,36 @@ def without_title_heading(text: str, title: str) -> str:
     return re.sub(
         rf"\A\s*#[ \t]+{re.escape(str(title).strip())}[ \t]*(?:\{{[^}}\n]*\}})?[ \t]*\n+", "", text, count=1
     )
+
+
+def page_headings(text: str) -> str:
+    """Headings for a web page whose title is the page's only ``h1``.
+
+    A body that uses ``#`` for its sections moves every heading one level down
+    (``#`` to ``##`` … ``#####`` to ``######``), outside code fences, so the
+    page keeps one ``h1`` and its sections are ``h2``. A body without ``#``
+    headings is returned unchanged.
+    """
+    lines = text.splitlines(keepends=True)
+    fenced = False
+    top = False
+    for line in lines:
+        if _FENCE.match(line):
+            fenced = not fenced
+        elif not fenced and re.match(r"#[ \t]", line):
+            top = True
+            break
+    if not top:
+        return text
+    out = []
+    fenced = False
+    for line in lines:
+        if _FENCE.match(line):
+            fenced = not fenced
+        elif not fenced and re.match(r"#{1,5}[ \t]", line):
+            line = "#" + line
+        out.append(line)
+    return "".join(out)
 
 
 def write_text_export(
@@ -311,7 +389,7 @@ def write_text_export(
         from docforge.callouts import to_quarto
 
         text = to_quarto(text)
-    elif _is_deck(ir) and ir.frontmatter.title:
+    elif is_deck(ir) and ir.frontmatter.title:
         # GitHub and most viewers do not show front matter; a deck has no H1 of its own.
         text = f"# {ir.frontmatter.title}\n\n{text}"
     body, figures = export_figures(text, ir, mermaid if flavour == "md" else None)
@@ -454,7 +532,7 @@ def html_page(ir: DocumentIR, notes: bool = True) -> str:
     tokens = current_tokens()
     body = prepared_body(ir, notes)
     # The page title is printed once, from the front matter.
-    if not _is_deck(ir):
+    if not is_deck(ir):
         body = without_title_heading(body, fm.title or "")
     rendered = markdown_to_html(body, diagram_style=fm.diagram_style, icon_theme=fm.icon_theme)
     rendered, headings = _with_heading_ids(rendered)

@@ -247,7 +247,9 @@ jobs:
           docforge site build . --release-url "$base"
           docforge site check .
       - name: Render the site
-        run: quarto render
+        run: |
+          quarto render
+          docforge site audit _site
       - name: Attach the downloads to the release
         env:
           GH_TOKEN: ${{{{ github.token }}}}

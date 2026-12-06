@@ -487,7 +487,7 @@ wheels = [
 
 [[package]]
 name = "docforge"
-version = "0.4.2"
+version = "0.4.3"
 source = { editable = "." }
 dependencies = [
     { name = "handbook-toolkit" },
@@ -526,7 +526,7 @@ xlsx = [
 
 [package.metadata]
 requires-dist = [
-    { name = "handbook-toolkit", git = "https://github.com/cesarcastrocuba/handbooks-hub.git?subdirectory=tools&rev=e6b83b6322ad88dfcc1a643716eca992d68c9524" },
+    { name = "handbook-toolkit", git = "https://github.com/cesarcastrocuba/handbooks-hub.git?subdirectory=tools&rev=cca07751e7a21dd7df07e63ae6ecc0e9b5e2d615" },
     { name = "jinja2", specifier = ">=3.1.3" },
     { name = "jsonschema", specifier = ">=4.23" },
     { name = "lxml", specifier = ">=5.0.0" },
@@ -649,8 +649,8 @@ wheels = [
 
 [[package]]
 name = "handbook-toolkit"
-version = "0.22.1"
-source = { git = "https://github.com/cesarcastrocuba/handbooks-hub.git?subdirectory=tools&rev=e6b83b6322ad88dfcc1a643716eca992d68c9524#e6b83b6322ad88dfcc1a643716eca992d68c9524" }
+version = "0.22.2"
+source = { git = "https://github.com/cesarcastrocuba/handbooks-hub.git?subdirectory=tools&rev=cca07751e7a21dd7df07e63ae6ecc0e9b5e2d615#cca07751e7a21dd7df07e63ae6ecc0e9b5e2d615" }
 dependencies = [
     { name = "jsonschema" },
     { name = "pyyaml" },
