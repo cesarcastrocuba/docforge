@@ -20,7 +20,7 @@ import html as html_lib
 import re
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Callable, List, Optional, Tuple
+from typing import Callable, Dict, List, Optional, Tuple
 
 from docforge.models.document import DocumentIR, RenderResult
 from docforge.renderers.base import BaseRenderer, DraftError, markdown_to_html
@@ -270,10 +270,42 @@ def example_tabs(preview: str, source: str, label: str) -> str:
 
 def _qmd_figure(figure: ExportedFigure, files: str) -> str:
     alt = figure.alt.replace('"', "'")
-    preview = f'![{figure.caption}]({files}/{figure.file_name}){{#{figure.figure_id} fig-alt="{alt}"}}'
-    if not figure.source:
-        return preview
-    return example_tabs(preview, f"```yaml\n{figure.source.rstrip()}\n```", "YAML")
+    return f'![{figure.caption}]({files}/{figure.file_name}){{#{figure.figure_id} fig-alt="{alt}"}}'
+
+
+def diagram_sources(ir: DocumentIR) -> Dict[str, str]:
+    """Map each drawn figure's id (matching export_figures, models skipped) to its block source."""
+    from docforge.diagrams.model import find_diagram_blocks, parse_diagram
+
+    sources: Dict[str, str] = {}
+    number = 0
+    for block in find_diagram_blocks(prepared_body(ir, notes=True)):
+        diagram = parse_diagram(block.source)
+        if getattr(diagram, "type", None) == "infra-model":
+            continue
+        number += 1
+        sources[_figure_id(diagram, number)] = block.source
+    return sources
+
+
+_QMD_FIGURE_LINE = re.compile(
+    r"^(!\[[^\n]*\]\([^\n)]+\)\{#(?P<id>[a-z0-9-]+)(?:[ \t][^\n}]*)?\})$",
+    re.MULTILINE,
+)
+
+
+def site_figure_tabs(body: str, sources: Dict[str, str]) -> str:
+    """Wrap each Quarto figure whose id is in ``sources`` in Preview | YAML tabs."""
+    if not sources:
+        return body
+
+    def wrap(match: re.Match) -> str:
+        source = sources.get(match.group("id"))
+        if source is None:
+            return match.group(0)
+        return example_tabs(match.group(1), f"```yaml\n{source.rstrip()}\n```", "YAML")
+
+    return _QMD_FIGURE_LINE.sub(wrap, body)
 
 
 def _escape_alt(text: str) -> str:

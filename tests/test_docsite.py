@@ -246,6 +246,53 @@ def test_sample_page_has_header_card_and_section_headings_below_the_title(tmp_pa
     assert 'class="df-doc-head"' in page and "\n## Context\n" in page and "(../y/index.qmd)" in page
 
 
+def test_sample_page_wraps_drawn_diagrams_in_preview_and_yaml_tabs(tmp_path):
+    from docforge.docsite.build import sample_page
+    from docforge.docsite.samples import Sample
+
+    examples_dir = tmp_path / "examples"
+    sample_src = examples_dir / "architecture" / "adr" / "x"
+    sample_src.mkdir(parents=True)
+    (sample_src / "draft.md").write_text(
+        "---\n"
+        "title: Use a queue\n"
+        "doc_type: adr\n"
+        "adr_id: 1\n"
+        "status: Accepted\n"
+        "date: 2026-11-20\n"
+        "language: en\n"
+        "---\n\n"
+        "# Context\n\n"
+        "```diagram\n"
+        "id: orders-flow\n"
+        "type: c4-container\n"
+        "title: Orders\n"
+        "elements:\n"
+        "  - {id: app, kind: container, label: Ordering app, technology: Python, at: [0, 0]}\n"
+        "```\n",
+        encoding="utf-8",
+    )
+    target = tmp_path / "site" / "samples" / "architecture" / "adr" / "x"
+    target.mkdir(parents=True)
+    (target / "document.qmd.src").write_text(
+        "---\ntitle: Use a queue\n---\n\n"
+        "## Context\n\n"
+        '![Container diagram: Orders](draft_files/diagram-1.svg){#fig-orders-flow fig-alt="Orders"}\n',
+        encoding="utf-8",
+    )
+    sample = Sample(
+        path="architecture/adr/x",
+        package="architecture",
+        doc_type="adr",
+        title="Use a queue",
+        page="samples/architecture/adr/x/document.qmd.src",
+    )
+    page = sample_page(sample, tmp_path / "site", examples=examples_dir)
+    assert "::: {.panel-tabset .df-example}\n\n###### Preview\n\n" in page
+    assert '![Container diagram: Orders](draft_files/diagram-1.svg){#fig-orders-flow fig-alt="Orders"}' in page
+    assert "###### YAML\n\n```yaml\nid: orders-flow\ntype: c4-container" in page
+
+
 def test_the_packages_page_shows_each_package_as_a_card(site):
     page = (site / "concepts" / "packages.md").read_text(encoding="utf-8")
     assert page.count('<article class="book df-card df-pack-') == len(load_packs())

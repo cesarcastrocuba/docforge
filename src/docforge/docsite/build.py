@@ -21,7 +21,7 @@ import yaml
 from docforge.callouts import to_quarto
 from docforge.design.portal import Footer, example_sites, llms_txt, quarto_config, sites, type_page, write_root_files
 from docforge.docsite.links import LINK, rewrite
-from docforge.docsite.samples import CORE, REPO, Sample, load_match, load_samples
+from docforge.docsite.samples import CORE, EXAMPLES, REPO, Sample, load_match, load_samples
 from docforge.renderers.text_exports import example_tabs
 
 DOCS = REPO / "docs"
@@ -196,7 +196,7 @@ def _sample_card(sample: Sample, wide: bool = False, depth: int = 0) -> str:
     )
 
 
-def sample_page(sample: Sample, out: Path) -> Optional[str]:
+def sample_page(sample: Sample, out: Path, examples: Path = EXAMPLES) -> Optional[str]:
     """The sample as a page of the site: a header card, its first pages, then the whole document."""
     from docforge.site.build import front_matter as split
 
@@ -211,6 +211,12 @@ def sample_page(sample: Sample, out: Path) -> Optional[str]:
         body = re.sub(r"^(#{1,5}) ", r"#\1 ", body, flags=re.M)
     # A link to another sample's draft opens that sample's page.
     body = re.sub(r"\]\(((?:\.\./|[\w.-]+/)*)draft\.md(#[^)]*)?\)", r"](\1index.qmd\2)", body)
+    draft = examples / sample.path / "draft.md"
+    if draft.is_file():
+        from docforge.renderers.base import parse_draft_markdown
+        from docforge.renderers.text_exports import diagram_sources, site_figure_tabs
+
+        body = site_figure_tabs(body, diagram_sources(parse_draft_markdown(draft)))
     titles = {p.name: (p.display_title, p.site.colour if p.site else None) for p in _packs()}
     package, colour = titles.get(sample.package, ("Core features", None))
     style = f' style="--type: {colour}"' if colour else ""
