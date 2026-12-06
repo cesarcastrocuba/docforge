@@ -1,11 +1,11 @@
 ---
-title: "Plataforma de Datos Distribuida"
-subtitle: "Arquitectura y Especificación Técnica"
+title: "Distributed Data Platform"
+subtitle: "Architecture and Technical Specification"
 doc_type: "proposal"
-language: "es"
+language: "en"
 template: "modern"
-client: "Nexus Analytics"
-reference: "NEX-2026-0042"
+client: "Alder Analytics"
+reference: "ALD-2026-0042"
 date: "2026-11-20"
 valid_until: "2026-12-31"
 cover_page: true
@@ -20,130 +20,162 @@ glossary: "glossary.yaml"
 sections_check: true
 document_control:
   version: "1.2"
-  status: "Revisión"
-  owner: "María Gómez"
+  status: "In Review"
+  owner: "Clara Vance"
   reviewers:
-    - "Carlos López"
-    - "Elena Morales"
+    - "David Chen"
+    - "Hannah Brooks"
   history:
     - version: "1.0"
       date: "2026-10-15"
-      author: "María Gómez"
-      changes: "Borrador inicial"
+      author: "Clara Vance"
+      changes: "Initial draft"
     - version: "1.1"
       date: "2026-11-01"
-      author: "Carlos López"
-      changes: "Revisión de alcance y presupuesto"
+      author: "David Chen"
+      changes: "Scope and budget review"
     - version: "1.2"
       date: "2026-11-20"
-      author: "María Gómez"
-      changes: "Incorporación de diagramas y anexos"
+      author: "Clara Vance"
+      changes: "Added architecture diagrams and annexes"
 contact:
-  name: "María Gómez"
-  email: "maria.gomez@example.com"
-  phone: "+34 600 111 222"
-  location: "Madrid, España"
+  name: "Clara Vance"
+  email: "clara.vance@example.com"
+  phone: "+44 20 7946 0101"
+  location: "London, United Kingdom"
 ---
 
-# Resumen Ejecutivo {#sec-executive-summary}
+# Executive Summary {#sec-executive-summary}
 
-La presente propuesta técnica describe el diseño y despliegue de una plataforma moderna de ingesta y análisis de eventos en tiempo real para Nexus Analytics. Como se detalla en la @sec-scope, el proyecto abarcará todas las fases desde la arquitectura base hasta la puesta en producción.
+This technical proposal describes the design and deployment of a real-time event ingestion and analytics platform for Alder Analytics. As detailed in @sec-scope, the engagement covers all phases from baseline architecture to production rollout.
 
-# Introducción {#sec-introduction}
+# Introduction {#sec-introduction}
 
-Este documento establece los requerimientos funcionales, no funcionales y comerciales para la renovación del ecosistema analítico corporativo.
+This document defines the functional, non-functional, and commercial requirements for modernizing the corporate analytics platform.
 
-# Contexto y Necesidad {#sec-context-and-need}
+# Context and Need {#sec-context-and-need}
 
-Nexus Analytics experimenta un incremento sustancial en el volumen de datos de telemetría proveniente de dispositivos IoT. Los sistemas heredados presentan cuellos de botella que limitan el procesamiento en tiempo real.
+Alder Analytics is experiencing steady growth in telemetry volume from connected IoT devices. Legacy batch pipelines introduce bottlenecks that prevent real-time processing.
 
-# Alcance {#sec-scope}
+# Scope {#sec-scope}
 
-El alcance del servicio incluye la instalación, configuración y validación de los clústeres de cómputo y almacenamiento distribuido. Para detalles adicionales sobre equipamiento físico, véase la @sec-hardware y el protocolo en el @ann-security.
+The service scope covers installation, configuration, and validation of the distributed compute and storage clusters. For hardware details, see @sec-hardware, and for transport security, see @ann-security.
 
-# Solución Propuesta {#sec-proposed-solution}
+# Proposed Solution {#sec-proposed-solution}
 
-La arquitectura contempla una capa desacoplada de ingesta y un motor de procesamiento continuo de baja latencia. En la @fig-arch se muestra la topología global de la solución.
+The architecture pairs a decoupled ingestion layer with a low-latency stream processing engine. The end-to-end data flow is shown in @fig-arch.
 
-![Topología de la Arquitectura Distribuida](images/architecture.png){#fig-arch}
+```diagram
+id: fig-arch
+type: dataflow
+title: "Distributed Platform Data Flow"
+alt: "IoT devices send telemetry to an ingestion process, which writes to an event bus read by a stream processor that stores aggregates."
+elements:
+  - {id: sensors, kind: external, label: "IoT Devices", at: [0, 0]}
+  - {id: ingest, kind: process, label: "1. Ingest Events", at: [0, 1]}
+  - {id: bus, kind: store, label: "Event Bus", at: [0, 2]}
+  - {id: process, kind: process, label: "2. Stream Processing", at: [1, 1]}
+  - {id: warehouse, kind: store, label: "Analytics Store", at: [1, 2]}
+boundaries:
+  - {id: platform, label: "Data Platform", contains: [ingest, bus, process, warehouse]}
+relations:
+  - {from: sensors, to: ingest, label: "MQTT telemetry"}
+  - {from: ingest, to: bus, label: "raw events"}
+  - {from: bus, to: process, label: "event stream"}
+  - {from: process, to: warehouse, label: "aggregated metrics"}
+```
 
-Adicionalmente, el flujo de procesamiento se detalla mediante el diagrama contextual que se expone a continuación, correspondiente a la @fig-pipeline.
+Additionally, the system context is illustrated in @fig-pipeline.
 
 ```diagram
 id: fig-pipeline
 type: c4-context
-title: "Diagrama de Flujo de Ingesta"
+title: "Ingestion Context Diagram"
+alt: "External IoT sources send MQTT telemetry into the real-time ingestion platform."
 elements:
   - id: source
     kind: system
-    label: "Fuentes IoT"
-    description: "Dispositivos periféricos y sensores de telemetría"
+    label: "IoT Sources"
+    description: "Edge devices and telemetry sensors"
     external: true
   - id: ingestion
     kind: system
-    label: "Ingesta en Tiempo Real"
-    description: "Pipeline distribuido basado en Apache Kafka y Apache Flink"
+    label: "Real-Time Ingestion"
+    description: "Distributed pipeline built on Apache Kafka and Apache Flink"
 relations:
   - from: source
     to: ingestion
-    label: "Telemetría MQTT"
+    label: "MQTT telemetry"
 ```
 
-El dimensionamiento preliminar de capacidades se detalla en la @tbl-components.
+Preliminary capacity sizing is summarized in @tbl-components.
 
-| Componente | Tecnología | Capacidad Estimada |
+| Component | Technology | Estimated Capacity |
 |---|---|---|
-| Ingesta | Apache Kafka | 50.000 msgs/s |
-| Procesamiento | Apache Flink | < 5 ms latencia |
-: Especificaciones de Componentes {#tbl-components}
+| Ingestion | Apache Kafka | 50,000 msgs/s |
+| Processing | Apache Flink | < 5 ms latency |
+: Component Specifications {#tbl-components}
 
-# Plan y Entregables {#sec-plan-and-deliverables}
+# Plan and Deliverables {#sec-plan-and-deliverables}
 
-El plan de trabajo se organiza en tres hitos principales a lo largo de un período de 12 semanas, cubriendo diseño, pruebas de estrés y despliegue en producción.
+The delivery schedule spans three milestones over 12 weeks, covering architecture design, load testing, and production cutover.
 
-# Equipo de Trabajo {#sec-team}
+# Team {#sec-team}
 
-El equipo estará compuesto por un arquitecto de soluciones sénior y dos ingenieros especialistas en infraestructura distribuida.
+The delivery team consists of one senior solutions architect and two distributed-infrastructure engineers.
 
-# Presupuesto {#sec-budget}
+# Budget {#sec-budget}
 
-A continuación se detalla la oferta económica para la totalidad del proyecto, recogida en la @tbl-budget.
+The commercial pricing for the full engagement is detailed in @tbl-budget.
 
-| Concepto | Horas | Tarifa | Total |
+| Item | Hours | Rate | Total |
 |---|---|---|---|
-| Arquitectura e Instalación | 80 | 50,00 € | 4.000,00 € |
-| Configuración y Pruebas | 120 | 50,00 € | 6.000,00 € |
-| Total | | | 10.000,00 € |
-: Desglose Presupuestario {#tbl-budget}
+| Architecture and Setup | 80 | $50.00 | $4,000.00 |
+| Configuration and Testing | 120 | $50.00 | $6,000.00 |
+| Total | | | $10,000.00 |
+: Budget Breakdown {#tbl-budget}
 
-El importe total de la propuesta asciende a 10.000,00 €.
+The total proposal amount is $10,000.00.
 
-# Supuestos y Riesgos {#sec-assumptions-and-risks}
+# Assumptions and Risks {#sec-assumptions-and-risks}
 
-Se asume la disponibilidad oportuna de los accesos a la infraestructura de red por parte del cliente y la provisión de las ventanas de despliegue pactadas.
+This proposal assumes timely network access from the client and availability of the agreed maintenance windows for deployment.
 
-# Conclusiones {#sec-conclusions}
+# Conclusions {#sec-conclusions}
 
-La propuesta presentada asegura escalabilidad horizontal y cumplimiento riguroso de los niveles de servicio demandados por Nexus Analytics.
+The proposed architecture provides horizontal scalability and meets the service-level targets required by Alder Analytics.
 
-# Anexos {#sec-annexes}
+# Annexes {#sec-annexes}
 
-A continuación se presentan los anexos técnicos y normativos que complementan la presente propuesta de arquitectura.
+The following technical and security annexes supplement this architecture proposal.
 
-# Especificaciones de Hardware {#sec-hardware}
+# Hardware Specifications {#sec-hardware}
 
-A continuación se detallan los requerimientos de hardware físico para los nodos del clúster. La disposición en bastidores se esquematiza en la @fig-rack.
+The physical hardware requirements for the cluster nodes are detailed below. The rack layout is shown in @fig-rack.
 
-![Disposición Física en Rack](images/rack.png){#fig-rack}
+```diagram
+id: fig-rack
+type: deployment
+title: "Physical Rack Layout"
+alt: "Inside Rack A and the cluster network, the control plane node coordinates two worker nodes."
+elements:
+  - {id: control, kind: container, label: "Control Plane Node", technology: "32 cores, 128 GB RAM", description: "Cluster coordination and metadata", at: [0, 0]}
+  - {id: workers, kind: container, label: "Worker Nodes", technology: "64 cores, 256 GB RAM", description: "Stream processing and storage", at: [0, 1]}
+nodes:
+  - {id: rack, label: "Rack A", technology: "42U Server Cabinet", contains: [net]}
+  - {id: net, label: "Cluster Network", technology: "25 GbE Private", contains: [control, workers]}
+relations:
+  - {from: control, to: workers, label: "Schedules workloads", technology: "TLS 1.3"}
+```
 
-Las especificaciones técnicas de los servidores se resumen en la @tbl-hardware-specs.
+Server specifications are summarized in @tbl-hardware-specs.
 
-| Servidor | CPU | RAM | Almacenamiento |
+| Server | CPU | RAM | Storage |
 |---|---|---|---|
-| Nodo Maestro | 32 núcleos | 128 GB | 2 TB NVMe |
-| Nodos Trabajadores | 64 núcleos | 256 GB | 8 TB NVMe |
-: Ficha Técnica de Hardware {#tbl-hardware-specs}
+| Control Plane Node | 32 cores | 128 GB | 2 TB NVMe |
+| Worker Nodes | 64 cores | 256 GB | 8 TB NVMe |
+: Hardware Specification Sheet {#tbl-hardware-specs}
 
-# Protocolos de Seguridad {#ann-security}
+# Security Protocols {#ann-security}
 
-Este anexo describe las políticas de cifrado en tránsito mediante TLS 1.3 y autenticación mutua mediante certificados X.509 entre los componentes del clúster.
+This annex defines the encryption-in-transit policies using TLS 1.3 and mutual authentication with X.509 certificates across all cluster components.
