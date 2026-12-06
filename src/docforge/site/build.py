@@ -546,6 +546,15 @@ def _document_page(
     draft = document.folder / "draft.md"
     if draft.is_file():
         body = section_refs(body, draft.read_text(encoding="utf-8"))
+        # Each drawn diagram shows as Preview | YAML tabs on the page (not in the downloads).
+        from docforge.diagrams.model import DiagramError
+        from docforge.renderers.base import DraftError, parse_draft_markdown
+        from docforge.renderers.text_exports import diagram_sources, site_figure_tabs
+
+        try:
+            body = site_figure_tabs(body, diagram_sources(parse_draft_markdown(draft)))
+        except (DraftError, DiagramError) as error:
+            raise SiteError(f"{draft}: {error}") from error
     # A row of buttons under each figure.
     for number in range(1, document.figures + 1):
         items = [d for d in document.downloads if d.kind == "diagram" and d.figure == number]
