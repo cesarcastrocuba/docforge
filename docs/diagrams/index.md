@@ -142,6 +142,7 @@ used line kind once, as a short sample in its colour and dash followed by its
 label, even when `legend: none` is set.
 
 ```yaml
+# fragment: line kinds with hidden relation labels
 type: deployment
 style: cloud
 relation_labels: hidden
@@ -156,6 +157,7 @@ relations:
 With pills, the same figure prints the protocol and port on its lines:
 
 ```yaml
+# fragment: line kinds with technology pills
 type: deployment
 style: cloud
 relation_labels: technology
@@ -183,6 +185,7 @@ header band; three nested nodes therefore leave the first row much more height
 on a 16:9 slide. Set `frames: normal` to keep the tall header band.
 
 ```yaml
+# fragment: compact frame headers
 type: deployment
 style: cloud
 layout: grid
@@ -323,6 +326,7 @@ The block draws nothing. A `deployment` block with `model:` and `view:` draws a
 view of it:
 
 ```yaml
+# fragment: view of an external model
 type: deployment
 style: cloud
 relation_labels: technology
@@ -438,6 +442,7 @@ boundary inside two parents is `diagram_node_parent`, a cycle is
 `diagram_boundary_nesting`.
 
 ```yaml
+# fragment: nested boundaries
 type: c4-component
 boundaries:
   - {id: platform, label: Payments platform, contains: [api, ui]}
