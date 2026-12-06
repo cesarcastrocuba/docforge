@@ -44,7 +44,7 @@ The following communication patterns were considered:
 
 Chosen option: "Option 1: Event-Driven Kafka Messaging", because it decouples order ingestion from fulfillment, enables replayable event streams for auditing and fraud analysis, and sustains high burst throughput during retail flash sales.
 
-### Consequences {#sec-consequences}
+## Consequences {#sec-consequences}
 
 - Good, because the checkout API achieves sub-50ms response times by publishing an OrderPlaced event and acknowledging immediately.
 - Good, because downstream services can be scaled, updated, or temporarily stopped without impacting order intake.
@@ -52,7 +52,7 @@ Chosen option: "Option 1: Event-Driven Kafka Messaging", because it decouples or
 - Bad, because it requires operational expertise to manage topic partitions, consumer lag, and broker replication.
 - Bad, because eventual consistency requires designing asynchronous state machines and compensating workflows (Saga pattern).
 
-### Confirmation {#sec-confirmation}
+## Confirmation {#sec-confirmation}
 
 The checkout service contract tests assert that order placement publishes an OrderPlaced event and makes no synchronous call to fulfillment services. Consumer lag per partition is reviewed weekly during the first quarter after rollout.
 
@@ -60,7 +60,7 @@ The checkout service contract tests assert that order placement publishes an Ord
 
 Detailed architectural trade-offs:
 
-### Option 1: Event-Driven Kafka Messaging
+## Option 1: Event-Driven Kafka Messaging
 
 Distributed event log providing partitioned, immutable event streams with configurable retention and high consumer throughput.
 
@@ -68,14 +68,14 @@ Distributed event log providing partitioned, immutable event streams with config
 - Good, because decoupled consumers can process events at their own pace.
 - Bad, because of the operational complexity of cluster management and consumer group rebalancing.
 
-### Option 2: Synchronous REST Calls
+## Option 2: Synchronous REST Calls
 
 Direct HTTP REST invocations with client-side retry loops and circuit breakers.
 
 - Good, because of a simple conceptual model and immediate call feedback.
 - Bad, because cascading failures and latency accumulation degrade checkout reliability.
 
-### Option 3: Traditional Message Queue
+## Option 3: Traditional Message Queue
 
 Broker-mediated queuing (RabbitMQ) with AMQP routing and point-to-point delivery semantics.
 

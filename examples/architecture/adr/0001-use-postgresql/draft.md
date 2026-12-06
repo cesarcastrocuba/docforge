@@ -44,7 +44,7 @@ The following persistence technologies were evaluated:
 
 Chosen option: "Option 1: PostgreSQL 16", because it provides the strongest transactional guarantees, battle-tested MVCC concurrency, native JSONB support for dynamic catalogs, and extensive operational tooling across all major cloud providers.
 
-### Consequences {#sec-consequences}
+## Consequences {#sec-consequences}
 
 - Good, because consistency is guaranteed for all checkout, balance deduction, and order state transition workflows.
 - Good, because native JSONB columns allow semi-structured metadata without sacrificing SQL query capabilities.
@@ -52,7 +52,7 @@ Chosen option: "Option 1: PostgreSQL 16", because it provides the strongest tran
 - Bad, because horizontal write scaling requires manual sharding or specialized extensions compared to native distributed databases.
 - Bad, because connection overhead requires diligent pool sizing and connection proxying under high peak traffic.
 
-### Confirmation {#sec-confirmation}
+## Confirmation {#sec-confirmation}
 
 Schema migrations are reviewed in the data platform design review. An architecture test in the service build fails when a service opens a connection to any relational engine other than the managed PostgreSQL 16 cluster.
 
@@ -60,7 +60,7 @@ Schema migrations are reviewed in the data platform design review. An architectu
 
 Detailed trade-offs for each evaluated option:
 
-### Option 1: PostgreSQL 16
+## Option 1: PostgreSQL 16
 
 Open-source relational database management system with advanced indexing, concurrency control (MVCC), and JSONB capabilities.
 
@@ -68,14 +68,14 @@ Open-source relational database management system with advanced indexing, concur
 - Good, because JSONB indexes support performant querying of varied catalog schemas.
 - Bad, because scaling write workloads across nodes requires architectural sharding.
 
-### Option 2: MySQL 8.4
+## Option 2: MySQL 8.4
 
 Widely used relational database with InnoDB storage engine and native replication support.
 
 - Good, because of widespread developer familiarity and mature tooling.
 - Bad, because JSON support and advanced indexing are less versatile than PostgreSQL.
 
-### Option 3: Managed NoSQL Document Store
+## Option 3: Managed NoSQL Document Store
 
 Schema-flexible distributed document database providing horizontal partitioning at the cost of cross-entity consistency.
 

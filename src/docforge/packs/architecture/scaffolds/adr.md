@@ -33,18 +33,18 @@
 
 {{ 'Opción elegida: "Opción 1: Solución Principal", porque [TODO: justificación, por ejemplo la única que cumple un criterio eliminatorio, la que resuelve una fuerza concreta o la mejor valorada abajo].' if spanish else 'Chosen option: "Option 1: Primary Solution", because [TODO: justification, e.g. the only option that meets a knock-out decision shopper, the one that resolves a given force, or the best one in the comparison below].' }}
 
-### {{ "Consecuencias {#sec-consequences}" if spanish else "Consequences {#sec-consequences}" }}
+## {{ "Consecuencias {#sec-consequences}" if spanish else "Consequences {#sec-consequences}" }}
 
 - {{ "Bueno, porque [TODO: consecuencia positiva, por ejemplo la mejora de una calidad deseada]" if spanish else "Good, because [TODO: positive consequence, e.g. an improvement of a desired quality]" }}
 - {{ "Malo, porque [TODO: consecuencia negativa, por ejemplo una calidad que se resiente]" if spanish else "Bad, because [TODO: negative consequence, e.g. a quality that is compromised]" }}
 
-### {{ "Confirmación {#sec-confirmation}" if spanish else "Confirmation {#sec-confirmation}" }}
+## {{ "Confirmación {#sec-confirmation}" if spanish else "Confirmation {#sec-confirmation}" }}
 
 {{ "[TODO: Cómo se comprobará que la implementación cumple la decisión: una revisión de diseño o de código, un test de arquitectura o una función de aptitud automática.]" if spanish else "[TODO: How compliance with this decision will be confirmed: a design or code review, an architecture test, or an automated fitness function.]" }}
 
 # {{ "Pros y Contras de las Opciones {#sec-pros_and_cons}" if spanish else "Pros and Cons of the Options {#sec-pros_and_cons}" }}
 
-### {{ "Opción 1: Solución Principal" if spanish else "Option 1: Primary Solution" }}
+## {{ "Opción 1: Solución Principal" if spanish else "Option 1: Primary Solution" }}
 
 {{ "[TODO: Ejemplo, descripción o enlace a más información.]" if spanish else "[TODO: Example, description or pointer to more information.]" }}
 
@@ -52,7 +52,7 @@
 - {{ "Neutral, porque [TODO: argumento que no pesa a favor ni en contra]" if spanish else "Neutral, because [TODO: argument that weighs neither for nor against]" }}
 - {{ "Malo, porque [TODO: argumento en contra]" if spanish else "Bad, because [TODO: argument against]" }}
 
-### {{ "Opción 2: Solución Alternativa" if spanish else "Option 2: Alternative Solution" }}
+## {{ "Opción 2: Solución Alternativa" if spanish else "Option 2: Alternative Solution" }}
 
 {{ "[TODO: Ejemplo, descripción o enlace a más información.]" if spanish else "[TODO: Example, description or pointer to more information.]" }}
 
