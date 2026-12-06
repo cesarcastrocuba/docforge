@@ -392,6 +392,15 @@ Show each data file, sheet, rows and columns, and the column problems, before a 
 
 Build and check the site and downloads of an example repository.
 
+### `docforge site audit`
+
+Check the HTML structure and search metadata of every rendered page: one h1, no skipped heading level, lang, title, description, canonical, og:title, image alt.
+
+| Argument or option | Meaning |
+| --- | --- |
+| `folder` | optional argument |
+| `--no-canonical` | Skip the canonical URL and og:title checks (a site without site-url) |
+
 ### `docforge site build`
 
 Build every document, then the downloads (manifest, checksums, zips) and the Quarto pages.

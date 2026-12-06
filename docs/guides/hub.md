@@ -105,6 +105,7 @@ uv run python -m docforge.docsite samples   # build and validate every sample (L
 uv run python -m docforge.docsite build     # write _docsite/
 uv run python -m docforge.docsite check     # every link and page resolves
 uv run quarto render _docsite                 # docforge must be on PATH: see below
+uv run docforge site audit _docsite/_site    # one h1 per page, headings in order, search metadata
 ```
 
 It mirrors `docs/` (without `docs/specs/`), adds the home page, the document
