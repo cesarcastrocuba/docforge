@@ -176,3 +176,13 @@ def test_the_source_link_gets_the_github_mark_once():
     html = '<a class="nav-link" href="x"><span class="menu-text"><span class="source-link">Source</span></span></a>'
     once = _source_icon(html)
     assert once.count("bi-github") == 1 and _source_icon(once) == once
+
+
+def test_a_case_hero_page_keeps_one_h1():
+    from docforge.design.web import _one_title
+
+    html = ('<header id="title-block-header" class="quarto-title-block"><nav>crumbs</nav>'
+            '<h1 class="title display-7">Case</h1></header><section><h1 class="df-case-title">Case</h1></section>')
+    once = _one_title(html)
+    assert once.count("<h1") == 1 and "<nav>crumbs</nav>" in once and 'class="df-case-title"' in once
+    assert _one_title('<header id="title-block-header"><h1 class="title">T</h1></header>').count("<h1") == 1
