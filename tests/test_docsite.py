@@ -68,11 +68,16 @@ def test_the_site_has_a_page_per_package_and_per_type(site):
     assert not (site / "specs").exists()
 
 
-def test_the_architecture_page_groups_its_types_by_phase(site):
+def test_the_architecture_overview_links_a_page_per_phase_and_lists_no_type(site):
     page = (site / "packs" / "architecture" / "index.md").read_text(encoding="utf-8")
-    assert "<b>Define</b>" in page and "<b>Across every phase</b>" in page
+    assert "- **[Define](phases/define.qmd)**:" in page and "- **[Across every phase](phases/across-every-phase.qmd)**:" in page
+    # The overview orients: no phase grid, no templates table, no sample list (they live one level down).
+    assert 'class="df-phases' not in page and "## Templates" not in page and 'class="df-samples' not in page
+    design = (site / "packs" / "architecture" / "phases" / "design.qmd").read_text(encoding="utf-8")
+    assert design.startswith("---\ntitle: Design\n") and "types/sad.html" in design and "types/rfc.html" not in design
     types = (site / "types" / "index.qmd").read_text(encoding="utf-8")
-    assert types.index('id="architecture"') < types.index("<b>Operate</b>") < types.index('id="curriculum"')
+    assert types.index('id="architecture"') < types.index(">Operate</a></b>") < types.index('id="curriculum"')
+    assert "df-dot" not in types
 
 
 def test_the_config_has_the_switcher_and_the_package_menu(site):
@@ -80,15 +85,19 @@ def test_the_config_has_the_switcher_and_the_package_menu(site):
     navbar = config["website"]["navbar"]
     assert [item["text"] for item in navbar["left"]] == ["DocForge", "Hub", "Examples"]
     menu = next(item for item in navbar["right"] if item.get("text") == "Packages")["menu"]
-    assert len(menu) == len(load_packs())
+    assert menu[0] == {"text": "All packages", "href": "concepts/packages.md"} and len(menu) == len(load_packs()) + 1
     # Three entries before the GitHub link: Get started, Packages, Reference.
     assert [item.get("text") for item in navbar["right"][:3]] == ["Get started", "Packages", "Reference"]
     reference = navbar["right"][2]["menu"]
     assert [item["text"] for item in reference] == ["Document types", "Diagrams", "Guides", "Automation", "Commands"]
-    sidebar = config["website"]["sidebar"]["contents"]
-    titles = [entry["section"] for entry in sidebar]
-    assert titles[0] == "Get started" and titles[-1] == "Reference"
-    assert titles[1:-1] == [p.display_title for p in sorted(load_packs(), key=lambda p: (p.family is None, -len(p.doc_types), p.name))]
+    sidebar = config["website"]["sidebar"]
+    assert sidebar["style"] == "floating"
+    titles = [entry["section"] for entry in sidebar["contents"]]
+    assert titles == ["Get started", "Packages", "Reference"]
+    packages = sidebar["contents"][1]
+    assert packages["contents"][0] == {"href": "concepts/packages.md", "text": "All packages"}
+    order = sorted(load_packs(), key=lambda p: (p.family is None, -len(p.doc_types), p.name))
+    assert [entry["section"] for entry in packages["contents"][1:]] == [p.display_title for p in order]
 
 
 def test_guides_and_automation_have_an_index_of_their_pages(site):
@@ -120,7 +129,8 @@ def test_the_site_writes_robots_and_an_llms_guide(site):
 
 def test_diagram_pages_draw_each_example_beside_its_yaml(site):
     types = (site / "diagrams" / "types.md").read_text(encoding="utf-8")
-    assert ":::: {.df-split}" in types and "![](types-diagram-1.svg)" in types
+    assert "::: {.panel-tabset .df-example}\n\n###### Preview\n\n![](types-diagram-1.svg)" in types
+    assert ".df-split" not in types
     assert (site / "diagrams" / "types-diagram-1.svg").read_text(encoding="utf-8").startswith("<svg")
 
 
@@ -148,3 +158,19 @@ def test_sample_page_has_header_card_and_section_headings_below_the_title(tmp_pa
                     template="", page="samples/architecture/adr/x/document.qmd.src")
     page = sample_page(sample, tmp_path)
     assert 'class="df-doc-head"' in page and "\n## Context\n" in page and "(../y/index.qmd)" in page
+
+
+def test_the_packages_page_shows_each_package_as_a_card(site):
+    page = (site / "concepts" / "packages.md").read_text(encoding="utf-8")
+    assert page.count('<article class="book df-card df-pack-') == len(load_packs())
+    assert "| Architecture | `architecture` |" not in page
+    home = (site / "index.qmd").read_text(encoding="utf-8")
+    assert home.count('<article class="book df-card df-pack-') == len(load_packs())
+
+
+def test_frontmatter_blocks_are_labelled_on_the_site():
+    from docforge.docsite.build import label_frontmatter
+
+    text = "```yaml\n---\ntitle: A\n---\n```\n\n```yaml\ntype: sequence\n```\n"
+    labelled = label_frontmatter(text)
+    assert labelled.count('{.yaml filename="draft.md · frontmatter"}') == 1 and "```yaml\ntype: sequence" in labelled

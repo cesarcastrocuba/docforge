@@ -218,7 +218,21 @@ def pack_marks(html: str) -> str:
         return (f'<span class="handbook-nav-mark" style="--handbook-nav-mark: {colour}" aria-hidden="true"></span>'
                 + match.group(1) + match.group(2) + match.group(3))
 
-    return _MARK.sub(recolour, html)
+    html = _MARK.sub(recolour, html)
+
+    # A package nested under "Packages" has no toolkit mark: it gets one in its colour.
+    def mark(match: re.Match) -> str:
+        colour = colours.get(site_chrome.plain_text(match.group(3)))
+        if not colour:
+            return match.group(0)
+        return (match.group(1) + f'<span class="handbook-nav-mark" style="--handbook-nav-mark: {colour}" aria-hidden="true"></span>'
+                + match.group(2) + match.group(3) + match.group(4))
+
+    return _NESTED.sub(mark, html)
+
+
+_NESTED = re.compile(r'(<button type="button" class="sidebar-item-text sidebar-item-toggle[^"]*"[^>]*>\s*)'
+                     r'(<span class="menu-text" id="[^"]*">)([^<]*)(</span>)')
 
 
 def chrome_page(html: str) -> str:

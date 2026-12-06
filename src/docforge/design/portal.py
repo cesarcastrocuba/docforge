@@ -195,7 +195,7 @@ def quarto_config(
         {
             "toc": True,
             "canonical-url": bool(site_url),
-            "code-overflow": "wrap",
+            "code-overflow": "scroll",
             "fig-cap-location": "bottom",
             "tbl-cap-location": "bottom",
         }
