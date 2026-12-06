@@ -225,7 +225,10 @@ def test_a_document_page_says_which_standards_its_type_follows(tmp_path):
 def test_the_home_page_shows_each_case_as_a_card(built):
     repo, _ = built
     home = (repo / "index.qmd").read_text()
-    assert 'class="df-card"' in home and 'href="site/bakery/index.html"' in home
+    assert '<article class="book df-card" data-types=' in home and 'href="site/bakery/index.html"' in home
+    assert '<div class="cover' in home and 'class="df-cover"' not in home
+    # The README's opening is on the Overview page, not repeated on the home.
+    assert "## Overview" not in home
 
 
 def test_a_case_page_has_one_documents_section(built):
@@ -272,3 +275,8 @@ def test_the_sidebar_holds_the_cases_in_one_collapsible_section(built):
     sidebar = yaml.safe_load((repo / "_quarto.yml").read_text())["website"]["sidebar"]["contents"]
     cases = next(entry for entry in sidebar if entry.get("section") == "Cases")
     assert cases["contents"][0]["contents"][0]["text"] == "The case"
+    # Overview opens the menu, as on the other sites, and is a page of its own: the toolkit's
+    # chrome drops a first entry that links the home.
+    assert sidebar[0] == {"href": "site/overview.qmd", "text": "Overview"}
+    overview = (repo / "site" / "overview.qmd").read_text()
+    assert overview.startswith("---\ntitle: Overview\n") and "## The cases" in overview and "(bakery/index.qmd)" in overview
