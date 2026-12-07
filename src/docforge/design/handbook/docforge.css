@@ -44,6 +44,9 @@ div.callout.callout-caution { border-left-color: var(--callout-caution-accent); 
 .df-chips { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 1.25rem; }
 .df-chips button { min-height: 36px; padding: 0 .8rem; border: 1px solid var(--border, #DDD3C0); border-radius: 6px; background: var(--surface, #FFFDF8); color: inherit; font-size: .9rem; }
 .df-chips button[aria-pressed="true"] { background: var(--accent-solid, #0B5D5F); border-color: var(--accent-solid, #0B5D5F); color: #fff; }
+.df-phase-filter { margin-bottom: .6rem; }
+.df-phase-filter button { font-weight: 600; }
+.df-chips button[hidden] { display: none; }
 .df-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 30rem), 1fr)); gap: 1.1rem; margin-bottom: 2rem; }
 /* Cards with a cover: the toolkit's .book card (card.html); DocForge adds the clamp and a hover in the cover's hue. */
 .df-card[hidden] { display: none; }

@@ -237,6 +237,28 @@ def test_the_home_page_shows_each_case_as_a_card(built):
     assert '<div class="cover' in home and 'class="df-cover"' not in home
     # The README's opening is on the Overview page, not repeated on the home.
     assert "## Overview" not in home
+    # Each card says its phases and each type chip its phase, for the phase filter; a package
+    # without phases (generic) has none, and with fewer than two phases there is no phase filter.
+    assert 'data-phases=""' in home and 'data-type="generic" data-phase-of=""' in home
+    assert 'class="df-chips df-phase-filter"' not in home
+
+
+def test_the_standards_table_says_the_phase_and_the_usual_role():
+    from docforge.packs import load_packs
+    from docforge.site.build import phase_of, type_role
+
+    architecture = next(p for p in load_packs() if p.name == "architecture")
+    # Every architecture type names the role that usually writes it (owner review, round 3).
+    assert set(architecture.site.roles) == set(architecture.doc_types)
+    assert type_role("adr") == "Software or application architect" and phase_of("adr") == "Design" and phase_of("generic") == ""
+    assert type_role("arch-review") == "Architecture board"
+
+
+def test_the_standards_table_has_phase_and_role_columns(built):
+    repo, _ = built
+    home = (repo / "index.qmd").read_text()
+    assert "| Document type | Phase | Usually written by | Standard | Cases |" in home
+    assert "`generic` | — | — | DocForge's own structure | Bakery orders |" in home
 
 
 def test_a_case_page_has_one_documents_section(built):

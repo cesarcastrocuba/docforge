@@ -63,12 +63,28 @@ init --family` and the catalog schema accept the families with
 
 ### `site`
 
-The reading order of a case's documents when its `site.yaml` gives none.
+How the sites show the pack: its name and colour, its types grouped by phase,
+the role that usually writes each type, and the reading order of a case's
+documents when its `site.yaml` gives none.
 
 ```yaml
 site:
+  title: Architecture
+  colour: "#0B5D5F"
+  phases:
+    - title: Design
+      summary: How one solution is built and why.
+      types: [sad, adr]
+  roles:
+    sad: Solution architect
+    adr: Software or application architect
   order: [arch-vision, principles, capability-map, sad, adr]
 ```
+
+`phases` groups the types on the DocForge site and drives the phase filter of
+an example site; `roles` fills the "Usually written by" column of its
+Standards table. Both name only the pack's own types. A role is a guide:
+anyone may write any type.
 
 The core joins the orders of all packs in load order. A type that no pack
 orders comes after every ordered type, in name order.

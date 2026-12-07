@@ -62,6 +62,31 @@ site:
     - title: Across every phase
       summary: Opened in Define and kept current until Operate.
       types: [risk-register]
+  # The role that usually writes each type, as a guide: DocForge does not tie a type
+  # to a role. The example sites show it in their Standards table.
+  roles:
+    arch-vision: Enterprise architect
+    principles: Enterprise architect
+    capability-map: Enterprise architect
+    app-portfolio: Enterprise architect
+    roadmap: Enterprise architect
+    arch-contract: Enterprise architect
+    reference-arch: Enterprise architect
+    sad: Solution architect
+    tech-eval: Solution architect
+    tco: Solution architect
+    migration-plan: Solution architect
+    rfc: Solution architect
+    risk-register: Solution architect
+    adr: Software or application architect
+    lld: Software or application architect
+    interface-spec: Software or application architect
+    data-architecture: Data architect
+    threat-model: Security architect
+    readiness: Infrastructure, cloud or SRE
+    bcdr: Infrastructure, cloud or SRE
+    postmortem: Infrastructure, cloud or SRE
+    arch-review: Architecture board
   order:
     - arch-vision
     - principles

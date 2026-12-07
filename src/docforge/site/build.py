@@ -493,6 +493,26 @@ def type_phase(doc_type: str) -> tuple:
     return "", "var(--accent-solid)"
 
 
+def phase_of(doc_type: str) -> str:
+    """The type's phase in a phased package ("Design"); empty in a package without phases."""
+    from docforge.packs import load_packs
+
+    for pack in load_packs():
+        if doc_type in pack.doc_types and pack.site:
+            return next((phase.title for phase in pack.site.phases if doc_type in phase.types), "")
+    return ""
+
+
+def type_role(doc_type: str) -> str:
+    """The role that usually writes the type (``site.roles`` of its pack); empty when the pack names none."""
+    from docforge.packs import load_packs
+
+    for pack in load_packs():
+        if doc_type in pack.doc_types and pack.site:
+            return pack.site.roles.get(doc_type, "")
+    return ""
+
+
 def _first_page(document: Document, target: Path) -> Optional[str]:
     """A PNG of the document's first page (from its PDF), for the case's document map."""
     import subprocess
@@ -752,14 +772,19 @@ def _standards_table(repo: Path, cases: List[Case]) -> str:
         standards = "; ".join(item.name for item in profile.standards) or "DocForge's own structure"
         rows.append(
             f"| [{_cell(titles.get(doc_type, doc_type))}]({docforge_type_url(doc_type)}) `{doc_type}` | "
+            f"{_cell(phase_of(doc_type) or '—')} | {_cell(type_role(doc_type) or '—')} | "
             f"{_cell(standards)} | {_cell(', '.join(used[doc_type]))} |"
         )
     if not rows:
         return ""
+    # Phase and role: when a type is written and by whom, as a guide (owner review, round 3).
     return (
         "## Standards {#standards}\n\nEvery document follows the standard its DocForge type names, "
-        "so a type reads the same way in every case. Each type links to its page on the DocForge site.\n\n"
-        "| Document type | Standard | Cases |\n| --- | --- | --- |\n" + "\n".join(rows)
+        "so a type reads the same way in every case. The phase is when in an initiative the type is "
+        "written; the role is who usually writes it, as a guide, since anyone may write any type. Each "
+        "type links to its page on the DocForge site.\n\n"
+        "| Document type | Phase | Usually written by | Standard | Cases |\n| --- | --- | --- | --- | --- |\n"
+        + "\n".join(rows)
     )
 
 
@@ -821,9 +846,11 @@ def _home_page(repo: Path, cases: List[Case], everything: Optional[Download], re
             f"<p>{escape(case.summary)}</p><div class=\"df-tags\">{tags}</div>"
             f'<div class="df-links"><a href="{case_page}">Read the case</a>{download}</div>'
         )
+        phases = [p for p in dict.fromkeys(phase_of(t) for t in types) if p]
         cards.append(cover_card(
             href=case_page, kicker=f"Case {index}", title=case.title, foot=f"{len(case.documents)} documents",
-            body=body, colour=cover_hue(index - 1), attrs=f' data-types="{escape(" ".join(types))}"',
+            body=body, colour=cover_hue(index - 1),
+            attrs=f' data-types="{escape(" ".join(types))}" data-phases="{escape("|".join(phases))}"',
         ))
     from docforge.design.home import Cover, Path as Route, features, front_matter, hero as home_hero, paths
 
@@ -855,18 +882,34 @@ def _home_page(repo: Path, cases: List[Case], everything: Optional[Download], re
     used = list(dict.fromkeys(d.doc_type for c in cases for d in c.documents))
     known = type_order()
     every_type = sorted(used, key=lambda t: (known.index(t) if t in known else len(known), t))
+    # Two filters, as on the DocForge site's samples page: the phase of an initiative, then the type.
+    # A phase shows only its types (owner review, round 3).
+    phase_order = [p for p in dict.fromkeys(phase_of(t) for t in every_type) if p]
+    phase_chips = ['<button type="button" aria-pressed="true" data-phase="">All phases</button>'] + [
+        f'<button type="button" aria-pressed="false" data-phase="{escape(p)}">{escape(p)}</button>' for p in phase_order
+    ]
     chips = ['<button type="button" aria-pressed="true" data-type="">All types</button>'] + [
-        f'<button type="button" aria-pressed="false" data-type="{escape(t)}">{escape(t)}</button>' for t in every_type
+        f'<button type="button" aria-pressed="false" data-type="{escape(t)}" data-phase-of="{escape(phase_of(t))}">'
+        f"{escape(t)}</button>" for t in every_type
     ]
     script = (
-        "<script>(()=>{document.querySelectorAll('.df-type-filter button').forEach(b=>b.addEventListener('click',()=>{"
-        "document.querySelectorAll('.df-type-filter button').forEach(o=>o.setAttribute('aria-pressed',String(o===b)));"
-        "const t=b.dataset.type;let n=0;document.querySelectorAll('.df-cards .df-card').forEach(c=>{"
-        "c.hidden=Boolean(t)&&!c.dataset.types.split(' ').includes(t);if(!c.hidden)n++;});"
-        "document.getElementById('df-case-count').textContent=`Showing ${n} of ${document.querySelectorAll('.df-cards .df-card').length} cases`;}));})();</script>"
+        "<script>(()=>{let phase='',type='';const cards=[...document.querySelectorAll('.df-cards .df-card')];"
+        "const press=(sel,b)=>document.querySelectorAll(sel).forEach(o=>o.setAttribute('aria-pressed',String(o===b)));"
+        "const apply=()=>{let n=0;cards.forEach(c=>{c.hidden=(phase&&!c.dataset.phases.split('|').includes(phase))"
+        "||(type&&!c.dataset.types.split(' ').includes(type));if(!c.hidden)n++;});"
+        "document.getElementById('df-case-count').textContent=`Showing ${n} of ${cards.length} cases`;};"
+        "document.querySelectorAll('.df-phase-filter button').forEach(b=>b.addEventListener('click',()=>{"
+        "press('.df-phase-filter button',b);phase=b.dataset.phase;"
+        "document.querySelectorAll('.df-type-filter button[data-phase-of]').forEach(t=>{t.hidden=Boolean(phase)&&t.dataset.phaseOf!==phase;});"
+        "if(type&&document.querySelector(`.df-type-filter button[data-type=\"${type}\"]`).hidden){type='';"
+        "press('.df-type-filter button',document.querySelector('.df-type-filter button[data-type=\"\"]'));}apply();}));"
+        "document.querySelectorAll('.df-type-filter button').forEach(b=>b.addEventListener('click',()=>{"
+        "press('.df-type-filter button',b);type=b.dataset.type;apply();}));})();</script>"
     )
     toolbar = (
-        '<div class="df-chips df-type-filter" role="group" aria-label="Filter cases by document type">'
+        ('<div class="df-chips df-phase-filter" role="group" aria-label="Filter cases by phase">'
+         + "".join(phase_chips) + "</div>" if len(phase_order) > 1 else "")
+        + '<div class="df-chips df-type-filter" role="group" aria-label="Filter cases by document type">'
         + "".join(chips) + f'</div><p id="df-case-count" class="df-meta" aria-live="polite">Showing {len(cases)} of {len(cases)} cases</p>'
     )
     parts.append("## Cases {#cases}\n\n```{=html}\n" + toolbar + "<div class=\"df-cards\">" + "".join(cards) + "</div>" + script + "\n```")
