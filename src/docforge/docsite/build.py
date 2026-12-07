@@ -762,12 +762,6 @@ def draw_examples(text: str, target: Path, log=print) -> str:
 def _sidebar(samples: Optional[List[Sample]] = None) -> List[Any]:
     """Three sections, as the navbar: Get started, Packages (one section per package), Reference."""
     have = lambda p: (DOCS / p).is_file()  # noqa: E731
-    by_pack: Dict[str, List[Dict[str, str]]] = {}
-    for sample in samples or []:
-        if sample.page:
-            by_pack.setdefault(sample.package, []).append(
-                {"href": f"samples/{sample.path}/index.qmd", "text": sample.title}
-            )
     contents: List[Any] = [
         {
             "section": "Get started",
@@ -788,8 +782,6 @@ def _sidebar(samples: Optional[List[Sample]] = None) -> List[Any]:
                               "contents": [type_path(t) for t in phase.types]})
         else:
             items += [type_path(t) for t in pack.doc_types if have(type_path(t))]
-        if by_pack.get(pack.name):
-            items.append({"section": "Samples", "contents": by_pack[pack.name]})
         overview = {"href": f"packs/{pack.name}/index.md", "text": "Overview"}
         packages.append({"section": pack.display_title, "contents": [overview, *items]})
     contents.append({"section": "Packages", "contents": [{"href": "concepts/packages.md", "text": "All packages"}, *packages]})
@@ -799,7 +791,7 @@ def _sidebar(samples: Optional[List[Sample]] = None) -> List[Any]:
         {"section": "Diagrams", "contents": [p for p in ["diagrams/index.md", "diagrams/types.md",
                                                        "diagrams/embedding-and-layout.md", "diagrams/icons.md"] if have(p)]
          + ["diagrams/gallery.qmd"]},
-        {"section": "Samples", "contents": ["samples.qmd", *by_pack.get(CORE, [])]},
+        {"href": "samples.qmd", "text": "All samples"},
         {"section": "Guides", "contents": ["guides/index.qmd", *_pages("guides")]},
         {"section": "Automation", "contents": ["automation/index.qmd", *_pages("automation")]},
         {"section": "Commands", "contents": [p for p in ["reference/commands.md", "packs/authoring.md",

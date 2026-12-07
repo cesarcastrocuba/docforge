@@ -105,29 +105,27 @@ def test_the_config_has_the_switcher_and_the_package_menu(site):
     assert [entry["section"] for entry in packages["contents"][1:]] == [p.display_title for p in order]
 
 
-def test_samples_live_in_the_sidebar_under_their_package(site):
+def test_sidebar_has_no_samples_and_reference_keeps_all_samples(site):
     config = yaml.safe_load((site / "_quarto.yml").read_text(encoding="utf-8"))
     sidebar = config["website"]["sidebar"]["contents"]
     get_started, packages, reference = sidebar
     assert "samples.qmd" not in get_started["contents"]
+    assert {"href": "samples.qmd", "text": "All samples"} in reference["contents"]
 
-    ref_samples = next(item for item in reference["contents"] if item.get("section") == "Samples")
-    core_samples = [s for s in discover() if s.package == "core"]
-    assert ref_samples["contents"][0] == "samples.qmd"
-    assert ref_samples["contents"][1:] == [
-        {"href": f"samples/{s.path}/index.qmd", "text": s.title} for s in core_samples
-    ]
+    def _walk_hrefs(items):
+        for item in items:
+            if isinstance(item, str):
+                yield item
+            elif isinstance(item, dict):
+                if "href" in item:
+                    yield item["href"]
+                if "contents" in item:
+                    yield from _walk_hrefs(item["contents"])
 
-    listed_hrefs = [item["href"] for item in ref_samples["contents"][1:]]
+    hrefs = list(_walk_hrefs(sidebar))
+    assert not any(h.startswith("samples/") and h.endswith("/index.qmd") for h in hrefs)
     for pack_entry in packages["contents"][1:]:
-        samples_sec = [item for item in pack_entry["contents"] if isinstance(item, dict) and item.get("section") == "Samples"]
-        assert len(samples_sec) == 1
-        assert pack_entry["contents"][-1] == samples_sec[0]
-        listed_hrefs.extend(item["href"] for item in samples_sec[0]["contents"])
-
-    expected = [f"samples/{s.path}/index.qmd" for s in discover()]
-    assert sorted(listed_hrefs) == sorted(expected)
-    assert len(listed_hrefs) == len(set(listed_hrefs))
+        assert not [item for item in pack_entry["contents"] if isinstance(item, dict) and item.get("section") == "Samples"]
 
 
 def test_guides_and_automation_have_an_index_of_their_pages(site):
