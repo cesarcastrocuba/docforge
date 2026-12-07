@@ -257,6 +257,20 @@ def test_sample_page_breadcrumb_for_phased_unphased_and_core(site):
     assert 'samples.html">All samples</a>' in core
 
 
+def test_no_two_samples_share_a_displayed_title(site):
+    from docforge.docsite.samples import load_samples
+
+    samples = load_samples(site)
+    titles = [s.title for s in samples]
+    assert len(titles) == len(set(titles))
+    assert "CV — Sam Rivera" in titles
+    assert "Cover letter — Sam Rivera" in titles
+    samples_qmd = (site / "samples.qmd").read_text(encoding="utf-8")
+    assert "CV — Sam Rivera" in samples_qmd and "Cover letter — Sam Rivera" in samples_qmd
+    cv_page = (site / "samples" / "curriculum" / "workspace" / "curriculum" / "example-bakeries" / "index.qmd").read_text(encoding="utf-8")
+    assert "title: CV — Sam Rivera\n" in cv_page
+
+
 def test_sample_page_wraps_drawn_diagrams_in_preview_and_yaml_tabs(tmp_path):
     from docforge.docsite.build import sample_page
     from docforge.docsite.samples import Sample

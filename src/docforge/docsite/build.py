@@ -277,7 +277,7 @@ def sample_page(sample: Sample, out: Path, examples: Path = EXAMPLES) -> Optiona
         f'<div class="df-doc-downloads"><span class="df-doc-label">Download</span>{downloads}</div></section>'
         + (f'<div class="df-sample-pages">{pages}</div>' if pages else "")
     )
-    header = {"title": meta.get("title", sample.title)}
+    header = {"title": sample.title}
     if meta.get("subtitle"):
         header["subtitle"] = meta["subtitle"]
     return "---\n" + yaml.safe_dump(header, sort_keys=False, allow_unicode=True) + "---\n" + _html(card) + "\n" + body
