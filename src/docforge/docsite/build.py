@@ -304,9 +304,10 @@ def sample_page(sample: Sample, out: Path, examples: Path = EXAMPLES) -> Optiona
             "closeBtn.addEventListener('click',()=>dlg.close());"
             "dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close();});"
             "dlg.addEventListener('close',()=>btn.focus());"
-            "prev.addEventListener('click',()=>show(cur-1));"
-            "next.addEventListener('click',()=>show(cur+1));"
-            "dlg.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){e.preventDefault();show(cur-1);}"
+            "prev.addEventListener('click',()=>{show(cur-1);if(prev.disabled)next.focus();});"
+            "next.addEventListener('click',()=>{show(cur+1);if(next.disabled)prev.focus();});"
+            "document.addEventListener('keydown',e=>{if(!dlg.open)return;"
+            "if(e.key==='ArrowLeft'){e.preventDefault();show(cur-1);}"
             "else if(e.key==='ArrowRight'){e.preventDefault();show(cur+1);}});})();</script>"
         )
         viewer = (
