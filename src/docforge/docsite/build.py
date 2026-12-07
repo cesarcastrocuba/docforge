@@ -200,6 +200,30 @@ def _sample_card(sample: Sample, wide: bool = False, depth: int = 0) -> str:
     )
 
 
+def _sample_breadcrumb(sample: Sample, depth: str, title: str) -> str:
+    if sample.package == CORE:
+        items = [
+            "<li>Reference</li>",
+            f'<li><a href="{depth}samples.html">All samples</a></li>',
+            f'<li aria-current="page">{escape(title)}</li>',
+        ]
+    else:
+        pack = next((p for p in _packs() if p.name == sample.package), None)
+        items = [f'<li><a href="{depth}concepts/packages.html">Packages</a></li>']
+        if pack:
+            items.append(f'<li><a href="{depth}packs/{escape(pack.name)}/index.html">{escape(pack.display_title)}</a></li>')
+            if pack.site and pack.site.phases:
+                phase = next((ph for ph in pack.site.phases if sample.doc_type in ph.types), None)
+                if phase:
+                    items.append(
+                        f'<li><a href="{depth}{escape(phase_path(pack, phase)[:-4])}.html">{escape(phase.title)}</a></li>'
+                    )
+        if sample.doc_type in all_types():
+            items.append(f'<li><a href="{depth}{escape(type_page(sample.doc_type))}">{escape(type_title(sample.doc_type))}</a></li>')
+        items.append(f'<li aria-current="page">{escape(title)}</li>')
+    return f'<nav aria-label="Breadcrumb"><ol class="df-breadcrumb">{"".join(items)}</ol></nav>'
+
+
 def sample_page(sample: Sample, out: Path, examples: Path = EXAMPLES) -> Optional[str]:
     """The sample as a page of the site: a header card, its first pages, then the whole document."""
     from docforge.site.build import front_matter as split
@@ -244,8 +268,9 @@ def sample_page(sample: Sample, out: Path, examples: Path = EXAMPLES) -> Optiona
         )
         for index, preview in enumerate(sample.previews, 1)
     )
+    breadcrumb = _sample_breadcrumb(sample, depth, sample.title)
     card = (
-        f'<section class="df-doc-head"{style}><p class="df-doc-kicker"><a href="{depth}samples.html">Samples</a> · {escape(package)}</p>'
+        f'<section class="df-doc-head"{style}>{breadcrumb}'
         f'<div class="df-doc-tags">{tag}' + (f"<span>{escape(sample.template)}</span>" if sample.template else "")
         + "</div><p class=\"df-doc-summary\">An invented document, rebuilt with every DocForge release. "
         "Every person, company and figure in it is invented.</p>"

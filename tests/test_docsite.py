@@ -238,6 +238,25 @@ def test_sample_page_has_header_card_and_section_headings_below_the_title(tmp_pa
     assert 'class="df-doc-head"' in page and "\n## Context\n" in page and "(../y/index.qmd)" in page
 
 
+def test_sample_page_breadcrumb_for_phased_unphased_and_core(site):
+    phased = (site / "samples" / "architecture" / "adr" / "0001-use-postgresql" / "index.qmd").read_text(encoding="utf-8")
+    assert '<nav aria-label="Breadcrumb"><ol class="df-breadcrumb">' in phased
+    assert 'concepts/packages.html">Packages</a>' in phased
+    assert 'packs/architecture/index.html">Architecture</a>' in phased
+    assert 'packs/architecture/phases/design.html">Design</a>' in phased
+    assert 'packs/architecture/types/adr.html">' in phased
+
+    unphased = (site / "samples" / "curriculum" / "workspace" / "curriculum" / "example-bakeries" / "index.qmd").read_text(encoding="utf-8")
+    assert '<nav aria-label="Breadcrumb"><ol class="df-breadcrumb">' in unphased
+    assert 'packs/curriculum/index.html">Career</a>' in unphased
+    assert 'packs/curriculum/phases/' not in unphased
+    assert 'packs/curriculum/types/curriculum.html">' in unphased
+
+    core = (site / "samples" / "data-report" / "index.qmd").read_text(encoding="utf-8")
+    assert '<nav aria-label="Breadcrumb"><ol class="df-breadcrumb"><li>Reference</li>' in core
+    assert 'samples.html">All samples</a>' in core
+
+
 def test_sample_page_wraps_drawn_diagrams_in_preview_and_yaml_tabs(tmp_path):
     from docforge.docsite.build import sample_page
     from docforge.docsite.samples import Sample
