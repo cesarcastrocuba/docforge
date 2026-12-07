@@ -297,6 +297,9 @@ def test_sample_page_has_preview_button_and_dialog_viewer(tmp_path):
     assert '<img src="page-1.png" alt="Page 1 of Use a queue" loading="lazy" data-page="1">' in page
     assert '<img src="page-2.png" alt="Page 2 of Use a queue" loading="lazy" data-page="2" hidden>' in page
     assert '<a class="btn btn-sm btn-outline-primary df-viewer-pdf" href="draft.pdf" target="_blank" rel="noopener">Open PDF</a>' in page
+    # The files are in one Download menu, not a row of buttons.
+    head = page.split("</section>", 1)[0]
+    assert head.count('<details class="df-download">') == 1 and "btn-outline-primary" not in head
 
 
 def test_sample_page_wraps_drawn_diagrams_in_preview_and_yaml_tabs(tmp_path):

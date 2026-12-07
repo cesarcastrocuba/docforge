@@ -248,10 +248,12 @@ def sample_page(sample: Sample, out: Path, examples: Path = EXAMPLES) -> Optiona
     titles = {p.name: (p.display_title, p.site.colour if p.site else None) for p in _packs()}
     package, colour = titles.get(sample.package, ("Core features", None))
     style = f' style="--type: {colour}"' if colour else ""
-    downloads = "".join(
-        f'<a class="btn btn-sm btn-outline-primary" href="{escape(Path(path).name)}">{escape(label)}</a>'
-        for label, path in sample.files.items()
-    ) + f'<a class="btn btn-sm btn-outline-primary" href="{escape(sample.source_url)}">Markdown source</a>'
+    # One Download menu, as on a document page of an example site (owner review, round 3).
+    rows = "".join(f'<li><a href="{escape(Path(path).name)}" download>{escape(label)}</a></li>'
+                   for label, path in sample.files.items())
+    rows += f'<li><a href="{escape(sample.source_url)}">Markdown source</a></li>'
+    downloads = (f'<details class="df-download"><summary>Download</summary><div class="df-download-menu">'
+                 f"<ul>{rows}</ul></div></details>")
     depth = "../" * (sample.path.count("/") + 2)
     type_link = f"{depth}{type_page(sample.doc_type)}" if sample.doc_type in all_types() else ""
     tag = (f'<a class="df-type-tag" href="{escape(type_link)}">{escape(sample.doc_type)}</a>' if type_link
@@ -264,7 +266,7 @@ def sample_page(sample: Sample, out: Path, examples: Path = EXAMPLES) -> Optiona
         f'<div class="df-doc-tags">{tag}' + (f"<span>{escape(sample.template)}</span>" if sample.template else "")
         + '</div><p class="df-doc-summary">An invented document, rebuilt with every DocForge release. '
         "Every person, company and figure in it is invented.</p>"
-        f'<div class="df-doc-downloads"><span class="df-doc-label">Download</span>{downloads}</div></div>'
+        f"{downloads}</div>"
     )
     preview_block = ""
     viewer = ""
