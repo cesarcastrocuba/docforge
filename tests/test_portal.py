@@ -154,7 +154,9 @@ def test_every_card_hovers_neutral_and_no_cover_has_a_spine():
     css = (Path(handbook.__file__).parent / "docforge.css").read_text(encoding="utf-8")
     assert "df-spine" not in css and "--df-hue" not in css
     # Round 3: every card hovers as the Handbooks Hub's book card: neutral border, a shadow.
-    hover = [line for line in css.splitlines() if ":hover" in line and "border-color" in line]
+    cards = (".df-card", ".df-type", ".df-tile", ".df-pack", ".df-sample", ".df-doc")
+    hover = [line for line in css.splitlines() if ":hover" in line and "border-color" in line
+             and line.lstrip().startswith(cards)]
     assert hover and all("var(--border)" in line for line in hover), hover
 
 
