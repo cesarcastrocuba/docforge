@@ -176,15 +176,12 @@ def _html(block: str) -> str:
 
 def _sample_card(sample: Sample, wide: bool = False, depth: int = 0) -> str:
     up = "../" * depth
-    pdf = sample.files.get("PDF")
-    alt = f"First page of {escape(sample.title)}, opens the PDF" if pdf else f"First page of {escape(sample.title)}"
+    alt = f"First page of {escape(sample.title)}"
     image = (
         f'<img src="{up}{escape(sample.previews[0])}" alt="{alt}" loading="lazy">'
         if sample.previews
         else ""
     )
-    if image and pdf:
-        image = f'<a href="{up}{escape(pdf)}#page=1">{image}</a>'
     links = [f'<a href="{up}{escape(path)}">{escape(label)}</a>' for label, path in sample.files.items()]
     links.append(f'<a href="{escape(sample.source_url)}">Markdown</a>')
     template = f" · {escape(sample.template)}" if sample.template else ""
@@ -192,7 +189,7 @@ def _sample_card(sample: Sample, wide: bool = False, depth: int = 0) -> str:
     if sample.page:
         page = f"{up}samples/{escape(sample.path)}/index.html"
         title = f'<a href="{page}">{title}</a>'
-        if image and not pdf:
+        if image:
             image = f'<a href="{page}" tabindex="-1" aria-hidden="true">{image}</a>'
         links.insert(0, f'<a href="{page}">Read</a>')
     return (
@@ -201,6 +198,30 @@ def _sample_card(sample: Sample, wide: bool = False, depth: int = 0) -> str:
         f'<code>{escape(sample.doc_type)}</code>{template}'
         f'<div class="df-links">{" ".join(links)}</div></div></article>'
     )
+
+
+def _sample_breadcrumb(sample: Sample, depth: str, title: str) -> str:
+    if sample.package == CORE:
+        items = [
+            "<li>Reference</li>",
+            f'<li><a href="{depth}samples.html">All samples</a></li>',
+            f'<li aria-current="page">{escape(title)}</li>',
+        ]
+    else:
+        pack = next((p for p in _packs() if p.name == sample.package), None)
+        items = [f'<li><a href="{depth}concepts/packages.html">Packages</a></li>']
+        if pack:
+            items.append(f'<li><a href="{depth}packs/{escape(pack.name)}/index.html">{escape(pack.display_title)}</a></li>')
+            if pack.site and pack.site.phases:
+                phase = next((ph for ph in pack.site.phases if sample.doc_type in ph.types), None)
+                if phase:
+                    items.append(
+                        f'<li><a href="{depth}{escape(phase_path(pack, phase)[:-4])}.html">{escape(phase.title)}</a></li>'
+                    )
+        if sample.doc_type in all_types():
+            items.append(f'<li><a href="{depth}{escape(type_page(sample.doc_type))}">{escape(type_title(sample.doc_type))}</a></li>')
+        items.append(f'<li aria-current="page">{escape(title)}</li>')
+    return f'<nav aria-label="Breadcrumb"><ol class="df-breadcrumb">{"".join(items)}</ol></nav>'
 
 
 def sample_page(sample: Sample, out: Path, examples: Path = EXAMPLES) -> Optional[str]:
@@ -237,25 +258,75 @@ def sample_page(sample: Sample, out: Path, examples: Path = EXAMPLES) -> Optiona
            else f'<span class="df-type-tag">{escape(sample.doc_type)}</span>')
     pdf = sample.files.get("PDF")
     pdf_name = Path(pdf).name if pdf else ""
-    pages = "".join(
-        (
-            f'<a href="{escape(pdf_name)}#page={index}">'
-            f'<img src="{escape(Path(preview).name)}" alt="Page {index} of {escape(sample.title)}, opens the PDF" loading="lazy">'
-            f"</a>"
-            if pdf_name
-            else f'<img src="{escape(Path(preview).name)}" alt="Page {index} of {escape(sample.title)}" loading="lazy">'
-        )
-        for index, preview in enumerate(sample.previews, 1)
-    )
-    card = (
-        f'<section class="df-doc-head"{style}><p class="df-doc-kicker"><a href="{depth}samples.html">Samples</a> · {escape(package)}</p>'
+    breadcrumb = _sample_breadcrumb(sample, depth, sample.title)
+    main = (
+        f'<div class="df-doc-main">{breadcrumb}'
         f'<div class="df-doc-tags">{tag}' + (f"<span>{escape(sample.template)}</span>" if sample.template else "")
-        + "</div><p class=\"df-doc-summary\">An invented document, rebuilt with every DocForge release. "
+        + '</div><p class="df-doc-summary">An invented document, rebuilt with every DocForge release. '
         "Every person, company and figure in it is invented.</p>"
-        f'<div class="df-doc-downloads"><span class="df-doc-label">Download</span>{downloads}</div></section>'
-        + (f'<div class="df-sample-pages">{pages}</div>' if pages else "")
+        f'<div class="df-doc-downloads"><span class="df-doc-label">Download</span>{downloads}</div></div>'
     )
-    header = {"title": meta.get("title", sample.title)}
+    preview_block = ""
+    viewer = ""
+    if sample.previews:
+        total = len(sample.previews)
+        caption = f"{total} {'page' if total == 1 else 'pages'} · view"
+        first = escape(Path(sample.previews[0]).name)
+        preview_block = (
+            '<div class="df-doc-preview">'
+            '<button type="button" class="df-preview-btn" aria-haspopup="dialog" aria-controls="df-sample-viewer">'
+            f'<img src="{first}" alt="Page 1 of {escape(sample.title)}" loading="lazy">'
+            f'<span class="df-preview-caption">{caption}</span>'
+            "</button></div>"
+        )
+        pages = "".join(
+            f'<img src="{escape(Path(p).name)}" alt="Page {i} of {escape(sample.title)}" loading="lazy" data-page="{i}"{"" if i == 1 else " hidden"}>'
+            for i, p in enumerate(sample.previews, 1)
+        )
+        open_pdf = (
+            f'<a class="btn btn-sm btn-outline-primary df-viewer-pdf" href="{escape(pdf_name)}" '
+            'target="_blank" rel="noopener">Open PDF</a>'
+            if pdf_name
+            else ""
+        )
+        script = (
+            "<script>(()=>{const btn=document.querySelector('.df-preview-btn');"
+            "const dlg=document.getElementById('df-sample-viewer');if(!btn||!dlg)return;"
+            "const imgs=[...dlg.querySelectorAll('.df-viewer-pages img')];"
+            "const prev=dlg.querySelector('.df-viewer-prev'),next=dlg.querySelector('.df-viewer-next'),"
+            "closeBtn=dlg.querySelector('.df-viewer-close'),status=dlg.querySelector('.df-viewer-status');"
+            "let cur=0;"
+            "const show=i=>{cur=Math.max(0,Math.min(imgs.length-1,i));"
+            "imgs.forEach((im,idx)=>{im.hidden=idx!==cur;});"
+            "status.textContent=`Page ${cur+1} of ${imgs.length}`;"
+            "prev.disabled=cur===0;next.disabled=cur===imgs.length-1;};"
+            "btn.addEventListener('click',()=>{show(0);dlg.showModal();closeBtn.focus();});"
+            "closeBtn.addEventListener('click',()=>dlg.close());"
+            "dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close();});"
+            "dlg.addEventListener('close',()=>btn.focus());"
+            "prev.addEventListener('click',()=>{show(cur-1);if(prev.disabled)next.focus();});"
+            "next.addEventListener('click',()=>{show(cur+1);if(next.disabled)prev.focus();});"
+            "document.addEventListener('keydown',e=>{if(!dlg.open)return;"
+            "if(e.key==='ArrowLeft'){e.preventDefault();show(cur-1);}"
+            "else if(e.key==='ArrowRight'){e.preventDefault();show(cur+1);}});})();</script>"
+        )
+        viewer = (
+            f'<dialog id="df-sample-viewer" class="df-viewer" aria-label="{escape(sample.title)} pages">'
+            '<div class="df-viewer-bar">'
+            f'<span class="df-viewer-status" aria-live="polite">Page 1 of {total}</span>'
+            '<div class="df-viewer-actions">'
+            '<button type="button" class="df-viewer-prev" disabled>← Previous</button>'
+            '<button type="button" class="df-viewer-next"' + (" disabled" if total == 1 else "") + '>Next →</button>'
+            f"{open_pdf}"
+            '<button type="button" class="df-viewer-close" aria-label="Close">Close</button>'
+            "</div></div>"
+            f'<div class="df-viewer-pages">{pages}</div>'
+            "</dialog>"
+            + script
+        )
+    head_cls = "df-doc-head df-has-preview" if sample.previews else "df-doc-head"
+    card = f'<section class="{head_cls}"{style}>{main}{preview_block}</section>{viewer}'
+    header = {"title": sample.title}
     if meta.get("subtitle"):
         header["subtitle"] = meta["subtitle"]
     return "---\n" + yaml.safe_dump(header, sort_keys=False, allow_unicode=True) + "---\n" + _html(card) + "\n" + body
@@ -477,7 +548,9 @@ def samples_page(samples: List[Sample]) -> str:
     return (
         "---\ntitle: Samples\ndescription: One invented document per document type, each readable as a page.\n---\n\n"
         "One invented document per document type, rebuilt with every release. Every person, company and figure "
-        "in them is invented. Open a sample to read it as a page; its Word, PDF or PowerPoint file is a download.\n"
+        "in them is invented. Open a sample to read it as a page; its Word, PDF or PowerPoint file is a download.\n\n"
+        'The two "Core features" samples (`data-report`, `long-document`) show features every package shares '
+        "(cover, contents, lists of figures and tables, glossary, annexes), so they belong to no package.\n"
         + _html(toolbar + "".join(groups) + script)
     )
 
@@ -762,12 +835,6 @@ def draw_examples(text: str, target: Path, log=print) -> str:
 def _sidebar(samples: Optional[List[Sample]] = None) -> List[Any]:
     """Three sections, as the navbar: Get started, Packages (one section per package), Reference."""
     have = lambda p: (DOCS / p).is_file()  # noqa: E731
-    by_pack: Dict[str, List[Dict[str, str]]] = {}
-    for sample in samples or []:
-        if sample.page:
-            by_pack.setdefault(sample.package, []).append(
-                {"href": f"samples/{sample.path}/index.qmd", "text": sample.title}
-            )
     contents: List[Any] = [
         {
             "section": "Get started",
@@ -788,8 +855,6 @@ def _sidebar(samples: Optional[List[Sample]] = None) -> List[Any]:
                               "contents": [type_path(t) for t in phase.types]})
         else:
             items += [type_path(t) for t in pack.doc_types if have(type_path(t))]
-        if by_pack.get(pack.name):
-            items.append({"section": "Samples", "contents": by_pack[pack.name]})
         overview = {"href": f"packs/{pack.name}/index.md", "text": "Overview"}
         packages.append({"section": pack.display_title, "contents": [overview, *items]})
     contents.append({"section": "Packages", "contents": [{"href": "concepts/packages.md", "text": "All packages"}, *packages]})
@@ -799,7 +864,7 @@ def _sidebar(samples: Optional[List[Sample]] = None) -> List[Any]:
         {"section": "Diagrams", "contents": [p for p in ["diagrams/index.md", "diagrams/types.md",
                                                        "diagrams/embedding-and-layout.md", "diagrams/icons.md"] if have(p)]
          + ["diagrams/gallery.qmd"]},
-        {"section": "Samples", "contents": ["samples.qmd", *by_pack.get(CORE, [])]},
+        {"href": "samples.qmd", "text": "All samples"},
         {"section": "Guides", "contents": ["guides/index.qmd", *_pages("guides")]},
         {"section": "Automation", "contents": ["automation/index.qmd", *_pages("automation")]},
         {"section": "Commands", "contents": [p for p in ["reference/commands.md", "packs/authoring.md",

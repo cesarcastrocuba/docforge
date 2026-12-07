@@ -168,10 +168,35 @@ def load_match(out: Path) -> Dict[str, Dict[str, list]]:
     return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
 
 
+def _type_display_label(doc_type: str) -> str:
+    if doc_type == "curriculum":
+        return "CV"
+    if doc_type == "cover_letter":
+        return "Cover letter"
+    from docforge.docsite.build import type_title
+
+    return type_title(doc_type)
+
+
+def disambiguate_titles(samples: List[Sample]) -> List[Sample]:
+    """Ensure every sample's displayed title is unique and self-explaining."""
+    from collections import Counter
+
+    counts = Counter(s.title for s in samples)
+    for sample in samples:
+        if counts[sample.title] > 1 or sample.doc_type in ("curriculum", "cover_letter"):
+            label = _type_display_label(sample.doc_type)
+            prefix = f"{label} — "
+            if not sample.title.startswith(prefix):
+                sample.title = f"{prefix}{sample.title}"
+    return samples
+
+
 def load_samples(out: Path) -> List[Sample]:
     manifest = out / "samples" / "samples.json"
     if not manifest.is_file():
         raise FileNotFoundError(
             f"{manifest} is missing; run `python -m docforge.docsite samples` first"
         )
-    return [Sample(**item) for item in json.loads(manifest.read_text(encoding="utf-8"))]
+    samples = [Sample(**item) for item in json.loads(manifest.read_text(encoding="utf-8"))]
+    return disambiguate_titles(samples)
