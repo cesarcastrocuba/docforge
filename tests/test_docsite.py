@@ -188,46 +188,40 @@ def test_samples_page_filters_by_package_and_type_and_cards_open_a_page(site):
     assert 'data-package=""' in page and 'id="df-sample-type"' in page
     assert '<option value="adr" data-packages="architecture">adr</option>' in page
     assert '<option value="generic" data-packages="architecture,core,generic">generic</option>' in page
-    assert 'draft.pdf#page=1"><img src="samples/' in page
-    assert ', opens the PDF" loading="lazy">' in page
+    assert 'Core features' in page and 'data-report' in page and 'long-document' in page
+    assert 'draft.pdf#page=1"><img' not in page
+    assert 'index.html" tabindex="-1" aria-hidden="true"><img src="samples/' in page
+    assert '>PDF</a>' in page
+
+    curriculum = (site / "packs" / "curriculum" / "index.md").read_text(encoding="utf-8")
+    assert "## Samples" in curriculum and 'draft.pdf#page=1"><img' not in curriculum
+    assert 'samples/curriculum/workspace/curriculum/example-bakeries/index.html"' in curriculum
+
+    decide = (site / "packs" / "architecture" / "phases" / "decide.qmd").read_text(encoding="utf-8")
+    assert "## Samples" in decide and 'samples/architecture/rfc/index.html"' in decide
+
+    adr = (site / "packs" / "architecture" / "types" / "adr.md").read_text(encoding="utf-8")
+    assert "## Sample" in adr and 'samples/architecture/adr/0001-use-postgresql/index.html"' in adr
 
 
-def test_sample_images_link_to_pdf_when_present_and_keep_fallback_when_absent(tmp_path):
-    from docforge.docsite.build import _sample_card, sample_page
+def test_sample_card_links_thumbnail_and_title_to_sample_page(tmp_path):
+    from docforge.docsite.build import _sample_card
     from docforge.docsite.samples import Sample
 
-    target = tmp_path / "samples" / "core" / "x"
-    target.mkdir(parents=True)
-    (target / "document.qmd.src").write_text("---\ntitle: Sample X\n---\n\nBody.\n", encoding="utf-8")
     with_pdf = Sample(
         path="core/x",
         package="core",
         doc_type="generic",
         title="Sample X",
         files={"PDF": "samples/core/x/draft.pdf"},
-        previews=["samples/core/x/page-1.png", "samples/core/x/page-2.png"],
-        page="samples/core/x/document.qmd.src",
-    )
-    card_pdf = _sample_card(with_pdf)
-    assert '<a href="samples/core/x/draft.pdf#page=1"><img src="samples/core/x/page-1.png" alt="First page of Sample X, opens the PDF"' in card_pdf
-    page_pdf = sample_page(with_pdf, tmp_path)
-    assert '<a href="draft.pdf#page=1"><img src="page-1.png" alt="Page 1 of Sample X, opens the PDF"' in page_pdf
-    assert '<a href="draft.pdf#page=2"><img src="page-2.png" alt="Page 2 of Sample X, opens the PDF"' in page_pdf
-
-    without_pdf = Sample(
-        path="core/x",
-        package="core",
-        doc_type="generic",
-        title="Sample X",
-        files={"Word": "samples/core/x/draft.docx"},
         previews=["samples/core/x/page-1.png"],
         page="samples/core/x/document.qmd.src",
     )
-    card_no_pdf = _sample_card(without_pdf)
-    assert '<a href="samples/core/x/index.html" tabindex="-1" aria-hidden="true"><img src="samples/core/x/page-1.png" alt="First page of Sample X"' in card_no_pdf
-    page_no_pdf = sample_page(without_pdf, tmp_path)
-    assert 'draft.pdf#page=' not in page_no_pdf
-    assert '<img src="page-1.png" alt="Page 1 of Sample X"' in page_no_pdf
+    card = _sample_card(with_pdf)
+    assert '<a href="samples/core/x/index.html" tabindex="-1" aria-hidden="true"><img src="samples/core/x/page-1.png" alt="First page of Sample X"' in card
+    assert '<b><a href="samples/core/x/index.html">Sample X</a></b>' in card
+    assert '<a href="samples/core/x/draft.pdf">PDF</a>' in card
+    assert 'draft.pdf#page=' not in card
 
 
 def test_sample_page_has_header_card_and_section_headings_below_the_title(tmp_path):

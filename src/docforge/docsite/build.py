@@ -176,15 +176,12 @@ def _html(block: str) -> str:
 
 def _sample_card(sample: Sample, wide: bool = False, depth: int = 0) -> str:
     up = "../" * depth
-    pdf = sample.files.get("PDF")
-    alt = f"First page of {escape(sample.title)}, opens the PDF" if pdf else f"First page of {escape(sample.title)}"
+    alt = f"First page of {escape(sample.title)}"
     image = (
         f'<img src="{up}{escape(sample.previews[0])}" alt="{alt}" loading="lazy">'
         if sample.previews
         else ""
     )
-    if image and pdf:
-        image = f'<a href="{up}{escape(pdf)}#page=1">{image}</a>'
     links = [f'<a href="{up}{escape(path)}">{escape(label)}</a>' for label, path in sample.files.items()]
     links.append(f'<a href="{escape(sample.source_url)}">Markdown</a>')
     template = f" · {escape(sample.template)}" if sample.template else ""
@@ -192,7 +189,7 @@ def _sample_card(sample: Sample, wide: bool = False, depth: int = 0) -> str:
     if sample.page:
         page = f"{up}samples/{escape(sample.path)}/index.html"
         title = f'<a href="{page}">{title}</a>'
-        if image and not pdf:
+        if image:
             image = f'<a href="{page}" tabindex="-1" aria-hidden="true">{image}</a>'
         links.insert(0, f'<a href="{page}">Read</a>')
     return (
@@ -478,7 +475,9 @@ def samples_page(samples: List[Sample]) -> str:
     return (
         "---\ntitle: Samples\ndescription: One invented document per document type, each readable as a page.\n---\n\n"
         "One invented document per document type, rebuilt with every release. Every person, company and figure "
-        "in them is invented. Open a sample to read it as a page; its Word, PDF or PowerPoint file is a download.\n"
+        "in them is invented. Open a sample to read it as a page; its Word, PDF or PowerPoint file is a download.\n\n"
+        'The two "Core features" samples (`data-report`, `long-document`) show features every package shares '
+        "(cover, contents, lists of figures and tables, glossary, annexes), so they belong to no package.\n"
         + _html(toolbar + "".join(groups) + script)
     )
 
