@@ -710,7 +710,7 @@ def docforge_type_url(doc_type: str) -> str:
 
 def _standards_table(repo: Path, cases: List[Case]) -> str:
     """Every document type the repository uses, its standard and the cases that use it."""
-    from docforge.hub.reference import load_reference
+    from docforge.catalog.reference import load_reference
     from docforge.profiles import ProfileError, get_profile
 
     titles = {name: item["title"] for name, item in load_reference()["types"].items()}
@@ -1036,7 +1036,7 @@ def write_pages(repo: Path, cases: List[Case], downloads: List[Download], releas
 
 
 def _catalog(repo: Path, cases: List[Case], downloads: List[Download], release_url: Optional[str]) -> None:
-    """The catalog entry the hub reads (R9), with the release's links."""
+    """The catalog entry DocForge lists on its Examples page (R9), with the release's links."""
     entry = {}
     if (repo / "catalog-entry.json").is_file():
         entry = json.loads((repo / "catalog-entry.json").read_text(encoding="utf-8"))
@@ -1060,7 +1060,7 @@ def _catalog(repo: Path, cases: List[Case], downloads: List[Download], release_u
     everything = next((d for d in downloads if d.kind == "repository"), None)
     entry["download"] = _link(everything.file, 0, release_url) if everything else None
     text = json.dumps(entry, indent=2) + "\n"
-    # Beside the pages, and among the release's files for the hub to read.
+    # Beside the pages, and among the release's files for `docforge catalog add`.
     (repo / SITE / "catalog-entry.json").write_text(text, encoding="utf-8")
     (repo / SITE / DOWNLOADS / "catalog-entry.json").write_text(text, encoding="utf-8")
 

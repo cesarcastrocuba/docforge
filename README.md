@@ -8,8 +8,7 @@ Python, or through an MCP server for coding agents.
 
 **Site:** <https://cesarcastrocuba.github.io/docforge/> ·
 **Documentation:** [docs/index.md](docs/index.md) ·
-**Hub of example repositories:** <https://cesarcastrocuba.github.io/docforge-hub/> ·
-**Worked architecture cases:** <https://cesarcastrocuba.github.io/docforge-solutions-architecture/>
+**Architecture examples:** <https://cesarcastrocuba.github.io/docforge-solutions-architecture/>
 
 ## One core, five packages
 
@@ -66,9 +65,9 @@ and GitHub Pages for the sites. Details: [Tech stack](docs/concepts/stack.md).
 ## Samples and worked cases
 
 Each package page of the [DocForge site](https://cesarcastrocuba.github.io/docforge/) shows samples: one invented
-document per type and template, built with every release. Full scenarios live in example repositories listed on
-the [hub](https://cesarcastrocuba.github.io/docforge-hub/); the first one is
-[Solutions Architecture Examples](https://cesarcastrocuba.github.io/docforge-solutions-architecture/).
+document per type and template, built with every release. Full scenarios live in example sites, one per package, listed on the site's
+[Examples](https://cesarcastrocuba.github.io/docforge/examples.html) page; the first one is
+[Architecture examples](https://cesarcastrocuba.github.io/docforge-solutions-architecture/).
 See [Samples and worked cases](docs/concepts/samples-and-cases.md).
 
 ## Contributing

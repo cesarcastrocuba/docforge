@@ -12,7 +12,7 @@ plug into it; the core never names a package.
 | Diagrams | A layout engine for diagrams written in YAML inside the draft | `diagram` |
 | Design | One set of colour, type and spacing tokens for every format | `brand` |
 | Automation | Python API, `--json` on commands, and an MCP server for coding agents | `mcp` |
-| Repositories | Example repositories, their sites and the hub that lists them | `init-repo`, `site`, `hub`, `lock` |
+| Repositories | Example repositories, their sites and the catalog that lists them | `init-repo`, `site`, `catalog`, `lock` |
 
 ## How a document is made
 

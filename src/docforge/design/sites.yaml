@@ -1,15 +1,13 @@
-# The three DocForge sites. Every site links to the other two from its navbar
-# switcher and its footer; the generators read this file, never a typed URL.
+# The DocForge sites: DocForge itself and one example site per package. Every
+# site links to the others from its navbar switcher and its footer; the
+# generators read this file, never a typed URL.
 docforge:
   title: DocForge
   url: https://cesarcastrocuba.github.io/docforge/
   repository: https://github.com/cesarcastrocuba/docforge
-hub:
-  title: DocForge Hub
-  url: https://cesarcastrocuba.github.io/docforge-hub/
-  repository: https://github.com/cesarcastrocuba/docforge-hub
-# One entry per example repository listed in the hub. "pack" is the DocForge
-# package its documents belong to.
+# One entry per example repository in catalog/catalog.json. "pack" is the
+# DocForge package its documents belong to; the switcher names the site after it
+# ("Architecture examples").
 examples:
   - name: docforge-solutions-architecture
     title: Solutions Architecture Examples

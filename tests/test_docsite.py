@@ -88,12 +88,13 @@ def test_the_architecture_overview_links_a_page_per_phase_and_lists_no_type(site
 def test_the_config_has_the_switcher_and_the_package_menu(site):
     config = yaml.safe_load((site / "_quarto.yml").read_text(encoding="utf-8"))
     navbar = config["website"]["navbar"]
-    assert [item["text"] for item in navbar["left"]] == ["DocForge", "Hub", "Examples"]
+    assert [item["text"] for item in navbar["left"]] == ["DocForge", "Architecture examples"]
     menu = next(item for item in navbar["right"] if item.get("text") == "Packages")["menu"]
     assert menu[0] == {"text": "All packages", "href": "concepts/packages.md"} and len(menu) == len(load_packs()) + 1
-    # Three entries before the GitHub link: Get started, Packages, Reference.
-    assert [item.get("text") for item in navbar["right"][:3]] == ["Get started", "Packages", "Reference"]
-    reference = navbar["right"][2]["menu"]
+    # Get started, Packages, Examples (the example sites, round 3), Reference.
+    assert [item.get("text") for item in navbar["right"][:4]] == ["Get started", "Packages", "Examples", "Reference"]
+    assert navbar["right"][2]["href"] == "examples.qmd"
+    reference = navbar["right"][3]["menu"]
     assert [item["text"] for item in reference] == ["Document types", "Diagrams", "Guides", "Automation", "Commands"]
     sidebar = config["website"]["sidebar"]
     assert sidebar["style"] == "floating"

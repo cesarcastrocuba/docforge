@@ -16,7 +16,7 @@ from docforge.cli.brand import brand_app
 from docforge.cli.common import app
 from docforge.cli.documents import ats_check, build, diagram, lint, validate
 from docforge.cli.environment import convert, doctor, ingest
-from docforge.cli.hub import hub_app
+from docforge.cli.catalog import catalog_app
 from docforge.cli.lock import lock_app
 from docforge.cli.icons import icons_app
 from docforge.cli.initiative import initiative_app
@@ -59,7 +59,7 @@ register_pack_commands(packs_app)
 SUBAPPS = {"validate": [(sources_app, "sources"), (data_app, "data")]}
 # A top-level sub-app that belongs after one core command, for example icons.
 ANCHORED_SUBAPPS = {"diagram": [(icons_app, "icons")]}
-TRAILING_SUBAPPS = [(site_app, "site"), (hub_app, "hub"), (lock_app, "lock"), (packs_app, "packs"), (brand_app, "brand"), (initiative_app, "initiative")]
+TRAILING_SUBAPPS = [(site_app, "site"), (catalog_app, "catalog"), (lock_app, "lock"), (packs_app, "packs"), (brand_app, "brand"), (initiative_app, "initiative")]
 
 
 def _register_commands() -> None:

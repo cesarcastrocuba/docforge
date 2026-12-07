@@ -16,7 +16,6 @@ OUT = Path(__file__).resolve().parents[1] / "src" / "docforge" / "design" / "soc
 PAPER, INK, ACCENT, MUTED = "#F6F1E7", "#1E2A2B", "#0B5D5F", "#55666A"
 CARDS = {
     "docforge": ("One core · five packages", "DocForge", "Markdown in, checked Word, PDF and PowerPoint out."),
-    "hub": ("Catalog", "DocForge Hub", "Repositories built with DocForge, grouped by package."),
     "examples": ("Worked cases", "DocForge examples", "Whole scenarios, from the problem to the documents that record it."),
 }
 FAVICON = (

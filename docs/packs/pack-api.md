@@ -47,17 +47,17 @@ plus the numbers of the initiative's members.
 
 ### `family`
 
-The family a pack's types belong to on the hub and in example repositories.
+The family a pack's types belong to in the catalog and in example repositories.
 
 ```yaml
 family:
   id: architecture
   title: Architecture
   repositories: true   # example repositories may use this family
-  new_command: true    # the hub suggests `docforge new <slug> --type <type>`
+  new_command: true    # the type page suggests `docforge new <slug> --type <type>`
 ```
 
-The hub groups types by family in the order the packs load. `docforge site
+The catalog groups repositories by family in the order the packs load. `docforge site
 init --family` and the catalog schema accept the families with
 `repositories: true`.
 
@@ -76,7 +76,7 @@ orders comes after every ordered type, in name order.
 ### `purposes`
 
 One sentence for each type that has no reference page under
-`docs/packs/<pack>-<type>.md`. The hub shows it as the type's purpose.
+`docs/packs/<pack>-<type>.md`. The DocForge site shows it as the type's purpose.
 
 ```yaml
 purposes:

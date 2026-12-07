@@ -357,7 +357,7 @@ def init_repo(
     year: int = 2026,
 ) -> List[Path]:
     """Write a new example repository at ``path``; return the files written."""
-    from docforge.hub.catalog import repository_families
+    from docforge.catalog.catalog import repository_families
 
     allowed = repository_families()
     if family not in allowed:

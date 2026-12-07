@@ -39,7 +39,7 @@ terms are accepted and are never committed. See [Diagrams](../diagrams/index.md)
 | Poppler (`pdftoppm`, `pdftotext`, `pdftohtml`) | PNG previews, better PDF text, structured PDF extraction |
 | Tesseract | OCR for scanned PDFs and `diagram import --recognise` |
 | Hunspell dictionaries | The Career evidence check for names at the start of a sentence |
-| Quarto | The example and hub sites |
+| Quarto | The DocForge site and the example sites |
 
 Optional Python extras: `mcp` (the MCP server), `xlsx` (spreadsheet data files),
 `vision` (diagram import from images).
@@ -53,5 +53,5 @@ bundled with DocForge. See [Brand tokens](../guides/brand-tokens.md).
 
 ## Sites and delivery
 
-The DocForge site, the hub and each example site are built with Quarto and
+The DocForge site and each example site are built with Quarto and
 published on GitHub Pages by GitHub Actions. Tests run with pytest.

@@ -32,7 +32,7 @@ Every command also accepts `--help`.
 | [`sources`](#docforge-sources) | List source registries and check citations. |
 | [`data`](#docforge-data) | Check the data files a draft declares. |
 | [`site`](#docforge-site) | Build and check the site and downloads of an example repository. |
-| [`hub`](#docforge-hub) | Build and check the DocForge hub: the catalog and portal of the example repositories. |
+| [`catalog`](#docforge-catalog) | Check and update the catalog of example repositories (the DocForge site's Examples page). |
 | [`lock`](#docforge-lock) | Check and pin docforge.lock: the exact DocForge a repository builds with. |
 | [`packs`](#docforge-packs) | List and inspect the installed domain packs. |
 | [`brand`](#docforge-brand) | Validate, initialize and preview design tokens. |
@@ -444,41 +444,33 @@ List the document types, diagram types, styles and icon packs the examples show;
 | --- | --- |
 | `repo` | optional argument |
 
-## `docforge hub`
+## `docforge catalog`
 
-Build and check the DocForge hub: the catalog and portal of the example repositories.
+Check and update the catalog of example repositories (the DocForge site's Examples page).
 
-### `docforge hub add`
+### `docforge catalog add`
 
 Add or replace a released repository in the catalog; an unreleased entry is refused.
 
 | Argument or option | Meaning |
 | --- | --- |
 | `entry` | required argument |
-| `--hub` | Hub repository |
+| `--catalog` | The catalog file (run in the DocForge repository) |
 | `--repository` | Repository URL |
 | `--site-url` | Published site URL |
 | `--version` | Release version, e.g. v1.0.0 |
 | `--release-url` | Release page URL |
 | `--published-at` | Release date, YYYY-MM-DD |
 
-### `docforge hub build`
+### `docforge catalog check`
 
-Write the hub's Quarto pages from the catalog; then run `quarto render`.
-
-| Argument or option | Meaning |
-| --- | --- |
-| `hub` | optional argument |
-
-### `docforge hub check`
-
-Validate catalog/catalog.json against its schema and the installed document types.
+Validate the catalog against its schema and the installed document types.
 
 | Argument or option | Meaning |
 | --- | --- |
-| `hub` | optional argument |
+| `catalog` | optional argument |
 
-### `docforge hub reference`
+### `docforge catalog reference`
 
 Extract the type pages' text from DocForge's docs (maintainers; run in the DocForge repository).
 

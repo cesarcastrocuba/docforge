@@ -41,13 +41,13 @@ def _packs():
 
 
 def _version() -> str:
-    from docforge.hub.build import docforge_version
+    from docforge.catalog.page import docforge_version
 
     return docforge_version()
 
 
 def _reference() -> Dict[str, Any]:
-    from docforge.hub.reference import load_reference
+    from docforge.catalog.reference import load_reference
 
     return load_reference()
 
@@ -105,7 +105,7 @@ def worked_examples() -> Dict[str, List[Dict[str, str]]]:
 
 
 def refresh_worked(catalog_path: Path) -> Path:
-    """Rewrite worked-examples.json from a hub catalog (the build itself stays offline)."""
+    """Rewrite worked-examples.json from the catalog (the build itself stays offline)."""
     catalog = json.loads(Path(catalog_path).read_text(encoding="utf-8"))
     found: Dict[str, List[Dict[str, str]]] = {}
     for entry in catalog.get("repositories", []):
@@ -398,8 +398,7 @@ def home_page(samples: List[Sample]) -> str:
     index = (DOCS / "index.md").read_text(encoding="utf-8")
     lead = re.sub(r"\A#.*\n+", "", index).split("\n\n")[0].replace("\n", " ")
     lead = re.sub(r"[*`]", "", lead)
-    examples = example_sites()
-    cases = examples[0]["url"] if examples else sites()["hub"]["url"]
+    cases = "examples.html"
     top = hero(
         eyebrow=f"One core · {len(packs)} packages",
         title="Checked documents",
@@ -830,6 +829,7 @@ def site_config(samples: Optional[List[Sample]] = None) -> str:
         nav=[
             {"text": "Get started", "href": "getting-started.md", "icon": "rocket-takeoff"},
             {"text": "Packages", "icon": "boxes", "menu": packages},
+            {"text": "Examples", "href": "examples.qmd", "icon": "collection"},
             {
                 "text": "Reference",
                 "icon": "journal-code",
@@ -929,6 +929,11 @@ def build_site(out: Path, log=print) -> Dict[str, int]:
             pages[out / phase_path(pack, phase)] = phase_page(pack, phase, samples)
     pages[out / "index.qmd"] = home_page(samples)
     pages[out / "samples.qmd"] = samples_page(samples)
+    # The Examples page: the example sites of every package, from the catalog this repository keeps.
+    from docforge.catalog.catalog import load_catalog
+    from docforge.catalog.page import CATALOG, examples_page
+
+    pages[out / "examples.qmd"] = examples_page(load_catalog(REPO / CATALOG))
     for sample in samples:
         page = sample_page(sample, out)
         if page:

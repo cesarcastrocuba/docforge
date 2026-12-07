@@ -1,0 +1,270 @@
+{
+  "schema_version": 1,
+  "updated": "2026-12-06",
+  "repositories": [
+    {
+      "name": "docforge-solutions-architecture-examples",
+      "title": "DocForge solutions architecture examples",
+      "family": "architecture",
+      "summary": "Worked architecture cases from the Solutions Architecture Handbook, each with the documents an architect writes for it, built with DocForge.",
+      "licence": "CC-BY-SA-4.0",
+      "docforge": "0.4.3",
+      "cases": [
+        {
+          "slug": "checkout",
+          "title": "Resilient checkout with external payment",
+          "summary": "A new checkout for an online retailer that acknowledges orders at peak, reserves stock and takes payment from an external provider without losing an order or charging twice.",
+          "download": "https://github.com/cesarcastrocuba/docforge-solutions-architecture/releases/download/v1.2.2/checkout.zip",
+          "documents": [
+            {
+              "slug": "sad",
+              "title": "Checkout Platform Architecture Document",
+              "type": "sad",
+              "figures": 6
+            },
+            {
+              "slug": "adr-0021-transactional-outbox",
+              "title": "Publish order events using a transactional outbox",
+              "type": "adr",
+              "figures": 0
+            },
+            {
+              "slug": "adr-0022-asynchronous-payment",
+              "title": "Authorize payment asynchronously after acknowledging the order",
+              "type": "adr",
+              "figures": 0
+            },
+            {
+              "slug": "interface-spec",
+              "title": "PAYMENT-AUTH-v1: Payments Service to External Payment Provider",
+              "type": "interface-spec",
+              "figures": 1
+            },
+            {
+              "slug": "threat-model",
+              "title": "Threat Model: Checkout Platform",
+              "type": "threat-model",
+              "figures": 1
+            },
+            {
+              "slug": "readiness",
+              "title": "Production Readiness Review: Checkout Platform 1.0",
+              "type": "readiness",
+              "figures": 0
+            },
+            {
+              "slug": "deck",
+              "title": "Checkout that never loses an order or charges twice",
+              "type": "presentation",
+              "figures": 1
+            }
+          ]
+        },
+        {
+          "slug": "cloud-migration",
+          "title": "Cloud-to-cloud migration of a claims service",
+          "summary": "A merged insurer moves its claims service from AWS to Azure workload by workload, with an honest five-year business case and the exit plan DORA requires.",
+          "download": "https://github.com/cesarcastrocuba/docforge-solutions-architecture/releases/download/v1.2.2/cloud-migration.zip",
+          "documents": [
+            {
+              "slug": "adr-0001-azure-consolidation",
+              "title": "Consolidate the claims service on Azure, choosing the option per workload",
+              "type": "adr",
+              "figures": 0
+            },
+            {
+              "slug": "tco",
+              "title": "Total Cost of Ownership: Claims Service",
+              "type": "tco",
+              "figures": 0
+            },
+            {
+              "slug": "risk-register",
+              "title": "Risk Register: Claims Service Migration",
+              "type": "risk-register",
+              "figures": 0
+            },
+            {
+              "slug": "migration-plan",
+              "title": "Migration Plan: Claims Service",
+              "type": "migration-plan",
+              "figures": 3
+            },
+            {
+              "slug": "deck",
+              "title": "The claims service moves to Azure in three waves, one workload at a time",
+              "type": "presentation",
+              "figures": 2
+            }
+          ]
+        },
+        {
+          "slug": "erp-integration",
+          "title": "Legacy ERP integration through an integration platform",
+          "summary": "A distributor connects a new online store and two logistics partners to an on-premises ERP that stays the system of record, without letting the ERP's limits reach the customer.",
+          "download": "https://github.com/cesarcastrocuba/docforge-solutions-architecture/releases/download/v1.2.2/erp-integration.zip",
+          "documents": [
+            {
+              "slug": "migration-plan",
+              "title": "Migration Plan: Distributor Order Integration",
+              "type": "migration-plan",
+              "figures": 3
+            },
+            {
+              "slug": "roadmap",
+              "title": "Architecture Roadmap: Distributor Order Integration",
+              "type": "roadmap",
+              "figures": 2
+            },
+            {
+              "slug": "arch-review",
+              "title": "Architecture Review: Distributor Order Integration",
+              "type": "arch-review",
+              "figures": 1
+            },
+            {
+              "slug": "arch-contract",
+              "title": "Architecture Contract: Distributor Order Integration",
+              "type": "arch-contract",
+              "figures": 0
+            },
+            {
+              "slug": "deck",
+              "title": "An online store on a three-year-old promise",
+              "type": "presentation",
+              "figures": 2
+            }
+          ]
+        },
+        {
+          "slug": "multi-region-saas",
+          "title": "Multi-region SaaS resilience",
+          "summary": "A B2B records platform for regulated tenants chooses its recovery strategy per capability, keeps each tenant's data in its home region, and proves its recovery times by drills.",
+          "download": "https://github.com/cesarcastrocuba/docforge-solutions-architecture/releases/download/v1.2.2/multi-region-saas.zip",
+          "documents": [
+            {
+              "slug": "reference-arch",
+              "title": "Reference Architecture: Multi-Region Tenant Records Platform",
+              "type": "reference-arch",
+              "figures": 5
+            },
+            {
+              "slug": "tco",
+              "title": "Total Cost of Ownership: EU Records Recovery Strategy",
+              "type": "tco",
+              "figures": 0
+            },
+            {
+              "slug": "risk-register",
+              "title": "Risk Register: Multi-Region Tenant Records Platform",
+              "type": "risk-register",
+              "figures": 0
+            },
+            {
+              "slug": "bcdr",
+              "title": "Business Continuity and Disaster Recovery Plan: Tenant Records Platform",
+              "type": "bcdr",
+              "figures": 2
+            },
+            {
+              "slug": "deck",
+              "title": "Each tenant recovers in its own region, at the speed it pays for",
+              "type": "presentation",
+              "figures": 1
+            }
+          ]
+        },
+        {
+          "slug": "multi-tenant-saas",
+          "title": "Multi-tenant SaaS",
+          "summary": "A B2B case-management product decides tenancy per layer, separates its control plane and rolls changes out by rings, so about 800 tenants share the cost while about twenty regulated ones keep their own data.",
+          "download": "https://github.com/cesarcastrocuba/docforge-solutions-architecture/releases/download/v1.2.2/multi-tenant-saas.zip",
+          "documents": [
+            {
+              "slug": "arch-vision",
+              "title": "Architecture Vision: Multi-Tenant Case Management",
+              "type": "arch-vision",
+              "figures": 1
+            },
+            {
+              "slug": "principles",
+              "title": "Architecture Principles: Multi-Tenant Case Management",
+              "type": "principles",
+              "figures": 0
+            },
+            {
+              "slug": "capability-map",
+              "title": "Capability Map: Multi-Tenant Case Management",
+              "type": "capability-map",
+              "figures": 0
+            },
+            {
+              "slug": "app-portfolio",
+              "title": "Application Portfolio Assessment: Multi-Tenant Case Management",
+              "type": "app-portfolio",
+              "figures": 0
+            },
+            {
+              "slug": "rfc",
+              "title": "Tenancy Model per Layer and Quotas per Tier",
+              "type": "rfc",
+              "figures": 0
+            },
+            {
+              "slug": "deck",
+              "title": "Pooled where it pays, separate where the contract says",
+              "type": "presentation",
+              "figures": 2
+            }
+          ]
+        },
+        {
+          "slug": "telemetry",
+          "title": "Streaming telemetry platform",
+          "summary": "A fleet of devices streams measurements into partitioned, durable streams that feed near-real-time alerts and a replayable history, and a hot-partition incident tests the design.",
+          "download": "https://github.com/cesarcastrocuba/docforge-solutions-architecture/releases/download/v1.2.2/telemetry.zip",
+          "documents": [
+            {
+              "slug": "data-architecture",
+              "title": "Data Architecture: Streaming Telemetry Platform",
+              "type": "data-architecture",
+              "figures": 1
+            },
+            {
+              "slug": "lld",
+              "title": "Low-Level Design: Alerting Processor",
+              "type": "lld",
+              "figures": 3
+            },
+            {
+              "slug": "tech-eval",
+              "title": "Technology Evaluation: Telemetry Ingestion",
+              "type": "tech-eval",
+              "figures": 0
+            },
+            {
+              "slug": "postmortem",
+              "title": "Incident Postmortem: Late alerts from a hot partition",
+              "type": "postmortem",
+              "figures": 0
+            },
+            {
+              "slug": "deck",
+              "title": "Alerts in seconds, history on demand, from millions of devices",
+              "type": "presentation",
+              "figures": 1
+            }
+          ]
+        }
+      ],
+      "download": "https://github.com/cesarcastrocuba/docforge-solutions-architecture/releases/download/v1.2.2/all-cases.zip",
+      "repository": "https://github.com/cesarcastrocuba/docforge-solutions-architecture",
+      "site_url": "https://cesarcastrocuba.github.io/docforge-solutions-architecture/",
+      "release": {
+        "version": "v1.2.2",
+        "url": "https://github.com/cesarcastrocuba/docforge-solutions-architecture/releases/tag/v1.2.2",
+        "published_at": "2026-12-06"
+      }
+    }
+  ]
+}

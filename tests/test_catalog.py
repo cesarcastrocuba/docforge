@@ -1,4 +1,4 @@
-"""docforge-hub: catalog (R9), portal pages (R8) and footer (R10)."""
+"""The catalog of example repositories (R9) and the DocForge site's Examples page."""
 
 from __future__ import annotations
 
@@ -11,9 +11,9 @@ import yaml
 from docforge.diagrams.model import parse_diagram
 from docforge.diagrams.validate import check_diagram
 from docforge.docsite.build import GALLERY_FILE
-from docforge.hub.build import hub_build
-from docforge.hub.catalog import CatalogError, add_entry, check_catalog
-from docforge.hub.reference import build_reference, load_reference
+from docforge.catalog.page import examples_page
+from docforge.catalog.catalog import CatalogError, add_entry, check_catalog
+from docforge.catalog.reference import build_reference, load_reference
 
 DOCS = Path(__file__).resolve().parents[1] / "docs"
 
@@ -85,7 +85,7 @@ def test_the_catalog_check_names_an_unknown_type_and_a_duplicate(tmp_path):
 
 
 def test_the_packaged_reference_matches_the_docs():
-    assert build_reference(DOCS) == load_reference(), "run `docforge hub reference --write`"
+    assert build_reference(DOCS) == load_reference(), "run `docforge catalog reference --write`"
 
 
 def test_every_architecture_type_has_a_purpose_sections_and_standards():
@@ -116,56 +116,34 @@ def test_every_gallery_card_draws_without_a_problem(card):
     assert problems == []
 
 
-def test_the_hub_writes_only_the_catalog_grouped_by_package(tmp_path):
+def test_the_examples_page_names_each_site_by_its_package(tmp_path):
     _released(tmp_path, _hub(tmp_path))
-    summary = hub_build(tmp_path, log=lambda line: None)
-    site = tmp_path / "site"
-    assert summary == {"pages": 2, "repositories": 1}
-    # The catalog is the root page; site/ holds only the theme.
-    assert sorted(p.relative_to(tmp_path).as_posix() for p in tmp_path.rglob("*.qmd")) == ["index.qmd"]
-    assert not (site / "types").exists() and not (site / "gallery").exists()
-    home = (tmp_path / "index.qmd").read_text(encoding="utf-8")
-    assert "aliases:\n- site/index.html" in home
-    assert 'href="https://github.com/example/library/releases/tag/v1.0.0">Release notes</a>' in home
-    assert 'class="book df-card df-pack-architecture" data-family="architecture"' in home
-    # The cover is a div inside the link, so the page's link colour never reaches its text.
-    assert '<a class="cover-link"' in home and 'class="df-cover"' not in home
-    # No mark and no rule on the package heading; no search box for a one-repository catalog.
-    assert "df-dot" not in home and 'id="df-repo-search"' not in home
-    assert 'data-family-section="architecture"' in home and "/packs/architecture/index.html" in home
-    assert "Open site" not in home
-    # The packages without a repository point to their samples.
-    assert "Career" in home and "callout-note" in home
+    catalog = json.loads((tmp_path / "catalog" / "catalog.json").read_text(encoding="utf-8"))
+    page = examples_page(catalog)
+    header = yaml.safe_load(page.split("---")[1])
+    assert header["title"] == "Examples" and len(header["description"]) <= 160
+    # The section is the site's name: package, then "examples" (owner review, round 3).
+    assert "## Architecture examples {#architecture}" in page
+    assert 'class="book df-card df-pack-architecture"' in page
+    assert '<a class="cover-link"' in page and 'class="df-cover"' not in page
+    # The package link sits inside the card, not beside the section title.
+    card = page.split('class="book df-card', 1)[1].split("</article>", 1)[0]
+    assert 'href="packs/architecture/index.html">What the Architecture package does</a>' in card
+    assert "Loans" in card and 'href="https://example.github.io/library/"' in card
+    assert "Career" in page.split("## Other packages", 1)[1]
 
 
-def test_the_hub_config_has_the_switcher_footer_and_docforge_links(tmp_path):
-    (tmp_path / "catalog").mkdir()
-    hub_build(tmp_path, log=lambda line: None)
-    config = yaml.safe_load((tmp_path / "_quarto.yml").read_text(encoding="utf-8"))
-    navbar = config["website"]["navbar"]
-    assert [item["text"] for item in navbar["left"]] == ["DocForge", "Hub", "Examples"]
-    assert any("types/index.html" in item.get("href", "") for item in navbar["right"])
-    footer = config["website"]["page-footer"]["center"]
-    assert "Catalog of " in footer and "DocForge" in footer and "Report an issue" in footer
-    assert any('dfSite = "hub"' in item["text"] for item in config["format"]["html"]["include-in-header"])
-    assert config["website"]["site-url"].endswith("/docforge-hub/")
-    assert "Sitemap: " in (tmp_path / "robots.txt").read_text(encoding="utf-8")
-    assert (tmp_path / "llms.txt").read_text(encoding="utf-8").startswith("# DocForge Hub")
+def test_an_empty_catalog_says_nothing_is_released():
+    assert "No example site has been released yet." in examples_page({"repositories": []})
 
 
-def test_an_empty_catalog_builds_and_says_nothing_is_released(tmp_path):
-    (tmp_path / "catalog").mkdir()
-    hub_build(tmp_path, log=lambda line: None)
-    assert "No example repository has been released yet" in (tmp_path / "index.qmd").read_text(encoding="utf-8")
+def test_the_switcher_has_no_hub_and_names_the_example_site():
+    from docforge.design.portal import SITE_KEYS, switcher
+
+    assert SITE_KEYS == ("docforge", "examples")
+    assert [item["text"] for item in switcher()] == ["DocForge", "Architecture examples"]
 
 
-def test_the_hub_root_url_is_the_home_page(tmp_path):
-    # The root is the catalog itself, with its own title and description, not a
-    # redirect page; the old address site/index.html redirects to it.
-    (tmp_path / "catalog").mkdir()
-    hub_build(tmp_path, log=lambda line: None)
-    home = (tmp_path / "index.qmd").read_text(encoding="utf-8")
-    header = yaml.safe_load(home.split("---")[1])
-    assert header["aliases"] == ["site/index.html"]
-    config = yaml.safe_load((tmp_path / "_quarto.yml").read_text(encoding="utf-8"))
-    assert config["project"]["render"] == ["index.qmd"]
+def test_docforge_keeps_the_catalog_and_it_checks():
+    catalog = Path(__file__).resolve().parents[1] / "catalog" / "catalog.json"
+    assert check_catalog(catalog, known_types=set(load_reference()["types"])) == []

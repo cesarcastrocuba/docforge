@@ -1,6 +1,6 @@
-"""What the hub's type pages say: purpose, sections, standards and checks (R8).
+"""What the sites say about each type: purpose, sections, standards and checks (R8).
 
-The text comes from DocForge's own documentation and profiles. ``docforge hub
+The text comes from DocForge's own documentation and profiles. ``docforge catalog
 reference --write`` extracts it into ``reference.json``, which ships with the
 package; a test fails when the documentation changes and the file was not
 regenerated, so the portal never drifts from the docs.

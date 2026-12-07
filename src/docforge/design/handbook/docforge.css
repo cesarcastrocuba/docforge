@@ -11,8 +11,7 @@
   padding: 2px; margin-left: .75rem; gap: 2px; align-items: center; }
 .navbar .navbar-nav.me-auto .nav-link { padding: .2rem .65rem; border-radius: 6px; font-size: .78rem; color: var(--muted); }
 html[data-df-site="docforge"] .navbar .navbar-nav.me-auto > .nav-item:nth-child(1) > .nav-link,
-html[data-df-site="hub"] .navbar .navbar-nav.me-auto > .nav-item:nth-child(2) > .nav-link,
-html[data-df-site="examples"] .navbar .navbar-nav.me-auto > .nav-item:nth-child(3) > .nav-link {
+html[data-df-site="examples"] .navbar .navbar-nav.me-auto > .nav-item:nth-child(2) > .nav-link {
   background: var(--surface); color: var(--accent); font-weight: 700; box-shadow: 0 1px 2px rgba(0, 0, 0, .08); }
 @media (max-width: 900px) { .navbar .navbar-nav.me-auto { margin-left: 0; } }
 

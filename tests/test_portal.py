@@ -31,25 +31,26 @@ def _config(current: str) -> dict:
 
 
 def test_every_site_has_the_switcher_on_the_left_and_its_own_items_on_the_right():
-    for current in ("docforge", "hub", "examples"):
+    for current in ("docforge", "examples"):
         config = _config(current)
         navbar = config["website"]["navbar"]
-        assert [item["text"] for item in navbar["left"]] == ["DocForge", "Hub", "Examples"]
+        assert [item["text"] for item in navbar["left"]] == ["DocForge", "Architecture examples"]
         assert navbar["right"][0]["icon"] == "briefcase"
         assert "source-link" in navbar["right"][-1]["text"]
         assert any(f'dfSite = "{current}"' in item["text"] for item in config["format"]["html"]["include-in-header"])
 
 
-def test_the_footer_links_the_other_two_sites_and_the_fonts():
-    footer = _config("hub")["website"]["page-footer"]["center"]
-    assert ">DocForge</a>" in footer and ">Examples</a>" in footer and ">Hub</a>" not in footer
+def test_the_footer_links_the_other_sites_and_the_fonts():
+    footer = _config("docforge")["website"]["page-footer"]["center"]
+    assert ">Architecture examples</a>" in footer and ">DocForge</a>" not in footer and "Hub" not in footer
+    assert ">DocForge</a>" in _config("examples")["website"]["page-footer"]["center"]
     assert "Inter OFL" in footer and "Report an issue" in footer
 
 
 def test_the_switcher_urls_come_from_sites_yaml():
     data = sites()
     hrefs = [item.get("href") for item in switcher()]
-    assert data["docforge"]["url"] in hrefs and data["hub"]["url"] in hrefs
+    assert hrefs == [data["docforge"]["url"]] + [e["url"] for e in data["examples"]]
 
 
 def test_a_licence_is_printed_only_when_the_repository_has_one(tmp_path):
@@ -88,7 +89,7 @@ def test_the_architecture_phases_match_the_docs():
 
 
 def test_every_site_has_the_search_and_social_metadata():
-    for current in ("docforge", "hub", "examples"):
+    for current in ("docforge", "examples"):
         config = _config(current)
         website = config["website"]
         assert website["site-url"] == "https://example.github.io/t/"
@@ -115,7 +116,7 @@ def test_the_social_images_are_1200_by_630():
 
     from docforge.design.portal import SOCIAL
 
-    for name in ("docforge", "hub", "examples"):
+    for name in ("docforge", "examples"):
         head = (SOCIAL / f"og-{name}.png").read_bytes()[:24]
         assert struct.unpack(">II", head[16:24]) == (1200, 630)
 
