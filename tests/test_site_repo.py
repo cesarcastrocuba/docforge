@@ -230,7 +230,7 @@ def test_a_document_page_says_which_standards_its_type_follows(tmp_path):
 def test_the_home_page_shows_each_case_as_a_card(built):
     repo, _ = built
     home = (repo / "index.qmd").read_text()
-    assert '<article class="book df-card" style="--df-hue: #1F5F8B" data-types=' in home and 'href="site/bakery/index.html"' in home
+    assert '<article class="book df-card" data-types=' in home and 'href="site/bakery/index.html"' in home
     assert '<div class="cover' in home and 'class="df-cover"' not in home
     # The README's opening is on the Overview page, not repeated on the home.
     assert "## Overview" not in home

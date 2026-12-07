@@ -140,20 +140,21 @@ def test_a_cover_card_draws_its_text_outside_the_link_colour():
 
     card = cover_card(href="a.html", kicker="Case 1", title="T", foot="3 documents", body="<h3>T</h3>",
                       colour="#1F5F8B")
-    # The card carries its cover's hue for the hover; the cover has no spine (review 2026-12-06).
-    assert card.startswith('<article class="book df-card" style="--df-hue: #1F5F8B">')
+    assert card.startswith('<article class="book df-card">')
     assert '<a class="cover-link" href="a.html" tabindex="-1" aria-hidden="true"><div class="cover" style="background: #1F5F8B">' in card
     assert "spine" not in card and "--pack" not in card
 
 
-def test_the_card_hover_takes_the_cover_hue_and_no_cover_has_a_spine():
+def test_every_card_hovers_neutral_and_no_cover_has_a_spine():
     from pathlib import Path
 
     import docforge.design.handbook as handbook
 
     css = (Path(handbook.__file__).parent / "docforge.css").read_text(encoding="utf-8")
-    assert "df-spine" not in css
-    assert "border-color: var(--df-hue" in css
+    assert "df-spine" not in css and "--df-hue" not in css
+    # Round 3: every card hovers as the Handbooks Hub's book card: neutral border, a shadow.
+    hover = [line for line in css.splitlines() if ":hover" in line and "border-color" in line]
+    assert hover and all("var(--border)" in line for line in hover), hover
 
 
 def test_the_navbar_source_link_is_the_handbook_hub_one():
