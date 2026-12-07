@@ -552,12 +552,13 @@ def gallery_page(folder: Path) -> str:
                 else f"Only documents of the {owner} package draw these.")
         grouped.append(f'<h2 id="owner-{escape(anchor)}" class="df-owner">{escape(owner)}</h2>'
                        f'<p class="df-meta">{escape(lead)}</p><div class="df-grid">{"".join(mine)}</div>')
-    overview = (
-        '<p class="df-lead">A few lines of YAML in a draft; DocForge draws the diagram the same way in Word, '
-        "PDF, slides and HTML, with a legend, a caption and alt text. The core draws the general diagrams; "
-        "a package adds the ones its documents need.</p>" + "".join(grouped)
-    )
-    return "---\ntitle: Diagram gallery\n---\n" + _html(overview) + "\n" + "".join(details)
+    # The opening is an ordinary paragraph, as on every other page (owner review, round 3).
+    intro = ("A few lines of YAML in a draft; DocForge draws the diagram the same way in Word, PDF, slides and "
+             "HTML, with a legend, a caption and alt text. The core draws the general diagrams; a package adds "
+             "the ones its documents need.")
+    header = yaml.safe_dump({"title": "Diagram gallery", "description": page_description(intro)},
+                            sort_keys=False, allow_unicode=True)
+    return "---\n" + header + "---\n\n" + intro + "\n" + _html("".join(grouped)) + "\n" + "".join(details)
 
 
 # --------------------------------------------------------------------------- generated facts on docs pages
