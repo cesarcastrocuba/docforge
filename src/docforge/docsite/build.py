@@ -201,11 +201,11 @@ def _sample_card(sample: Sample, wide: bool = False, depth: int = 0) -> str:
 
 
 def _sample_breadcrumb(sample: Sample, depth: str, title: str) -> str:
+    """Where the sample sits, up to its type; the page's h1, just above, is the last step."""
     if sample.package == CORE:
         items = [
             "<li>Reference</li>",
             f'<li><a href="{depth}samples.html">All samples</a></li>',
-            f'<li aria-current="page">{escape(title)}</li>',
         ]
     else:
         pack = next((p for p in _packs() if p.name == sample.package), None)
@@ -220,7 +220,6 @@ def _sample_breadcrumb(sample: Sample, depth: str, title: str) -> str:
                     )
         if sample.doc_type in all_types():
             items.append(f'<li><a href="{depth}{escape(type_page(sample.doc_type))}">{escape(type_title(sample.doc_type))}</a></li>')
-        items.append(f'<li aria-current="page">{escape(title)}</li>')
     return f'<nav aria-label="Breadcrumb"><ol class="df-breadcrumb">{"".join(items)}</ol></nav>'
 
 
