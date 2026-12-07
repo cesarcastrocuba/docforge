@@ -120,15 +120,18 @@ def test_a_case_zip_carries_its_licences_and_sources(built):
 def test_pages_link_the_release_and_pass_the_check(built):
     repo, _ = built
     page = (repo / "site" / "bakery" / "adr-0001-queue.qmd").read_text()
-    # The header card links each format of the release.
-    assert f'href="{RELEASE}bakery--adr-0001-queue.docx"' in page
-    # Buttons under the figure.
-    assert f"({RELEASE}bakery--adr-0001-queue--figure-1.mmd)" in page
+    # One Download menu in the header card: the document's formats, then the diagram files by figure.
+    menu = page.split('<details class="df-download">', 1)[1].split("</details>", 1)[0]
+    assert page.count('class="df-download"') == 1
+    assert f'href="{RELEASE}bakery--adr-0001-queue.docx"' in menu
+    assert f'href="{RELEASE}bakery--adr-0001-queue--figure-1.mmd"' in menu and "Figure 1" in menu
+    # No row of buttons under the figure (owner review, round 3).
+    assert "btn-outline-primary" not in page and "::: {.downloads}" not in page
     assert "](adr-0001-queue_files/diagram-1.svg)" in page
     assert (repo / "site" / "bakery" / "adr-0001-queue_files" / "diagram-1.svg").is_file()
-    # The drawn diagram shows as Preview | YAML tabs on the page, the buttons under the drawing.
+    # The drawn diagram shows as Preview | YAML tabs on the page.
     tabs = page[page.index("::: {.panel-tabset .df-example}"):]
-    assert tabs.index("###### Preview") < tabs.index("diagram-1.svg") < tabs.index("figure-1.mmd") < tabs.index("###### YAML")
+    assert tabs.index("###### Preview") < tabs.index("diagram-1.svg") < tabs.index("###### YAML")
     assert "```yaml\n" in tabs
     assert site_check(repo, release_url=RELEASE) == []
     catalog = json.loads((repo / "site" / "catalog-entry.json").read_text())

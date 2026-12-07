@@ -173,8 +173,24 @@ div.callout.callout-caution { border-left-color: var(--callout-caution-accent); 
 .df-doc-head .df-doc-summary { margin: .7rem 0; }
 .df-doc-head ul { margin: .2rem 0 .8rem; }
 .df-doc-label { font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: .4rem 0 .2rem; }
-.df-doc-downloads { display: flex; flex-wrap: wrap; gap: .45rem; align-items: center; margin: .6rem 0; }
-.df-doc-downloads .df-doc-label { margin: 0 .3rem 0 0; }
+/* A document's one Download menu: a native <details>, its files, then the diagram files by figure. */
+.df-download { margin: .7rem 0; }
+.df-download > summary { display: inline-flex; align-items: center; gap: .4rem; list-style: none; cursor: pointer;
+  padding: .3rem .8rem; border: 1px solid var(--border); border-radius: 6px; font-size: .9rem; font-weight: 600; }
+.df-download > summary::-webkit-details-marker { display: none; }
+.df-download > summary::after { content: ""; width: .45rem; height: .45rem; border: solid currentColor;
+  border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }
+.df-download[open] > summary::after { transform: translateY(1px) rotate(-135deg); }
+.df-download > summary:hover, .df-download > summary:focus-visible { background: var(--surface); }
+.df-download-menu { margin-top: .4rem; padding: .6rem .9rem; border: 1px solid var(--border); border-radius: 8px;
+  background: var(--surface); font-size: .9rem; }
+.df-download-menu ul { list-style: none; margin: 0 0 .4rem; padding: 0; }
+.df-download-menu li { margin: .2rem 0; }
+.df-download-menu ul:not(.df-download-figures) { display: flex; flex-wrap: wrap; gap: .2rem 1.2rem; }
+.df-download-group { margin: .3rem 0 .2rem; font-size: .75rem; font-weight: 700; letter-spacing: .06em;
+  text-transform: uppercase; color: var(--muted); }
+.df-download-size, .df-download-figures li > span { color: var(--muted); font-size: .82rem; }
+.df-download-figures li > span { display: inline-block; min-width: 4.5rem; }
 .df-doc-head .df-doc-foot { font-size: .82rem; color: var(--muted); margin: .6rem 0 0; }
 @media (max-width: 700px) { .df-case-hero { grid-template-columns: 1fr; } .df-case-hero .cover { width: 140px; } }
 .df-sample-pages { display: flex; gap: .8rem; overflow-x: auto; margin: 0 0 2rem; padding-bottom: .4rem; }

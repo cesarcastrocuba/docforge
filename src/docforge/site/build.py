@@ -509,11 +509,37 @@ def _first_page(document: Document, target: Path) -> Optional[str]:
     return target.name if result.returncode == 0 and target.is_file() else None
 
 
-def _anchor_buttons(items: List[Download], depth: int, release_url: Optional[str]) -> str:
-    return "".join(
-        f'<a class="btn btn-sm btn-outline-primary" href="{_esc(_link(item.file, depth, release_url))}">{_esc(item.label)}</a>'
-        for item in items
-    )
+def _size(size: int) -> str:
+    if size <= 0:
+        return ""
+    return f"{size / 1048576:.1f} MB" if size >= 1048576 else f"{max(1, round(size / 1024))} KB"
+
+
+def _download_menu(document: Document, release_url: Optional[str]) -> str:
+    """One "Download" menu for a document page: its files, then each figure's diagram files.
+
+    A native ``<details>``, so it opens with the keyboard and without a script.
+    """
+    files = [d for d in document.downloads if d.kind == "document"]
+    if not files:
+        return ""
+
+    def link(item: Download, text: str) -> str:
+        size = _size(item.size)
+        return (f'<a href="{_esc(_link(item.file, 1, release_url))}" download>{_esc(text)}</a>'
+                + (f' <span class="df-download-size">{size}</span>' if size else ""))
+
+    rows = "".join(f"<li>{link(item, item.label)}</li>" for item in files)
+    figures = []
+    for number in range(1, document.figures + 1):
+        items = [d for d in document.downloads if d.kind == "diagram" and d.figure == number]
+        if items:
+            figures.append(f"<li><span>Figure {number}</span> "
+                           + " · ".join(link(item, item.label) for item in items) + "</li>")
+    diagrams = (f'<p class="df-download-group">Diagram files</p><ul class="df-download-figures">{"".join(figures)}</ul>'
+                if figures else "")
+    return (f'<details class="df-download"><summary>Download</summary><div class="df-download-menu">'
+            f'<p class="df-download-group">Document</p><ul>{rows}</ul>{diagrams}</div></details>')
 
 
 def _esc(value) -> str:
@@ -555,11 +581,8 @@ def _document_page(
             body = site_figure_tabs(body, diagram_sources(parse_draft_markdown(draft)))
         except (DraftError, DiagramError) as error:
             raise SiteError(f"{draft}: {error}") from error
-    # A row of buttons under each figure.
-    for number in range(1, document.figures + 1):
-        items = [d for d in document.downloads if d.kind == "diagram" and d.figure == number]
-        pattern = re.compile(r"^(!\[[^\n]*\]\(" + re.escape(page_files) + rf"/diagram-{number}\.svg\)[^\n]*)$", re.MULTILINE)
-        body = pattern.sub(lambda m: m.group(1) + "\n\n" + _buttons(items, 1, release_url), body, count=1)
+    # Diagram files are in the page's one Download menu, not in a row of buttons under each
+    # figure (owner review, round 3: the buttons made the page look like a storefront).
     header = {"title": meta.get("title", document.title)}
     if meta.get("subtitle"):
         header["subtitle"] = meta["subtitle"]
@@ -569,7 +592,6 @@ def _document_page(
     phase, colour = type_phase(document.doc_type)
     shows = document.meta.get("shows") or []
     standards = _standard_names(repo, document.doc_type)
-    files = [d for d in document.downloads if d.kind == "document"]
     relative = document.folder.relative_to(repo).as_posix()
     source = case.source or {}
     section = document.meta.get("section") or source.get("section")
@@ -588,7 +610,7 @@ def _document_page(
         + "</div>"
         + (f'<p class="df-doc-summary">{_esc(str(document.meta.get("summary")).strip())}</p>' if document.meta.get("summary") else "")
         + (("<p class=\"df-doc-label\">What this example shows</p><ul>" + "".join(f"<li>{_esc(item)}</li>" for item in shows) + "</ul>") if shows else "")
-        + (f'<div class="df-doc-downloads"><span class="df-doc-label">Download</span>{_anchor_buttons(files, 1, release_url)}</div>' if files else "")
+        + _download_menu(document, release_url)
         + f'<p class="df-doc-foot">{derived} Built with <code>docforge build {_esc(relative)}/</code>'
         + (" · standards followed for alignment, not certification." if standards else ".")
         + "</p></section>"
@@ -886,7 +908,7 @@ def site_url_of(repo: Path) -> str:
 
 def site_config(repo: Path, cases: List[Case]) -> str:
     """The example site's ``_quarto.yml``, through the shared portal template."""
-    from docforge.design.portal import Footer, example_sites, licence_fact, quarto_config
+    from docforge.design.portal import Footer, licence_fact, quarto_config
     from docforge.site.template import docforge_version
 
     entry = {}
