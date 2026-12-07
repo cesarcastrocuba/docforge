@@ -1,5 +1,7 @@
 # Diagram types
 
+Every kind of diagram DocForge draws, with when to use it and one complete example. Each example is drawn from the YAML shown in its second tab.
+
 ## C4 context
 
 Use a `c4-context` diagram to show a software system in its environment: the

@@ -1,5 +1,7 @@
 # Getting started
 
+Install DocForge, check that the machine has what it needs, and build a first document in each package.
+
 ## Install
 
 DocForge needs Python 3.11 or later and [uv](https://docs.astral.sh/uv/). Clone the
