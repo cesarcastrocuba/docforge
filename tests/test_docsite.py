@@ -271,6 +271,33 @@ def test_no_two_samples_share_a_displayed_title(site):
     assert "title: CV — Sam Rivera\n" in cv_page
 
 
+def test_sample_page_has_preview_button_and_dialog_viewer(tmp_path):
+    from docforge.docsite.build import sample_page
+    from docforge.docsite.samples import Sample
+
+    target = tmp_path / "samples" / "architecture" / "adr" / "x"
+    target.mkdir(parents=True)
+    (target / "document.qmd.src").write_text("---\ntitle: Use a queue\n---\n\nBody.\n", encoding="utf-8")
+    sample = Sample(
+        path="architecture/adr/x",
+        package="architecture",
+        doc_type="adr",
+        title="Use a queue",
+        files={"PDF": "samples/architecture/adr/x/draft.pdf"},
+        previews=["samples/architecture/adr/x/page-1.png", "samples/architecture/adr/x/page-2.png"],
+        page="samples/architecture/adr/x/document.qmd.src",
+    )
+    page = sample_page(sample, tmp_path)
+    assert 'class="df-doc-head df-has-preview"' in page
+    assert '<button type="button" class="df-preview-btn"' in page
+    assert '2 pages · view' in page
+    assert 'draft.pdf#page=' not in page
+    assert page.count('<dialog id="df-sample-viewer"') == 1
+    assert '<img src="page-1.png" alt="Page 1 of Use a queue" loading="lazy" data-page="1">' in page
+    assert '<img src="page-2.png" alt="Page 2 of Use a queue" loading="lazy" data-page="2" hidden>' in page
+    assert '<a class="btn btn-sm btn-outline-primary df-viewer-pdf" href="draft.pdf" target="_blank" rel="noopener">Open PDF</a>' in page
+
+
 def test_sample_page_wraps_drawn_diagrams_in_preview_and_yaml_tabs(tmp_path):
     from docforge.docsite.build import sample_page
     from docforge.docsite.samples import Sample

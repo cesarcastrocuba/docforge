@@ -258,25 +258,73 @@ def sample_page(sample: Sample, out: Path, examples: Path = EXAMPLES) -> Optiona
            else f'<span class="df-type-tag">{escape(sample.doc_type)}</span>')
     pdf = sample.files.get("PDF")
     pdf_name = Path(pdf).name if pdf else ""
-    pages = "".join(
-        (
-            f'<a href="{escape(pdf_name)}#page={index}">'
-            f'<img src="{escape(Path(preview).name)}" alt="Page {index} of {escape(sample.title)}, opens the PDF" loading="lazy">'
-            f"</a>"
-            if pdf_name
-            else f'<img src="{escape(Path(preview).name)}" alt="Page {index} of {escape(sample.title)}" loading="lazy">'
-        )
-        for index, preview in enumerate(sample.previews, 1)
-    )
     breadcrumb = _sample_breadcrumb(sample, depth, sample.title)
-    card = (
-        f'<section class="df-doc-head"{style}>{breadcrumb}'
+    main = (
+        f'<div class="df-doc-main">{breadcrumb}'
         f'<div class="df-doc-tags">{tag}' + (f"<span>{escape(sample.template)}</span>" if sample.template else "")
-        + "</div><p class=\"df-doc-summary\">An invented document, rebuilt with every DocForge release. "
+        + '</div><p class="df-doc-summary">An invented document, rebuilt with every DocForge release. '
         "Every person, company and figure in it is invented.</p>"
-        f'<div class="df-doc-downloads"><span class="df-doc-label">Download</span>{downloads}</div></section>'
-        + (f'<div class="df-sample-pages">{pages}</div>' if pages else "")
+        f'<div class="df-doc-downloads"><span class="df-doc-label">Download</span>{downloads}</div></div>'
     )
+    preview_block = ""
+    viewer = ""
+    if sample.previews:
+        total = len(sample.previews)
+        caption = f"{total} {'page' if total == 1 else 'pages'} · view"
+        first = escape(Path(sample.previews[0]).name)
+        preview_block = (
+            '<div class="df-doc-preview">'
+            '<button type="button" class="df-preview-btn" aria-haspopup="dialog" aria-controls="df-sample-viewer">'
+            f'<img src="{first}" alt="Page 1 of {escape(sample.title)}" loading="lazy">'
+            f'<span class="df-preview-caption">{caption}</span>'
+            "</button></div>"
+        )
+        pages = "".join(
+            f'<img src="{escape(Path(p).name)}" alt="Page {i} of {escape(sample.title)}" loading="lazy" data-page="{i}"{"" if i == 1 else " hidden"}>'
+            for i, p in enumerate(sample.previews, 1)
+        )
+        open_pdf = (
+            f'<a class="btn btn-sm btn-outline-primary df-viewer-pdf" href="{escape(pdf_name)}" '
+            'target="_blank" rel="noopener">Open PDF</a>'
+            if pdf_name
+            else ""
+        )
+        script = (
+            "<script>(()=>{const btn=document.querySelector('.df-preview-btn');"
+            "const dlg=document.getElementById('df-sample-viewer');if(!btn||!dlg)return;"
+            "const imgs=[...dlg.querySelectorAll('.df-viewer-pages img')];"
+            "const prev=dlg.querySelector('.df-viewer-prev'),next=dlg.querySelector('.df-viewer-next'),"
+            "closeBtn=dlg.querySelector('.df-viewer-close'),status=dlg.querySelector('.df-viewer-status');"
+            "let cur=0;"
+            "const show=i=>{cur=Math.max(0,Math.min(imgs.length-1,i));"
+            "imgs.forEach((im,idx)=>{im.hidden=idx!==cur;});"
+            "status.textContent=`Page ${cur+1} of ${imgs.length}`;"
+            "prev.disabled=cur===0;next.disabled=cur===imgs.length-1;};"
+            "btn.addEventListener('click',()=>{show(0);dlg.showModal();closeBtn.focus();});"
+            "closeBtn.addEventListener('click',()=>dlg.close());"
+            "dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close();});"
+            "dlg.addEventListener('close',()=>btn.focus());"
+            "prev.addEventListener('click',()=>show(cur-1));"
+            "next.addEventListener('click',()=>show(cur+1));"
+            "dlg.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){e.preventDefault();show(cur-1);}"
+            "else if(e.key==='ArrowRight'){e.preventDefault();show(cur+1);}});})();</script>"
+        )
+        viewer = (
+            f'<dialog id="df-sample-viewer" class="df-viewer" aria-label="{escape(sample.title)} pages">'
+            '<div class="df-viewer-bar">'
+            f'<span class="df-viewer-status" aria-live="polite">Page 1 of {total}</span>'
+            '<div class="df-viewer-actions">'
+            '<button type="button" class="df-viewer-prev" disabled>← Previous</button>'
+            '<button type="button" class="df-viewer-next"' + (" disabled" if total == 1 else "") + '>Next →</button>'
+            f"{open_pdf}"
+            '<button type="button" class="df-viewer-close" aria-label="Close">Close</button>'
+            "</div></div>"
+            f'<div class="df-viewer-pages">{pages}</div>'
+            "</dialog>"
+            + script
+        )
+    head_cls = "df-doc-head df-has-preview" if sample.previews else "df-doc-head"
+    card = f'<section class="{head_cls}"{style}>{main}{preview_block}</section>{viewer}'
     header = {"title": sample.title}
     if meta.get("subtitle"):
         header["subtitle"] = meta["subtitle"]
