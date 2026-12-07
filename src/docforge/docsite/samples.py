@@ -168,10 +168,43 @@ def load_match(out: Path) -> Dict[str, Dict[str, list]]:
     return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
 
 
+def _type_display_label(doc_type: str) -> str:
+    """The type's name as its page in the docs gives it ("CV" from "# CV (`curriculum`)")."""
+    import re
+
+    from docforge.docsite.build import DOCS, type_path, type_title
+
+    page = DOCS / type_path(doc_type)
+    if page.is_file():
+        first = page.read_text(encoding="utf-8").splitlines()[0]
+        name = re.sub(r"\s*\(`[^`]+`\)\s*$", "", first.lstrip("# ")).strip()
+        if name:
+            return name
+    return type_title(doc_type)
+
+
+def disambiguate_titles(samples: List[Sample]) -> List[Sample]:
+    """Make every displayed title unique: a title two samples share gets its type's name first.
+
+    Two Career samples are both "Sam Rivera"; they show as "CV — Sam Rivera" and
+    "Cover letter — Sam Rivera". The core names no package's types to do it.
+    """
+    from collections import Counter
+
+    counts = Counter(s.title for s in samples)
+    for sample in samples:
+        if counts[sample.title] > 1:
+            prefix = f"{_type_display_label(sample.doc_type)} — "
+            if not sample.title.startswith(prefix):
+                sample.title = f"{prefix}{sample.title}"
+    return samples
+
+
 def load_samples(out: Path) -> List[Sample]:
     manifest = out / "samples" / "samples.json"
     if not manifest.is_file():
         raise FileNotFoundError(
             f"{manifest} is missing; run `python -m docforge.docsite samples` first"
         )
-    return [Sample(**item) for item in json.loads(manifest.read_text(encoding="utf-8"))]
+    samples = [Sample(**item) for item in json.loads(manifest.read_text(encoding="utf-8"))]
+    return disambiguate_titles(samples)

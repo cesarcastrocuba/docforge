@@ -88,12 +88,13 @@ def test_the_architecture_overview_links_a_page_per_phase_and_lists_no_type(site
 def test_the_config_has_the_switcher_and_the_package_menu(site):
     config = yaml.safe_load((site / "_quarto.yml").read_text(encoding="utf-8"))
     navbar = config["website"]["navbar"]
-    assert [item["text"] for item in navbar["left"]] == ["DocForge", "Hub", "Examples"]
+    assert [item["text"] for item in navbar["left"]] == ["DocForge", "Architecture examples"]
     menu = next(item for item in navbar["right"] if item.get("text") == "Packages")["menu"]
     assert menu[0] == {"text": "All packages", "href": "concepts/packages.md"} and len(menu) == len(load_packs()) + 1
-    # Three entries before the GitHub link: Get started, Packages, Reference.
-    assert [item.get("text") for item in navbar["right"][:3]] == ["Get started", "Packages", "Reference"]
-    reference = navbar["right"][2]["menu"]
+    # Get started, Packages, Examples (the example sites, round 3), Reference.
+    assert [item.get("text") for item in navbar["right"][:4]] == ["Get started", "Packages", "Examples", "Reference"]
+    assert navbar["right"][2]["href"] == "examples.qmd"
+    reference = navbar["right"][3]["menu"]
     assert [item["text"] for item in reference] == ["Document types", "Diagrams", "Guides", "Automation", "Commands"]
     sidebar = config["website"]["sidebar"]
     assert sidebar["style"] == "floating"
@@ -105,29 +106,27 @@ def test_the_config_has_the_switcher_and_the_package_menu(site):
     assert [entry["section"] for entry in packages["contents"][1:]] == [p.display_title for p in order]
 
 
-def test_samples_live_in_the_sidebar_under_their_package(site):
+def test_sidebar_has_no_samples_and_reference_keeps_all_samples(site):
     config = yaml.safe_load((site / "_quarto.yml").read_text(encoding="utf-8"))
     sidebar = config["website"]["sidebar"]["contents"]
     get_started, packages, reference = sidebar
     assert "samples.qmd" not in get_started["contents"]
+    assert {"href": "samples.qmd", "text": "All samples"} in reference["contents"]
 
-    ref_samples = next(item for item in reference["contents"] if item.get("section") == "Samples")
-    core_samples = [s for s in discover() if s.package == "core"]
-    assert ref_samples["contents"][0] == "samples.qmd"
-    assert ref_samples["contents"][1:] == [
-        {"href": f"samples/{s.path}/index.qmd", "text": s.title} for s in core_samples
-    ]
+    def _walk_hrefs(items):
+        for item in items:
+            if isinstance(item, str):
+                yield item
+            elif isinstance(item, dict):
+                if "href" in item:
+                    yield item["href"]
+                if "contents" in item:
+                    yield from _walk_hrefs(item["contents"])
 
-    listed_hrefs = [item["href"] for item in ref_samples["contents"][1:]]
+    hrefs = list(_walk_hrefs(sidebar))
+    assert not any(h.startswith("samples/") and h.endswith("/index.qmd") for h in hrefs)
     for pack_entry in packages["contents"][1:]:
-        samples_sec = [item for item in pack_entry["contents"] if isinstance(item, dict) and item.get("section") == "Samples"]
-        assert len(samples_sec) == 1
-        assert pack_entry["contents"][-1] == samples_sec[0]
-        listed_hrefs.extend(item["href"] for item in samples_sec[0]["contents"])
-
-    expected = [f"samples/{s.path}/index.qmd" for s in discover()]
-    assert sorted(listed_hrefs) == sorted(expected)
-    assert len(listed_hrefs) == len(set(listed_hrefs))
+        assert not [item for item in pack_entry["contents"] if isinstance(item, dict) and item.get("section") == "Samples"]
 
 
 def test_guides_and_automation_have_an_index_of_their_pages(site):
@@ -190,46 +189,40 @@ def test_samples_page_filters_by_package_and_type_and_cards_open_a_page(site):
     assert 'data-package=""' in page and 'id="df-sample-type"' in page
     assert '<option value="adr" data-packages="architecture">adr</option>' in page
     assert '<option value="generic" data-packages="architecture,core,generic">generic</option>' in page
-    assert 'draft.pdf#page=1"><img src="samples/' in page
-    assert ', opens the PDF" loading="lazy">' in page
+    assert 'Core features' in page and 'data-report' in page and 'long-document' in page
+    assert 'draft.pdf#page=1"><img' not in page
+    assert 'index.html" tabindex="-1" aria-hidden="true"><img src="samples/' in page
+    assert '>PDF</a>' in page
+
+    curriculum = (site / "packs" / "curriculum" / "index.md").read_text(encoding="utf-8")
+    assert "## Samples" in curriculum and 'draft.pdf#page=1"><img' not in curriculum
+    assert 'samples/curriculum/workspace/curriculum/example-bakeries/index.html"' in curriculum
+
+    decide = (site / "packs" / "architecture" / "phases" / "decide.qmd").read_text(encoding="utf-8")
+    assert "## Samples" in decide and 'samples/architecture/rfc/index.html"' in decide
+
+    adr = (site / "packs" / "architecture" / "types" / "adr.md").read_text(encoding="utf-8")
+    assert "## Sample" in adr and 'samples/architecture/adr/0001-use-postgresql/index.html"' in adr
 
 
-def test_sample_images_link_to_pdf_when_present_and_keep_fallback_when_absent(tmp_path):
-    from docforge.docsite.build import _sample_card, sample_page
+def test_sample_card_links_thumbnail_and_title_to_sample_page(tmp_path):
+    from docforge.docsite.build import _sample_card
     from docforge.docsite.samples import Sample
 
-    target = tmp_path / "samples" / "core" / "x"
-    target.mkdir(parents=True)
-    (target / "document.qmd.src").write_text("---\ntitle: Sample X\n---\n\nBody.\n", encoding="utf-8")
     with_pdf = Sample(
         path="core/x",
         package="core",
         doc_type="generic",
         title="Sample X",
         files={"PDF": "samples/core/x/draft.pdf"},
-        previews=["samples/core/x/page-1.png", "samples/core/x/page-2.png"],
-        page="samples/core/x/document.qmd.src",
-    )
-    card_pdf = _sample_card(with_pdf)
-    assert '<a href="samples/core/x/draft.pdf#page=1"><img src="samples/core/x/page-1.png" alt="First page of Sample X, opens the PDF"' in card_pdf
-    page_pdf = sample_page(with_pdf, tmp_path)
-    assert '<a href="draft.pdf#page=1"><img src="page-1.png" alt="Page 1 of Sample X, opens the PDF"' in page_pdf
-    assert '<a href="draft.pdf#page=2"><img src="page-2.png" alt="Page 2 of Sample X, opens the PDF"' in page_pdf
-
-    without_pdf = Sample(
-        path="core/x",
-        package="core",
-        doc_type="generic",
-        title="Sample X",
-        files={"Word": "samples/core/x/draft.docx"},
         previews=["samples/core/x/page-1.png"],
         page="samples/core/x/document.qmd.src",
     )
-    card_no_pdf = _sample_card(without_pdf)
-    assert '<a href="samples/core/x/index.html" tabindex="-1" aria-hidden="true"><img src="samples/core/x/page-1.png" alt="First page of Sample X"' in card_no_pdf
-    page_no_pdf = sample_page(without_pdf, tmp_path)
-    assert 'draft.pdf#page=' not in page_no_pdf
-    assert '<img src="page-1.png" alt="Page 1 of Sample X"' in page_no_pdf
+    card = _sample_card(with_pdf)
+    assert '<a href="samples/core/x/index.html" tabindex="-1" aria-hidden="true"><img src="samples/core/x/page-1.png" alt="First page of Sample X"' in card
+    assert '<b><a href="samples/core/x/index.html">Sample X</a></b>' in card
+    assert '<a href="samples/core/x/draft.pdf">PDF</a>' in card
+    assert 'draft.pdf#page=' not in card
 
 
 def test_sample_page_has_header_card_and_section_headings_below_the_title(tmp_path):
@@ -244,6 +237,69 @@ def test_sample_page_has_header_card_and_section_headings_below_the_title(tmp_pa
                     template="", page="samples/architecture/adr/x/document.qmd.src")
     page = sample_page(sample, tmp_path)
     assert 'class="df-doc-head"' in page and "\n## Context\n" in page and "(../y/index.qmd)" in page
+
+
+def test_sample_page_breadcrumb_for_phased_unphased_and_core(site):
+    phased = (site / "samples" / "architecture" / "adr" / "0001-use-postgresql" / "index.qmd").read_text(encoding="utf-8")
+    assert '<nav aria-label="Breadcrumb"><ol class="df-breadcrumb">' in phased
+    assert 'concepts/packages.html">Packages</a>' in phased
+    assert 'packs/architecture/index.html">Architecture</a>' in phased
+    assert 'packs/architecture/phases/design.html">Design</a>' in phased
+    assert 'packs/architecture/types/adr.html">' in phased
+
+    unphased = (site / "samples" / "curriculum" / "workspace" / "curriculum" / "example-bakeries" / "index.qmd").read_text(encoding="utf-8")
+    assert '<nav aria-label="Breadcrumb"><ol class="df-breadcrumb">' in unphased
+    assert 'packs/curriculum/index.html">Career</a>' in unphased
+    assert 'packs/curriculum/phases/' not in unphased
+    assert 'packs/curriculum/types/curriculum.html">' in unphased
+
+    core = (site / "samples" / "data-report" / "index.qmd").read_text(encoding="utf-8")
+    assert '<nav aria-label="Breadcrumb"><ol class="df-breadcrumb"><li>Reference</li>' in core
+    assert 'samples.html">All samples</a>' in core
+
+
+def test_no_two_samples_share_a_displayed_title(site):
+    from docforge.docsite.samples import load_samples
+
+    samples = load_samples(site)
+    titles = [s.title for s in samples]
+    assert len(titles) == len(set(titles))
+    assert "CV — Sam Rivera" in titles
+    assert "Cover letter — Sam Rivera" in titles
+    samples_qmd = (site / "samples.qmd").read_text(encoding="utf-8")
+    assert "CV — Sam Rivera" in samples_qmd and "Cover letter — Sam Rivera" in samples_qmd
+    cv_page = (site / "samples" / "curriculum" / "workspace" / "curriculum" / "example-bakeries" / "index.qmd").read_text(encoding="utf-8")
+    assert "title: CV — Sam Rivera\n" in cv_page
+
+
+def test_sample_page_has_preview_button_and_dialog_viewer(tmp_path):
+    from docforge.docsite.build import sample_page
+    from docforge.docsite.samples import Sample
+
+    target = tmp_path / "samples" / "architecture" / "adr" / "x"
+    target.mkdir(parents=True)
+    (target / "document.qmd.src").write_text("---\ntitle: Use a queue\n---\n\nBody.\n", encoding="utf-8")
+    sample = Sample(
+        path="architecture/adr/x",
+        package="architecture",
+        doc_type="adr",
+        title="Use a queue",
+        files={"PDF": "samples/architecture/adr/x/draft.pdf"},
+        previews=["samples/architecture/adr/x/page-1.png", "samples/architecture/adr/x/page-2.png"],
+        page="samples/architecture/adr/x/document.qmd.src",
+    )
+    page = sample_page(sample, tmp_path)
+    assert 'class="df-doc-head df-has-preview"' in page
+    assert '<button type="button" class="df-preview-btn"' in page
+    assert '2 pages · view' in page
+    assert 'draft.pdf#page=' not in page
+    assert page.count('<dialog id="df-sample-viewer"') == 1
+    assert '<img src="page-1.png" alt="Page 1 of Use a queue" loading="lazy" data-page="1">' in page
+    assert '<img src="page-2.png" alt="Page 2 of Use a queue" loading="lazy" data-page="2" hidden>' in page
+    assert '<a class="btn btn-sm btn-outline-primary df-viewer-pdf" href="draft.pdf" target="_blank" rel="noopener">Open PDF</a>' in page
+    # The files are in one Download menu, not a row of buttons.
+    head = page.split("</section>", 1)[0]
+    assert head.count('<details class="df-download">') == 1 and "btn-outline-primary" not in head
 
 
 def test_sample_page_wraps_drawn_diagrams_in_preview_and_yaml_tabs(tmp_path):

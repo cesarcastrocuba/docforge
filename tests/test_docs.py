@@ -88,3 +88,18 @@ def test_every_page_has_one_title_and_headings_in_order():
                 problems.append(f"{page.relative_to(ROOT)}: '{line}' skips a level")
             previous = level
     assert problems == []
+
+
+def test_every_page_opens_with_a_paragraph():
+    # Round 3: the opening paragraph is the page's summary on its card and in search results;
+    # a page that starts with a list or a heading left an empty card ("Coding agents").
+    from docforge.docsite.build import page_description
+
+    missing = []
+    for page in _user_pages():
+        text = page.read_text(encoding="utf-8")
+        body = re.sub(r"\A#\s+.+\n+", "", text)
+        first = re.split(r"\n\s*\n", body.strip(), maxsplit=1)[0]
+        if not page_description(body) or first.startswith(("-", "*", "|", "```", "#", ">", "<", "1.")):
+            missing.append(str(page.relative_to(ROOT)))
+    assert missing == []

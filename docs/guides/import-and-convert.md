@@ -1,5 +1,7 @@
 # Import and convert
 
+Bring an existing Markdown, Quarto, Word or PowerPoint file into DocForge as a draft, or convert a file such as a PDF to Markdown to reuse its text.
+
 ## Import an existing document
 
 ```bash

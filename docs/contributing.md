@@ -1,5 +1,7 @@
 # Contributing
 
+How changes to DocForge are checked before they reach `main`: the CI jobs, the scan for personal data and the test suite.
+
 ## Continuous Integration
 
 `.github/workflows/ci.yml` runs on every pull request and on pushes to `main`:

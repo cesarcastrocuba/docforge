@@ -45,12 +45,10 @@ def cover_card(*, href: str, kicker: str, title: str, foot: str, body: str, colo
     """A card with a cover on the left, on the Handbook Hub's ``card.html`` pattern.
 
     The cover is a ``div`` inside a link, as the Hub draws it, so the page's link colour never
-    reaches the cover's text. ``body`` is the HTML of the details column. The card carries its
-    cover's hue (``--df-hue``) so its hover takes the same colour.
+    reaches the cover's text. ``body`` is the HTML of the details column.
     """
-    hue = f' style="--df-hue: {_text(colour)}"' if colour else ""
     return (
-        f'<article class="book df-card{" " + classes if classes else ""}"{hue}{attrs}>'
+        f'<article class="book df-card{" " + classes if classes else ""}"{attrs}>'
         f'<a class="cover-link" href="{_text(href)}" tabindex="-1" aria-hidden="true">'
         f'<div class="cover"{_cover_style(colour)}><span class="cover-kicker">{_text(kicker)}</span>'
         f'<span class="cover-title">{_text(title)}</span><span class="cover-foot">{_text(foot)}</span></div></a>'

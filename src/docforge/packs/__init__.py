@@ -101,6 +101,9 @@ class SiteSpec(BaseModel):
     title: Optional[str] = Field(None, description="Display name on the DocForge site")
     colour: Optional[str] = Field(None, pattern=r"^#[0-9A-Fa-f]{6}$", description="Package colour")
     phases: List[PhaseSpec] = Field(default_factory=list, description="Types grouped on the site")
+    roles: Dict[str, str] = Field(
+        default_factory=dict, description="The role that usually writes each type, as a guide (any role may write any type)"
+    )
 
 
 class PackSpec(BaseModel):
@@ -180,6 +183,9 @@ class PackSpec(BaseModel):
                 raise ValueError(f"site.phases names doc types not in doc_types: {', '.join(unknown)}")
             if len(grouped) != len(set(grouped)):
                 raise ValueError("site.phases lists a doc type twice")
+            unknown = sorted(set(value.roles) - set(doc_types))
+            if unknown:
+                raise ValueError(f"site.roles names doc types not in doc_types: {', '.join(unknown)}")
         return value
 
 

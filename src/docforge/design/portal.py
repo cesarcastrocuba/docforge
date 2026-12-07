@@ -19,7 +19,7 @@ import yaml
 SITES_FILE = Path(__file__).with_name("sites.yaml")
 SOCIAL = Path(__file__).with_name("social")
 IMAGE_SIZE = (1200, 630)
-SITE_KEYS = ("docforge", "hub", "examples")
+SITE_KEYS = ("docforge", "examples")
 FONT_LINKS = (
     '<a href="https://github.com/rsms/inter/blob/master/LICENSE.txt">Inter OFL</a>, '
     '<a href="https://github.com/JetBrains/JetBrainsMono/blob/master/OFL.txt">JetBrains Mono OFL</a>'
@@ -28,7 +28,7 @@ FONT_LINKS = (
 
 @lru_cache(maxsize=1)
 def sites() -> Dict[str, Any]:
-    """The three sites from ``sites.yaml``: DocForge, the hub and the example sites."""
+    """The sites from ``sites.yaml``: DocForge and the example sites."""
     return yaml.safe_load(SITES_FILE.read_text(encoding="utf-8"))
 
 
@@ -50,20 +50,26 @@ def type_url(doc_type: str) -> str:
     return f"{sites()['docforge']['url'].rstrip('/')}/{type_page(doc_type)}"
 
 
+def example_label(entry: Dict[str, str]) -> str:
+    """An example site's name in the switcher and the footer: its package, then "examples"."""
+    from docforge.packs import load_packs
+
+    titles = {p.name: p.display_title for p in load_packs()}
+    return f"{titles.get(entry.get('pack', ''), entry.get('title', 'Example'))} examples"
+
+
 def switcher() -> List[Dict[str, Any]]:
-    """The navbar's left items: DocForge · Hub · Examples, always in this order."""
+    """The navbar's left items: DocForge, then each example site named by its package.
+
+    With more than two example sites they go under one "Examples" menu.
+    """
     data = sites()
     examples = data["examples"]
-    items: List[Dict[str, Any]] = [
-        {"text": "DocForge", "href": data["docforge"]["url"]},
-        {"text": "Hub", "href": data["hub"]["url"]},
-    ]
-    if len(examples) == 1:
-        items.append({"text": "Examples", "href": examples[0]["url"]})
+    items: List[Dict[str, Any]] = [{"text": "DocForge", "href": data["docforge"]["url"]}]
+    if len(examples) <= 2:
+        items += [{"text": example_label(e), "href": e["url"]} for e in examples]
     else:
-        items.append(
-            {"text": "Examples", "menu": [{"text": e["title"], "href": e["url"]} for e in examples]}
-        )
+        items.append({"text": "Examples", "menu": [{"text": example_label(e), "href": e["url"]} for e in examples]})
     return items
 
 
@@ -82,15 +88,10 @@ class Footer:
         if self.repository:
             links.append(f'<a href="{escape(self.repository)}">Source</a>')
             links.append(f'<a href="{escape(self.repository)}/issues">Report an issue</a>')
-        others = {
-            "docforge": ("DocForge", data["docforge"]["url"]),
-            "hub": ("Hub", data["hub"]["url"]),
-            "examples": ("Examples", data["examples"][0]["url"] if data["examples"] else ""),
-        }
-        for key in SITE_KEYS:
-            text, url = others[key]
-            if key != current and url:
-                links.append(f'<a href="{escape(url)}">{text}</a>')
+        if current != "docforge":
+            links.append(f'<a href="{escape(data["docforge"]["url"])}">DocForge</a>')
+        if current != "examples":
+            links += [f'<a href="{escape(e["url"])}">{escape(example_label(e))}</a>' for e in data["examples"]]
         return f"{escape(self.about)}<br>" + " · ".join(links)
 
 
@@ -153,7 +154,7 @@ def quarto_config(
 ) -> str:
     """A whole ``_quarto.yml`` for one of the three sites.
 
-    ``current`` is ``docforge``, ``hub`` or ``examples``: it highlights the
+    ``current`` is ``docforge`` or ``examples``: it highlights the
     switcher and leaves that site out of the footer links. ``nav`` are the
     site's own items, drawn right-aligned with their icons, before the source
     link.

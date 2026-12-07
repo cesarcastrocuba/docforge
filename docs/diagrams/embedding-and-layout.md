@@ -1,5 +1,7 @@
 # Embedding and layout
 
+Where a diagram goes in each output, how it fits the page, and how DocForge places the elements when the YAML gives no positions.
+
 ## In presentations
 
 A `content` slide may hold one diagram block, alone on the slide; the title and

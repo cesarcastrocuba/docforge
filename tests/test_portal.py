@@ -31,25 +31,26 @@ def _config(current: str) -> dict:
 
 
 def test_every_site_has_the_switcher_on_the_left_and_its_own_items_on_the_right():
-    for current in ("docforge", "hub", "examples"):
+    for current in ("docforge", "examples"):
         config = _config(current)
         navbar = config["website"]["navbar"]
-        assert [item["text"] for item in navbar["left"]] == ["DocForge", "Hub", "Examples"]
+        assert [item["text"] for item in navbar["left"]] == ["DocForge", "Architecture examples"]
         assert navbar["right"][0]["icon"] == "briefcase"
         assert "source-link" in navbar["right"][-1]["text"]
         assert any(f'dfSite = "{current}"' in item["text"] for item in config["format"]["html"]["include-in-header"])
 
 
-def test_the_footer_links_the_other_two_sites_and_the_fonts():
-    footer = _config("hub")["website"]["page-footer"]["center"]
-    assert ">DocForge</a>" in footer and ">Examples</a>" in footer and ">Hub</a>" not in footer
+def test_the_footer_links_the_other_sites_and_the_fonts():
+    footer = _config("docforge")["website"]["page-footer"]["center"]
+    assert ">Architecture examples</a>" in footer and ">DocForge</a>" not in footer and "Hub" not in footer
+    assert ">DocForge</a>" in _config("examples")["website"]["page-footer"]["center"]
     assert "Inter OFL" in footer and "Report an issue" in footer
 
 
 def test_the_switcher_urls_come_from_sites_yaml():
     data = sites()
     hrefs = [item.get("href") for item in switcher()]
-    assert data["docforge"]["url"] in hrefs and data["hub"]["url"] in hrefs
+    assert hrefs == [data["docforge"]["url"]] + [e["url"] for e in data["examples"]]
 
 
 def test_a_licence_is_printed_only_when_the_repository_has_one(tmp_path):
@@ -88,7 +89,7 @@ def test_the_architecture_phases_match_the_docs():
 
 
 def test_every_site_has_the_search_and_social_metadata():
-    for current in ("docforge", "hub", "examples"):
+    for current in ("docforge", "examples"):
         config = _config(current)
         website = config["website"]
         assert website["site-url"] == "https://example.github.io/t/"
@@ -115,7 +116,7 @@ def test_the_social_images_are_1200_by_630():
 
     from docforge.design.portal import SOCIAL
 
-    for name in ("docforge", "hub", "examples"):
+    for name in ("docforge", "examples"):
         head = (SOCIAL / f"og-{name}.png").read_bytes()[:24]
         assert struct.unpack(">II", head[16:24]) == (1200, 630)
 
@@ -140,20 +141,23 @@ def test_a_cover_card_draws_its_text_outside_the_link_colour():
 
     card = cover_card(href="a.html", kicker="Case 1", title="T", foot="3 documents", body="<h3>T</h3>",
                       colour="#1F5F8B")
-    # The card carries its cover's hue for the hover; the cover has no spine (review 2026-12-06).
-    assert card.startswith('<article class="book df-card" style="--df-hue: #1F5F8B">')
+    assert card.startswith('<article class="book df-card">')
     assert '<a class="cover-link" href="a.html" tabindex="-1" aria-hidden="true"><div class="cover" style="background: #1F5F8B">' in card
     assert "spine" not in card and "--pack" not in card
 
 
-def test_the_card_hover_takes_the_cover_hue_and_no_cover_has_a_spine():
+def test_every_card_hovers_neutral_and_no_cover_has_a_spine():
     from pathlib import Path
 
     import docforge.design.handbook as handbook
 
     css = (Path(handbook.__file__).parent / "docforge.css").read_text(encoding="utf-8")
-    assert "df-spine" not in css
-    assert "border-color: var(--df-hue" in css
+    assert "df-spine" not in css and "--df-hue" not in css
+    # Round 3: every card hovers as the Handbooks Hub's book card: neutral border, a shadow.
+    cards = (".df-card", ".df-type", ".df-tile", ".df-pack", ".df-sample", ".df-doc")
+    hover = [line for line in css.splitlines() if ":hover" in line and "border-color" in line
+             and line.lstrip().startswith(cards)]
+    assert hover and all("var(--border)" in line for line in hover), hover
 
 
 def test_the_navbar_source_link_is_the_handbook_hub_one():

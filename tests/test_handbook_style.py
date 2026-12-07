@@ -41,7 +41,7 @@ def test_the_theme_is_the_toolkits_generators_verbatim(tmp_path):
     for relative in toolkit.font_assets():
         assert (theme / "fonts" / relative).is_file()
     names = {path.name for path in written}
-    assert {"favicon.svg", "og-docforge.png", "og-hub.png", "og-examples.png", "docforge.css"} <= names
+    assert {"favicon.svg", "og-docforge.png", "og-examples.png", "docforge.css"} <= names
 
 
 def test_docforge_adds_only_its_own_layer(tmp_path):
@@ -66,12 +66,9 @@ def test_the_format_loads_tokens_first_and_the_reading_scripts():
     assert html["respect-user-color-scheme"] is True
 
 
-def test_example_sites_and_the_hub_load_the_theme_and_the_chrome(tmp_path):
-    from docforge.hub.build import hub_config
-
-    hub = yaml.safe_load(hub_config(tmp_path, {"updated": "2026-12-04", "repositories": []}))
+def test_example_sites_load_the_theme_and_the_chrome(tmp_path):
     starter = yaml.safe_load(QUARTO)
-    for config in (hub, starter):
+    for config in (starter,):
         html = config["format"]["html"]
         assert html["theme"]["light"] == ["cosmo", "site/_theme/handbook-light.scss"]
         assert "site/_theme/html/handbook.css" in html["css"]

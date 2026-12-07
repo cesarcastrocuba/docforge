@@ -1,4 +1,4 @@
-"""The hub catalog (R9): released example repositories, validated by a schema."""
+"""The catalog of example repositories (R9): released repositories, validated by a schema."""
 
 from __future__ import annotations
 
@@ -66,7 +66,7 @@ ENTRY_SCHEMA: Dict[str, Any] = {
 
 CATALOG_SCHEMA: Dict[str, Any] = {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "title": "docforge-hub catalog",
+    "title": "DocForge examples catalog",
     "type": "object",
     "required": ["schema_version", "updated", "repositories"],
     "additionalProperties": False,
@@ -79,7 +79,7 @@ CATALOG_SCHEMA: Dict[str, Any] = {
 
 
 class CatalogError(ValueError):
-    """A catalog or an entry that the hub cannot accept."""
+    """A catalog or an entry that the catalog cannot accept."""
 
 
 def empty_catalog() -> Dict[str, Any]:
@@ -137,7 +137,7 @@ def entry_problems(entry: Any, known_types: Optional[set] = None, where: str = "
 
 
 def check_catalog(path: Path, known_types: Optional[set] = None) -> List[str]:
-    """Every problem in the catalog file; an empty list means the hub may publish it."""
+    """Every problem in the catalog file; an empty list means the catalog may list it."""
     data = load_catalog(path)
     problems = _schema_problems(data, _schemas()[1], str(path))
     if problems:

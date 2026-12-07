@@ -47,28 +47,44 @@ plus the numbers of the initiative's members.
 
 ### `family`
 
-The family a pack's types belong to on the hub and in example repositories.
+The family a pack's types belong to in the catalog and in example repositories.
 
 ```yaml
 family:
   id: architecture
   title: Architecture
   repositories: true   # example repositories may use this family
-  new_command: true    # the hub suggests `docforge new <slug> --type <type>`
+  new_command: true    # the type page suggests `docforge new <slug> --type <type>`
 ```
 
-The hub groups types by family in the order the packs load. `docforge site
+The catalog groups repositories by family in the order the packs load. `docforge site
 init --family` and the catalog schema accept the families with
 `repositories: true`.
 
 ### `site`
 
-The reading order of a case's documents when its `site.yaml` gives none.
+How the sites show the pack: its name and colour, its types grouped by phase,
+the role that usually writes each type, and the reading order of a case's
+documents when its `site.yaml` gives none.
 
 ```yaml
 site:
+  title: Architecture
+  colour: "#0B5D5F"
+  phases:
+    - title: Design
+      summary: How one solution is built and why.
+      types: [sad, adr]
+  roles:
+    sad: Solution architect
+    adr: Software or application architect
   order: [arch-vision, principles, capability-map, sad, adr]
 ```
+
+`phases` groups the types on the DocForge site and drives the phase filter of
+an example site; `roles` fills the "Usually written by" column of its
+Standards table. Both name only the pack's own types. A role is a guide:
+anyone may write any type.
 
 The core joins the orders of all packs in load order. A type that no pack
 orders comes after every ordered type, in name order.
@@ -76,7 +92,7 @@ orders comes after every ordered type, in name order.
 ### `purposes`
 
 One sentence for each type that has no reference page under
-`docs/packs/<pack>-<type>.md`. The hub shows it as the type's purpose.
+`docs/packs/<pack>-<type>.md`. The DocForge site shows it as the type's purpose.
 
 ```yaml
 purposes:

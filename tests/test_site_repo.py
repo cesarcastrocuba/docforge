@@ -120,15 +120,18 @@ def test_a_case_zip_carries_its_licences_and_sources(built):
 def test_pages_link_the_release_and_pass_the_check(built):
     repo, _ = built
     page = (repo / "site" / "bakery" / "adr-0001-queue.qmd").read_text()
-    # The header card links each format of the release.
-    assert f'href="{RELEASE}bakery--adr-0001-queue.docx"' in page
-    # Buttons under the figure.
-    assert f"({RELEASE}bakery--adr-0001-queue--figure-1.mmd)" in page
+    # One Download menu in the header card: the document's formats, then the diagram files by figure.
+    menu = page.split('<details class="df-download">', 1)[1].split("</details>", 1)[0]
+    assert page.count('class="df-download"') == 1
+    assert f'href="{RELEASE}bakery--adr-0001-queue.docx"' in menu
+    assert f'href="{RELEASE}bakery--adr-0001-queue--figure-1.mmd"' in menu and "Figure 1" in menu
+    # No row of buttons under the figure (owner review, round 3).
+    assert "btn-outline-primary" not in page and "::: {.downloads}" not in page
     assert "](adr-0001-queue_files/diagram-1.svg)" in page
     assert (repo / "site" / "bakery" / "adr-0001-queue_files" / "diagram-1.svg").is_file()
-    # The drawn diagram shows as Preview | YAML tabs on the page, the buttons under the drawing.
+    # The drawn diagram shows as Preview | YAML tabs on the page.
     tabs = page[page.index("::: {.panel-tabset .df-example}"):]
-    assert tabs.index("###### Preview") < tabs.index("diagram-1.svg") < tabs.index("figure-1.mmd") < tabs.index("###### YAML")
+    assert tabs.index("###### Preview") < tabs.index("diagram-1.svg") < tabs.index("###### YAML")
     assert "```yaml\n" in tabs
     assert site_check(repo, release_url=RELEASE) == []
     catalog = json.loads((repo / "site" / "catalog-entry.json").read_text())
@@ -230,10 +233,32 @@ def test_a_document_page_says_which_standards_its_type_follows(tmp_path):
 def test_the_home_page_shows_each_case_as_a_card(built):
     repo, _ = built
     home = (repo / "index.qmd").read_text()
-    assert '<article class="book df-card" style="--df-hue: #1F5F8B" data-types=' in home and 'href="site/bakery/index.html"' in home
+    assert '<article class="book df-card" data-types=' in home and 'href="site/bakery/index.html"' in home
     assert '<div class="cover' in home and 'class="df-cover"' not in home
     # The README's opening is on the Overview page, not repeated on the home.
     assert "## Overview" not in home
+    # Each card says its phases and each type chip its phase, for the phase filter; a package
+    # without phases (generic) has none, and with fewer than two phases there is no phase filter.
+    assert 'data-phases=""' in home and 'data-type="generic" data-phase-of=""' in home
+    assert 'class="df-chips df-phase-filter"' not in home
+
+
+def test_the_standards_table_says_the_phase_and_the_usual_role():
+    from docforge.packs import load_packs
+    from docforge.site.build import phase_of, type_role
+
+    architecture = next(p for p in load_packs() if p.name == "architecture")
+    # Every architecture type names the role that usually writes it (owner review, round 3).
+    assert set(architecture.site.roles) == set(architecture.doc_types)
+    assert type_role("adr") == "Software or application architect" and phase_of("adr") == "Design" and phase_of("generic") == ""
+    assert type_role("arch-review") == "Architecture board"
+
+
+def test_the_standards_table_has_phase_and_role_columns(built):
+    repo, _ = built
+    home = (repo / "index.qmd").read_text()
+    assert "| Document type | Phase | Usually written by | Standard | Cases |" in home
+    assert "`generic` | — | — | DocForge's own structure | Bakery orders |" in home
 
 
 def test_a_case_page_has_one_documents_section(built):
