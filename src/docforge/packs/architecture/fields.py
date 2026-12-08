@@ -25,6 +25,8 @@ from docforge.packs.architecture.data_architecture import DataArchitectureFields
 from docforge.packs.architecture.postmortem import PostmortemFields
 from docforge.packs.architecture.reference_arch import ReferenceArchFields
 from docforge.packs.architecture.risk_register import RiskRegisterFields
+from docforge.packs.architecture.domain_model import DomainModelFields
+from docforge.packs.architecture.quality_scenarios import QualityScenariosFields
 from docforge.packs.architecture.cover import CoverField, CoverMetaMixin, numbered
 
 ADR_STATUSES = ("proposed", "accepted", "rejected", "deprecated", "superseded")
@@ -146,4 +148,6 @@ FIELDS = {
     "postmortem": PostmortemFields,
     "reference-arch": ReferenceArchFields,
     "risk-register": RiskRegisterFields,
+    "domain-model": DomainModelFields,
+    "quality-scenarios": QualityScenariosFields,
 }

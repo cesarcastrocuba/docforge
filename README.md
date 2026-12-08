@@ -18,7 +18,7 @@ and checks.
 
 | Package | Code name | Types | Read |
 | --- | --- | --- | --- |
-| Architecture | `architecture` | 22 types, each following a published standard: ADR (MADR 4.0.0), SAD (arc42 9.1, C4, ISO/IEC/IEEE 42010), RFC, technology evaluation, TCO, roadmap, architecture review (ATAM), threat model (STRIDE), interface spec (OpenAPI, AsyncAPI), principles, capability map, low-level design, production readiness, migration plan, BC/DR, architecture vision, architecture contract, application portfolio, data architecture, postmortem, reference architecture, risk register | [Architecture](docs/packs/architecture/index.md) |
+| Architecture | `architecture` | 24 types, each following a published standard: ADR (MADR 4.0.0), SAD (arc42 9.1, C4, ISO/IEC/IEEE 42010), RFC, technology evaluation, TCO, roadmap, architecture review (ATAM), threat model (STRIDE), interface spec (OpenAPI, AsyncAPI), principles, capability map, low-level design, production readiness, migration plan, BC/DR, architecture vision, architecture contract, application portfolio, data architecture, postmortem, reference architecture, risk register, domain model (DDD, Bounded Context Canvas), quality attribute scenarios (SEI ATAM, ISO/IEC 25010:2023) | [Architecture](docs/packs/architecture/index.md) |
 | Career | `curriculum` | CV and cover letter for one job offer, with evidence and ATS checks | [Career](docs/packs/curriculum/index.md) |
 | Presentations | `presentation` | Slide decks with ten layouts, full, share and condensed variants | [Presentations](docs/packs/presentation/index.md) |
 | Business | `proposal` | Technical and commercial proposals | [Business](docs/packs/proposal/index.md) |
@@ -48,7 +48,7 @@ Each package page starts with its own version of these steps. See
 | Area | What you get | Docs |
 | --- | --- | --- |
 | Long documents | Cover, document control, table of contents, lists of figures and tables, numbered captions, cross-references, glossary, annexes, required sections | [Long documents](docs/guides/long-documents.md) |
-| Diagrams | C4 at three levels, deployment, sequence, data flow, swimlanes, capability maps and unit charts from YAML; cloud icons; import from Mermaid, D2, draw.io and PlantUML | [Diagrams](docs/diagrams/index.md) |
+| Diagrams | C4 at three levels, deployment, sequence, data flow, swimlanes, capability maps, DDD context maps and unit charts from YAML; cloud icons; import from Mermaid, D2, draw.io and PlantUML | [Diagrams](docs/diagrams/index.md) |
 | Data and sources | Tables and figures read from CSV, JSON, YAML or spreadsheets; citations checked against a source registry | [Data](docs/guides/data-bound-documents.md), [Sources](docs/guides/sources-and-citations.md) |
 | Look | One set of design tokens for Word, PDF, PowerPoint and diagrams, with contrast checks | [Brand tokens](docs/guides/brand-tokens.md) |
 | Checks | `validate` blocks on errors, `lint` only warns | [Commands](docs/reference/commands.md) |

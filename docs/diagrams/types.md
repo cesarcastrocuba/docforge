@@ -257,6 +257,44 @@ generates the diagram from `data.capabilities` at `<!-- capability-map -->` and
 a definitions table at `<!-- capability-definitions -->`; see
 [docs/packs/architecture-capability-map.md](../packs/architecture/types/capability-map.md).
 
+## Context maps
+
+A `context-map` draws the bounded contexts of a domain and how their models
+relate, in the notation of Domain-Driven Design (Eric Evans, *Domain-Driven
+Design*, 2003, chapter 14). Each context is a box coloured by its subdomain type:
+core, supporting or generic (Vaughn Vernon, *Implementing Domain-Driven Design*,
+2013). Each relationship is a line from the upstream context to the downstream
+one, labelled with the context-mapping pattern on each side.
+
+````markdown
+```diagram
+type: context-map
+title: "Checkout context map"
+contexts:
+  - {id: ordering, name: Ordering, kind: core, team: Checkout team}
+  - {id: payments, name: Payments, kind: supporting, team: Payments team}
+  - {id: identity, name: Identity, kind: generic}
+relationships:
+  - {upstream: payments, downstream: ordering, patterns: [open-host-service, published-language, anticorruption-layer]}
+  - {upstream: identity, downstream: ordering, patterns: [conformist]}
+```
+````
+
+`patterns` takes Evans's patterns or their abbreviations: `partnership` (P),
+`shared-kernel` (SK), `customer-supplier` (C/S), `conformist` (CF),
+`anticorruption-layer` (ACL), `open-host-service` (OHS), `published-language` (PL),
+`separate-ways` (SW) and `big-ball-of-mud`. The line label puts the upstream tags
+after `U:` (OHS, PL, Supplier) and the downstream tags after `D:` (ACL, CF,
+Customer), such as `U: OHS, PL / D: ACL`; `label` replaces it. Partnership, shared
+kernel and separate ways are symmetric and are drawn without an arrow.
+`legacy: true` on a context dashes its lines. The layout is the C4 one: automatic,
+or a grid with `layout: grid` and `at` on each context. `validate` reports an
+unknown context, a context related to itself, a pair related twice and a
+relationship that is both conformist and an anticorruption layer
+(`diagram_context_map_rule`). The `domain-model` document type generates the
+diagram from its data at `<!-- context-map -->`; see
+[the domain-model type](../packs/architecture/types/domain-model.md).
+
 ## Unit charts
 
 A `units` chart answers "how many of what at each step" with one small square

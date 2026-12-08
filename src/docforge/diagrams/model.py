@@ -87,6 +87,7 @@ DIAGRAM_TYPE_NAMES = {
     "dataflow": "Data flow",
     "capability-map": "Capability map",
     "units": "Units",
+    "context-map": "Context map",
 }
 
 _FENCE_ANY = re.compile(r"^(?P<indent>[ \t]*)(?P<fence>`{3,}|~{3,})(?P<info>.*)$")

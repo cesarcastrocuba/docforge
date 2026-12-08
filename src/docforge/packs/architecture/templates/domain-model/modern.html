@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="{{ frontmatter.language or 'en' }}">
+<head>
+    <meta charset="UTF-8">
+    {% if author %}<meta name="author" content="{{ author }}">{% endif %}
+    <title>{{ frontmatter.title }}</title>
+    <style>
+        {{ brand_css | safe }}
+        @page {
+            size: A4;
+            margin: 20mm 20mm 20mm 20mm;
+            @bottom-right {
+                content: counter(page) " / " counter(pages);
+                font-family: var(--df-text-family);
+                font-size: var(--df-size-8);
+                color: var(--df-muted-soft);
+            }
+        }
+        @page diagram-landscape {
+            size: {{ landscape_page_size }};
+            margin: 20mm 20mm 20mm 20mm;
+            @bottom-right {
+                content: counter(page) " / " counter(pages);
+                font-family: var(--df-text-family);
+                font-size: var(--df-size-8);
+                color: var(--df-muted-soft);
+            }
+        }
+        @page cover {
+            margin: 25mm 20mm 25mm 20mm;
+            @bottom-right {
+                content: none;
+            }
+        }
+        figure.diagram { margin: 12pt 0; text-align: center; break-inside: avoid; page-break-inside: avoid; }
+        figure.diagram svg { max-width: 100%; max-height: {{ portrait_figure_height }}; height: auto; }
+        figure.diagram.landscape { page: diagram-landscape; }
+        .landscape-block {
+            page: diagram-landscape;
+            break-before: page;
+            break-after: page;
+        }
+        .landscape-block > :first-child { margin-top: 0; }
+        .landscape-block figure.diagram { break-before: auto; break-after: auto; }
+        .landscape-block figure.diagram svg { max-height: {{ landscape_figure_height }}; }
+        body {
+            font-family: var(--df-text-family);
+            color: var(--df-text);
+            line-height: 1.5;
+            font-size: var(--df-size-10);
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Cover Page */
+        .cover-page {
+            page: cover;
+            page-break-after: always;
+            break-after: page;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 230mm;
+            padding-top: 25mm;
+            box-sizing: border-box;
+        }
+        .cover-header {
+            border-bottom: 3px solid var(--df-heading);
+            padding-bottom: 18px;
+            margin-bottom: 24px;
+        }
+        .doc-type-label {
+            font-size: var(--df-size-10);
+            font-weight: 700;
+            color: var(--df-accent);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+        h1.doc-title {
+            font-family: var(--df-display-family);
+            font-size: var(--df-size-26);
+            color: var(--df-heading);
+            margin: 0 0 8px 0;
+            line-height: 1.15;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+        }
+        .doc-subtitle {
+            font-size: var(--df-size-13);
+            color: var(--df-accent);
+            font-weight: 600;
+            margin-top: 4px;
+        }
+        .cover-details {
+            margin-top: 35mm;
+            background-color: var(--df-surface);
+            border-left: 4px solid var(--df-accent);
+            padding: 18px 22px;
+            border-radius: 2px;
+        }
+        .meta-row {
+            display: flex;
+            margin-bottom: 10px;
+            font-size: var(--df-size-10);
+        }
+        .meta-row:last-child {
+            margin-bottom: 0;
+        }
+        .meta-label {
+            font-weight: 700;
+            color: var(--df-heading);
+            width: 140px;
+            flex-shrink: 0;
+        }
+        .meta-value {
+            color: var(--df-text);
+        }
+        .cover-footer {
+            margin-top: auto;
+            font-size: var(--df-size-8-5);
+            color: var(--df-muted-soft);
+            border-top: 1px solid var(--df-border);
+            padding-top: 12px;
+        }
+
+        /* Document Control */
+        .document-control {
+            page-break-after: always;
+            break-after: page;
+            padding-top: 10mm;
+        }
+        .document-control h2 {
+            font-family: var(--df-display-family);
+            font-size: var(--df-size-15);
+            color: var(--df-heading);
+            border-bottom: 1.5px solid var(--df-heading);
+            padding-bottom: 4px;
+            margin-bottom: 16px;
+        }
+        .document-control h3 {
+            font-size: var(--df-size-12);
+            color: var(--df-heading);
+            margin-top: 18px;
+            margin-bottom: 8px;
+        }
+        .control-fields-table, .control-history-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+            font-size: var(--df-size-9);
+        }
+        .control-fields-table th, .control-fields-table td,
+        .control-history-table th, .control-history-table td {
+            border: 1px solid var(--df-border);
+            padding: 6px 10px;
+            text-align: left;
+        }
+        .control-fields-table th {
+            width: 150px;
+            background-color: var(--df-surface);
+            color: var(--df-heading);
+            font-weight: 600;
+        }
+        .control-history-table th {
+            background-color: var(--df-surface);
+            color: var(--df-heading);
+            font-weight: 600;
+        }
+
+        /* Table of Contents & Lists */
+        .table-of-contents, .list-of-figures, .list-of-tables {
+            page-break-after: always;
+            break-after: page;
+            padding-top: 10mm;
+        }
+        .table-of-contents h2, .list-of-figures h2, .list-of-tables h2 {
+            font-family: var(--df-display-family);
+            font-size: var(--df-size-15);
+            color: var(--df-heading);
+            border-bottom: 1.5px solid var(--df-heading);
+            padding-bottom: 4px;
+            margin-bottom: 16px;
+        }
+        .toc-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .toc-item {
+            margin-bottom: 7px;
+            font-size: var(--df-size-10);
+        }
+        .toc-item.level-2 {
+            padding-left: 16px;
+            font-size: var(--df-size-9-5);
+        }
+        .toc-item.level-3 {
+            padding-left: 32px;
+            font-size: var(--df-size-9);
+        }
+        .toc-link {
+            text-decoration: none;
+            color: var(--df-text);
+            display: block;
+        }
+        .toc-link::after {
+            content: leader('.') " " target-counter(attr(href), page);
+            color: var(--df-muted-soft);
+            font-weight: normal;
+        }
+
+        /* Content Body */
+        .content-body {
+            padding-top: 4mm;
+        }
+        h1, h2, h3, h4, h5, h6 {
+            font-family: var(--df-display-family);
+            color: var(--df-heading);
+            page-break-after: avoid;
+            break-after: avoid;
+        }
+        h1 {
+            font-family: var(--df-display-family);
+            font-size: var(--df-size-15);
+            border-bottom: 1.5px solid var(--df-rule);
+            padding-bottom: 4px;
+            margin-top: 24px;
+            margin-bottom: 12px;
+        }
+        h2 {
+            font-family: var(--df-display-family);
+            font-size: var(--df-size-12);
+            margin-top: 18px;
+            margin-bottom: 8px;
+        }
+        h3 {
+            font-family: var(--df-display-family);
+            font-size: var(--df-size-10-5);
+            margin-top: 14px;
+            margin-bottom: 6px;
+        }
+        p {
+            margin: 0 0 10px 0;
+        }
+        ul, ol {
+            margin: 0 0 12px 0;
+            padding-left: 22px;
+        }
+        li {
+            margin-bottom: 4px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 14px 0;
+            font-size: var(--df-size-9);
+        }
+        th, td {
+            border: 1px solid var(--df-border);
+            padding: 4px 5px;
+            text-align: left;
+        }
+        tr {
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+        th {
+            background-color: var(--df-surface);
+            font-weight: 600;
+            color: var(--df-heading);
+        }
+        table caption {
+            caption-side: bottom;
+            text-align: left;
+            font-size: var(--df-size-9);
+            color: var(--df-muted);
+            font-style: italic;
+            margin-top: 6px;
+            margin-bottom: 12px;
+        }
+        figure.figure {
+            text-align: center;
+            margin: 18px 0;
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+        figure.figure img {
+            max-width: 100%;
+            height: auto;
+        }
+        figure.figure figcaption {
+            font-size: var(--df-size-9);
+            color: var(--df-muted);
+            font-style: italic;
+            margin-top: 6px;
+        }
+        code {
+            font-family: var(--df-code-family);
+            font-size: 0.9em;
+            background-color: var(--df-code);
+            padding: 1px 4px;
+            border-radius: 2px;
+        }
+        a {
+            color: var(--df-accent);
+            text-decoration: none;
+        }
+        a:hover {
+            text-decoration: underline;
+        }
+        a.xref {
+            font-weight: 600;
+        }
+
+        {{ brand_overrides | safe }}
+    </style>
+</head>
+<body>
+    {% set is_es = (frontmatter.language or 'en').startswith('es') %}
+    <div class="cover-page">
+        <div class="cover-header">
+            <div class="doc-type-label">{{ 'Modelo de Dominio' if is_es else 'Domain Model' }}</div>
+            <h1 class="doc-title">{{ frontmatter.title }}</h1>
+            {% if frontmatter.subtitle %}
+            <div class="doc-subtitle">{{ frontmatter.subtitle }}</div>
+            {% endif %}
+        </div>
+
+        <div class="cover-details">
+            {% if frontmatter.domain %}
+            <div class="meta-row">
+                <span class="meta-label">{{ 'Dominio' if is_es else 'Domain' }}:</span>
+                <span class="meta-value">{{ frontmatter.domain }}</span>
+            </div>
+            {% endif %}
+            {% if frontmatter.version %}
+            <div class="meta-row">
+                <span class="meta-label">{{ 'Versión' if is_es else 'Version' }}:</span>
+                <span class="meta-value">{{ frontmatter.version }}</span>
+            </div>
+            {% endif %}
+            {% if frontmatter.status %}
+            <div class="meta-row">
+                <span class="meta-label">{{ 'Estado' if is_es else 'Status' }}:</span>
+                <span class="meta-value">{{ frontmatter.status }}</span>
+            </div>
+            {% endif %}
+            {% if frontmatter.owner %}
+            <div class="meta-row">
+                <span class="meta-label">{{ 'Responsable' if is_es else 'Owner' }}:</span>
+                <span class="meta-value">{{ frontmatter.owner }}</span>
+            </div>
+            {% endif %}
+            {% if frontmatter.date %}
+            <div class="meta-row">
+                <span class="meta-label">{{ 'Fecha' if is_es else 'Date' }}:</span>
+                <span class="meta-value">{{ frontmatter.date }}</span>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="cover-footer">
+            {% if frontmatter.contact %}
+            {% set items = [] %}
+            {% if frontmatter.contact.name %}{% set _ = items.append(frontmatter.contact.name) %}{% endif %}
+            {% if frontmatter.contact.email %}{% set _ = items.append(frontmatter.contact.email) %}{% endif %}
+            {% if frontmatter.contact.location %}{% set _ = items.append(frontmatter.contact.location) %}{% endif %}
+            {{ items | join('  •  ') }}
+            {% endif %}
+        </div>
+    </div>
+
+    {% if document_control %}
+    <div class="document-control">
+        <h2>{{ 'Control del documento' if is_es else 'Document Control' }}</h2>
+        <table class="control-fields-table">
+            <tbody>
+                <tr>
+                    <th>{{ 'Versión' if is_es else 'Version' }}</th>
+                    <td>{{ document_control.version or '—' }}</td>
+                </tr>
+                <tr>
+                    <th>{{ 'Estado' if is_es else 'Status' }}</th>
+                    <td>{{ document_control.status or '—' }}</td>
+                </tr>
+                <tr>
+                    <th>{{ 'Responsable' if is_es else 'Owner' }}</th>
+                    <td>{{ document_control.owner or '—' }}</td>
+                </tr>
+                <tr>
+                    <th>{{ 'Revisores' if is_es else 'Reviewers' }}</th>
+                    <td>{{ document_control.reviewers | join(', ') if document_control.reviewers else '—' }}</td>
+                </tr>
+                {% if document_control.approvers %}
+                <tr>
+                    <th>{{ 'Aprobadores' if is_es else 'Approvers' }}</th>
+                    <td>{{ document_control.approvers | join(', ') }}</td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+
+        {% if document_control.history %}
+        <h3>{{ 'Historial de versiones' if is_es else 'Revision History' }}</h3>
+        <table class="control-history-table">
+            <thead>
+                <tr>
+                    <th>{{ 'Versión' if is_es else 'Version' }}</th>
+                    <th>{{ 'Fecha' if is_es else 'Date' }}</th>
+                    <th>{{ 'Autor' if is_es else 'Author' }}</th>
+                    <th>{{ 'Cambios' if is_es else 'Changes' }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for h in document_control.history %}
+                <tr>
+                    <td>{{ h.version }}</td>
+                    <td>{{ h.date }}</td>
+                    <td>{{ h.author }}</td>
+                    <td>{{ h.changes }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% if toc_items %}
+    <div class="table-of-contents">
+        <h2>{{ 'Índice' if is_es else 'Table of Contents' }}</h2>
+        <ul class="toc-list">
+            {% for item in toc_items %}
+            <li class="toc-item level-{{ item.level }}">
+                <a class="toc-link" href="#{{ item.anchor }}">{{ item.title }}</a>
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+    {% if list_of_figures and lof_items %}
+    <div class="list-of-figures">
+        <h2>{{ 'Índice de figuras' if is_es else 'List of Figures' }}</h2>
+        <ul class="toc-list">
+            {% for item in lof_items %}
+            <li class="toc-item">
+                <a class="toc-link" href="#{{ item.anchor }}">{{ item.label }}: {{ item.caption }}</a>
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+    {% if list_of_tables and lot_items %}
+    <div class="list-of-tables">
+        <h2>{{ 'Índice de tablas' if is_es else 'List of Tables' }}</h2>
+        <ul class="toc-list">
+            {% for item in lot_items %}
+            <li class="toc-item">
+                <a class="toc-link" href="#{{ item.anchor }}">{{ item.label }}: {{ item.caption }}</a>
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+    <main class="content-body">
+        {{ body_html | safe }}
+    </main>
+</body>
+</html>

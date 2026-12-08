@@ -1,0 +1,18 @@
+- id: AGG-01
+  context: ordering
+  name: Order
+  root: Order
+  invariants: An order is paid at most once; Order lines cannot change after confirmation
+  events: OrderPlaced, OrderConfirmed, OrderCancelled
+- id: AGG-02
+  context: pricing
+  name: Price quote
+  root: Quote
+  invariants: A quote expires 15 minutes after it is issued
+  events: QuoteIssued
+- id: AGG-03
+  context: payments
+  name: Payment
+  root: Payment
+  invariants: One capture per authorisation; Captured amount never exceeds the authorised amount
+  events: PaymentAuthorised, PaymentCaptured, PaymentFailed

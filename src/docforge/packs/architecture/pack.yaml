@@ -25,6 +25,8 @@ doc_types:
   - postmortem
   - reference-arch
   - risk-register
+  - domain-model
+  - quality-scenarios
 default_doc_type: sad
 numbered:
   adr: {field: adr_id, prefix: ADR}
@@ -46,7 +48,7 @@ site:
       types: [arch-vision, reference-arch, principles, capability-map, app-portfolio]
     - title: Design
       summary: How one solution is built and why, at the level a team can implement and secure.
-      types: [sad, adr, lld, interface-spec, data-architecture, threat-model]
+      types: [sad, adr, domain-model, quality-scenarios, lld, interface-spec, data-architecture, threat-model]
     - title: Decide
       summary: Proposals, comparisons and costs that settle an open choice.
       types: [rfc, tech-eval, tco]
@@ -80,6 +82,8 @@ site:
     risk-register: Solution architect
     adr: Software or application architect
     lld: Software or application architect
+    domain-model: Software or application architect
+    quality-scenarios: Software or application architect
     interface-spec: Software or application architect
     data-architecture: Data architect
     threat-model: Security architect
@@ -95,6 +99,8 @@ site:
     - reference-arch
     - sad
     - adr
+    - domain-model
+    - quality-scenarios
     - rfc
     - interface-spec
     - data-architecture

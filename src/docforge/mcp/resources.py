@@ -33,6 +33,7 @@ DocForge supports declarative diagrams embedded directly in Markdown drafts or a
 - `swimlane`: Swimlane workflow diagrams with lanes and stages.
 - `dataflow`: Process dataflow and transformation pipelines.
 - `capability-map`: Nested L1-L3 business capabilities coloured by a 1-5 heat scale.
+- `context-map`: DDD bounded contexts coloured by subdomain type, related by Evans's context-mapping patterns.
 
 ## Top-Level Fields
 

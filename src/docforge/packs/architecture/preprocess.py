@@ -24,6 +24,8 @@ from docforge.packs.architecture.data_architecture import expand_data_architectu
 from docforge.packs.architecture.postmortem import expand_postmortem_tables
 from docforge.packs.architecture.reference_arch import expand_reference_arch_tables
 from docforge.packs.architecture.risk_register import expand_risk_register_tables
+from docforge.packs.architecture.domain_model import expand_domain_model
+from docforge.packs.architecture.quality_scenarios import expand_quality_scenarios
 from docforge.packs.architecture.standards import expand_standards
 
 ADR_INDEX_MARKER = "<!-- adr-index -->"
@@ -80,4 +82,6 @@ PREPROCESSORS = [
     expand_postmortem_tables,
     expand_reference_arch_tables,
     expand_risk_register_tables,
+    expand_domain_model,
+    expand_quality_scenarios,
 ]

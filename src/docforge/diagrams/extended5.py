@@ -12,11 +12,15 @@ from typing import Dict, List, Optional
 
 import yaml
 
-EXTENDED_TYPES = frozenset({"swimlane", "dataflow", "capability-map", "units"})
+EXTENDED_TYPES = frozenset({"swimlane", "dataflow", "capability-map", "units", "context-map"})
 
 
 def validate_extended(data: Dict[str, object]):
     """Build the model for a non-C4 type from parsed YAML."""
+    if data.get("type") == "context-map":
+        from docforge.diagrams.context_map import validate_context_map_data
+
+        return validate_context_map_data(data)
     if data.get("type") == "swimlane":
         from docforge.diagrams.swimlane import validate_swimlane_data
 
@@ -36,6 +40,10 @@ def validate_extended(data: Dict[str, object]):
 
 def check_extended(diagram, *, region=None):
     """Check one non-C4 diagram with its own rules."""
+    if diagram.type == "context-map":
+        from docforge.diagrams.context_map import check_context_map
+
+        return check_context_map(diagram, region=region)
     if diagram.type == "swimlane":
         from docforge.diagrams.swimlane import check_swimlane
 
@@ -55,6 +63,10 @@ def check_extended(diagram, *, region=None):
 
 def scene_for_extended(diagram, caption: bool, *, region=None):
     """Lay out one non-C4 diagram as the shared ``Scene``."""
+    if diagram.type == "context-map":
+        from docforge.diagrams.context_map import build_context_map_scene
+
+        return build_context_map_scene(diagram, caption, region=region)
     if diagram.type == "swimlane":
         from docforge.diagrams.swimlane import build_swimlane_scene
 
@@ -74,6 +86,10 @@ def scene_for_extended(diagram, caption: bool, *, region=None):
 
 def place_extended(diagram, *, region=None):
     """Fill in the computed coordinates of a non-C4 diagram."""
+    if diagram.type == "context-map":
+        from docforge.diagrams.context_map import place_context_map
+
+        return place_context_map(diagram, region=region)
     if diagram.type == "swimlane":
         from docforge.diagrams.swimlane import place_swimlane
 
@@ -93,6 +109,10 @@ def place_extended(diagram, *, region=None):
 
 def extended_visible_text(diagram) -> List[str]:
     """Everything a reader sees, for the evidence check."""
+    if diagram.type == "context-map":
+        from docforge.diagrams.context_map import context_map_visible_text
+
+        return context_map_visible_text(diagram)
     if diagram.type == "units":
         from docforge.diagrams.units import units_visible_text
 
@@ -137,6 +157,10 @@ class _ExtendedDumper(yaml.SafeDumper):
 
 def extended_to_yaml(diagram, include_layout: bool = True) -> str:
     """Serialise a non-C4 diagram in a stable key order."""
+    if diagram.type == "context-map":
+        from docforge.diagrams.context_map import context_map_to_yaml
+
+        return context_map_to_yaml(diagram, include_layout)
     if diagram.type == "units":
         from docforge.diagrams.units import units_to_yaml
 

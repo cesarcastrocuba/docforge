@@ -704,6 +704,176 @@
         }
       ]
     },
+    "domain-model": {
+      "family": "architecture",
+      "title": "Domain Model",
+      "purpose": "A domain model records the strategic and tactical design of a business domain as Domain-Driven Design describes it: the subdomains (core, supporting and generic), the bounded contexts, the context map of how their models relate, the ubiquitous language of each context and the aggregates that protect its invariants. Contexts, relationships, terms and aggregates live in data files, so the tables and the context-map diagram are generated and checked against each other.",
+      "sections": [
+        {
+          "title": "Domain Overview",
+          "required": true
+        },
+        {
+          "title": "Bounded Contexts",
+          "required": true
+        },
+        {
+          "title": "Context Map",
+          "required": true
+        },
+        {
+          "title": "Bounded Context Canvases",
+          "required": false
+        },
+        {
+          "title": "Ubiquitous Language",
+          "required": false
+        },
+        {
+          "title": "Aggregates",
+          "required": false
+        },
+        {
+          "title": "Design Decisions",
+          "required": false
+        },
+        {
+          "title": "Open Questions",
+          "required": false
+        }
+      ],
+      "standards": [
+        {
+          "name": "Eric Evans, Domain-Driven Design: Tackling Complexity in the Heart of Software (2003)",
+          "url": null
+        },
+        {
+          "name": "Vaughn Vernon, Implementing Domain-Driven Design (2013)",
+          "url": null
+        },
+        {
+          "name": "DDD Crew, Bounded Context Canvas v5",
+          "url": "https://github.com/ddd-crew/bounded-context-canvas"
+        }
+      ],
+      "checks": [
+        {
+          "code": "domain_data",
+          "level": "error",
+          "when": "A declared data file is missing or is not a list of rows"
+        },
+        {
+          "code": "domain_context_id_missing",
+          "level": "error",
+          "when": "A context row has no `id`"
+        },
+        {
+          "code": "domain_context_duplicate",
+          "level": "error",
+          "when": "Two contexts share an id (compared without case)"
+        },
+        {
+          "code": "domain_context_type_invalid",
+          "level": "error",
+          "when": "A context type is not `core`, `supporting` or `generic`"
+        },
+        {
+          "code": "domain_context_responsibility_missing",
+          "level": "warning",
+          "when": "A context does not state its responsibility"
+        },
+        {
+          "code": "domain_core_missing",
+          "level": "warning",
+          "when": "No context is typed `core`"
+        },
+        {
+          "code": "domain_business_model_invalid",
+          "level": "warning",
+          "when": "`business_model` is not one of the canvas values"
+        },
+        {
+          "code": "domain_evolution_invalid",
+          "level": "warning",
+          "when": "`evolution` is not one of the canvas values"
+        },
+        {
+          "code": "domain_core_commodity",
+          "level": "warning",
+          "when": "A core context is classified as a commodity"
+        },
+        {
+          "code": "domain_context_isolated",
+          "level": "warning",
+          "when": "A context has no relationship while the model has more than one context"
+        },
+        {
+          "code": "domain_relationship_incomplete",
+          "level": "error",
+          "when": "A relationship has no upstream or no downstream"
+        },
+        {
+          "code": "domain_context_unknown",
+          "level": "error",
+          "when": "A relationship, term or aggregate names a context that is not declared"
+        },
+        {
+          "code": "domain_relationship_self",
+          "level": "error",
+          "when": "A context is related to itself"
+        },
+        {
+          "code": "domain_relationship_duplicate",
+          "level": "error",
+          "when": "The same upstream and downstream pair appears in two rows"
+        },
+        {
+          "code": "domain_pattern_missing",
+          "level": "error",
+          "when": "A relationship names no pattern"
+        },
+        {
+          "code": "domain_pattern_invalid",
+          "level": "error",
+          "when": "A pattern is not one of Evans's patterns or their abbreviations"
+        },
+        {
+          "code": "domain_pattern_conflict",
+          "level": "warning",
+          "when": "A relationship is both conformist and an anticorruption layer, or mixes a symmetric pattern with an upstream/downstream one"
+        },
+        {
+          "code": "domain_term_incomplete",
+          "level": "error",
+          "when": "A glossary row has no term or no definition"
+        },
+        {
+          "code": "domain_term_duplicate",
+          "level": "error",
+          "when": "A term is defined twice in the same context"
+        },
+        {
+          "code": "domain_aggregate_duplicate",
+          "level": "error",
+          "when": "Two aggregates share an id"
+        },
+        {
+          "code": "domain_aggregate_context_missing",
+          "level": "error",
+          "when": "An aggregate names no context"
+        },
+        {
+          "code": "domain_aggregate_root_missing",
+          "level": "error",
+          "when": "An aggregate names no root entity"
+        },
+        {
+          "code": "domain_aggregate_invariants_missing",
+          "level": "warning",
+          "when": "An aggregate states no invariant"
+        }
+      ]
+    },
     "interface-spec": {
       "family": "architecture",
       "title": "Interface Specification",
@@ -1216,6 +1386,123 @@
       ],
       "standards": [],
       "checks": []
+    },
+    "quality-scenarios": {
+      "family": "architecture",
+      "title": "Quality Attribute Scenarios",
+      "purpose": "A quality attribute scenarios document turns \"fast\", \"available\" and \"secure\" into requirements a test can check. Each scenario has the six parts of a quality attribute scenario, hangs from an ISO/IEC 25010:2023 characteristic in an ATAM utility tree with its (importance, difficulty) rating, and can name the fitness function that keeps it true as the system evolves. The scenarios live in one data file; the utility tree, the scenario tables and the fitness functions are generated from it.",
+      "sections": [
+        {
+          "title": "Business Drivers",
+          "required": true
+        },
+        {
+          "title": "Utility Tree",
+          "required": true
+        },
+        {
+          "title": "Quality Attribute Scenarios",
+          "required": true
+        },
+        {
+          "title": "Fitness Functions",
+          "required": false
+        },
+        {
+          "title": "Trade-offs and Sensitivity Points",
+          "required": false
+        },
+        {
+          "title": "Review and Ownership",
+          "required": false
+        }
+      ],
+      "standards": [
+        {
+          "name": "ISO/IEC 25010:2023, Product quality model",
+          "url": "https://www.iso.org/standard/78176.html"
+        },
+        {
+          "name": "SEI ATAM utility tree (CMU/SEI-2000-TR-004) and Quality Attribute Workshop (CMU/SEI-2003-TR-016)",
+          "url": "https://www.sei.cmu.edu/library/"
+        },
+        {
+          "name": "Bass, Clements and Kazman, Software Architecture in Practice, 4th edition (2021)",
+          "url": null
+        }
+      ],
+      "checks": [
+        {
+          "code": "qas_data",
+          "level": "error",
+          "when": "`data.scenarios` is missing or is not a list of rows"
+        },
+        {
+          "code": "qas_id_missing",
+          "level": "error",
+          "when": "A scenario has no id"
+        },
+        {
+          "code": "qas_duplicate",
+          "level": "error",
+          "when": "Two scenarios share an id"
+        },
+        {
+          "code": "qas_part_missing",
+          "level": "error",
+          "when": "A scenario lacks one of its six parts"
+        },
+        {
+          "code": "qas_measure_unquantified",
+          "level": "warning",
+          "when": "The response measure contains no number"
+        },
+        {
+          "code": "qas_attribute_missing",
+          "level": "error",
+          "when": "A scenario names no quality attribute"
+        },
+        {
+          "code": "qas_attribute_unknown",
+          "level": "warning",
+          "when": "The attribute is not an ISO/IEC 25010:2023 characteristic or a known synonym"
+        },
+        {
+          "code": "qas_refinement_missing",
+          "level": "warning",
+          "when": "A scenario has no refinement"
+        },
+        {
+          "code": "qas_rating_missing",
+          "level": "error",
+          "when": "Importance or difficulty is empty"
+        },
+        {
+          "code": "qas_rating_invalid",
+          "level": "error",
+          "when": "Importance or difficulty is not H, M or L"
+        },
+        {
+          "code": "qas_high_untested",
+          "level": "warning",
+          "when": "An (H,H) scenario has no fitness function"
+        },
+        {
+          "code": "qas_automated_invalid",
+          "level": "error",
+          "when": "`automated` is not yes or no"
+        },
+        {
+          "code": "qas_automated_without_fitness",
+          "level": "error",
+          "when": "A scenario is marked automated but names no fitness function"
+        },
+        {
+          "code": "qas_no_high_priority",
+          "level": "warning",
+          "when": "No scenario is rated high importance"
+        }
+      ]
     },
     "readiness": {
       "family": "architecture",

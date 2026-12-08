@@ -15,7 +15,8 @@ TYPES = [
     for name in ("adr", "sad", "rfc", "tech-eval", "tco", "roadmap", "arch-review",
                  "threat-model", "interface-spec", "principles", "capability-map",
                  "lld", "readiness", "arch-vision", "arch-contract", "migration-plan", "bcdr",
-                 "app-portfolio", "data-architecture", "postmortem", "reference-arch", "risk-register")
+                 "app-portfolio", "data-architecture", "postmortem", "reference-arch", "risk-register",
+                 "domain-model", "quality-scenarios")
 ] + [("generic", "generic"), ("proposal", "proposal")]
 
 
