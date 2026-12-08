@@ -27,7 +27,7 @@ never imports or names a concrete pack; `tests/test_pack_boundary.py` enforces i
 
 The built-in packs live in `src/docforge/packs/`: `curriculum` owns `curriculum`
 and `cover_letter`, `proposal` owns `proposal`, `presentation` owns `presentation`,
-`architecture` owns `adr`, `sad`, `rfc`, `tech-eval`, `tco`, `roadmap`, `arch-review`, `threat-model`, `interface-spec`, `principles`, `capability-map`, `lld`, `readiness`, `migration-plan`, `bcdr`, `arch-vision`, `arch-contract`, `app-portfolio`, `data-architecture`, `postmortem`, `reference-arch`, `risk-register`, `domain-model`, `quality-scenarios`, `gap-analysis` and `value-stream` (see [packs/architecture.md](architecture/index.md))
+`architecture` owns `adr`, `sad`, `rfc`, `tech-eval`, `tco`, `roadmap`, `arch-review`, `threat-model`, `interface-spec`, `principles`, `capability-map`, `lld`, `readiness`, `migration-plan`, `bcdr`, `arch-vision`, `arch-contract`, `app-portfolio`, `data-architecture`, `postmortem`, `reference-arch`, `risk-register`, `domain-model`, `quality-scenarios`, `gap-analysis`, `value-stream`, `tech-debt-register` and `tech-standards` (see [packs/architecture.md](architecture/index.md))
 and `generic` owns `generic`. Long-document features such as numbered captions and
 required sections are pack-independent; see [long-documents.md](../guides/long-documents.md).
 

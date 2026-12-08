@@ -2290,6 +2290,93 @@
         }
       ]
     },
+    "tech-debt-register": {
+      "family": "architecture",
+      "title": "Technical Debt Register",
+      "purpose": "A technical debt register makes debt visible so that it can be ranked and repaid. Each item uses the technical debt item template of Kruchten, Nord and Ozkaya: name, description, consequences, remediation approach and reporter or assignee. Each item also carries its principal (the effort to repay it now) and its interest (the extra effort it costs each period while it stays). The items live in one data file; the summary, the ranked register, Fowler's quadrant and one template per item are generated from it.",
+      "sections": [
+        {
+          "title": "Context and Scope",
+          "required": true
+        },
+        {
+          "title": "Debt Summary",
+          "required": true
+        },
+        {
+          "title": "Debt Register",
+          "required": true
+        },
+        {
+          "title": "Technical Debt Items",
+          "required": true
+        },
+        {
+          "title": "Repayment Plan",
+          "required": false
+        },
+        {
+          "title": "Governance and Review",
+          "required": false
+        }
+      ],
+      "standards": [
+        {
+          "name": "Philippe Kruchten, Robert Nord and Ipek Ozkaya, Managing Technical Debt: Reducing Friction in Software Development (2019)",
+          "url": "https://www.sei.cmu.edu/library/managing-technical-debt-reducing-friction-in-software-development"
+        },
+        {
+          "name": "Zengyang Li, Paris Avgeriou and Peng Liang, A systematic mapping study on technical debt and its management, Journal of Systems and Software 101 (2015)",
+          "url": null
+        },
+        {
+          "name": "Martin Fowler, Technical Debt Quadrant (2009)",
+          "url": "https://martinfowler.com/bliki/TechnicalDebtQuadrant.html"
+        }
+      ],
+      "checks": [
+        {
+          "code": "td_data",
+          "level": "error",
+          "when": "`data.items` is missing or is not a list of rows"
+        },
+        {
+          "code": "td_name_missing",
+          "level": "error",
+          "when": "An item has no name"
+        },
+        {
+          "code": "td_template_incomplete",
+          "level": "error",
+          "when": "Description, consequences or remediation approach is empty"
+        },
+        {
+          "code": "td_assignee_missing",
+          "level": "warning",
+          "when": "An open item has no assignee"
+        },
+        {
+          "code": "td_quadrant_invalid",
+          "level": "error",
+          "when": "The quadrant is not one of the four"
+        },
+        {
+          "code": "td_reckless_deliberate",
+          "level": "warning",
+          "when": "Open debt taken on deliberately and recklessly"
+        },
+        {
+          "code": "td_status_invalid",
+          "level": "error",
+          "when": "The status is not one of the four"
+        },
+        {
+          "code": "td_accepted_untracked",
+          "level": "warning",
+          "when": "Accepted debt has no risk or ADR recording the decision"
+        }
+      ]
+    },
     "tech-eval": {
       "family": "architecture",
       "title": "Architecture Technology Evaluation",
@@ -2368,6 +2455,119 @@
           "code": "tech_eval_adr_unknown",
           "level": "error",
           "when": "When specified, `related_adr` MUST reference an existing ADR in the project."
+        }
+      ]
+    },
+    "tech-standards": {
+      "family": "architecture",
+      "title": "Technology Standards",
+      "purpose": "A technology standards document is the enterprise's catalogue of approved standards: what new systems must use, what may be piloted and what is on its way out. It follows the TOGAF Standards Information Base: each standard has a class (legal and regulatory obligation, industry standard or organizational standard), a lifecycle stage (proposed, provisional or trial, standard or active, phasing out or deprecated, retired or obsolete) and an architecture domain, and is reviewed periodically. The standards live in one data file; the summary, a catalogue per domain and the phase-out table are generated from it.",
+      "sections": [
+        {
+          "title": "Purpose and Scope",
+          "required": true
+        },
+        {
+          "title": "Standards Lifecycle",
+          "required": true
+        },
+        {
+          "title": "Standards Catalogue",
+          "required": true
+        },
+        {
+          "title": "Phase-Out and Replacement",
+          "required": true
+        },
+        {
+          "title": "Exemptions",
+          "required": false
+        },
+        {
+          "title": "Governance and Review",
+          "required": false
+        }
+      ],
+      "standards": [
+        {
+          "name": "The TOGAF Standard, 10th Edition: Architecture Repository, Standards Information Base (The Open Group, 2022)",
+          "url": null
+        },
+        {
+          "name": "TOGAF 9.1, chapter 41.4 Standards Information Base (The Open Group, 2011)",
+          "url": "https://pubs.opengroup.org/architecture/togaf91-doc/m/chap41.html"
+        }
+      ],
+      "checks": [
+        {
+          "code": "std_data",
+          "level": "error",
+          "when": "`data.standards` is missing or is not a list of rows"
+        },
+        {
+          "code": "std_name_missing",
+          "level": "error",
+          "when": "A standard has no name"
+        },
+        {
+          "code": "std_domain_invalid",
+          "level": "error",
+          "when": "The domain is not business, data, application or technology"
+        },
+        {
+          "code": "std_class_missing",
+          "level": "warning",
+          "when": "No class"
+        },
+        {
+          "code": "std_class_invalid",
+          "level": "error",
+          "when": "The class is not legal, industry or organizational"
+        },
+        {
+          "code": "std_status_invalid",
+          "level": "error",
+          "when": "The status is not one of the five stages"
+        },
+        {
+          "code": "std_owner_missing",
+          "level": "warning",
+          "when": "A trial or active standard has no owner"
+        },
+        {
+          "code": "std_review_invalid",
+          "level": "error",
+          "when": "The review date is unreadable"
+        },
+        {
+          "code": "std_review_missing",
+          "level": "warning",
+          "when": "A trial, active or deprecated standard has no review date"
+        },
+        {
+          "code": "std_review_overdue",
+          "level": "warning",
+          "when": "The review date is before the document date"
+        },
+        {
+          "code": "std_replacement_missing",
+          "level": "warning",
+          "when": "A deprecated standard names no replacement"
+        },
+        {
+          "code": "std_replacement_unused",
+          "level": "warning",
+          "when": "A standard that is not retiring names a replacement"
+        },
+        {
+          "code": "std_replacement_retiring",
+          "level": "error",
+          "when": "The replacement is itself deprecated or obsolete"
+        },
+        {
+          "code": "std_trial_unscoped",
+          "level": "warning",
+          "when": "A trial standard does not state the pilot it is limited to"
         }
       ]
     },

@@ -1,0 +1,14 @@
+- {id: BUS-01, name: GDPR, domain: business, category: Personal data, class: legal, status: active, owner: Data protection officer, review: 2027-06-30}
+- {id: BUS-02, name: PCI DSS, version: "4.0.1", domain: business, category: Card payments, class: industry, status: active, owner: Security office, review: 2027-03-31}
+- {id: DAT-01, name: ISO 8601, domain: data, category: Dates and times, class: industry, status: active, owner: Data architecture, review: 2027-12-31}
+- {id: DAT-02, name: Product data model, version: "2", domain: data, category: Product data, class: organizational, status: active, owner: Data architecture, review: 2027-06-30}
+- {id: DAT-03, name: Product data model, version: "1", domain: data, category: Product data, class: organizational, status: deprecated, owner: Data architecture, review: 2027-03-31, replaced_by: DAT-02, rationale: Version 1 has no variants; new feeds use version 2}
+- {id: APP-01, name: OpenAPI, version: "3.1", domain: application, category: API description, class: industry, status: active, owner: Integration team, review: 2027-06-30}
+- {id: APP-02, name: CloudEvents, version: "1.0", domain: application, category: Event format, class: industry, status: trial, owner: Integration team, review: 2027-03-31, rationale: Pilot in the order events of the Order service only}
+- {id: APP-03, name: SOAP web services, domain: application, category: API style, class: industry, status: deprecated, owner: Integration team, review: 2027-06-30, replaced_by: APP-01, rationale: Kept for the ERP until it is retired; no new SOAP interfaces}
+- {id: TEC-01, name: PostgreSQL, version: "16", domain: technology, category: Relational database, class: organizational, status: active, owner: Platform team, review: 2027-09-30}
+- {id: TEC-02, name: Proprietary database, version: "12c", domain: technology, category: Relational database, class: organizational, status: obsolete, owner: Platform team, replaced_by: TEC-01, rationale: Out of vendor support; remaining schemas move under the decommissioning plan}
+- {id: TEC-03, name: Kubernetes, domain: technology, category: Container platform, class: industry, status: active, owner: Platform team, review: 2027-06-30}
+- {id: TEC-04, name: Java, version: "21", domain: technology, category: Programming language, class: organizational, status: active, owner: Engineering council, review: 2027-09-30}
+- {id: TEC-05, name: Java, version: "8", domain: technology, category: Programming language, class: organizational, status: obsolete, owner: Engineering council, replaced_by: TEC-04, rationale: No longer supported}
+- {id: TEC-06, name: WebAssembly runtimes, domain: technology, category: Edge computing, class: industry, status: proposed, owner: Platform team}

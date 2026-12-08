@@ -16,7 +16,8 @@ TYPES = [
                  "threat-model", "interface-spec", "principles", "capability-map",
                  "lld", "readiness", "arch-vision", "arch-contract", "migration-plan", "bcdr",
                  "app-portfolio", "data-architecture", "postmortem", "reference-arch", "risk-register",
-                 "domain-model", "quality-scenarios", "gap-analysis", "value-stream")
+                 "domain-model", "quality-scenarios", "gap-analysis", "value-stream",
+                 "tech-debt-register", "tech-standards")
 ] + [("generic", "generic"), ("proposal", "proposal")]
 
 

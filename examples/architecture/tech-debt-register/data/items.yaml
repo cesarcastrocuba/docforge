@@ -1,0 +1,82 @@
+- id: TD-01
+  name: Shared order database
+  type: architectural
+  quadrant: prudent-deliberate
+  description: The Order service and the legacy ERP read and write the same order tables, so neither can change the schema alone.
+  consequences: Every schema change needs both teams and a joint release; two releases a quarter slip because of it.
+  remediation: Give the Order service its own schema and publish order events to the ERP through an anticorruption layer.
+  reporter: Checkout architecture team
+  assignee: Ordering team
+  principal: 40
+  interest: 6
+  status: in-progress
+  found: 2026-03-02
+  target: 2027-06-30
+  adr: ADR-0012
+- id: TD-02
+  name: Untested pricing rules
+  type: test
+  quadrant: reckless-inadvertent
+  description: Promotion and tax rules in the Pricing module have no automated tests; changes are checked by hand before each sale.
+  consequences: A sale weekend needs two days of manual testing, and one wrong discount reached production in 2026.
+  remediation: Add rule-level tests from the pricing table and run them in the pipeline.
+  reporter: Quality engineering
+  assignee: Pricing team
+  principal: 15
+  interest: 4
+  status: open
+  found: 2026-05-14
+  target: 2027-02-28
+- id: TD-03
+  name: Hand-built release scripts
+  type: build
+  quadrant: prudent-inadvertent
+  description: Releases of the storefront run from shell scripts on one engineer's machine.
+  consequences: Only two people can release; a release takes half a day.
+  remediation: Move the scripts into the shared pipeline with a reviewed deployment job.
+  reporter: Platform team
+  assignee: Platform team
+  principal: 8
+  interest: 2
+  status: open
+  found: 2026-07-01
+- id: TD-04
+  name: Outdated architecture decisions
+  type: documentation
+  quadrant: prudent-inadvertent
+  description: Five ADRs describe the monolith before the Payment module was extracted.
+  consequences: New engineers follow decisions that no longer hold, which costs about a day per newcomer.
+  remediation: Supersede the five ADRs and link them to the current ones.
+  reporter: Checkout architecture team
+  assignee: Checkout architecture team
+  principal: 3
+  interest: 0.5
+  status: open
+  found: 2026-09-10
+- id: TD-05
+  name: Session state in web servers
+  type: design
+  quadrant: prudent-deliberate
+  description: The storefront keeps the basket in server memory, so scaling out needs sticky sessions.
+  consequences: Scaling for a sale is slower and a failed server empties the baskets on it.
+  remediation: None while traffic stays below the sale target; revisit before the next peak season.
+  reporter: Storefront team
+  assignee: Storefront team
+  principal: 12
+  interest: 1
+  status: accepted
+  risk: R-07
+- id: TD-06
+  name: Duplicated address validation
+  type: code
+  quadrant: reckless-inadvertent
+  description: Address validation was copied into three modules with small differences.
+  consequences: Fixes landed in one copy only, and returns rose for one region.
+  remediation: Replaced by one shared validation library.
+  reporter: Customer service
+  assignee: Customer team
+  principal: 5
+  interest: 0
+  status: repaid
+  found: 2026-01-20
+  target: 2026-06-30
