@@ -27,6 +27,8 @@ doc_types:
   - risk-register
   - domain-model
   - quality-scenarios
+  - gap-analysis
+  - value-stream
 default_doc_type: sad
 numbered:
   adr: {field: adr_id, prefix: ADR}
@@ -45,7 +47,7 @@ site:
   phases:
     - title: Define
       summary: Where the organization is going, what it already has and the rules every decision follows.
-      types: [arch-vision, reference-arch, principles, capability-map, app-portfolio]
+      types: [arch-vision, reference-arch, principles, capability-map, value-stream, app-portfolio]
     - title: Design
       summary: How one solution is built and why, at the level a team can implement and secure.
       types: [sad, adr, domain-model, quality-scenarios, lld, interface-spec, data-architecture, threat-model]
@@ -54,7 +56,7 @@ site:
       types: [rfc, tech-eval, tco]
     - title: Deliver
       summary: How to get from today to the target, and the agreement that governs delivery.
-      types: [migration-plan, roadmap, arch-contract]
+      types: [gap-analysis, migration-plan, roadmap, arch-contract]
     - title: Validate
       summary: Whether the design is sound and the system is ready to run and to recover.
       types: [arch-review, readiness, bcdr]
@@ -70,6 +72,8 @@ site:
     arch-vision: Enterprise architect
     principles: Enterprise architect
     capability-map: Enterprise architect
+    value-stream: Enterprise architect
+    gap-analysis: Enterprise architect
     app-portfolio: Enterprise architect
     roadmap: Enterprise architect
     arch-contract: Enterprise architect
@@ -95,6 +99,7 @@ site:
     - arch-vision
     - principles
     - capability-map
+    - value-stream
     - app-portfolio
     - reference-arch
     - sad
@@ -111,6 +116,7 @@ site:
     - risk-register
     - bcdr
     - readiness
+    - gap-analysis
     - migration-plan
     - roadmap
     - arch-review

@@ -33,6 +33,8 @@ from docforge.packs.architecture.reference_arch import check_reference_arch
 from docforge.packs.architecture.risk_register import check_risk_register
 from docforge.packs.architecture.domain_model import check_domain_model
 from docforge.packs.architecture.quality_scenarios import check_quality_scenarios
+from docforge.packs.architecture.gap_analysis import check_gap_analysis
+from docforge.packs.architecture.value_stream import check_value_stream
 
 
 def _extract_section_content(markdown: str, section_pattern: str) -> Optional[str]:
@@ -361,6 +363,10 @@ def check(
         check_domain_model(ir, root, report)
     elif doc_type == "quality-scenarios":
         check_quality_scenarios(ir, root, report)
+    elif doc_type == "gap-analysis":
+        check_gap_analysis(ir, root, report)
+    elif doc_type == "value-stream":
+        check_value_stream(ir, root, report)
 
 
 CHECKS = [check]

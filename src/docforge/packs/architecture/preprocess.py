@@ -26,6 +26,8 @@ from docforge.packs.architecture.reference_arch import expand_reference_arch_tab
 from docforge.packs.architecture.risk_register import expand_risk_register_tables
 from docforge.packs.architecture.domain_model import expand_domain_model
 from docforge.packs.architecture.quality_scenarios import expand_quality_scenarios
+from docforge.packs.architecture.gap_analysis import expand_gap_analysis
+from docforge.packs.architecture.value_stream import expand_value_stream
 from docforge.packs.architecture.standards import expand_standards
 
 ADR_INDEX_MARKER = "<!-- adr-index -->"
@@ -84,4 +86,6 @@ PREPROCESSORS = [
     expand_risk_register_tables,
     expand_domain_model,
     expand_quality_scenarios,
+    expand_gap_analysis,
+    expand_value_stream,
 ]

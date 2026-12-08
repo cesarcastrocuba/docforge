@@ -34,6 +34,8 @@ DocForge supports declarative diagrams embedded directly in Markdown drafts or a
 - `dataflow`: Process dataflow and transformation pipelines.
 - `capability-map`: Nested L1-L3 business capabilities coloured by a 1-5 heat scale.
 - `context-map`: DDD bounded contexts coloured by subdomain type, related by Evans's context-mapping patterns.
+- `layered-view`: ArchiMate-style layers (strategy, business, application, technology, physical) with ArchiMate relationships.
+- `value-stream`: value stream stages from the triggering stakeholder to the value item, with enabling capabilities.
 
 ## Top-Level Fields
 

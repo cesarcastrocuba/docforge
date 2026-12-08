@@ -36,10 +36,10 @@ from docforge.diagrams.model import (
     diagram_caption,
 )
 
-STAGE_W = 132.0
-STAGE_H = 64.0
-STAGE_GAP = 30.0
-END_W = 110.0
+STAGE_W = 118.0
+STAGE_H = 72.0
+STAGE_GAP = 24.0
+END_W = 96.0
 CAP_H = 34.0
 CAP_GAP = 8.0
 CAP_TOP_GAP = 22.0
@@ -88,6 +88,8 @@ class ValueStreamDiagram(BaseModel):
     min_text: Optional[float] = Field(None, gt=0, le=40)
     trigger: Optional[str] = Field(None, description="The triggering stakeholder")
     value_item: Optional[str] = Field(None, description="The value item the stream delivers")
+    trigger_heading: str = Field("Triggering stakeholder", min_length=1)
+    value_heading: str = Field("Value item", min_length=1)
     stages: List[ValueStage] = Field(..., min_length=1)
 
 
@@ -105,7 +107,9 @@ def _stage_text(stage: ValueStage) -> Tuple[SceneText, ...]:
     width = STAGE_W - 2 * TEXT_PAD
     lines = [SceneText(line, STAGE_SIZE, bold=True) for line in wrap_text(stage.label, width, STAGE_SIZE)[:2]]
     if stage.stakeholder:
-        lines.append(SceneText(wrap_text(stage.stakeholder, width, SMALL_SIZE)[0], SMALL_SIZE, color=MUTED))
+        lines.extend(
+            SceneText(line, SMALL_SIZE, color=MUTED) for line in wrap_text(stage.stakeholder, width, SMALL_SIZE)[:2]
+        )
     return tuple(lines)
 
 
@@ -148,7 +152,7 @@ def build_value_stream_scene(diagram: ValueStreamDiagram, caption: bool = True) 
                 h=STAGE_H,
                 fill=END_FILL,
                 stroke=END_STROKE,
-                text=_end_text("Triggering stakeholder", diagram.trigger),
+                text=_end_text(diagram.trigger_heading, diagram.trigger),
                 shape="ellipse",
                 text_color=TEXT_COLOUR,
             )
@@ -226,7 +230,7 @@ def build_value_stream_scene(diagram: ValueStreamDiagram, caption: bool = True) 
                 h=STAGE_H,
                 fill=END_FILL,
                 stroke=END_STROKE,
-                text=_end_text("Value item", diagram.value_item),
+                text=_end_text(diagram.value_heading, diagram.value_item),
                 shape="ellipse",
                 text_color=TEXT_COLOUR,
             )
@@ -292,14 +296,14 @@ def check_value_stream(diagram: ValueStreamDiagram):
 def value_stream_visible_text(diagram: ValueStreamDiagram) -> List[str]:
     texts: List[str] = [diagram.title] if diagram.title else []
     if diagram.trigger:
-        texts.extend(["Triggering stakeholder", diagram.trigger])
+        texts.extend([diagram.trigger_heading, diagram.trigger])
     for stage in diagram.stages:
         texts.append(stage.label)
         if stage.stakeholder:
             texts.append(stage.stakeholder)
         texts.extend(stage.capabilities)
     if diagram.value_item:
-        texts.extend(["Value item", diagram.value_item])
+        texts.extend([diagram.value_heading, diagram.value_item])
     return texts
 
 
@@ -315,6 +319,10 @@ def value_stream_to_yaml(diagram: ValueStreamDiagram) -> str:
         data["trigger"] = diagram.trigger
     if diagram.value_item:
         data["value_item"] = diagram.value_item
+    if diagram.trigger_heading != "Triggering stakeholder":
+        data["trigger_heading"] = diagram.trigger_heading
+    if diagram.value_heading != "Value item":
+        data["value_heading"] = diagram.value_heading
     stages: List[Dict[str, object]] = []
     for stage in diagram.stages:
         entry: Dict[str, object] = {"id": stage.id, "label": stage.label}

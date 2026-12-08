@@ -874,6 +874,133 @@
         }
       ]
     },
+    "gap-analysis": {
+      "family": "architecture",
+      "title": "Gap Analysis",
+      "purpose": "A gap analysis compares the Baseline Architecture with the Target Architecture and lists every difference the programme must close. It follows the TOGAF gap analysis technique: one gap matrix per architecture domain, with the baseline building blocks down the side and a final row New, the target building blocks across the top and a final column Eliminated. Anything under New or Eliminated is a gap. The gaps are then consolidated with their potential solutions and dependencies, as in TOGAF Phase E. The building blocks live in one data file; the summary, the matrices and the consolidated table are generated from it.",
+      "sections": [
+        {
+          "title": "Purpose and Scope",
+          "required": true
+        },
+        {
+          "title": "Baseline Architecture",
+          "required": true
+        },
+        {
+          "title": "Target Architecture",
+          "required": true
+        },
+        {
+          "title": "Gap Matrices",
+          "required": true
+        },
+        {
+          "title": "Consolidated Gaps, Solutions and Dependencies",
+          "required": true
+        },
+        {
+          "title": "Stakeholder Concerns and Impact",
+          "required": false
+        },
+        {
+          "title": "Transition and Next Steps",
+          "required": false
+        }
+      ],
+      "standards": [
+        {
+          "name": "The TOGAF Standard, 10th Edition: ADM Techniques, Gap Analysis (The Open Group, 2022)",
+          "url": null
+        },
+        {
+          "name": "TOGAF 9.2, chapter 23 Gap Analysis (The Open Group, 2018)",
+          "url": "https://pubs.opengroup.org/architecture/togaf9-doc/arch/chap23.html"
+        }
+      ],
+      "checks": [
+        {
+          "code": "gap_data",
+          "level": "error",
+          "when": "`data.blocks` is missing or is not a list of rows"
+        },
+        {
+          "code": "gap_block_id_missing",
+          "level": "error",
+          "when": "A block has no id"
+        },
+        {
+          "code": "gap_block_duplicate",
+          "level": "error",
+          "when": "Two blocks share an id"
+        },
+        {
+          "code": "gap_domain_invalid",
+          "level": "error",
+          "when": "The domain is not business, data, application or technology"
+        },
+        {
+          "code": "gap_flag_invalid",
+          "level": "error",
+          "when": "`baseline` or `target` is not yes or no"
+        },
+        {
+          "code": "gap_block_absent",
+          "level": "error",
+          "when": "A block is in neither architecture"
+        },
+        {
+          "code": "gap_resolution_invalid",
+          "level": "error",
+          "when": "The resolution is unknown or does not fit the gap (develop for an eliminated block)"
+        },
+        {
+          "code": "gap_elimination_unresolved",
+          "level": "error",
+          "when": "An eliminated block is not marked eliminate or reinstate"
+        },
+        {
+          "code": "gap_accidental_omission",
+          "level": "warning",
+          "when": "An eliminated block is marked reinstate: put it back in the target"
+        },
+        {
+          "code": "gap_new_unresolved",
+          "level": "error",
+          "when": "A new block is not marked develop or procure"
+        },
+        {
+          "code": "gap_resolution_unused",
+          "level": "warning",
+          "when": "An included block has a resolution"
+        },
+        {
+          "code": "gap_solution_missing",
+          "level": "warning",
+          "when": "A gap has no potential solution"
+        },
+        {
+          "code": "gap_category_unknown",
+          "level": "warning",
+          "when": "The category is not one of TOGAF's sources of gaps"
+        },
+        {
+          "code": "gap_dependency_unknown",
+          "level": "error",
+          "when": "`depends_on` names an undeclared block"
+        },
+        {
+          "code": "gap_dependency_self",
+          "level": "error",
+          "when": "A block depends on itself"
+        },
+        {
+          "code": "gap_matrix_wide",
+          "level": "warning",
+          "when": "A domain matrix has more than six target columns"
+        }
+      ]
+    },
     "interface-spec": {
       "family": "architecture",
       "title": "Interface Specification",
@@ -2312,6 +2439,109 @@
           "code": "threat_unmitigated",
           "level": "warning",
           "when": "A high risk has no mitigation"
+        }
+      ]
+    },
+    "value-stream": {
+      "family": "architecture",
+      "title": "Value Stream",
+      "purpose": "A value stream document describes how an organization creates one kind of value for one stakeholder, end to end. It follows the TOGAF Series Guide on value streams and the BIZBOK Guide: the value stream has a name, a triggering stakeholder and the value it delivers; each stage has a description, participating stakeholders, entrance and exit criteria and the value item it adds; and the business capabilities that enable each stage form the value stream to capability cross-mapping. The stages live in one data file; the diagram, the stage table and the cross-mapping are generated from it.",
+      "sections": [
+        {
+          "title": "Value Stream Overview",
+          "required": true
+        },
+        {
+          "title": "Value Stream Diagram",
+          "required": true
+        },
+        {
+          "title": "Value Stream Stages",
+          "required": true
+        },
+        {
+          "title": "Capability Cross-Mapping",
+          "required": true
+        },
+        {
+          "title": "Assessment and Opportunities",
+          "required": false
+        },
+        {
+          "title": "Open Questions",
+          "required": false
+        }
+      ],
+      "standards": [
+        {
+          "name": "TOGAF Series Guide: Value Streams (G178, The Open Group)",
+          "url": "https://pubs.opengroup.org/togaf-standard/business-architecture/value-streams.html"
+        },
+        {
+          "name": "Business Architecture Guild, A Guide to the Business Architecture Body of Knowledge (BIZBOK Guide), section 2.3 Value Stream Mapping",
+          "url": null
+        }
+      ],
+      "checks": [
+        {
+          "code": "vs_data",
+          "level": "error",
+          "when": "`data.stages` is missing or is not a list of rows"
+        },
+        {
+          "code": "vs_no_stages",
+          "level": "error",
+          "when": "`data.stages` declares no stage"
+        },
+        {
+          "code": "vs_stage_id_missing",
+          "level": "error",
+          "when": "A stage has no id"
+        },
+        {
+          "code": "vs_stage_duplicate",
+          "level": "error",
+          "when": "Two stages share an id"
+        },
+        {
+          "code": "vs_stage_name_missing",
+          "level": "error",
+          "when": "A stage has no name"
+        },
+        {
+          "code": "vs_stage_name_long",
+          "level": "warning",
+          "when": "A stage name has more than four words"
+        },
+        {
+          "code": "vs_value_item_missing",
+          "level": "error",
+          "when": "A stage adds no value item"
+        },
+        {
+          "code": "vs_stakeholders_missing",
+          "level": "warning",
+          "when": "A stage names no participating stakeholder"
+        },
+        {
+          "code": "vs_stage_unenabled",
+          "level": "warning",
+          "when": "A stage maps to no capability"
+        },
+        {
+          "code": "vs_too_many_stages",
+          "level": "warning",
+          "when": "The stream has more than eight stages"
+        },
+        {
+          "code": "vs_stakeholder_missing",
+          "level": "warning",
+          "when": "No triggering stakeholder"
+        },
+        {
+          "code": "vs_value_missing",
+          "level": "warning",
+          "when": "No value for the stakeholder"
         }
       ]
     }
