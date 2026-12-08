@@ -1,0 +1,7 @@
+id,name,kind,description,meets,shortlisted,reason,optimism_bias
+O-1,Keep the ERP order module,bau,Continue as today,,yes,,0
+O-2,Patch the ERP,do-minimum,Add a manual click-and-collect process on the ERP,CSF-3;CSF-4;CSF-5,yes,,10
+O-3,Order service and bought inventory service,preferred,Build an Order service and buy a stock visibility service,CSF-1;CSF-2;CSF-3;CSF-4;CSF-5,yes,,20
+O-4,Full commerce suite,more-ambitious,Replace storefront and order management with one suite,CSF-1;CSF-2;CSF-3;CSF-4;CSF-5,yes,,40
+O-5,Extend the ERP order module,less-ambitious,Add click and collect inside the ERP,CSF-1;CSF-2;CSF-3;CSF-4;CSF-5,yes,,10
+O-6,Outsource order management,other,Hand order management to a fulfilment partner,CSF-4,no,Fails strategic fit: stores keep no control over click and collect,0

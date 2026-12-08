@@ -1,7 +1,7 @@
 # Document types and profiles
 
 `doc_type` is a profile name, not a closed enum. The built-in profiles are
-`curriculum`, `cover_letter`, `generic`, `proposal`, `presentation`, and the twenty-eight architecture types:
+`curriculum`, `cover_letter`, `generic`, `proposal`, `presentation`, and the twenty-nine architecture types:
 - `generic` (the default) builds clean DOCX and PDF from arbitrary Markdown without application checks.
 - `curriculum` and `cover_letter` run evidence, ATS, style, and language quality gates.
 - `proposal` generates commercial proposals with a cover page, pre-populated TOC, automatic section numbering, styled tables with repeating headers, two-column layout (`template: two-column`), and financial validation. Required frontmatter: `client`, `reference`, `date`, and `valid_until`. The DOCX TOC caches real page numbers measured with LibreOffice; without `soffice` it falls back to Word updating the field and reports a warning.
@@ -20,7 +20,8 @@
   - `risk-register` (ISO 31000:2018 with the RAID grouping, a likelihood × impact matrix and technical debt);
   - `domain-model` (Domain-Driven Design: bounded contexts, a context map with Evans's patterns, the DDD Crew Bounded Context Canvas, ubiquitous language and aggregates) and `quality-scenarios` (six-part quality attribute scenarios in an SEI ATAM utility tree over ISO/IEC 25010:2023, with fitness functions);
   - `gap-analysis` (the TOGAF gap analysis technique: a gap matrix per domain with New and Eliminated, and the Phase E consolidated gaps, solutions and dependencies) and `value-stream` (TOGAF Series Guide and BIZBOK value stream stages, with the value stream diagram and the capability cross-mapping);
-  - `tech-debt-register` (the SEI technical debt item template of Kruchten, Nord and Ozkaya, with principal, interest, the Li, Avgeriou and Liang debt types and Fowler's quadrant) and `tech-standards` (the TOGAF Standards Information Base: classes of standard, the five lifecycle stages and the phase-out of retiring standards).
+  - `tech-debt-register` (the SEI technical debt item template of Kruchten, Nord and Ozkaya, with principal, interest, the Li, Avgeriou and Liang debt types and Fowler's quadrant) and `tech-standards` (the TOGAF Standards Information Base: classes of standard, the five lifecycle stages and the phase-out of retiring standards);
+  - `business-case` (the HM Treasury Five Case Model: strategic, economic, commercial, financial and management cases, with SMART spending objectives, critical success factors, the long and short list of options and a net present social value appraisal).
 - `presentation` compiles PowerPoint (`.pptx`) and PDF slides via LibreOffice. Slide layouts include `title`, `section`, `content`, `two-column`, `image`, `closing`, `timeline`, `cards`, `comparison`, and `appendix` (with `<!-- appendix-index -->` and `A1, A2…` footer numbering). Supports optional `Kicker:` lines above slide titles, `variants: [full, share]` (stripping speaker notes and `<!-- private -->` slides into `draft.share.pptx`/`draft.share.pdf`), material evidence checks, overflow detection measured against the real template font via `fc-match` and Pillow, proportional table columns with Markdown alignment, and native PowerPoint charts (`<!-- chart: bar|column|line|pie -->`).
 
 A project can add `profiles/<type>.yaml` to define a new type or override a
