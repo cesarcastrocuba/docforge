@@ -7,10 +7,15 @@ site itself, and one example site per package that has worked cases.
 | Site | Address | Repository | What it shows |
 | --- | --- | --- | --- |
 | DocForge | <https://cesarcastrocuba.github.io/docforge/> | [`docforge`](https://github.com/cesarcastrocuba/docforge) | The core, the packages, every document type (Architecture by phase), diagrams, the tech stack, guides, the command reference, one sample per type, and the Examples page that lists the example sites |
-| Architecture examples | <https://cesarcastrocuba.github.io/docforge-solutions-architecture/> | [`docforge-solutions-architecture`](https://github.com/cesarcastrocuba/docforge-solutions-architecture) | Worked architecture cases: overview, cases, the standards each document follows, sources and downloads |
+| Solutions Architecture Examples | <https://cesarcastrocuba.github.io/docforge-solutions-architecture/> | [`docforge-solutions-architecture`](https://github.com/cesarcastrocuba/docforge-solutions-architecture) | Worked solution architecture cases: overview, cases, the standards each document follows, sources and downloads |
+| Software Architecture Examples | <https://cesarcastrocuba.github.io/docforge-software-architecture/> | [`docforge-software-architecture`](https://github.com/cesarcastrocuba/docforge-software-architecture) | Worked software architecture cases, from the *Software Architecture* handbook |
+| Enterprise Architecture Examples | <https://cesarcastrocuba.github.io/docforge-enterprise-architecture/> | [`docforge-enterprise-architecture`](https://github.com/cesarcastrocuba/docforge-enterprise-architecture) | Worked enterprise architecture cases, from the *Enterprise Architecture* handbook |
 
 An example site holds the documents of one package, and the switcher names it
-after that package, so a reader knows what it shows. Other packages, such as
+after that package, so a reader knows what it shows. When several sites share a
+package, as the three architecture sites do, the switcher shows one menu named
+after the package ("Architecture examples") with each site under its own title.
+A repository finds its own entry by its folder name. Other packages, such as
 Career, get their own example site when there are worked cases for them.
 
 The sites' addresses are in `src/docforge/design/sites.yaml`; the navbar,

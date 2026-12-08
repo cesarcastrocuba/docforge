@@ -42,15 +42,28 @@ def test_every_site_has_the_switcher_on_the_left_and_its_own_items_on_the_right(
 
 def test_the_footer_links_the_other_sites_and_the_fonts():
     footer = _config("docforge")["website"]["page-footer"]["center"]
-    assert ">Architecture examples</a>" in footer and ">DocForge</a>" not in footer and "Hub" not in footer
+    assert ">Solutions Architecture Examples</a>" in footer and ">Enterprise Architecture Examples</a>" in footer
+    assert ">DocForge</a>" not in footer and "Hub" not in footer
     assert ">DocForge</a>" in _config("examples")["website"]["page-footer"]["center"]
     assert "Inter OFL" in footer and "Report an issue" in footer
 
 
 def test_the_switcher_urls_come_from_sites_yaml():
     data = sites()
-    hrefs = [item.get("href") for item in switcher()]
+    items = switcher()
+    hrefs = [items[0]["href"]] + [entry["href"] for entry in items[1]["menu"]]
     assert hrefs == [data["docforge"]["url"]] + [e["url"] for e in data["examples"]]
+    # Three sites of one package share one menu, each named by its own title.
+    assert [entry["text"] for entry in items[1]["menu"]] == [e["title"] for e in data["examples"]]
+
+
+def test_each_example_repository_finds_its_own_site(tmp_path):
+    from docforge.site.build import site_url_of
+
+    for name in ("docforge-enterprise-architecture", "docforge-software-architecture"):
+        repo = tmp_path / name
+        repo.mkdir()
+        assert site_url_of(repo) == f"https://cesarcastrocuba.github.io/{name}/"
 
 
 def test_a_licence_is_printed_only_when_the_repository_has_one(tmp_path):
