@@ -60,6 +60,8 @@ DEFAULT_LEGEND: Dict[str, str] = {
     "capability-map": "auto",
     "units": "auto",
     "context-map": "none",
+    "layered-view": "auto",
+    "value-stream": "none",
 }
 
 

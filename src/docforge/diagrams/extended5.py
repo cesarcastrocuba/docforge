@@ -2,7 +2,7 @@
 
 ``parse_diagram``, ``check_diagram``, ``build_scene``, ``place_diagram``,
 ``diagram_to_yaml`` and ``diagram_visible_text`` call these functions when the
-type is ``swimlane``, ``dataflow`` or ``capability-map``. Every model, layout and
+type is one of :data:`EXTENDED_TYPES`. Every model, layout and
 check lives in its own module; this one only routes and serialises.
 """
 
@@ -12,11 +12,19 @@ from typing import Dict, List, Optional
 
 import yaml
 
-EXTENDED_TYPES = frozenset({"swimlane", "dataflow", "capability-map", "units", "context-map"})
+EXTENDED_TYPES = frozenset({"swimlane", "dataflow", "capability-map", "units", "context-map", "layered-view", "value-stream"})
 
 
 def validate_extended(data: Dict[str, object]):
     """Build the model for a non-C4 type from parsed YAML."""
+    if data.get("type") == "layered-view":
+        from docforge.diagrams.layered import validate_layered_data
+
+        return validate_layered_data(data)
+    if data.get("type") == "value-stream":
+        from docforge.diagrams.value_stream import validate_value_stream_data
+
+        return validate_value_stream_data(data)
     if data.get("type") == "context-map":
         from docforge.diagrams.context_map import validate_context_map_data
 
@@ -40,6 +48,14 @@ def validate_extended(data: Dict[str, object]):
 
 def check_extended(diagram, *, region=None):
     """Check one non-C4 diagram with its own rules."""
+    if diagram.type == "layered-view":
+        from docforge.diagrams.layered import check_layered
+
+        return check_layered(diagram)
+    if diagram.type == "value-stream":
+        from docforge.diagrams.value_stream import check_value_stream
+
+        return check_value_stream(diagram)
     if diagram.type == "context-map":
         from docforge.diagrams.context_map import check_context_map
 
@@ -63,6 +79,14 @@ def check_extended(diagram, *, region=None):
 
 def scene_for_extended(diagram, caption: bool, *, region=None):
     """Lay out one non-C4 diagram as the shared ``Scene``."""
+    if diagram.type == "layered-view":
+        from docforge.diagrams.layered import build_layered_scene
+
+        return build_layered_scene(diagram, caption)
+    if diagram.type == "value-stream":
+        from docforge.diagrams.value_stream import build_value_stream_scene
+
+        return build_value_stream_scene(diagram, caption)
     if diagram.type == "context-map":
         from docforge.diagrams.context_map import build_context_map_scene
 
@@ -86,6 +110,14 @@ def scene_for_extended(diagram, caption: bool, *, region=None):
 
 def place_extended(diagram, *, region=None):
     """Fill in the computed coordinates of a non-C4 diagram."""
+    if diagram.type == "layered-view":
+        from docforge.diagrams.layered import place_layered
+
+        return place_layered(diagram)
+    if diagram.type == "value-stream":
+        from docforge.diagrams.value_stream import place_value_stream
+
+        return place_value_stream(diagram)
     if diagram.type == "context-map":
         from docforge.diagrams.context_map import place_context_map
 
@@ -109,6 +141,14 @@ def place_extended(diagram, *, region=None):
 
 def extended_visible_text(diagram) -> List[str]:
     """Everything a reader sees, for the evidence check."""
+    if diagram.type == "layered-view":
+        from docforge.diagrams.layered import layered_visible_text
+
+        return layered_visible_text(diagram)
+    if diagram.type == "value-stream":
+        from docforge.diagrams.value_stream import value_stream_visible_text
+
+        return value_stream_visible_text(diagram)
     if diagram.type == "context-map":
         from docforge.diagrams.context_map import context_map_visible_text
 
@@ -157,6 +197,14 @@ class _ExtendedDumper(yaml.SafeDumper):
 
 def extended_to_yaml(diagram, include_layout: bool = True) -> str:
     """Serialise a non-C4 diagram in a stable key order."""
+    if diagram.type == "layered-view":
+        from docforge.diagrams.layered import layered_to_yaml
+
+        return layered_to_yaml(diagram)
+    if diagram.type == "value-stream":
+        from docforge.diagrams.value_stream import value_stream_to_yaml
+
+        return value_stream_to_yaml(diagram)
     if diagram.type == "context-map":
         from docforge.diagrams.context_map import context_map_to_yaml
 
