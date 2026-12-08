@@ -508,6 +508,109 @@
         }
       ]
     },
+    "business-case": {
+      "family": "architecture",
+      "title": "Business Case",
+      "purpose": "A business case asks for the money to make a change, and shows that the change is needed, gives value, can be bought, is affordable and can be delivered. It follows the Five Case Model of HM Treasury: an executive summary and then the strategic, economic, commercial, financial and management cases, always in that order. The spending objectives, the critical success factors, the long list of options and the economic appraisal of the short list are generated from data files; the rest is written.",
+      "sections": [
+        {
+          "title": "Executive Summary",
+          "required": true
+        },
+        {
+          "title": "Strategic Case",
+          "required": true
+        },
+        {
+          "title": "Economic Case",
+          "required": true
+        },
+        {
+          "title": "Commercial Case",
+          "required": true
+        },
+        {
+          "title": "Financial Case",
+          "required": true
+        },
+        {
+          "title": "Management Case",
+          "required": true
+        }
+      ],
+      "standards": [
+        {
+          "name": "HM Treasury, Guidance on developing business cases: the Five Case Model (2026)",
+          "url": "https://www.gov.uk/government/publications/guidance-on-developing-business-cases/guidance-on-developing-business-cases-for-projects-and-programmes"
+        },
+        {
+          "name": "HM Treasury, The Green Book: appraisal and evaluation in central government (2026)",
+          "url": "https://www.gov.uk/government/publications/the-green-book--2/the-green-book-2026"
+        }
+      ],
+      "checks": [
+        {
+          "code": "bc_data",
+          "level": "error",
+          "when": "A data file is missing or is not a list of rows"
+        },
+        {
+          "code": "bc_objectives_missing",
+          "level": "warning",
+          "when": "No spending objectives declared"
+        },
+        {
+          "code": "bc_date_invalid",
+          "level": "error",
+          "when": "A date is not `YYYY-MM-DD`"
+        },
+        {
+          "code": "bc_option_kind_invalid",
+          "level": "error",
+          "when": "Unknown option kind"
+        },
+        {
+          "code": "bc_csf_unknown",
+          "level": "error",
+          "when": "An option meets an undeclared critical success factor"
+        },
+        {
+          "code": "bc_flag_invalid",
+          "level": "error",
+          "when": "`shortlisted` is not yes or no"
+        },
+        {
+          "code": "bc_shortlist_fails_csf",
+          "level": "warning",
+          "when": "A shortlisted option, other than the benchmarks, misses a critical success factor"
+        },
+        {
+          "code": "bc_discard_unexplained",
+          "level": "warning",
+          "when": "A discarded option has no reason"
+        },
+        {
+          "code": "bc_optimism_invalid",
+          "level": "error",
+          "when": "Optimism bias is not a percentage of zero or more"
+        },
+        {
+          "code": "bc_preferred_count",
+          "level": "error",
+          "when": "The short list does not have exactly one preferred way forward"
+        },
+        {
+          "code": "bc_appraisal_missing",
+          "level": "warning",
+          "when": "An outline or full business case has a shortlisted option without cash flows"
+        },
+        {
+          "code": "bc_preferred_not_best",
+          "level": "warning",
+          "when": "The preferred option does not have the highest net present social value"
+        }
+      ]
+    },
     "capability-map": {
       "family": "architecture",
       "title": "Business Capability Map",

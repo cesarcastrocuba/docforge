@@ -31,6 +31,7 @@ doc_types:
   - value-stream
   - tech-debt-register
   - tech-standards
+  - business-case
 default_doc_type: sad
 numbered:
   adr: {field: adr_id, prefix: ADR}
@@ -55,7 +56,7 @@ site:
       types: [sad, adr, domain-model, quality-scenarios, lld, interface-spec, data-architecture, threat-model]
     - title: Decide
       summary: Proposals, comparisons and costs that settle an open choice.
-      types: [rfc, tech-eval, tco]
+      types: [rfc, tech-eval, tco, business-case]
     - title: Deliver
       summary: How to get from today to the target, and the agreement that governs delivery.
       types: [gap-analysis, migration-plan, roadmap, arch-contract]
@@ -84,6 +85,7 @@ site:
     sad: Solution architect
     tech-eval: Solution architect
     tco: Solution architect
+    business-case: Enterprise architect
     migration-plan: Solution architect
     rfc: Solution architect
     risk-register: Solution architect
@@ -118,6 +120,7 @@ site:
     - threat-model
     - tech-eval
     - tco
+    - business-case
     - risk-register
     - tech-debt-register
     - bcdr

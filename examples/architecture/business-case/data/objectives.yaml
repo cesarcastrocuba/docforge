@@ -1,0 +1,3 @@
+- {id: SO-1, objective: Offer click and collect in every store, measure: Stores offering click and collect, target: "120 of 120", by: 2028-03-31}
+- {id: SO-2, objective: Promise delivery dates customers can trust, measure: Orders delivered on the promised date, target: "98%", by: 2028-06-30}
+- {id: SO-3, objective: Retire the ERP order module, measure: Orders handled by the ERP order module, target: "0", by: 2028-06-30}

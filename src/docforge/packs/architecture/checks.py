@@ -37,6 +37,7 @@ from docforge.packs.architecture.gap_analysis import check_gap_analysis
 from docforge.packs.architecture.value_stream import check_value_stream
 from docforge.packs.architecture.tech_debt_register import check_tech_debt_register
 from docforge.packs.architecture.tech_standards import check_tech_standards
+from docforge.packs.architecture.business_case import check_business_case
 
 
 def _extract_section_content(markdown: str, section_pattern: str) -> Optional[str]:
@@ -373,6 +374,8 @@ def check(
         check_tech_debt_register(ir, root, report)
     elif doc_type == "tech-standards":
         check_tech_standards(ir, root, report)
+    elif doc_type == "business-case":
+        check_business_case(ir, root, report)
 
 
 CHECKS = [check]

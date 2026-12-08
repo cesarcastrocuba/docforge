@@ -65,3 +65,17 @@ decides whether it becomes its own type or a fuller form of that one.
   active, deprecated, obsolete), domain, owner and review date. The summary, a catalogue per
   domain and the phase-out table are generated; checks cover missing reviews, deprecated
   standards without a replacement and replacements that are themselves retiring.
+
+## Batch 3b
+
+- `business-case`: the HM Treasury Five Case Model, with the executive summary and the five cases
+  in their fixed order (`section_order: strict`). Spending objectives, critical success factors,
+  the long list of options and the economic appraisal are generated from four data files. The
+  appraisal discounts each shortlisted option's cash flows at the Green Book rate of 3.5% (or the
+  `discount_rate` set), raises costs by the option's optimism bias, and shows the present values,
+  the net present social value and the benefit-cost ratio. The checks follow the guidance: the
+  short list holds business as usual, a do-minimum option and exactly one preferred way forward;
+  an outline or full business case appraises every shortlisted option.
+- Statement of Architecture Work: no new type. `arch-contract` with `kind: statement-of-work`
+  already follows the TOGAF contents (request and background, scope, vision, roles and
+  deliverables, acceptance criteria, plan and approvals), so a second type would duplicate it.
