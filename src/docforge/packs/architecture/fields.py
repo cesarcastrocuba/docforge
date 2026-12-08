@@ -27,6 +27,8 @@ from docforge.packs.architecture.reference_arch import ReferenceArchFields
 from docforge.packs.architecture.risk_register import RiskRegisterFields
 from docforge.packs.architecture.domain_model import DomainModelFields
 from docforge.packs.architecture.quality_scenarios import QualityScenariosFields
+from docforge.packs.architecture.gap_analysis import GapAnalysisFields
+from docforge.packs.architecture.value_stream import ValueStreamFields
 from docforge.packs.architecture.cover import CoverField, CoverMetaMixin, numbered
 
 ADR_STATUSES = ("proposed", "accepted", "rejected", "deprecated", "superseded")
@@ -150,4 +152,6 @@ FIELDS = {
     "risk-register": RiskRegisterFields,
     "domain-model": DomainModelFields,
     "quality-scenarios": QualityScenariosFields,
+    "gap-analysis": GapAnalysisFields,
+    "value-stream": ValueStreamFields,
 }

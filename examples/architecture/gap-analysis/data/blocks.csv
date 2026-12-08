@@ -1,0 +1,18 @@
+id,name,domain,baseline,target,resolution,category,solution,depends_on,work_package
+B-01,Store order capture,business,yes,yes,,,,,
+B-02,Phone orders,business,yes,no,eliminate,process,Move phone orders to assisted web checkout in stores,A-03,WP-1
+B-03,Click and collect,business,no,yes,develop,process,Design the click-and-collect process with store operations,A-05,WP-2
+B-04,Returns handling,business,yes,yes,,,,,
+B-05,Order app training,business,no,yes,develop,people,Train store associates on the new order screens,A-02,WP-2
+D-01,Order records,data,yes,yes,,,,,
+D-02,Product spreadsheets,data,yes,no,eliminate,information,Load the spreadsheets into the product master and archive them,D-03,WP-2
+D-03,Product master data,data,no,yes,procure,information,Buy a product information management service,,WP-2
+A-01,ERP order module,application,yes,no,eliminate,,Replace it with the Order service and switch traffic per channel,A-02,WP-1
+A-02,Order service,application,no,yes,develop,,Build it on the container platform,T-03,WP-1
+A-03,Web storefront,application,yes,yes,,,,,
+A-05,Inventory service,application,no,yes,procure,,Buy a stock visibility service and connect it to the stores,,WP-2
+A-06,Payment gateway,application,yes,yes,,,,,
+T-01,Data centre hosting,technology,yes,no,eliminate,facilities,Leave the data centre when the lease ends,T-03;T-02,WP-3
+T-02,Mainframe batch,technology,yes,no,eliminate,,Retire it once the ERP order module is gone,A-01,WP-3
+T-03,Container platform,technology,no,yes,procure,,Use a managed container service,,WP-1
+T-04,Relational database service,technology,yes,yes,,,,,

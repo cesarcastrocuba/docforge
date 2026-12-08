@@ -1,0 +1,191 @@
+required_frontmatter:
+  - title
+letter: false
+signature: false
+recipient: false
+cover_page: true
+table_of_contents: true
+toc_depth: 2
+list_of_figures: false
+list_of_tables: true
+caption_numbering: chapter
+section_numbering: true
+display_title:
+  es: "Análisis de Brechas"
+  en: "Gap Analysis"
+file_label:
+  es: "Análisis de brechas"
+  en: "Gap analysis"
+default_template: modern
+sections_check: true
+section_order: loose
+checks:
+  ats: false
+  evidence: false
+  lint: false
+  language: false
+  proposal: false
+  deck: false
+sections:
+  # The TOGAF gap analysis technique: baseline and target building blocks, the
+  # gap matrix per domain and the Phase E consolidated gaps, solutions and dependencies.
+  - id: purpose_scope
+    title: {es: "Propósito y Alcance", en: "Purpose and Scope"}
+    required: true
+    hint: {es: "Por qué se hace el análisis, los dominios de arquitectura y la parte de la empresa que cubre.", en: "Why the analysis is done, the architecture domains and the part of the enterprise it covers."}
+  - id: baseline
+    title: {es: "Arquitectura Base", en: "Baseline Architecture"}
+    required: true
+    hint: {es: "Los bloques de construcción actuales y de dónde sale su descripción.", en: "The building blocks in place today and where their description comes from."}
+  - id: target
+    title: {es: "Arquitectura Objetivo", en: "Target Architecture"}
+    required: true
+    hint: {es: "Los bloques de la arquitectura objetivo y la visión o los requisitos a los que responden.", en: "The building blocks of the target and the vision or requirements they answer."}
+  - id: gap_matrix
+    title: {es: "Matrices de Brechas", en: "Gap Matrices"}
+    required: true
+    hint: {es: "El resumen y una matriz de brechas por dominio: filas de la línea base más Nuevo, columnas del objetivo más Eliminado.", en: "The summary and one gap matrix per domain: baseline rows plus New, target columns plus Eliminated."}
+  - id: consolidated
+    title: {es: "Brechas, Soluciones y Dependencias Consolidadas", en: "Consolidated Gaps, Solutions and Dependencies"}
+    required: true
+    hint: {es: "Cada brecha con sus soluciones posibles y las brechas de las que depende (fase E de TOGAF).", en: "Every gap with its potential solutions and the gaps it depends on (TOGAF Phase E)."}
+  - id: impact
+    title: {es: "Preocupaciones de las Partes Interesadas e Impacto", en: "Stakeholder Concerns and Impact"}
+    required: false
+    hint: {es: "Preocupaciones aún sin atender y las brechas de personas, procesos, herramientas, información, medición, finanzas e instalaciones.", en: "Concerns not yet addressed, and the people, process, tools, information, measurement, financial and facilities gaps."}
+  - id: next_steps
+    title: {es: "Transición y Próximos Pasos", en: "Transition and Next Steps"}
+    required: false
+    hint: {es: "Cómo se agrupan las brechas en paquetes de trabajo y arquitecturas de transición, con enlaces al roadmap y al plan de migración.", en: "How the gaps group into work packages and transition architectures, with links to the roadmap and migration plan."}
+contact_keys:
+  - location
+  - phone
+  - email
+  - linkedin
+  - github
+ats_contact_keys:
+  - location
+  - phone
+  - email
+  - linkedin
+  - github
+required_contacts: []
+docx:
+  margin_inches: 0.75
+  styles:
+    title:
+      size: 26.0
+      bold: true
+      color: "#1A365D"
+      before: 0
+      after: 4.0
+    subtitle:
+      size: 13.0
+      bold: true
+      color: "#2B6CB0"
+      before: 0
+      after: 6.0
+    contact:
+      size: 9.0
+      color: "#4A5568"
+      before: 0
+      after: 8.0
+    h1:
+      size: 15.0
+      bold: true
+      color: "#1A365D"
+      before: 12.0
+      after: 4.0
+      keep_with_next: true
+      word_style: "Heading 1"
+    h2:
+      size: 12.0
+      bold: true
+      color: "#1A365D"
+      before: 10.0
+      after: 3.0
+      keep_with_next: true
+      word_style: "Heading 2"
+    h3:
+      size: 11.0
+      bold: true
+      color: "#1A202C"
+      before: 8.0
+      after: 2.0
+      keep_with_next: true
+      word_style: "Heading 3"
+    h4:
+      size: 10.0
+      bold: true
+      color: "#1A202C"
+      before: 6.0
+      after: 2.0
+      keep_with_next: true
+      word_style: "Heading 4"
+    h5:
+      size: 9.5
+      bold: true
+      color: "#2D3748"
+      before: 4.0
+      after: 2.0
+      keep_with_next: true
+      word_style: "Heading 5"
+    h6:
+      size: 9.0
+      bold: true
+      color: "#2D3748"
+      before: 4.0
+      after: 2.0
+      keep_with_next: true
+      word_style: "Heading 6"
+    body:
+      size: 10.0
+      color: "#2D3748"
+      before: 0
+      after: 4.0
+      line_spacing: 1.15
+    list_item:
+      size: 10.0
+      color: "#2D3748"
+      before: 0
+      after: 2.0
+      line_spacing: 1.15
+    table_header:
+      size: 9.0
+      bold: true
+      color: "#1A365D"
+      before: 2.0
+      after: 2.0
+    table_cell:
+      size: 9.0
+      color: "#2D3748"
+      before: 1.0
+      after: 1.0
+    recipient:
+      size: 10.0
+      color: "#4A5568"
+      before: 0
+      after: 2.0
+    recipient_role:
+      size: 10.0
+      bold: true
+      color: "#1A365D"
+      before: 0
+      after: 6.0
+    closing:
+      size: 10.0
+      color: "#2D3748"
+      before: 12.0
+      after: 24.0
+    signature:
+      size: 10.0
+      bold: true
+      color: "#1A365D"
+      before: 0
+      after: 0
+  themes:
+    modern: {}
+standards:
+  - name: "The TOGAF Standard, 10th Edition: ADM Techniques, Gap Analysis (The Open Group, 2022)"
+  - name: "TOGAF 9.2, chapter 23 Gap Analysis (The Open Group, 2018)"
+    url: "https://pubs.opengroup.org/architecture/togaf9-doc/arch/chap23.html"

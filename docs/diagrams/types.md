@@ -295,6 +295,71 @@ relationship that is both conformist and an anticorruption layer
 diagram from its data at `<!-- context-map -->`; see
 [the domain-model type](../packs/architecture/types/domain-model.md).
 
+## Layered views
+
+A `layered-view` draws enterprise architecture elements in horizontal bands, one
+per ArchiMate core layer, top to bottom: `strategy`, `business`, `application`,
+`technology` and `physical` (*ArchiMate 3.2 Specification*, The Open Group,
+chapter 3 and the layered viewpoint). Each element names its ArchiMate element
+type in `kind`, which is written above its label. Each relation uses one of the
+eleven ArchiMate relationships: `composition`, `aggregation`, `assignment`,
+`realization`, `serving`, `access`, `influence`, `triggering`, `flow`,
+`specialization` and `association`.
+
+````markdown
+```diagram
+type: layered-view
+title: "Order to delivery"
+elements:
+  - {id: proc, layer: business, kind: Business process, label: Fulfil order}
+  - {id: oms, layer: application, kind: Application component, label: Order service}
+  - {id: erp, layer: application, kind: Application component, label: Legacy ERP}
+  - {id: k8s, layer: technology, kind: Node, label: Container platform}
+relations:
+  - {from: oms, to: proc, kind: serving}
+  - {from: erp, to: proc, kind: serving}
+  - {from: oms, to: erp, kind: flow, label: Orders}
+  - {from: k8s, to: oms, kind: serving}
+```
+````
+
+The layers use the usual ArchiMate tool colours (yellow business, blue
+application, green technology); the specification itself fixes none. Realization,
+access, influence and flow are dashed, and the key under the view names the
+relationships used. Boxes are rectangles: the ArchiMate icons are not drawn, so
+the element type is written instead. The layout is automatic: each lower layer is
+ordered under the elements it serves, and lines meeting one box edge are spread
+along it. `validate` reports an unknown element, an element related to itself
+and a layer with more than six elements (`diagram_layered_rule`).
+
+## Value streams
+
+A `value-stream` draws the stages that create value for a stakeholder, left to
+right, as the TOGAF Series Guide *Value Streams* and the BIZBOK Guide describe
+them: the triggering stakeholder, the stages in order and the value item at the
+end. The business capabilities that enable each stage hang below it, which is the
+value stream to capability cross-mapping.
+
+````markdown
+```diagram
+type: value-stream
+title: "Acquire Product"
+trigger: Customer
+value_item: Product obtained as promised
+stages:
+  - {id: order, label: Place Order, stakeholder: Customer, capabilities: [Order Management, Payment Management]}
+  - {id: fulfil, label: Fulfil Order, stakeholder: Store associate, capabilities: [Inventory Management]}
+  - {id: deliver, label: Deliver Product, stakeholder: Carrier, capabilities: [Shipment Management]}
+```
+````
+
+BIZBOK draws stages as chevrons; here a stage is a box and arrows give the order.
+`trigger_heading` and `value_heading` translate the two end labels. `validate`
+warns when the trigger or the value item is missing and when a stream has more
+than eight stages (`diagram_value_stream_rule`). The `value-stream` document type
+generates the diagram from its data at `<!-- value-stream-diagram -->`; see
+[the value-stream type](../packs/architecture/types/value-stream.md).
+
 ## Unit charts
 
 A `units` chart answers "how many of what at each step" with one small square

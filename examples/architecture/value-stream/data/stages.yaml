@@ -1,0 +1,40 @@
+- id: explore
+  name: Explore Offering
+  description: The customer browses the catalogue, compares products and checks availability.
+  stakeholders: [Customer]
+  entrance: The customer has a need and visits a channel
+  exit: The customer has chosen a product
+  value_item: Product chosen with confidence
+  capabilities: [Product Management, Content Management]
+- id: order
+  name: Place Order
+  description: The customer confirms the basket, the price and the delivery option, and pays.
+  stakeholders: [Customer, Payment provider]
+  entrance: A product is chosen
+  exit: The order is accepted and paid
+  value_item: Order confirmed at a known price
+  capabilities: [Order Management, Pricing Management, Payment Management]
+- id: fulfil
+  name: Fulfil Order
+  description: The warehouse or the store picks and packs the order.
+  stakeholders: [Store associate, Warehouse operator]
+  entrance: An order is accepted and paid
+  exit: The order is packed and ready to leave or to collect
+  value_item: Order ready on the promised date
+  capabilities: [Inventory Management, Fulfilment Management]
+- id: deliver
+  name: Deliver Product
+  description: A carrier delivers the order, or the customer collects it in store.
+  stakeholders: [Carrier, Store associate]
+  entrance: The order is packed
+  exit: The customer has the product
+  value_item: Product in the customer's hands
+  capabilities: [Shipment Management, Order Management]
+- id: support
+  name: Support Use
+  description: The customer gets help, returns or exchanges the product.
+  stakeholders: [Customer, Customer service agent]
+  entrance: The customer has the product
+  exit: The request is resolved
+  value_item: Problem resolved
+  capabilities: [Customer Service Management, Returns Management]

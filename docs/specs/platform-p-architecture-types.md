@@ -31,3 +31,21 @@ decides whether it becomes its own type or a fuller form of that one.
   and the fitness functions are generated.
 - `context-map`: a new extended diagram type. Like `dataflow`, it is laid out as a C4 diagram and
   drawn with its own boxes (coloured by subdomain type) and pattern labels.
+
+## Batch 2
+
+- `gap-analysis`: one data file of building blocks with their baseline and target flags. The
+  summary, one TOGAF gap matrix per domain (baseline rows plus New, target columns plus
+  Eliminated) and the Phase E consolidated gaps, solutions and dependencies are generated. Each
+  eliminated block must be marked correctly eliminated or reinstated, and each new one developed
+  or procured, as the TOGAF technique asks.
+- `value-stream`: one data file of stages with the TOGAF Series Guide stage fields; the value
+  stream diagram, the stage table with the guide's headings and the capability cross-mapping are
+  generated. It is the business architecture value stream, not a Lean value stream map; the type
+  is named `value-stream` for that reason.
+- `layered-view`: ArchiMate 3.2 core layers as horizontal bands, typed elements and the eleven
+  ArchiMate relationships with their line styles and a key. Boxes are rectangles with the element
+  type written in them; the ArchiMate icons are not drawn.
+- `value-stream` diagram: stages as boxes in order between the triggering stakeholder and the
+  value item, each with its enabling capabilities below it. BIZBOK draws stages as chevrons; the
+  shared scene has no chevron shape, so the order is shown with arrows.

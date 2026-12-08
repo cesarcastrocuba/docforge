@@ -1,0 +1,188 @@
+required_frontmatter:
+  - title
+  - value_stream
+letter: false
+signature: false
+recipient: false
+cover_page: true
+table_of_contents: true
+toc_depth: 2
+list_of_figures: true
+list_of_tables: true
+caption_numbering: chapter
+section_numbering: true
+display_title:
+  es: "Flujo de Valor"
+  en: "Value Stream"
+file_label:
+  es: "Flujo de valor"
+  en: "Value stream"
+default_template: modern
+sections_check: true
+section_order: loose
+checks:
+  ats: false
+  evidence: false
+  lint: false
+  language: false
+  proposal: false
+  deck: false
+sections:
+  # The value stream of the TOGAF Series Guide Value Streams (G178) and the BIZBOK
+  # Guide: the stream, its stages with the guide headings, and the capability cross-mapping.
+  - id: overview
+    title: {es: "Visión del Flujo de Valor", en: "Value Stream Overview"}
+    required: true
+    hint: {es: "Nombre, descripción, parte interesada desencadenante y el valor entregado, en términos de esa parte interesada.", en: "Name, description, triggering stakeholder and the value delivered, in the stakeholder terms."}
+  - id: diagram
+    title: {es: "Diagrama del Flujo de Valor", en: "Value Stream Diagram"}
+    required: true
+    hint: {es: "Las etapas en orden, de la parte interesada desencadenante al valor entregado, con sus capacidades habilitadoras.", en: "The stages in order, from the triggering stakeholder to the value delivered, with their enabling capabilities."}
+  - id: stages
+    title: {es: "Etapas del Flujo de Valor", en: "Value Stream Stages"}
+    required: true
+    hint: {es: "Una fila por etapa: descripción, partes interesadas participantes, criterios de entrada y salida y elementos de valor.", en: "One row per stage: description, participating stakeholders, entrance and exit criteria and value items."}
+  - id: cross_map
+    title: {es: "Mapeo Cruzado de Capacidades", en: "Capability Cross-Mapping"}
+    required: true
+    hint: {es: "Las capacidades de negocio que habilitan cada etapa, tomadas del mapa de capacidades.", en: "The business capabilities that enable each stage, from the capability map."}
+  - id: assessment
+    title: {es: "Evaluación y Oportunidades", en: "Assessment and Opportunities"}
+    required: false
+    hint: {es: "Etapas o capacidades que no alcanzan lo esperado y las iniciativas que cerrarían la brecha.", en: "Stages or capabilities that fall short, and the initiatives that would close the gap."}
+  - id: open_questions
+    title: {es: "Preguntas Abiertas", en: "Open Questions"}
+    required: false
+    hint: {es: "Etapas, partes interesadas o mapeos aún en discusión y quién los decide.", en: "Stages, stakeholders or mappings still under discussion and who decides them."}
+contact_keys:
+  - location
+  - phone
+  - email
+  - linkedin
+  - github
+ats_contact_keys:
+  - location
+  - phone
+  - email
+  - linkedin
+  - github
+required_contacts: []
+docx:
+  margin_inches: 0.75
+  styles:
+    title:
+      size: 26.0
+      bold: true
+      color: "#1A365D"
+      before: 0
+      after: 4.0
+    subtitle:
+      size: 13.0
+      bold: true
+      color: "#2B6CB0"
+      before: 0
+      after: 6.0
+    contact:
+      size: 9.0
+      color: "#4A5568"
+      before: 0
+      after: 8.0
+    h1:
+      size: 15.0
+      bold: true
+      color: "#1A365D"
+      before: 12.0
+      after: 4.0
+      keep_with_next: true
+      word_style: "Heading 1"
+    h2:
+      size: 12.0
+      bold: true
+      color: "#1A365D"
+      before: 10.0
+      after: 3.0
+      keep_with_next: true
+      word_style: "Heading 2"
+    h3:
+      size: 11.0
+      bold: true
+      color: "#1A202C"
+      before: 8.0
+      after: 2.0
+      keep_with_next: true
+      word_style: "Heading 3"
+    h4:
+      size: 10.0
+      bold: true
+      color: "#1A202C"
+      before: 6.0
+      after: 2.0
+      keep_with_next: true
+      word_style: "Heading 4"
+    h5:
+      size: 9.5
+      bold: true
+      color: "#2D3748"
+      before: 4.0
+      after: 2.0
+      keep_with_next: true
+      word_style: "Heading 5"
+    h6:
+      size: 9.0
+      bold: true
+      color: "#2D3748"
+      before: 4.0
+      after: 2.0
+      keep_with_next: true
+      word_style: "Heading 6"
+    body:
+      size: 10.0
+      color: "#2D3748"
+      before: 0
+      after: 4.0
+      line_spacing: 1.15
+    list_item:
+      size: 10.0
+      color: "#2D3748"
+      before: 0
+      after: 2.0
+      line_spacing: 1.15
+    table_header:
+      size: 9.0
+      bold: true
+      color: "#1A365D"
+      before: 2.0
+      after: 2.0
+    table_cell:
+      size: 9.0
+      color: "#2D3748"
+      before: 1.0
+      after: 1.0
+    recipient:
+      size: 10.0
+      color: "#4A5568"
+      before: 0
+      after: 2.0
+    recipient_role:
+      size: 10.0
+      bold: true
+      color: "#1A365D"
+      before: 0
+      after: 6.0
+    closing:
+      size: 10.0
+      color: "#2D3748"
+      before: 12.0
+      after: 24.0
+    signature:
+      size: 10.0
+      bold: true
+      color: "#1A365D"
+      before: 0
+      after: 0
+  themes:
+    modern: {}
+standards:
+  - name: "TOGAF Series Guide: Value Streams (G178, The Open Group)"
+    url: "https://pubs.opengroup.org/togaf-standard/business-architecture/value-streams.html"
+  - name: "Business Architecture Guild, A Guide to the Business Architecture Body of Knowledge (BIZBOK Guide), section 2.3 Value Stream Mapping"

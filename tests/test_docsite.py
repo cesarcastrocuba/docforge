@@ -162,10 +162,10 @@ def test_diagram_pages_draw_each_example_beside_its_yaml(site):
     assert ".df-split" not in types
     assert (site / "diagrams" / "types-diagram-1.svg").read_text(encoding="utf-8").startswith("<svg")
     for heading in ("## C4 context", "## C4 container", "## C4 component", "## Deployment", "## Sequence",
-                    "## The 4+1 view model", "## Swimlanes", "## Data flow", "## Capability maps", "## Context maps",
+                    "## The 4+1 view model", "## Swimlanes", "## Data flow", "## Capability maps", "## Context maps", "## Layered views", "## Value streams",
                     "## Unit charts", "## Cloud styles", "### AWS", "### Azure", "### Google Cloud", "### Kubernetes"):
         assert heading in types
-    assert types.count("::: {.panel-tabset .df-example}") == 14
+    assert types.count("::: {.panel-tabset .df-example}") == 16
 
 
 def test_diagram_docs_log_no_unrendered_examples(tmp_path):
