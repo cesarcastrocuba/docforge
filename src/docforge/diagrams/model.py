@@ -90,6 +90,8 @@ DIAGRAM_TYPE_NAMES = {
     "context-map": "Context map",
     "layered-view": "Layered view",
     "value-stream": "Value stream",
+    "class-diagram": "Class",
+    "er-diagram": "Entity-relationship",
 }
 
 _FENCE_ANY = re.compile(r"^(?P<indent>[ \t]*)(?P<fence>`{3,}|~{3,})(?P<info>.*)$")

@@ -219,7 +219,7 @@ def apply_diagram_style(
     # measured with; only a project brand's own font replaces it.
     if current_tokens().type.text_family != platform_data()["type"]["text_family"]:
         scene.font_family = current_tokens().type.text_family
-    if getattr(diagram, "type", "") in ("capability-map", "units", "context-map", "layered-view", "value-stream"):
+    if getattr(diagram, "type", "") in ("capability-map", "units", "context-map", "layered-view", "value-stream", "class-diagram", "er-diagram"):
         # Heat and unit counts are the diagram's own semantic colour; a theme
         # must not repaint them.
         return scene
@@ -259,7 +259,7 @@ def apply_diagram_style(
 
 def apply_classic_tokens(scene: Scene, diagram=None) -> Scene:
     """Recolor per-kind classic primitives without touching default golden scenes."""
-    if getattr(diagram, "type", "") in ("dataflow", "swimlane", "units", "context-map", "layered-view", "value-stream"):
+    if getattr(diagram, "type", "") in ("dataflow", "swimlane", "units", "context-map", "layered-view", "value-stream", "class-diagram", "er-diagram"):
         return scene
     tokens = current_tokens()
     default = load_tokens().diagram["classic"]

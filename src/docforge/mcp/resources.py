@@ -35,6 +35,8 @@ DocForge supports declarative diagrams embedded directly in Markdown drafts or a
 - `capability-map`: Nested L1-L3 business capabilities coloured by a 1-5 heat scale.
 - `context-map`: DDD bounded contexts coloured by subdomain type, related by Evans's context-mapping patterns.
 - `layered-view`: ArchiMate-style layers (strategy, business, application, technology, physical) with ArchiMate relationships.
+- `class-diagram`: UML 2.5.1 class notation (compartments, visibility, association, aggregation, composition, generalization, realization, dependency, multiplicities).
+- `er-diagram`: entity-relationship diagram in Information Engineering (crow's foot) notation, with primary and foreign keys.
 - `value-stream`: value stream stages from the triggering stakeholder to the value item, with enabling capabilities.
 
 ## Top-Level Fields

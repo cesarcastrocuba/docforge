@@ -62,6 +62,8 @@ DEFAULT_LEGEND: Dict[str, str] = {
     "context-map": "none",
     "layered-view": "auto",
     "value-stream": "none",
+    "class-diagram": "none",
+    "er-diagram": "none",
 }
 
 

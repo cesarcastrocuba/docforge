@@ -12,11 +12,15 @@ from typing import Dict, List, Optional
 
 import yaml
 
-EXTENDED_TYPES = frozenset({"swimlane", "dataflow", "capability-map", "units", "context-map", "layered-view", "value-stream"})
+EXTENDED_TYPES = frozenset({"swimlane", "dataflow", "capability-map", "units", "context-map", "layered-view", "value-stream", "class-diagram", "er-diagram"})
 
 
 def validate_extended(data: Dict[str, object]):
     """Build the model for a non-C4 type from parsed YAML."""
+    if data.get("type") in ("class-diagram", "er-diagram"):
+        from docforge.diagrams.structure import validate_structure_data
+
+        return validate_structure_data(data)
     if data.get("type") == "layered-view":
         from docforge.diagrams.layered import validate_layered_data
 
@@ -48,6 +52,10 @@ def validate_extended(data: Dict[str, object]):
 
 def check_extended(diagram, *, region=None):
     """Check one non-C4 diagram with its own rules."""
+    if diagram.type in ("class-diagram", "er-diagram"):
+        from docforge.diagrams.structure import check_structure
+
+        return check_structure(diagram)
     if diagram.type == "layered-view":
         from docforge.diagrams.layered import check_layered
 
@@ -79,6 +87,10 @@ def check_extended(diagram, *, region=None):
 
 def scene_for_extended(diagram, caption: bool, *, region=None):
     """Lay out one non-C4 diagram as the shared ``Scene``."""
+    if diagram.type in ("class-diagram", "er-diagram"):
+        from docforge.diagrams.structure import build_structure_scene
+
+        return build_structure_scene(diagram, caption)
     if diagram.type == "layered-view":
         from docforge.diagrams.layered import build_layered_scene
 
@@ -110,6 +122,10 @@ def scene_for_extended(diagram, caption: bool, *, region=None):
 
 def place_extended(diagram, *, region=None):
     """Fill in the computed coordinates of a non-C4 diagram."""
+    if diagram.type in ("class-diagram", "er-diagram"):
+        from docforge.diagrams.structure import place_structure
+
+        return place_structure(diagram)
     if diagram.type == "layered-view":
         from docforge.diagrams.layered import place_layered
 
@@ -141,6 +157,10 @@ def place_extended(diagram, *, region=None):
 
 def extended_visible_text(diagram) -> List[str]:
     """Everything a reader sees, for the evidence check."""
+    if diagram.type in ("class-diagram", "er-diagram"):
+        from docforge.diagrams.structure import structure_visible_text
+
+        return structure_visible_text(diagram)
     if diagram.type == "layered-view":
         from docforge.diagrams.layered import layered_visible_text
 
@@ -197,6 +217,10 @@ class _ExtendedDumper(yaml.SafeDumper):
 
 def extended_to_yaml(diagram, include_layout: bool = True) -> str:
     """Serialise a non-C4 diagram in a stable key order."""
+    if diagram.type in ("class-diagram", "er-diagram"):
+        from docforge.diagrams.structure import structure_to_yaml
+
+        return structure_to_yaml(diagram, include_layout)
     if diagram.type == "layered-view":
         from docforge.diagrams.layered import layered_to_yaml
 
