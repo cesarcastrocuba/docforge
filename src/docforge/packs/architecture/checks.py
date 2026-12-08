@@ -31,6 +31,8 @@ from docforge.packs.architecture.data_architecture import check_data_architectur
 from docforge.packs.architecture.postmortem import check_postmortem
 from docforge.packs.architecture.reference_arch import check_reference_arch
 from docforge.packs.architecture.risk_register import check_risk_register
+from docforge.packs.architecture.domain_model import check_domain_model
+from docforge.packs.architecture.quality_scenarios import check_quality_scenarios
 
 
 def _extract_section_content(markdown: str, section_pattern: str) -> Optional[str]:
@@ -355,6 +357,10 @@ def check(
         check_reference_arch(ir, root, report)
     elif doc_type == "risk-register":
         check_risk_register(ir, root, report)
+    elif doc_type == "domain-model":
+        check_domain_model(ir, root, report)
+    elif doc_type == "quality-scenarios":
+        check_quality_scenarios(ir, root, report)
 
 
 CHECKS = [check]

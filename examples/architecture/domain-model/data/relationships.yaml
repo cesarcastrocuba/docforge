@@ -1,0 +1,20 @@
+- upstream: catalog
+  downstream: ordering
+  pattern: customer-supplier
+  notes: Ordering asks the catalog team for the attributes it needs in its planning.
+- upstream: pricing
+  downstream: ordering
+  pattern: partnership
+  notes: Both core teams plan price and order changes together.
+- upstream: payments
+  downstream: ordering
+  pattern: open-host-service, published-language
+  notes: Payments publishes a payment API with documented events.
+- upstream: identity
+  downstream: ordering
+  pattern: conformist
+  notes: Ordering takes the identity provider's customer claims as they are.
+- upstream: ordering
+  downstream: fulfilment
+  pattern: published-language, anticorruption-layer
+  notes: Fulfilment translates order events into its own shipment model.

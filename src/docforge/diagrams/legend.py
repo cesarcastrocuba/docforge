@@ -59,6 +59,7 @@ DEFAULT_LEGEND: Dict[str, str] = {
     "dataflow": "none",
     "capability-map": "auto",
     "units": "auto",
+    "context-map": "none",
 }
 
 

@@ -1,0 +1,80 @@
+- id: ordering
+  name: Ordering
+  type: core
+  team: Checkout team
+  responsibility: Turns a basket into an order that is priced, paid and confirmed exactly once.
+  purpose: Accept a basket as an order and see it through payment to confirmation, exactly once.
+  business_model: revenue
+  evolution: custom-built
+  roles:
+  - Execution context
+  inbound:
+  - 'Web storefront: PlaceOrder command'
+  - 'Payments: PaymentCaptured event'
+  outbound:
+  - 'Pricing: GetQuote query'
+  - 'Fulfilment: OrderConfirmed event'
+  decisions:
+  - An order whose payment times out stays pending and is retried for 15 minutes
+  - An order is confirmed only after the payment is captured
+  assumptions:
+  - Customers rarely change a basket after paying
+  metrics:
+  - 'Orders charged twice per month: 0'
+  - 'Orders pending for more than 15 minutes per day: under 5'
+  questions:
+  - Should a partial refund reopen the order?
+- id: pricing
+  name: Pricing
+  type: core
+  team: Pricing team
+  responsibility: Computes the price of a basket, with promotions and taxes, at a given moment.
+  purpose: Give every basket the price the marketing team intends, at the moment of purchase.
+  business_model: revenue
+  evolution: custom-built
+  roles:
+  - Analysis context
+  inbound:
+  - 'Ordering: GetQuote query'
+  outbound:
+  - 'Ordering: QuoteIssued event'
+  decisions:
+  - A quote expires 15 minutes after it is issued
+  metrics:
+  - 'Quotes recomputed at checkout that change the total: under 1%'
+- id: catalog
+  name: Catalog
+  type: supporting
+  team: Merchandising team
+  responsibility: Publishes the products that can be sold and their attributes.
+  business_model: engagement
+  evolution: product
+  roles:
+  - Specification context
+- id: payments
+  name: Payments
+  type: supporting
+  team: Payments team
+  responsibility: Authorises and captures payments through the external payment provider.
+  business_model: revenue
+  evolution: product
+  roles:
+  - Gateway context
+- id: fulfilment
+  name: Fulfilment
+  type: supporting
+  team: Logistics team
+  responsibility: Reserves stock and ships confirmed orders.
+  business_model: engagement
+  evolution: product
+  roles:
+  - Execution context
+- id: identity
+  name: Identity
+  type: generic
+  team: Platform team
+  responsibility: Authenticates customers; bought as a managed service.
+  business_model: compliance
+  evolution: commodity
+  roles:
+  - Gateway context

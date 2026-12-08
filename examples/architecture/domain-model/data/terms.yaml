@@ -1,0 +1,15 @@
+- term: Basket
+  context: ordering
+  definition: The items a customer intends to buy, before an order exists.
+- term: Order
+  context: ordering
+  definition: A priced and accepted basket that the customer has committed to pay.
+- term: Order
+  context: fulfilment
+  definition: The shipment request created from a confirmed order, with its delivery address.
+- term: Price
+  context: pricing
+  definition: The amount payable for a basket at a given moment, with promotions and taxes applied.
+- term: Payment
+  context: payments
+  definition: One authorisation and its capture for an order, identified by an idempotency key.

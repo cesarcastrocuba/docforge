@@ -91,7 +91,7 @@ def test_the_packaged_reference_matches_the_docs():
 def test_every_architecture_type_has_a_purpose_sections_and_standards():
     types = load_reference()["types"]
     architecture = [name for name, item in types.items() if item["family"] == "architecture"]
-    assert len(architecture) == 22
+    assert len(architecture) == 24
     for name in architecture:
         item = types[name]
         assert item["purpose"] and item["sections"] and item["standards"], name

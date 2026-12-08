@@ -15,4 +15,5 @@ Specifications and status of the platform phases.
 | G | platform-g-packs.md | Domain packs | In progress |
 | H | [platform-h-long-documents.md](platform-h-long-documents.md) | Long-document core: numbering, lists, cross-references, annexes | Implemented |
 | I–L | [platform-i-architecture-pack.md](platform-i-architecture-pack.md), [platform-j](platform-j-architecture-types.md), [platform-k](platform-k-architecture-types.md), [platform-l](platform-l-architecture-types.md) | Architecture pack and its twenty-two document types | Merged (last: #70) |
+| P | [platform-p-architecture-types.md](platform-p-architecture-types.md) | Software and enterprise architecture types and diagrams, in four batches | In progress |
 | M | [platform-m-delivery.md](platform-m-delivery.md) | Clean delivery (`share`, `publish --share`), first-class decks (timeline, cards, comparison, appendix, share variant) and initiative packages | Implemented |
