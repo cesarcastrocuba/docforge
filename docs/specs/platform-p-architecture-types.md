@@ -16,10 +16,11 @@ of copying those helpers.
 | --- | --- | --- | --- |
 | 1 | `domain-model`, `quality-scenarios` | `context-map` | DDD (Evans 2003, Vernon 2013), DDD Crew Bounded Context Canvas v5; SEI six-part scenario, ATAM utility tree, ISO/IEC 25010:2023, fitness functions |
 | 2 | `gap-analysis`, `value-stream` | layered view (ArchiMate-style), value stream | TOGAF gap analysis matrix; BIZBOK and TOGAF Series Guide value stream stages |
-| 3 | `tech-debt-register`, `tech-standards`, `business-case`, Statement of Architecture Work | state machine, class/entity-relationship, module dependencies | SEI technical debt item (Kruchten, Nord and Ozkaya 2019); TOGAF Standards Information Base; HM Treasury Green Book Five Case Model; TOGAF Statement of Architecture Work |
+| 3a | `tech-debt-register`, `tech-standards` | — | SEI technical debt item (Kruchten, Nord and Ozkaya 2019); TOGAF Standards Information Base |
+| 3b | `business-case`, Statement of Architecture Work | state machine, class/entity-relationship, module dependencies | HM Treasury Green Book Five Case Model; TOGAF Statement of Architecture Work |
 | 4 | `api-guidelines`, `operating-model` | — | RFC 9457, OpenAPI 3.1; Operating Model Canvas (POLISM) |
 
-The Statement of Architecture Work is already one of the two forms of `arch-contract`; batch 3
+The Statement of Architecture Work is already one of the two forms of `arch-contract`; batch 3b
 decides whether it becomes its own type or a fuller form of that one.
 
 ## Batch 1
@@ -49,3 +50,18 @@ decides whether it becomes its own type or a fuller form of that one.
 - `value-stream` diagram: stages as boxes in order between the triggering stakeholder and the
   value item, each with its enabling capabilities below it. BIZBOK draws stages as chevrons; the
   shared scene has no chevron shape, so the order is shown with arrows.
+
+## Batch 3a
+
+- `tech-debt-register`: one data file of items. Each item is shown in the technical debt item
+  template the SEI publishes from *Managing Technical Debt* (name, description, consequences,
+  remediation approach, reporter or assignee), with principal and interest in the unit and
+  period the frontmatter names. The register is ranked by interest; the summary totals open debt
+  by the debt types of Li, Avgeriou and Liang (2015), and Fowler's quadrant shows how it was
+  taken on. Accepted debt links to the risk register or an ADR. It complements the technical debt
+  scoring of `risk-register`, which stays for debt treated as a risk.
+- `tech-standards`: one data file of standards in the shape of the TOGAF Standards Information
+  Base: class (legal and regulatory, industry, organizational), lifecycle stage (proposed, trial,
+  active, deprecated, obsolete), domain, owner and review date. The summary, a catalogue per
+  domain and the phase-out table are generated; checks cover missing reviews, deprecated
+  standards without a replacement and replacements that are themselves retiring.

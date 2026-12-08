@@ -1,7 +1,7 @@
 # Architecture package (`architecture`)
 
 The `architecture` package writes the documents of an architecture practice, from the vision
-of an initiative to the postmortem of an incident: twenty-six document types, each following
+of an initiative to the postmortem of an incident: twenty-eight document types, each following
 the public standard its profession uses (MADR for decisions, arc42 for system documentation,
 TOGAF for enterprise work, STRIDE for threat models, ISO 22301 for continuity, and others).
 DocForge checks every draft against its type before it builds Word, PDF or a site page.
@@ -22,13 +22,13 @@ The types are grouped by the phase of an initiative where they are usually writt
 can be written at any time, and DocForge does not tie a type to a role: anyone can scaffold any
 type. Each phase has its own page with its types, their standards and their samples.
 
-- **Define**: where the organization is going, what it already has and the rules every decision follows (`arch-vision`, `reference-arch`, `principles`, `capability-map`, `value-stream`, `app-portfolio`).
+- **Define**: where the organization is going, what it already has and the rules every decision follows (`arch-vision`, `reference-arch`, `principles`, `tech-standards`, `capability-map`, `value-stream`, `app-portfolio`).
 - **Design**: how one solution is built and why, at the level a team can implement and secure (`sad`, `adr`, `domain-model`, `quality-scenarios`, `lld`, `interface-spec`, `data-architecture`, `threat-model`).
 - **Decide**: proposals, comparisons and costs that settle an open choice (`rfc`, `tech-eval`, `tco`).
 - **Deliver**: how to get from today to the target, and the agreement that governs delivery (`gap-analysis`, `migration-plan`, `roadmap`, `arch-contract`).
 - **Validate**: whether the design is sound and the system is ready to run and to recover (`arch-review`, `readiness`, `bcdr`).
 - **Operate**: what the team learns from each incident (`postmortem`).
-- **Across every phase**: opened in Define and kept current until Operate (`risk-register`).
+- **Across every phase**: opened in Define and kept current until Operate (`risk-register`, `tech-debt-register`).
 
 ## Stating the standards in the document
 

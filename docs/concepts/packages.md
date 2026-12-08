@@ -41,7 +41,7 @@ as a generic document.
 ## Installed and project packages
 
 Built-in packs live in `src/docforge/packs/`: `curriculum` (CV and cover
-letter), `proposal`, `presentation`, `architecture` (twenty-six types) and `generic`. A project adds
+letter), `proposal`, `presentation`, `architecture` (twenty-eight types) and `generic`. A project adds
 `packs/<name>/pack.yaml`; an installed package exposes the folder through the
 `docforge.packs` entry-point group. A project pack wins over an installed one, which
 wins over the built-in pack with the same document type, and a project

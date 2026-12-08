@@ -29,6 +29,8 @@ from docforge.packs.architecture.domain_model import DomainModelFields
 from docforge.packs.architecture.quality_scenarios import QualityScenariosFields
 from docforge.packs.architecture.gap_analysis import GapAnalysisFields
 from docforge.packs.architecture.value_stream import ValueStreamFields
+from docforge.packs.architecture.tech_debt_register import TechDebtRegisterFields
+from docforge.packs.architecture.tech_standards import TechStandardsFields
 from docforge.packs.architecture.cover import CoverField, CoverMetaMixin, numbered
 
 ADR_STATUSES = ("proposed", "accepted", "rejected", "deprecated", "superseded")
@@ -154,4 +156,6 @@ FIELDS = {
     "quality-scenarios": QualityScenariosFields,
     "gap-analysis": GapAnalysisFields,
     "value-stream": ValueStreamFields,
+    "tech-debt-register": TechDebtRegisterFields,
+    "tech-standards": TechStandardsFields,
 }

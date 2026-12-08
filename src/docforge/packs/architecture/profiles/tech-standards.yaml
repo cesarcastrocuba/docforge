@@ -1,0 +1,187 @@
+required_frontmatter:
+  - title
+letter: false
+signature: false
+recipient: false
+cover_page: true
+table_of_contents: true
+toc_depth: 2
+list_of_figures: false
+list_of_tables: true
+caption_numbering: chapter
+section_numbering: true
+display_title:
+  es: "Estándares Tecnológicos"
+  en: "Technology Standards"
+file_label:
+  es: "Estándares tecnológicos"
+  en: "Technology standards"
+default_template: modern
+sections_check: true
+section_order: loose
+checks:
+  ats: false
+  evidence: false
+  lint: false
+  language: false
+  proposal: false
+  deck: false
+sections:
+  # The TOGAF Standards Information Base: classes of standard, the five lifecycle
+  # stages and classification by architecture domain.
+  - id: purpose
+    title: {es: "Propósito y Alcance", en: "Purpose and Scope"}
+    required: true
+    hint: {es: "Qué gobierna el catálogo, quién debe seguirlo y cómo se piden excepciones.", en: "What the catalogue governs, who must follow it and how exemptions are requested."}
+  - id: lifecycle
+    title: {es: "Ciclo de Vida de los Estándares", en: "Standards Lifecycle"}
+    required: true
+    hint: {es: "Las cinco etapas (propuesto, prueba, activo, en retirada, retirado) y el resumen por dominio.", en: "The five stages (proposed, trial, active, deprecated, obsolete) and the summary by domain."}
+  - id: catalog
+    title: {es: "Catálogo de Estándares", en: "Standards Catalogue"}
+    required: true
+    hint: {es: "Una tabla por dominio de arquitectura: categoría, estándar, clase, estado y próxima revisión.", en: "One table per architecture domain: category, standard, class, status and next review."}
+  - id: transitions
+    title: {es: "Retirada y Sustitución", en: "Phase-Out and Replacement"}
+    required: true
+    hint: {es: "Estándares en retirada o retirados, qué los sustituye y por qué.", en: "Standards being phased out or retired, what replaces them and why."}
+  - id: exemptions
+    title: {es: "Excepciones", en: "Exemptions"}
+    required: false
+    hint: {es: "Excepciones concedidas, su alcance y su caducidad.", en: "Granted exemptions, their scope and expiry."}
+  - id: governance
+    title: {es: "Gobierno y Revisión", en: "Governance and Review"}
+    required: false
+    hint: {es: "Quién propone, aprueba y revisa los estándares, y cómo se evalúa un cambio de estado.", en: "Who proposes, approves and reviews standards, and how a change of status is assessed."}
+contact_keys:
+  - location
+  - phone
+  - email
+  - linkedin
+  - github
+ats_contact_keys:
+  - location
+  - phone
+  - email
+  - linkedin
+  - github
+required_contacts: []
+docx:
+  margin_inches: 0.75
+  styles:
+    title:
+      size: 26.0
+      bold: true
+      color: "#1A365D"
+      before: 0
+      after: 4.0
+    subtitle:
+      size: 13.0
+      bold: true
+      color: "#2B6CB0"
+      before: 0
+      after: 6.0
+    contact:
+      size: 9.0
+      color: "#4A5568"
+      before: 0
+      after: 8.0
+    h1:
+      size: 15.0
+      bold: true
+      color: "#1A365D"
+      before: 12.0
+      after: 4.0
+      keep_with_next: true
+      word_style: "Heading 1"
+    h2:
+      size: 12.0
+      bold: true
+      color: "#1A365D"
+      before: 10.0
+      after: 3.0
+      keep_with_next: true
+      word_style: "Heading 2"
+    h3:
+      size: 11.0
+      bold: true
+      color: "#1A202C"
+      before: 8.0
+      after: 2.0
+      keep_with_next: true
+      word_style: "Heading 3"
+    h4:
+      size: 10.0
+      bold: true
+      color: "#1A202C"
+      before: 6.0
+      after: 2.0
+      keep_with_next: true
+      word_style: "Heading 4"
+    h5:
+      size: 9.5
+      bold: true
+      color: "#2D3748"
+      before: 4.0
+      after: 2.0
+      keep_with_next: true
+      word_style: "Heading 5"
+    h6:
+      size: 9.0
+      bold: true
+      color: "#2D3748"
+      before: 4.0
+      after: 2.0
+      keep_with_next: true
+      word_style: "Heading 6"
+    body:
+      size: 10.0
+      color: "#2D3748"
+      before: 0
+      after: 4.0
+      line_spacing: 1.15
+    list_item:
+      size: 10.0
+      color: "#2D3748"
+      before: 0
+      after: 2.0
+      line_spacing: 1.15
+    table_header:
+      size: 9.0
+      bold: true
+      color: "#1A365D"
+      before: 2.0
+      after: 2.0
+    table_cell:
+      size: 9.0
+      color: "#2D3748"
+      before: 1.0
+      after: 1.0
+    recipient:
+      size: 10.0
+      color: "#4A5568"
+      before: 0
+      after: 2.0
+    recipient_role:
+      size: 10.0
+      bold: true
+      color: "#1A365D"
+      before: 0
+      after: 6.0
+    closing:
+      size: 10.0
+      color: "#2D3748"
+      before: 12.0
+      after: 24.0
+    signature:
+      size: 10.0
+      bold: true
+      color: "#1A365D"
+      before: 0
+      after: 0
+  themes:
+    modern: {}
+standards:
+  - name: "The TOGAF Standard, 10th Edition: Architecture Repository, Standards Information Base (The Open Group, 2022)"
+  - name: "TOGAF 9.1, chapter 41.4 Standards Information Base (The Open Group, 2011)"
+    url: "https://pubs.opengroup.org/architecture/togaf91-doc/m/chap41.html"

@@ -178,7 +178,7 @@ Unknown frontmatter fields and templates that do not exist are errors.
 
 `doc_type` is a profile name, not a closed enum. Built-in profiles live in
 `src/docforge/packs/<name>/profiles/`: `curriculum`, `cover_letter`, `generic`, `proposal`,
-`presentation` and the architecture types: `adr`, `sad`, `rfc`, `tech-eval`, `tco`, `roadmap`, `arch-review`, `threat-model`, `interface-spec`, `principles`, `capability-map`, `lld`, `readiness`, `migration-plan`, `bcdr`, `arch-vision`, `arch-contract`, `app-portfolio`, `data-architecture`, `postmortem`, `reference-arch`, `risk-register`, `domain-model`, `quality-scenarios`, `gap-analysis` and `value-stream` (see [docs/packs/authoring.md](docs/packs/authoring.md) and
+`presentation` and the architecture types: `adr`, `sad`, `rfc`, `tech-eval`, `tco`, `roadmap`, `arch-review`, `threat-model`, `interface-spec`, `principles`, `capability-map`, `lld`, `readiness`, `migration-plan`, `bcdr`, `arch-vision`, `arch-contract`, `app-portfolio`, `data-architecture`, `postmortem`, `reference-arch`, `risk-register`, `domain-model`, `quality-scenarios`, `gap-analysis`, `value-stream`, `tech-debt-register` and `tech-standards` (see [docs/packs/authoring.md](docs/packs/authoring.md) and
 [docs/packs/architecture/index.md](docs/packs/architecture/index.md)). Add
 `profiles/<type>.yaml` at the project root to add a type or override a built-in;
 project data is deep-merged over the built-in profile of the same name (or over

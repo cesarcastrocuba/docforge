@@ -1,0 +1,189 @@
+required_frontmatter:
+  - title
+letter: false
+signature: false
+recipient: false
+cover_page: true
+table_of_contents: true
+toc_depth: 2
+list_of_figures: false
+list_of_tables: true
+caption_numbering: chapter
+section_numbering: true
+display_title:
+  es: "Registro de Deuda Técnica"
+  en: "Technical Debt Register"
+file_label:
+  es: "Registro de deuda técnica"
+  en: "Technical debt register"
+default_template: modern
+sections_check: true
+section_order: loose
+checks:
+  ats: false
+  evidence: false
+  lint: false
+  language: false
+  proposal: false
+  deck: false
+sections:
+  # Items follow the technical debt item template of Kruchten, Nord and Ozkaya (2019):
+  # name, description, consequences, remediation approach and reporter or assignee.
+  - id: context
+    title: {es: "Contexto y Alcance", en: "Context and Scope"}
+    required: true
+    hint: {es: "El sistema o portafolio, cómo se detecta la deuda y la unidad de principal e interés.", en: "The system or portfolio, how debt is found and the unit used for principal and interest."}
+  - id: summary
+    title: {es: "Resumen de la Deuda", en: "Debt Summary"}
+    required: true
+    hint: {es: "Principal e interés abiertos por tipo de deuda, y el cuadrante de cómo se contrajo.", en: "Open principal and interest by type of debt, and the quadrant of how it was taken on."}
+  - id: register
+    title: {es: "Registro de Deuda", en: "Debt Register"}
+    required: true
+    hint: {es: "Todas las partidas ordenadas por interés, con su estado.", en: "Every item ranked by interest, with its status."}
+  - id: items
+    title: {es: "Partidas de Deuda Técnica", en: "Technical Debt Items"}
+    required: true
+    hint: {es: "Una plantilla de partida de deuda técnica por partida.", en: "One technical debt item template per item."}
+  - id: repayment
+    title: {es: "Plan de Pago", en: "Repayment Plan"}
+    required: false
+    hint: {es: "Qué partidas se pagan en qué iteración o versión, y la parte de la capacidad reservada.", en: "Which items are repaid in which iteration or release, and the share of capacity set aside."}
+  - id: governance
+    title: {es: "Gobierno y Revisión", en: "Governance and Review"}
+    required: false
+    hint: {es: "Quién acepta deuda nueva, cómo se enlaza la deuda aceptada con el registro de riesgos y la cadencia de revisión.", en: "Who accepts new debt, how accepted debt is linked to the risk register, and the review cadence."}
+contact_keys:
+  - location
+  - phone
+  - email
+  - linkedin
+  - github
+ats_contact_keys:
+  - location
+  - phone
+  - email
+  - linkedin
+  - github
+required_contacts: []
+docx:
+  margin_inches: 0.75
+  styles:
+    title:
+      size: 26.0
+      bold: true
+      color: "#1A365D"
+      before: 0
+      after: 4.0
+    subtitle:
+      size: 13.0
+      bold: true
+      color: "#2B6CB0"
+      before: 0
+      after: 6.0
+    contact:
+      size: 9.0
+      color: "#4A5568"
+      before: 0
+      after: 8.0
+    h1:
+      size: 15.0
+      bold: true
+      color: "#1A365D"
+      before: 12.0
+      after: 4.0
+      keep_with_next: true
+      word_style: "Heading 1"
+    h2:
+      size: 12.0
+      bold: true
+      color: "#1A365D"
+      before: 10.0
+      after: 3.0
+      keep_with_next: true
+      word_style: "Heading 2"
+    h3:
+      size: 11.0
+      bold: true
+      color: "#1A202C"
+      before: 8.0
+      after: 2.0
+      keep_with_next: true
+      word_style: "Heading 3"
+    h4:
+      size: 10.0
+      bold: true
+      color: "#1A202C"
+      before: 6.0
+      after: 2.0
+      keep_with_next: true
+      word_style: "Heading 4"
+    h5:
+      size: 9.5
+      bold: true
+      color: "#2D3748"
+      before: 4.0
+      after: 2.0
+      keep_with_next: true
+      word_style: "Heading 5"
+    h6:
+      size: 9.0
+      bold: true
+      color: "#2D3748"
+      before: 4.0
+      after: 2.0
+      keep_with_next: true
+      word_style: "Heading 6"
+    body:
+      size: 10.0
+      color: "#2D3748"
+      before: 0
+      after: 4.0
+      line_spacing: 1.15
+    list_item:
+      size: 10.0
+      color: "#2D3748"
+      before: 0
+      after: 2.0
+      line_spacing: 1.15
+    table_header:
+      size: 9.0
+      bold: true
+      color: "#1A365D"
+      before: 2.0
+      after: 2.0
+    table_cell:
+      size: 9.0
+      color: "#2D3748"
+      before: 1.0
+      after: 1.0
+    recipient:
+      size: 10.0
+      color: "#4A5568"
+      before: 0
+      after: 2.0
+    recipient_role:
+      size: 10.0
+      bold: true
+      color: "#1A365D"
+      before: 0
+      after: 6.0
+    closing:
+      size: 10.0
+      color: "#2D3748"
+      before: 12.0
+      after: 24.0
+    signature:
+      size: 10.0
+      bold: true
+      color: "#1A365D"
+      before: 0
+      after: 0
+  themes:
+    modern: {}
+standards:
+  - name: "Philippe Kruchten, Robert Nord and Ipek Ozkaya, Managing Technical Debt: Reducing Friction in Software Development (2019)"
+    url: "https://www.sei.cmu.edu/library/managing-technical-debt-reducing-friction-in-software-development"
+  - name: "Zengyang Li, Paris Avgeriou and Peng Liang, A systematic mapping study on technical debt and its management, Journal of Systems and Software 101 (2015)"
+  - name: "Martin Fowler, Technical Debt Quadrant (2009)"
+    url: "https://martinfowler.com/bliki/TechnicalDebtQuadrant.html"

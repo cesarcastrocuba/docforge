@@ -29,6 +29,8 @@ doc_types:
   - quality-scenarios
   - gap-analysis
   - value-stream
+  - tech-debt-register
+  - tech-standards
 default_doc_type: sad
 numbered:
   adr: {field: adr_id, prefix: ADR}
@@ -47,7 +49,7 @@ site:
   phases:
     - title: Define
       summary: Where the organization is going, what it already has and the rules every decision follows.
-      types: [arch-vision, reference-arch, principles, capability-map, value-stream, app-portfolio]
+      types: [arch-vision, reference-arch, principles, tech-standards, capability-map, value-stream, app-portfolio]
     - title: Design
       summary: How one solution is built and why, at the level a team can implement and secure.
       types: [sad, adr, domain-model, quality-scenarios, lld, interface-spec, data-architecture, threat-model]
@@ -65,7 +67,7 @@ site:
       types: [postmortem]
     - title: Across every phase
       summary: Opened in Define and kept current until Operate.
-      types: [risk-register]
+      types: [risk-register, tech-debt-register]
   # The role that usually writes each type, as a guide: DocForge does not tie a type
   # to a role. The example sites show it in their Standards table.
   roles:
@@ -73,6 +75,7 @@ site:
     principles: Enterprise architect
     capability-map: Enterprise architect
     value-stream: Enterprise architect
+    tech-standards: Enterprise architect
     gap-analysis: Enterprise architect
     app-portfolio: Enterprise architect
     roadmap: Enterprise architect
@@ -84,6 +87,7 @@ site:
     migration-plan: Solution architect
     rfc: Solution architect
     risk-register: Solution architect
+    tech-debt-register: Software or application architect
     adr: Software or application architect
     lld: Software or application architect
     domain-model: Software or application architect
@@ -98,6 +102,7 @@ site:
   order:
     - arch-vision
     - principles
+    - tech-standards
     - capability-map
     - value-stream
     - app-portfolio
@@ -114,6 +119,7 @@ site:
     - tech-eval
     - tco
     - risk-register
+    - tech-debt-register
     - bcdr
     - readiness
     - gap-analysis
