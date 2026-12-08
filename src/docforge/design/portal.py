@@ -51,11 +51,26 @@ def type_url(doc_type: str) -> str:
 
 
 def example_label(entry: Dict[str, str]) -> str:
-    """An example site's name in the switcher and the footer: its package, then "examples"."""
+    """An example site's name in the switcher and the footer.
+
+    Its package, then "examples"; its own title when another site shares the package.
+    """
+    from docforge.packs import load_packs
+
+    shared = sum(1 for other in sites()["examples"] if other.get("pack") == entry.get("pack")) > 1
+    if shared and entry.get("title"):
+        # Several sites of one package would all read "Architecture examples".
+        return entry["title"]
+    titles = {p.name: p.display_title for p in load_packs()}
+    return f"{titles.get(entry.get('pack', ''), entry.get('title', 'Example'))} examples"
+
+
+def _pack_label(pack: str) -> str:
+    """A package's examples menu: "Architecture examples"."""
     from docforge.packs import load_packs
 
     titles = {p.name: p.display_title for p in load_packs()}
-    return f"{titles.get(entry.get('pack', ''), entry.get('title', 'Example'))} examples"
+    return f"{titles.get(pack, 'Example')} examples"
 
 
 def switcher() -> List[Dict[str, Any]]:
@@ -69,7 +84,10 @@ def switcher() -> List[Dict[str, Any]]:
     if len(examples) <= 2:
         items += [{"text": example_label(e), "href": e["url"]} for e in examples]
     else:
-        items.append({"text": "Examples", "menu": [{"text": example_label(e), "href": e["url"]} for e in examples]})
+        packs = {e.get("pack") for e in examples}
+        # Sites of one package share a menu named after it ("Architecture examples").
+        title = _pack_label(next(iter(packs))) if len(packs) == 1 else "Examples"
+        items.append({"text": title, "menu": [{"text": example_label(e), "href": e["url"]} for e in examples]})
     return items
 
 
