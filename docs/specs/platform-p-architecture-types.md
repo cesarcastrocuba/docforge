@@ -79,3 +79,26 @@ decides whether it becomes its own type or a fuller form of that one.
 - Statement of Architecture Work: no new type. `arch-contract` with `kind: statement-of-work`
   already follows the TOGAF contents (request and background, scope, vision, roles and
   deliverables, acceptance criteria, plan and approvals), so a second type would duplicate it.
+
+## Batch 3c
+
+Four diagram types for software design, each in the notation of its standard:
+
+- `class-diagram`: UML 2.5.1 class notation. Name, attribute and operation compartments, an
+  optional «stereotype», and the seven relationships (association, directed association,
+  aggregation, composition, generalization, realization, dependency) with their line-end
+  markers and multiplicities. Own grid layout with straight lines; a line through a third box
+  is a warning.
+- `er-diagram`: Information Engineering (crow's foot) notation. Entities with `PK` and `FK`
+  attributes; minimum and maximum cardinality at each end; non-identifying relationships
+  dashed. Same grid layout as the class diagram.
+- `state-machine`: UML 2.5.1 behavior state machine. States with entry, do and exit behaviour;
+  initial, final and choice pseudostates; transitions labelled `trigger [guard] / effect`;
+  self-transitions as loops. Laid out as a C4 diagram. Composite states, regions, history and
+  fork or join are not drawn. Checks follow the UML well-formedness rules.
+- `module-dependencies`: the module uses relation as a graph, or with `view: dsm` as a
+  dependency structure matrix (row depends on column). Cycles are drawn in the alert colour and
+  reported; with `layers`, a dependency from a lower to a higher layer is reported.
+
+The Mermaid export writes `classDiagram`, `erDiagram` (without attributes, which Mermaid types)
+and `stateDiagram-v2`; the module dependency graph is exported as a flowchart.

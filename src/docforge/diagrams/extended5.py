@@ -12,7 +12,7 @@ from typing import Dict, List, Optional
 
 import yaml
 
-EXTENDED_TYPES = frozenset({"swimlane", "dataflow", "capability-map", "units", "context-map", "layered-view", "value-stream", "class-diagram", "er-diagram"})
+EXTENDED_TYPES = frozenset({"swimlane", "dataflow", "capability-map", "units", "context-map", "layered-view", "value-stream", "class-diagram", "er-diagram", "state-machine", "module-dependencies"})
 
 
 def validate_extended(data: Dict[str, object]):
@@ -21,6 +21,14 @@ def validate_extended(data: Dict[str, object]):
         from docforge.diagrams.structure import validate_structure_data
 
         return validate_structure_data(data)
+    if data.get("type") == "state-machine":
+        from docforge.diagrams.state_machine import validate_state_machine_data
+
+        return validate_state_machine_data(data)
+    if data.get("type") == "module-dependencies":
+        from docforge.diagrams.dependencies import validate_dependencies_data
+
+        return validate_dependencies_data(data)
     if data.get("type") == "layered-view":
         from docforge.diagrams.layered import validate_layered_data
 
@@ -56,6 +64,14 @@ def check_extended(diagram, *, region=None):
         from docforge.diagrams.structure import check_structure
 
         return check_structure(diagram)
+    if diagram.type == "state-machine":
+        from docforge.diagrams.state_machine import check_state_machine
+
+        return check_state_machine(diagram, region=region)
+    if diagram.type == "module-dependencies":
+        from docforge.diagrams.dependencies import check_dependencies
+
+        return check_dependencies(diagram, region=region)
     if diagram.type == "layered-view":
         from docforge.diagrams.layered import check_layered
 
@@ -91,6 +107,14 @@ def scene_for_extended(diagram, caption: bool, *, region=None):
         from docforge.diagrams.structure import build_structure_scene
 
         return build_structure_scene(diagram, caption)
+    if diagram.type == "state-machine":
+        from docforge.diagrams.state_machine import build_state_machine_scene
+
+        return build_state_machine_scene(diagram, caption, region=region)
+    if diagram.type == "module-dependencies":
+        from docforge.diagrams.dependencies import build_dependencies_scene
+
+        return build_dependencies_scene(diagram, caption, region=region)
     if diagram.type == "layered-view":
         from docforge.diagrams.layered import build_layered_scene
 
@@ -126,6 +150,14 @@ def place_extended(diagram, *, region=None):
         from docforge.diagrams.structure import place_structure
 
         return place_structure(diagram)
+    if diagram.type == "state-machine":
+        from docforge.diagrams.state_machine import place_state_machine
+
+        return place_state_machine(diagram, region=region)
+    if diagram.type == "module-dependencies":
+        from docforge.diagrams.dependencies import place_dependencies
+
+        return place_dependencies(diagram, region=region)
     if diagram.type == "layered-view":
         from docforge.diagrams.layered import place_layered
 
@@ -161,6 +193,14 @@ def extended_visible_text(diagram) -> List[str]:
         from docforge.diagrams.structure import structure_visible_text
 
         return structure_visible_text(diagram)
+    if diagram.type == "state-machine":
+        from docforge.diagrams.state_machine import state_machine_visible_text
+
+        return state_machine_visible_text(diagram)
+    if diagram.type == "module-dependencies":
+        from docforge.diagrams.dependencies import dependencies_visible_text
+
+        return dependencies_visible_text(diagram)
     if diagram.type == "layered-view":
         from docforge.diagrams.layered import layered_visible_text
 
@@ -221,6 +261,14 @@ def extended_to_yaml(diagram, include_layout: bool = True) -> str:
         from docforge.diagrams.structure import structure_to_yaml
 
         return structure_to_yaml(diagram, include_layout)
+    if diagram.type == "state-machine":
+        from docforge.diagrams.state_machine import state_machine_to_yaml
+
+        return state_machine_to_yaml(diagram, include_layout)
+    if diagram.type == "module-dependencies":
+        from docforge.diagrams.dependencies import dependencies_to_yaml
+
+        return dependencies_to_yaml(diagram, include_layout)
     if diagram.type == "layered-view":
         from docforge.diagrams.layered import layered_to_yaml
 

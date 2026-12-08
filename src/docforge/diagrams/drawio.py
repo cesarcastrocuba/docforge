@@ -64,8 +64,8 @@ def _model_data(diagram: object):
     elements, frames, relations = {}, {}, {}
     for element in getattr(diagram, "elements", ()) or ():
         elements[element.id] = {
-            "kind": element.kind,
-            "label": element.label,
+            "kind": getattr(element, "kind", None),
+            "label": getattr(element, "label", None),
             "technology": getattr(element, "technology", None),
             "description": getattr(element, "description", None),
             "external": getattr(element, "external", False),

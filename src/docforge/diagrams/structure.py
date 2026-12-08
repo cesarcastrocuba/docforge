@@ -303,7 +303,6 @@ def _box(diagram, box: StructureBox, x: float, y: float, w: float, h: float, com
     cursor = y + header_h
     key_w = _key_width(diagram, box)
     for members in compartments[1:]:
-        top = cursor
         cursor += PAD - 2
         for line in members:
             key, name = _key_and_name(line) if key_w else ("", line)
@@ -323,7 +322,6 @@ def _box(diagram, box: StructureBox, x: float, y: float, w: float, h: float, com
         cursor += PAD - 2
         if cursor < y + h - 1:
             decorations.append(SceneDecoration(kind="line", x=x, y=cursor, w=w, h=0, stroke=INK))
-        del top
     return SceneBox(
         id=box.id,
         kind="structure",
@@ -611,6 +609,33 @@ def check_structure(diagram):
         longest = max([text_width(line, MEMBER_SIZE) + _key_width(diagram, box) for line in box.attributes + box.operations] + [0])
         if longest + 2 * PAD > MAX_W and width >= MAX_W:
             problems.append(_problem("diagram_text_overflow", f"'{box.id}' has a member too long for the box; shorten it", "warning"))
+    if not any(problem.severity == "error" for problem in problems):
+        problems.extend(_crossings(diagram))
+    return problems
+
+
+def _crossings(diagram):
+    """Straight lines that pass through a third box: place the boxes with ``at`` to clear them."""
+    scene = build_structure_scene(diagram, caption=False)
+    rects = {box.id: (box.x + 2, box.y + 2, box.w - 4, box.h - 4) for box in scene.boxes}
+    problems = []
+    for line in scene.lines:
+        for identifier, (x, y, w, h) in rects.items():
+            if identifier in (line.source, line.target):
+                continue
+            if any(
+                x < line.x1 + (line.x2 - line.x1) * step / 40 < x + w
+                and y < line.y1 + (line.y2 - line.y1) * step / 40 < y + h
+                for step in range(1, 40)
+            ):
+                problems.append(
+                    _problem(
+                        "diagram_line_crosses_element",
+                        f"relation '{line.source}' -> '{line.target}' passes through '{identifier}'; "
+                        "place the boxes with 'at' so the line stays clear",
+                        "warning",
+                    )
+                )
     return problems
 
 

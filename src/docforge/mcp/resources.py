@@ -37,6 +37,8 @@ DocForge supports declarative diagrams embedded directly in Markdown drafts or a
 - `layered-view`: ArchiMate-style layers (strategy, business, application, technology, physical) with ArchiMate relationships.
 - `class-diagram`: UML 2.5.1 class notation (compartments, visibility, association, aggregation, composition, generalization, realization, dependency, multiplicities).
 - `er-diagram`: entity-relationship diagram in Information Engineering (crow's foot) notation, with primary and foreign keys.
+- `state-machine`: UML 2.5.1 behavior state machine (initial, final and choice pseudostates; entry/do/exit; `trigger [guard] / effect` transitions).
+- `module-dependencies`: module uses relation as a graph or, with `view: dsm`, a dependency structure matrix (row depends on column); cycles and upward layer dependencies are flagged.
 - `value-stream`: value stream stages from the triggering stakeholder to the value item, with enabling capabilities.
 
 ## Top-Level Fields

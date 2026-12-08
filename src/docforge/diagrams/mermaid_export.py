@@ -12,6 +12,9 @@ kinds, pills, step badges and the key. :func:`mermaid_dropped` lists them.
   ``subgraph`` per node.
 - A sequence diagram becomes ``sequenceDiagram``.
 - A swimlane becomes a ``flowchart`` with one ``subgraph`` per lane.
+- A class diagram becomes ``classDiagram``, an entity-relationship diagram
+  ``erDiagram`` (without attributes: Mermaid needs a type for each, which the
+  model does not hold) and a state machine ``stateDiagram-v2``.
 - Any other diagram with elements and relations becomes a ``flowchart``.
 """
 
@@ -212,6 +215,78 @@ def _swimlane(diagram) -> List[str]:
     return lines
 
 
+CLASS_ARROWS = {
+    "association": "--",
+    "directed-association": "-->",
+    "aggregation": "o--",
+    "composition": "*--",
+    "generalization": "--|>",
+    "realization": "..|>",
+    "dependency": "..>",
+}
+# Crow's foot ends as Mermaid writes them on the left and on the right.
+ER_LEFT = {"one": "||", "zero-or-one": "|o", "one-or-many": "}|", "zero-or-many": "}o", "many": "}o"}
+ER_RIGHT = {"one": "||", "zero-or-one": "o|", "one-or-many": "|{", "zero-or-many": "o{", "many": "o{"}
+
+
+def _member(line: str) -> str:
+    """A UML member without the space after its visibility: ``-id: OrderId``."""
+    text = str(line).strip()
+    if len(text) > 1 and text[0] in "+-#~" and text[1] == " ":
+        text = text[0] + text[2:].lstrip()
+    return text.replace("{", "(").replace("}", ")")
+
+
+def _class_diagram(diagram) -> List[str]:
+    lines = ["classDiagram"]
+    for box in diagram.classes:
+        name = _ident(box.id)
+        lines.append(f'  class {name}["{_text(box.name)}"]')
+        if box.stereotype:
+            lines.append(f"  <<{_text(box.stereotype)}>> {name}")
+        lines.extend(f"  {name} : {_member(item)}" for item in box.attributes + box.operations)
+    for relation in diagram.relations:
+        left = f' "{_text(relation.from_multiplicity)}"' if relation.from_multiplicity else ""
+        right = f'"{_text(relation.to_multiplicity)}" ' if relation.to_multiplicity else ""
+        label = f" : {_text(relation.label)}" if relation.label else ""
+        lines.append(
+            f"  {_ident(relation.from_)}{left} {CLASS_ARROWS[relation.kind]} {right}{_ident(relation.to)}{label}"
+        )
+    return lines
+
+
+def _er_diagram(diagram) -> List[str]:
+    lines = ["erDiagram"]
+    for entity in diagram.entities:
+        name = _ident(entity.id)
+        lines.append(f'  {name}["{_text(entity.name)}"]' if entity.name != name else f"  {name}")
+    for relation in diagram.relations:
+        line = ".." if not relation.identifying else "--"
+        arrow = ER_LEFT[relation.from_cardinality] + line + ER_RIGHT[relation.to_cardinality]
+        lines.append(f'  {_ident(relation.from_)} {arrow} {_ident(relation.to)} : "{_text(relation.label)}"')
+    return lines
+
+
+def _state_diagram(diagram) -> List[str]:
+    lines = ["stateDiagram-v2"]
+    kinds = {state.id: state.kind for state in diagram.states}
+
+    def end(identifier: str) -> str:
+        return "[*]" if kinds.get(identifier) in ("initial", "final") else _ident(identifier)
+
+    for state in diagram.states:
+        if state.kind == "choice":
+            lines.append(f"  state {_ident(state.id)} <<choice>>")
+        elif state.kind == "state":
+            lines.append(f'  state "{_text(state.label)}" as {_ident(state.id)}')
+            lines.extend(f"  {_ident(state.id)} : {_text(item)}" for item in state.activities())
+    for transition in diagram.transitions:
+        text = transition.text()
+        label = f" : {_text(text)}" if text else ""
+        lines.append(f"  {end(transition.from_)} --> {end(transition.to)}{label}")
+    return lines
+
+
 def diagram_to_mermaid(diagram) -> str:
     """The diagram as Mermaid source, with a header saying what is not kept."""
     kind = getattr(diagram, "type", "")
@@ -223,6 +298,12 @@ def diagram_to_mermaid(diagram) -> str:
         body = _swimlane(diagram)
     elif kind == "deployment":
         body = _flowchart(diagram, list(getattr(diagram, "nodes", None) or ()))
+    elif kind == "class-diagram":
+        body = _class_diagram(diagram)
+    elif kind == "er-diagram":
+        body = _er_diagram(diagram)
+    elif kind == "state-machine":
+        body = _state_diagram(diagram)
     elif hasattr(diagram, "elements") and hasattr(diagram, "relations"):
         frames = list(getattr(diagram, "boundaries", None) or getattr(diagram, "nodes", None) or ())
         body = _flowchart(diagram, frames)

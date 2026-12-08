@@ -64,6 +64,8 @@ DEFAULT_LEGEND: Dict[str, str] = {
     "value-stream": "none",
     "class-diagram": "none",
     "er-diagram": "none",
+    "state-machine": "none",
+    "module-dependencies": "none",
 }
 
 

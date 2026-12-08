@@ -360,6 +360,168 @@ than eight stages (`diagram_value_stream_rule`). The `value-stream` document typ
 generates the diagram from its data at `<!-- value-stream-diagram -->`; see
 [the value-stream type](../packs/architecture/types/value-stream.md).
 
+## Class diagrams
+
+A `class-diagram` follows the UML 2.5.1 class notation (OMG, *Unified Modeling
+Language* 2.5.1, clauses 9 and 11). Each class has a name compartment with an
+optional «stereotype», an attribute compartment and an operation compartment;
+write members as UML does, with their visibility (`+`, `-`, `#`, `~`). Each
+relation has one `kind`: `association`, `directed-association` (open arrow),
+`aggregation` (hollow diamond at the whole), `composition` (filled diamond at the
+whole), `generalization` (hollow triangle at the parent), `realization` (dashed,
+hollow triangle at the interface) or `dependency` (dashed, open arrow).
+`from_multiplicity` and `to_multiplicity` are written at each end.
+
+````markdown
+```diagram
+type: class-diagram
+title: "Ordering module"
+classes:
+  - {id: order, name: Order, stereotype: aggregate root, attributes: ["- id: OrderId", "- status: OrderStatus"], operations: ["+ place(): void", "+ cancel(reason: String): void"], at: [0, 0]}
+  - {id: line, name: OrderLine, attributes: ["- sku: Sku", "- quantity: int"], at: [0, 1]}
+  - {id: repo, name: OrderRepository, stereotype: interface, operations: ["+ save(order: Order): void"], at: [1, 0]}
+  - {id: sql, name: SqlOrderRepository, operations: ["+ save(order: Order): void"], at: [1, 1]}
+relations:
+  - {from: order, to: line, kind: composition, from_multiplicity: "1", to_multiplicity: "1..*", label: lines}
+  - {from: sql, to: repo, kind: realization}
+  - {from: repo, to: order, kind: dependency}
+```
+````
+
+`inheritance`, `extends`, `implements` and `uses` are accepted as aliases. The
+layout is a grid, automatic or placed with `at: [row, column]` on every class.
+`validate` reports an unknown class, a class related to itself, a generalization
+cycle and a multiplicity on a generalization or realization
+(`diagram_class_rule`). Lines are straight, so it also warns when one passes
+through a third box (`diagram_line_crosses_element`); place the boxes with `at`
+to clear it.
+
+## Entity-relationship diagrams
+
+An `er-diagram` uses the Information Engineering (crow's foot) notation of James
+Martin and Clive Finkelstein. Each entity lists its attributes; prefix a key with
+`PK` or `FK`. At each end of a relationship, the outer symbol is the minimum (a
+circle for zero, a bar for one) and the inner symbol the maximum (a bar for one,
+a crow's foot for many): `one`, `zero-or-one`, `one-or-many`, `zero-or-many` or
+`many` (or `1`, `0..1`, `1..*`, `0..*`). `identifying: false` draws a
+non-identifying relationship dashed.
+
+````markdown
+```diagram
+type: er-diagram
+title: "Ordering schema"
+entities:
+  - {id: customer, name: customer, attributes: ["PK customer_id", "email"]}
+  - {id: order, name: order, attributes: ["PK order_id", "FK customer_id", "status"]}
+  - {id: line, name: order_line, attributes: ["PK order_id", "PK line_no", "sku", "quantity"]}
+relations:
+  - {from: customer, to: order, from_cardinality: one, to_cardinality: zero-or-many, label: places}
+  - {from: order, to: line, from_cardinality: one, to_cardinality: one-or-many, label: contains}
+```
+````
+
+An entity lists attributes only. `validate` warns when an entity has no primary
+key (`diagram_er_rule`).
+
+## State machines
+
+A `state-machine` follows the UML 2.5.1 behavior state machine notation (clause
+14). A state is a rounded box with its name and its `entry`, `do` and `exit`
+behaviours. `kind: initial` is a filled circle, `kind: final` a bull's eye and
+`kind: choice` a diamond. A transition is labelled `trigger [guard] / effect` from
+its `trigger`, `guard` and `effect`; a transition from a state to itself is drawn
+as a loop on its top-right corner.
+
+````markdown
+```diagram
+type: state-machine
+title: "Order lifecycle"
+states:
+  - {id: start, kind: initial, at: [0, 0]}
+  - {id: placed, label: Placed, entry: reserve stock, at: [0, 1]}
+  - {id: pending, label: PAYMENT_PENDING, entry: request authorisation, at: [0, 2]}
+  - {id: cancelled, label: Cancelled, entry: release stock, at: [1, 1]}
+  - {id: check, kind: choice, at: [1, 2]}
+  - {id: done, kind: final, at: [2, 1]}
+  - {id: paid, label: Paid, at: [2, 2]}
+transitions:
+  - {from: start, to: placed}
+  - {from: placed, to: pending, trigger: checkout}
+  - {from: pending, to: pending, trigger: timeout, guard: retries < 3}
+  - {from: pending, to: check, trigger: provider reply}
+  - {from: check, to: paid, guard: authorised}
+  - {from: check, to: cancelled, guard: else}
+  - {from: placed, to: cancelled, trigger: cancel}
+  - {from: paid, to: done}
+  - {from: cancelled, to: done}
+```
+````
+
+Composite states, regions, history and fork or join pseudostates are not drawn;
+show a composite state's inside as a second diagram. `validate` reports more than
+one initial pseudostate, a transition into an initial or out of a final state, a
+trigger or guard on the initial transition and a choice with fewer than two ways
+out (`diagram_state_machine_rule`). It warns about unguarded choice branches,
+transitions that make a state non-deterministic, states that cannot be reached and
+states with no way out. The grid and automatic layout are the C4 ones; place the
+states with `at` when the automatic layout grows too tall.
+
+## Module dependencies
+
+A `module-dependencies` diagram shows which modules of one system use which
+others: the uses relation of David Parnas and the module uses style of
+*Documenting Software Architectures* (Clements et al., 2nd ed., 2010). An arrow
+goes from the module that depends to the module it depends on; `weight` (for
+example the number of imports) is written on it. Dependencies in a cycle are red.
+
+````markdown
+```diagram
+type: module-dependencies
+title: "Order service modules"
+layers: [API, Domain, Infrastructure]
+modules:
+  - {id: api, label: HTTP API, layer: API}
+  - {id: ordering, label: Ordering, layer: Domain}
+  - {id: payment, label: Payment, layer: Domain}
+  - {id: store, label: Persistence, layer: Infrastructure}
+dependencies:
+  - {from: api, to: ordering, weight: 6}
+  - {from: ordering, to: payment, weight: 5}
+  - {from: payment, to: ordering, weight: 2}
+  - {from: ordering, to: store, weight: 7}
+  - {from: payment, to: store, weight: 2}
+```
+````
+
+`view: dsm` draws the same data as a dependency structure matrix (Sangal et al.,
+OOPSLA 2005): modules are numbered in rows and columns in the same order, and a
+mark in row A, column B means that A depends on B, with its weight when given.
+`dsm_heading` translates the note above the matrix.
+
+````markdown
+```diagram
+type: module-dependencies
+view: dsm
+title: "Order service modules, matrix"
+modules:
+  - {id: api, label: HTTP API}
+  - {id: ordering, label: Ordering}
+  - {id: payment, label: Payment}
+  - {id: store, label: Persistence}
+dependencies:
+  - {from: api, to: ordering, weight: 6}
+  - {from: ordering, to: payment, weight: 5}
+  - {from: payment, to: ordering, weight: 2}
+  - {from: ordering, to: store, weight: 7}
+  - {from: payment, to: store, weight: 2}
+```
+````
+
+`validate` reports an unknown module and a module that depends on itself, and
+warns about each cycle, a repeated dependency and, when `layers` lists the layers
+from top to bottom, a dependency from a lower layer to a higher one
+(`diagram_dependency_rule`).
+
 ## Unit charts
 
 A `units` chart answers "how many of what at each step" with one small square
