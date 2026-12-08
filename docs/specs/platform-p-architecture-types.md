@@ -102,3 +102,16 @@ Four diagram types for software design, each in the notation of its standard:
 
 The Mermaid export writes `classDiagram`, `erDiagram` (without attributes, which Mermaid types)
 and `stateDiagram-v2`; the module dependency graph is exported as a flowchart.
+
+## Batch 4
+
+- `api-guidelines`: one data file of rules and an optional registry of problem types. Each rule
+  carries a BCP 14 requirement level (RFC 2119, RFC 8174), and the check warns when its statement
+  does not use that keyword in capitals. The conformance paragraph is the RFC 8174 boilerplate.
+  Errors follow RFC 9457 problem details. The registry asks for absolute type URIs, a title and
+  a 4xx or 5xx status. APIs are described in the OpenAPI version named in the frontmatter.
+- `operating-model`: the Operating Model Canvas (Campbell, Gutierrez and Lancelott, 2017). It
+  starts from the value proposition and covers the six POLISM areas, each element with its
+  current and target state and an owner for each change. The operating model type of Ross,
+  Weill and Robertson (2006) is set from process integration and standardization, and the
+  frontmatter rejects a type that contradicts them.

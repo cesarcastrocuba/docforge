@@ -38,6 +38,8 @@ from docforge.packs.architecture.value_stream import check_value_stream
 from docforge.packs.architecture.tech_debt_register import check_tech_debt_register
 from docforge.packs.architecture.tech_standards import check_tech_standards
 from docforge.packs.architecture.business_case import check_business_case
+from docforge.packs.architecture.api_guidelines import check_api_guidelines
+from docforge.packs.architecture.operating_model import check_operating_model
 
 
 def _extract_section_content(markdown: str, section_pattern: str) -> Optional[str]:
@@ -376,6 +378,10 @@ def check(
         check_tech_standards(ir, root, report)
     elif doc_type == "business-case":
         check_business_case(ir, root, report)
+    elif doc_type == "api-guidelines":
+        check_api_guidelines(ir, root, report)
+    elif doc_type == "operating-model":
+        check_operating_model(ir, root, report)
 
 
 CHECKS = [check]

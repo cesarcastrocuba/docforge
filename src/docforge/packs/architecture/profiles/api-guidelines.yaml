@@ -1,0 +1,196 @@
+required_frontmatter:
+  - title
+letter: false
+signature: false
+recipient: false
+cover_page: true
+table_of_contents: true
+toc_depth: 2
+list_of_figures: false
+list_of_tables: true
+caption_numbering: chapter
+section_numbering: true
+display_title:
+  es: "Guía de Diseño de APIs"
+  en: "API Design Guidelines"
+file_label:
+  es: "Guía de diseño de APIs"
+  en: "API design guidelines"
+default_template: modern
+sections_check: true
+section_order: loose
+checks:
+  ats: false
+  evidence: false
+  lint: false
+  language: false
+  proposal: false
+  deck: false
+sections:
+  # Rules carry a BCP 14 requirement level (RFC 2119, RFC 8174); errors use the
+  # problem details of RFC 9457; APIs are described with the OpenAPI Specification.
+  - id: introduction
+    title: {es: "Introducción", en: "Introduction"}
+    required: true
+    hint: {es: "Propósito, las APIs en alcance y el lenguaje de conformidad (BCP 14).", en: "Purpose, the APIs in scope and the conformance language (BCP 14)."}
+  - id: principles
+    title: {es: "Principios", en: "Principles"}
+    required: true
+    hint: {es: "Las pocas convicciones de las que salen las reglas, como API primero y un contrato descrito en OpenAPI.", en: "The few beliefs the rules follow from, such as API first and a contract described in OpenAPI."}
+  - id: rules
+    title: {es: "Reglas", en: "Rules"}
+    required: true
+    hint: {es: "El resumen por categoría y nivel, y una tabla de reglas por categoría.", en: "The summary by category and level, then one table of rules per category."}
+  - id: errors
+    title: {es: "Errores", en: "Errors"}
+    required: true
+    hint: {es: "El formato de detalles del problema (RFC 9457) y el registro de tipos de problema.", en: "The problem details format (RFC 9457) and the registry of problem types."}
+  - id: versioning
+    title: {es: "Versionado y Compatibilidad", en: "Versioning and Compatibility"}
+    required: false
+    hint: {es: "Qué es un cambio incompatible, cómo se nombran las versiones y cuánto se mantienen las antiguas.", en: "What counts as a breaking change, how versions are named and how long old ones are kept."}
+  - id: security
+    title: {es: "Seguridad", en: "Security"}
+    required: false
+    hint: {es: "Autenticación, autorización y los datos que una API nunca debe exponer.", en: "Authentication, authorization and the data an API must never expose."}
+  - id: governance
+    title: {es: "Gobierno y Excepciones", en: "Governance and Exceptions"}
+    required: true
+    hint: {es: "Cómo se comprueba la conformidad (revisión, lint), cómo se concede una excepción y cómo cambia la guía.", en: "How conformance is checked (review, linting), how an exception is granted and how the guidelines change."}
+contact_keys:
+  - location
+  - phone
+  - email
+  - linkedin
+  - github
+ats_contact_keys:
+  - location
+  - phone
+  - email
+  - linkedin
+  - github
+required_contacts: []
+docx:
+  margin_inches: 0.75
+  styles:
+    title:
+      size: 26.0
+      bold: true
+      color: "#1A365D"
+      before: 0
+      after: 4.0
+    subtitle:
+      size: 13.0
+      bold: true
+      color: "#2B6CB0"
+      before: 0
+      after: 6.0
+    contact:
+      size: 9.0
+      color: "#4A5568"
+      before: 0
+      after: 8.0
+    h1:
+      size: 15.0
+      bold: true
+      color: "#1A365D"
+      before: 12.0
+      after: 4.0
+      keep_with_next: true
+      word_style: "Heading 1"
+    h2:
+      size: 12.0
+      bold: true
+      color: "#1A365D"
+      before: 10.0
+      after: 3.0
+      keep_with_next: true
+      word_style: "Heading 2"
+    h3:
+      size: 11.0
+      bold: true
+      color: "#1A202C"
+      before: 8.0
+      after: 2.0
+      keep_with_next: true
+      word_style: "Heading 3"
+    h4:
+      size: 10.0
+      bold: true
+      color: "#1A202C"
+      before: 6.0
+      after: 2.0
+      keep_with_next: true
+      word_style: "Heading 4"
+    h5:
+      size: 9.5
+      bold: true
+      color: "#2D3748"
+      before: 4.0
+      after: 2.0
+      keep_with_next: true
+      word_style: "Heading 5"
+    h6:
+      size: 9.0
+      bold: true
+      color: "#2D3748"
+      before: 4.0
+      after: 2.0
+      keep_with_next: true
+      word_style: "Heading 6"
+    body:
+      size: 10.0
+      color: "#2D3748"
+      before: 0
+      after: 4.0
+      line_spacing: 1.15
+    list_item:
+      size: 10.0
+      color: "#2D3748"
+      before: 0
+      after: 2.0
+      line_spacing: 1.15
+    table_header:
+      size: 9.0
+      bold: true
+      color: "#1A365D"
+      before: 2.0
+      after: 2.0
+    table_cell:
+      size: 9.0
+      color: "#2D3748"
+      before: 1.0
+      after: 1.0
+    recipient:
+      size: 10.0
+      color: "#4A5568"
+      before: 0
+      after: 2.0
+    recipient_role:
+      size: 10.0
+      bold: true
+      color: "#1A365D"
+      before: 0
+      after: 6.0
+    closing:
+      size: 10.0
+      color: "#2D3748"
+      before: 12.0
+      after: 24.0
+    signature:
+      size: 10.0
+      bold: true
+      color: "#1A365D"
+      before: 0
+      after: 0
+  themes:
+    modern: {}
+standards:
+  - name: "RFC 2119 and RFC 8174 (BCP 14): Key words for use in RFCs to indicate requirement levels"
+    url: "https://www.rfc-editor.org/info/bcp14"
+  - name: "RFC 9110: HTTP Semantics (2022)"
+    url: "https://www.rfc-editor.org/rfc/rfc9110"
+  - name: "RFC 9457: Problem Details for HTTP APIs (2023)"
+    url: "https://www.rfc-editor.org/rfc/rfc9457"
+  - name: "OpenAPI Specification (OpenAPI Initiative)"
+    url: "https://spec.openapis.org/oas/latest.html"

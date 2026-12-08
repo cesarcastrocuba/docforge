@@ -1,0 +1,191 @@
+required_frontmatter:
+  - title
+letter: false
+signature: false
+recipient: false
+cover_page: true
+table_of_contents: true
+toc_depth: 2
+list_of_figures: false
+list_of_tables: true
+caption_numbering: chapter
+section_numbering: true
+display_title:
+  es: "Modelo Operativo"
+  en: "Operating Model"
+file_label:
+  es: "Modelo operativo"
+  en: "Operating model"
+default_template: modern
+sections_check: true
+section_order: loose
+checks:
+  ats: false
+  evidence: false
+  lint: false
+  language: false
+  proposal: false
+  deck: false
+sections:
+  # The Operating Model Canvas (Campbell, Gutierrez and Lancelott, 2017): the value
+  # proposition and the six POLISM areas; the operating model type of Ross, Weill and Robertson (2006).
+  - id: context
+    title: {es: "Estrategia y Propuesta de Valor", en: "Strategy and Value Proposition"}
+    required: true
+    hint: {es: "Qué ofrece la organización y a quién, y las decisiones estratégicas a las que sirve el modelo operativo.", en: "What the organization offers to whom, and the strategic choices the operating model must serve."}
+  - id: type
+    title: {es: "Tipo de Modelo Operativo", en: "Operating Model Type"}
+    required: true
+    hint: {es: "Los niveles de integración y estandarización de procesos que necesita el negocio, y el tipo resultante.", en: "The levels of process integration and standardization the business needs, and the resulting type."}
+  - id: canvas
+    title: {es: "Lienzo del Modelo Operativo", en: "Operating Model Canvas"}
+    required: true
+    hint: {es: "La propuesta de valor y las seis áreas: procesos, organización, ubicaciones, información, proveedores y sistema de gestión.", en: "The value proposition and the six areas: processes, organisation, locations, information, suppliers and management system."}
+  - id: current
+    title: {es: "Modelo Operativo Actual", en: "Current Operating Model"}
+    required: false
+    hint: {es: "Cómo se trabaja hoy y dónde no cumple la propuesta de valor.", en: "How the work is done today and where it falls short of the value proposition."}
+  - id: target
+    title: {es: "Modelo Operativo Objetivo", en: "Target Operating Model"}
+    required: true
+    hint: {es: "Cómo se trabajará, y los principios de diseño que lo guían.", en: "How the work will be done, and the design principles behind it."}
+  - id: changes
+    title: {es: "Cambios y Transición", en: "Changes and Transition"}
+    required: true
+    hint: {es: "Cada elemento que cambia, su responsable y el orden de la transición.", en: "Every element that changes, its owner, and the order of the transition."}
+  - id: governance
+    title: {es: "Gobierno", en: "Governance"}
+    required: false
+    hint: {es: "Quién es dueño del modelo operativo y cómo se revisa.", en: "Who owns the operating model and how it is reviewed."}
+contact_keys:
+  - location
+  - phone
+  - email
+  - linkedin
+  - github
+ats_contact_keys:
+  - location
+  - phone
+  - email
+  - linkedin
+  - github
+required_contacts: []
+docx:
+  margin_inches: 0.75
+  styles:
+    title:
+      size: 26.0
+      bold: true
+      color: "#1A365D"
+      before: 0
+      after: 4.0
+    subtitle:
+      size: 13.0
+      bold: true
+      color: "#2B6CB0"
+      before: 0
+      after: 6.0
+    contact:
+      size: 9.0
+      color: "#4A5568"
+      before: 0
+      after: 8.0
+    h1:
+      size: 15.0
+      bold: true
+      color: "#1A365D"
+      before: 12.0
+      after: 4.0
+      keep_with_next: true
+      word_style: "Heading 1"
+    h2:
+      size: 12.0
+      bold: true
+      color: "#1A365D"
+      before: 10.0
+      after: 3.0
+      keep_with_next: true
+      word_style: "Heading 2"
+    h3:
+      size: 11.0
+      bold: true
+      color: "#1A202C"
+      before: 8.0
+      after: 2.0
+      keep_with_next: true
+      word_style: "Heading 3"
+    h4:
+      size: 10.0
+      bold: true
+      color: "#1A202C"
+      before: 6.0
+      after: 2.0
+      keep_with_next: true
+      word_style: "Heading 4"
+    h5:
+      size: 9.5
+      bold: true
+      color: "#2D3748"
+      before: 4.0
+      after: 2.0
+      keep_with_next: true
+      word_style: "Heading 5"
+    h6:
+      size: 9.0
+      bold: true
+      color: "#2D3748"
+      before: 4.0
+      after: 2.0
+      keep_with_next: true
+      word_style: "Heading 6"
+    body:
+      size: 10.0
+      color: "#2D3748"
+      before: 0
+      after: 4.0
+      line_spacing: 1.15
+    list_item:
+      size: 10.0
+      color: "#2D3748"
+      before: 0
+      after: 2.0
+      line_spacing: 1.15
+    table_header:
+      size: 9.0
+      bold: true
+      color: "#1A365D"
+      before: 2.0
+      after: 2.0
+    table_cell:
+      size: 9.0
+      color: "#2D3748"
+      before: 1.0
+      after: 1.0
+    recipient:
+      size: 10.0
+      color: "#4A5568"
+      before: 0
+      after: 2.0
+    recipient_role:
+      size: 10.0
+      bold: true
+      color: "#1A365D"
+      before: 0
+      after: 6.0
+    closing:
+      size: 10.0
+      color: "#2D3748"
+      before: 12.0
+      after: 24.0
+    signature:
+      size: 10.0
+      bold: true
+      color: "#1A365D"
+      before: 0
+      after: 0
+  themes:
+    modern: {}
+standards:
+  - name: "Andrew Campbell, Mikel Gutierrez and Mark Lancelott, Operating Model Canvas (Van Haren, 2017)"
+    url: "https://www.vanharen.net/blog/operating-model-canvas-3-minutes/"
+  - name: "Jeanne W. Ross, Peter Weill and David C. Robertson, Enterprise Architecture as Strategy (Harvard Business School Press, 2006)"
