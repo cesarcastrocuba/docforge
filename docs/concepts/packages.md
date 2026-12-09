@@ -18,7 +18,7 @@ does. A new kind of document therefore needs a new package, not a core change.
 
 | Package | Code name | Types | Templates | Own commands | Page |
 | --- | --- | --- | --- | --- | --- |
-| Architecture | `architecture` | 22 | `modern` per type | none; `new --type` numbers ADR and RFC folders | [Architecture](../packs/architecture/index.md) |
+| Architecture | `architecture` | 31 | `modern` per type | none; `new --type` numbers ADR and RFC folders | [Architecture](../packs/architecture/index.md) |
 | Career | `curriculum` | `curriculum`, `cover_letter` | CV: `modern`, `executive`; letter: `modern` | `ingest`, `match`, `track`, `prep`; it also relies on `release`, `status`, `diff`, `ats-check` and `voice` | [Career](../packs/curriculum/index.md) |
 | Presentations | `presentation` | `presentation` | `base.pptx` with ten layouts | `deck` | [Presentations](../packs/presentation/index.md) |
 | Business | `proposal` | `proposal` | `modern`, `two-column`, `base.docx` | none | [Business](../packs/proposal/index.md) |

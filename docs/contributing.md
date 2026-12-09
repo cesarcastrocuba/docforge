@@ -43,3 +43,17 @@ removed inputs produce `stale_artifact` diagnostics naming the affected file.
 A release checks freshness after building both documents. Old build records
 without `input_sha256` keep their previous behavior until the next build. This
 bookkeeping does not change rendered DOCX/PDF/PPTX content.
+
+## Releasing DocForge
+
+A release is two steps, both after the owner approves it:
+
+1. A pull request that sets the new version in `pyproject.toml` and `uv.lock`.
+2. A run of the `Release` workflow (`.github/workflows/release.yml`), started
+   by hand on `main` with the version, the release notes and, optionally, the
+   commit of `main` to tag. It checks that the version looks like `X.Y.Z`,
+   that the commit is on `main`, that `pyproject.toml` at that commit has the
+   same version and that the tag does not exist yet, then creates tag
+   `vX.Y.Z` and its GitHub release.
+
+Example repositories move to the new version through their `docforge.lock`.
