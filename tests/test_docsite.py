@@ -372,3 +372,19 @@ def test_a_site_title_drops_the_code_name_and_keeps_one_h1():
     page = _title_header("# Architecture package (`architecture`)\n\nIntro.\n\n# Phases\n\nText.\n")
     assert "title: Architecture package\n" in page
     assert "## Phases" in page and "\n# Phases" not in page
+
+
+def test_mermaid_blocks_are_drawn_on_the_site():
+    from docforge.docsite.build import mermaid_blocks
+
+    page = "Text.\n\n```mermaid\nflowchart LR\n  a --> b\n```\n\n```yaml\nkey: value\n```\n"
+    out = mermaid_blocks(page)
+    assert "```{mermaid}\nflowchart LR" in out and "```yaml\nkey: value" in out
+
+
+def test_the_contributor_pages_are_in_the_sidebar(site):
+    config = yaml.safe_load((site / "_quarto.yml").read_text(encoding="utf-8"))
+    reference = config["website"]["sidebar"]["contents"][2]["contents"]
+    contributors = next(item for item in reference if isinstance(item, dict) and item.get("section") == "Contributors")
+    assert contributors["contents"] == ["onboarding.md", "architecture.md", "codebase-guide.md", "glossary.md"]
+    assert "```{mermaid}" in (site / "architecture.md").read_text(encoding="utf-8")

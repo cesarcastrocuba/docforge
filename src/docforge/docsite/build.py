@@ -795,6 +795,14 @@ DIAGRAM_BLOCK = re.compile(
 FRONTMATTER_FENCE = re.compile(r"^```yaml\n(?=---\n)", re.M)
 
 
+MERMAID_FENCE = re.compile(r"^```mermaid[ \t]*$", re.M)
+
+
+def mermaid_blocks(text: str) -> str:
+    """A ``mermaid`` block, which GitHub draws, is drawn by Quarto on the site too."""
+    return MERMAID_FENCE.sub("```{mermaid}", text)
+
+
 def label_frontmatter(text: str) -> str:
     """A YAML block that opens with ``---`` is a draft's frontmatter: its code card says so."""
     return FRONTMATTER_FENCE.sub('```{.yaml filename="draft.md · frontmatter"}\n', text)
@@ -870,6 +878,8 @@ def _sidebar(samples: Optional[List[Sample]] = None) -> List[Any]:
         {"section": "Automation", "contents": ["automation/index.qmd", *_pages("automation")]},
         {"section": "Commands", "contents": [p for p in ["reference/commands.md", "packs/authoring.md",
                                                        "packs/pack-api.md", "packs/plugins.md", "contributing.md"] if have(p)]},
+        {"section": "Contributors", "contents": [p for p in ["onboarding.md", "architecture.md", "codebase-guide.md",
+                                                           "glossary.md"] if have(p)]},
     ]
     contents.append({"section": "Reference", "contents": reference})
     return contents
@@ -972,7 +982,7 @@ def build_site(out: Path, log=print) -> Dict[str, int]:
             continue
         text = rewrite(source.read_text(encoding="utf-8"), relative, published)
         # GitHub alerts (> [!KIND]) read as callouts on GitHub; on the site they are Quarto callouts.
-        text = label_frontmatter(to_quarto(text))
+        text = mermaid_blocks(label_frontmatter(to_quarto(text)))
         if relative.startswith("diagrams/"):
             text = draw_examples(text, out / target, log)
         before = after = ""

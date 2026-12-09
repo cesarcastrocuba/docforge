@@ -13,7 +13,7 @@ the Career package.
 
 | Package | Code name | For | Types |
 | --- | --- | --- | --- |
-| [Architecture](packs/architecture/index.md) | `architecture` | Architects who hand documents to a review board, a delivery team or a client | 22: ADR, SAD, RFC, threat model, roadmap and more |
+| [Architecture](packs/architecture/index.md) | `architecture` | Architects who hand documents to a review board, a delivery team or a client | 31: ADR, SAD, RFC, threat model, roadmap and more |
 | [Career](packs/curriculum/index.md) | `curriculum` | One person applying to one job offer | CV, cover letter |
 | [Presentations](packs/presentation/index.md) | `presentation` | Anyone presenting to stakeholders | Slide deck |
 | [Business](packs/proposal/index.md) | `proposal` | Teams answering a client request | Proposal |
@@ -36,4 +36,4 @@ the Career package.
 | Guides | [Long documents](guides/long-documents.md) · [Callouts](guides/callouts.md) · [Data-bound documents](guides/data-bound-documents.md) · [Sources and citations](guides/sources-and-citations.md) · [Brand tokens](guides/brand-tokens.md) · [Import and convert](guides/import-and-convert.md) · [Sharing documents](guides/sharing.md) · [Releases and provenance](guides/releases-and-provenance.md) · [Initiatives](guides/initiatives.md) · [Example sites](guides/example-sites.md) |
 | Automation | [JSON output and Python API](automation/json-output.md) · [MCP server](automation/mcp.md) · [Coding agents](automation/agents.md) |
 | Reference | [Commands](reference/commands.md) · [Document types](concepts/document-types.md) |
-| Project | [Contributing](contributing.md) · [Design specs (internal)](specs/README.md) |
+| Project | [Onboarding](onboarding.md) · [Architecture](architecture.md) · [Codebase guide](codebase-guide.md) · [Glossary](glossary.md) · [Contributing](contributing.md) · [Design specs (internal)](specs/README.md) |
