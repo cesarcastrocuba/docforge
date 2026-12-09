@@ -68,6 +68,121 @@
         }
       ]
     },
+    "api-guidelines": {
+      "family": "architecture",
+      "title": "API Design Guidelines",
+      "purpose": "API design guidelines are an organization's rules for designing HTTP APIs, so that its APIs look like one product to the teams that use them. The document follows the conventions that public API guidelines share: each rule states one requirement with a requirement level from BCP 14 (MUST, MUST NOT, SHOULD, SHOULD NOT or MAY), gives its rationale and names the lint rule that checks it, if any; errors use the problem details format of RFC 9457; and every API is described with the OpenAPI Specification. The rules and the problem types live in data files; the conformance paragraph, the summary, a table of rules per category and the problem type registry are generated from them.",
+      "sections": [
+        {
+          "title": "Introduction",
+          "required": true
+        },
+        {
+          "title": "Principles",
+          "required": true
+        },
+        {
+          "title": "Rules",
+          "required": true
+        },
+        {
+          "title": "Errors",
+          "required": true
+        },
+        {
+          "title": "Versioning and Compatibility",
+          "required": false
+        },
+        {
+          "title": "Security",
+          "required": false
+        },
+        {
+          "title": "Governance and Exceptions",
+          "required": true
+        }
+      ],
+      "standards": [
+        {
+          "name": "RFC 2119 and RFC 8174 (BCP 14): Key words for use in RFCs to indicate requirement levels",
+          "url": "https://www.rfc-editor.org/info/bcp14"
+        },
+        {
+          "name": "RFC 9110: HTTP Semantics (2022)",
+          "url": "https://www.rfc-editor.org/rfc/rfc9110"
+        },
+        {
+          "name": "RFC 9457: Problem Details for HTTP APIs (2023)",
+          "url": "https://www.rfc-editor.org/rfc/rfc9457"
+        },
+        {
+          "name": "OpenAPI Specification (OpenAPI Initiative)",
+          "url": "https://spec.openapis.org/oas/latest.html"
+        }
+      ],
+      "checks": [
+        {
+          "code": "api_data",
+          "level": "error",
+          "when": "A data file is missing or is not a list of rows"
+        },
+        {
+          "code": "api_rules_missing",
+          "level": "error",
+          "when": "No rules"
+        },
+        {
+          "code": "api_level_invalid",
+          "level": "error",
+          "when": "The level is not a BCP 14 keyword"
+        },
+        {
+          "code": "api_statement_missing",
+          "level": "error",
+          "when": "A rule has no statement"
+        },
+        {
+          "code": "api_keyword_missing",
+          "level": "warning",
+          "when": "The statement has no BCP 14 keyword in capitals"
+        },
+        {
+          "code": "api_keyword_mismatch",
+          "level": "warning",
+          "when": "The statement's keyword is not the rule's level"
+        },
+        {
+          "code": "api_category_missing",
+          "level": "warning",
+          "when": "A rule has no category"
+        },
+        {
+          "code": "api_rationale_missing",
+          "level": "warning",
+          "when": "A MUST or MUST NOT rule gives no rationale"
+        },
+        {
+          "code": "api_problem_type_relative",
+          "level": "warning",
+          "when": "The type URI is relative; RFC 9457 recommends absolute URIs"
+        },
+        {
+          "code": "api_problem_blank",
+          "level": "warning",
+          "when": "`about:blank` is listed; it needs no registry entry"
+        },
+        {
+          "code": "api_problem_title_missing",
+          "level": "error",
+          "when": "A problem type has no title"
+        },
+        {
+          "code": "api_problem_status_invalid",
+          "level": "error",
+          "when": "The status is not a 4xx or 5xx code"
+        }
+      ]
+    },
     "app-portfolio": {
       "family": "architecture",
       "title": "Application Portfolio Assessment",
@@ -1381,6 +1496,98 @@
           "code": "migration_data",
           "level": "error",
           "when": "A row is malformed: no id, a repeated id, a wave that is not a positive integer, or not a list of rows"
+        }
+      ]
+    },
+    "operating-model": {
+      "family": "architecture",
+      "title": "Operating Model",
+      "purpose": "An operating model describes how an organization, or one unit of it, delivers its value proposition: today and in the target state. The document follows the Operating Model Canvas of Andrew Campbell, Mikel Gutierrez and Mark Lancelott. It starts from the value proposition and covers six areas, remembered as POLISM: processes, organisation, locations, information, suppliers and the management system. It states the operating model type of Jeanne Ross, Peter Weill and David Robertson, which comes from the levels of business process integration and standardization the enterprise needs. The canvas elements live in one data file. The type table, the canvas and the list of changes are generated from it.",
+      "sections": [
+        {
+          "title": "Strategy and Value Proposition",
+          "required": true
+        },
+        {
+          "title": "Operating Model Type",
+          "required": true
+        },
+        {
+          "title": "Operating Model Canvas",
+          "required": true
+        },
+        {
+          "title": "Current Operating Model",
+          "required": false
+        },
+        {
+          "title": "Target Operating Model",
+          "required": true
+        },
+        {
+          "title": "Changes and Transition",
+          "required": true
+        },
+        {
+          "title": "Governance",
+          "required": false
+        }
+      ],
+      "standards": [
+        {
+          "name": "Andrew Campbell, Mikel Gutierrez and Mark Lancelott, Operating Model Canvas (Van Haren, 2017)",
+          "url": "https://www.vanharen.net/blog/operating-model-canvas-3-minutes/"
+        },
+        {
+          "name": "Jeanne W. Ross, Peter Weill and David C. Robertson, Enterprise Architecture as Strategy (Harvard Business School Press, 2006)",
+          "url": null
+        }
+      ],
+      "checks": [
+        {
+          "code": "om_value_proposition_missing",
+          "level": "warning",
+          "when": "No `value_proposition`"
+        },
+        {
+          "code": "om_type_missing",
+          "level": "warning",
+          "when": "No operating model type, and no integration and standardization"
+        },
+        {
+          "code": "om_area_invalid",
+          "level": "error",
+          "when": "The area is not one of the six POLISM areas"
+        },
+        {
+          "code": "om_name_missing",
+          "level": "error",
+          "when": "An element has no name"
+        },
+        {
+          "code": "om_state_missing",
+          "level": "error",
+          "when": "An element has neither a current nor a target state"
+        },
+        {
+          "code": "om_change_unowned",
+          "level": "warning",
+          "when": "An element changes but has no owner"
+        },
+        {
+          "code": "om_duplicate",
+          "level": "warning",
+          "when": "The same element appears twice in one area"
+        },
+        {
+          "code": "om_area_empty",
+          "level": "warning",
+          "when": "An area of the canvas has no element"
+        },
+        {
+          "code": "om_no_change",
+          "level": "warning",
+          "when": "Nothing changes between the current and the target model"
         }
       ]
     },

@@ -1,0 +1,13 @@
+- {area: processes, name: Order to delivery, current: "Separate processes per channel: web orders ship from the warehouse, store orders from the store", target: One order-to-delivery chain for every channel; any store or the warehouse can fulfil an order, owner: Chief operating officer}
+- {area: processes, name: Returns, current: Returned only to the channel of purchase, target: Returned to any store or by post, owner: Head of customer service}
+- {area: processes, name: Merchandise planning, current: Planned centrally each season, target: Planned centrally each season, owner: Head of merchandising}
+- {area: organisation, name: Channel teams, current: Separate web and store teams with their own targets, target: "Stream-aligned teams per customer journey (browse, buy, receive, return) across channels", owner: Chief operating officer}
+- {area: organisation, name: Acquired regional chain, current: Runs its own processes and systems, target: Runs the group processes; keeps its store brand, owner: Integration director}
+- {area: locations, name: Stores, current: 180 stores selling only, target: 180 stores selling and fulfilling web orders, owner: Head of stores}
+- {area: locations, name: Central warehouse, current: One warehouse for web orders, target: One warehouse for replenishment and web orders the stores cannot fulfil, owner: Head of logistics}
+- {area: information, name: Stock visibility, current: Store stock is known only at night from the ERP batch, target: Stock of every location is visible within a minute, owner: Chief information officer}
+- {area: information, name: Customer record, current: One record per channel, target: One customer record across channels, owner: Chief data officer}
+- {area: suppliers, name: Carriers, current: One national carrier for web orders, target: The national carrier plus a same-day courier in the ten largest cities, owner: Head of logistics}
+- {area: suppliers, name: Payment provider, current: Two providers (web and stores), target: One provider for every channel, owner: Chief financial officer}
+- {area: management-system, name: Performance measures, current: Sales measured per channel, target: Sales and margin measured per customer and journey, regardless of channel, owner: Chief financial officer}
+- {area: management-system, name: Architecture governance, current: Projects approved one by one, target: Portfolio reviewed quarterly against the target operating model, owner: Chief information officer}

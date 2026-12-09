@@ -17,7 +17,8 @@ TYPES = [
                  "lld", "readiness", "arch-vision", "arch-contract", "migration-plan", "bcdr",
                  "app-portfolio", "data-architecture", "postmortem", "reference-arch", "risk-register",
                  "domain-model", "quality-scenarios", "gap-analysis", "value-stream",
-                 "tech-debt-register", "tech-standards", "business-case")
+                 "tech-debt-register", "tech-standards", "business-case",
+                 "api-guidelines", "operating-model")
 ] + [("generic", "generic"), ("proposal", "proposal")]
 
 

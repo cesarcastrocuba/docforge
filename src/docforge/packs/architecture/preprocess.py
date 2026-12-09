@@ -31,6 +31,8 @@ from docforge.packs.architecture.value_stream import expand_value_stream
 from docforge.packs.architecture.tech_debt_register import expand_tech_debt_register
 from docforge.packs.architecture.tech_standards import expand_tech_standards
 from docforge.packs.architecture.business_case import expand_business_case
+from docforge.packs.architecture.api_guidelines import expand_api_guidelines
+from docforge.packs.architecture.operating_model import expand_operating_model
 from docforge.packs.architecture.standards import expand_standards
 
 ADR_INDEX_MARKER = "<!-- adr-index -->"
@@ -94,4 +96,6 @@ PREPROCESSORS = [
     expand_tech_debt_register,
     expand_tech_standards,
     expand_business_case,
+    expand_api_guidelines,
+    expand_operating_model,
 ]

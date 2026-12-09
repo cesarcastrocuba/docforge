@@ -32,6 +32,8 @@ doc_types:
   - tech-debt-register
   - tech-standards
   - business-case
+  - api-guidelines
+  - operating-model
 default_doc_type: sad
 numbered:
   adr: {field: adr_id, prefix: ADR}
@@ -50,7 +52,7 @@ site:
   phases:
     - title: Define
       summary: Where the organization is going, what it already has and the rules every decision follows.
-      types: [arch-vision, reference-arch, principles, tech-standards, capability-map, value-stream, app-portfolio]
+      types: [arch-vision, operating-model, reference-arch, principles, tech-standards, api-guidelines, capability-map, value-stream, app-portfolio]
     - title: Design
       summary: How one solution is built and why, at the level a team can implement and secure.
       types: [sad, adr, domain-model, quality-scenarios, lld, interface-spec, data-architecture, threat-model]
@@ -86,6 +88,8 @@ site:
     tech-eval: Solution architect
     tco: Solution architect
     business-case: Enterprise architect
+    operating-model: Enterprise architect
+    api-guidelines: Solution architect
     migration-plan: Solution architect
     rfc: Solution architect
     risk-register: Solution architect
@@ -103,8 +107,10 @@ site:
     arch-review: Architecture board
   order:
     - arch-vision
+    - operating-model
     - principles
     - tech-standards
+    - api-guidelines
     - capability-map
     - value-stream
     - app-portfolio

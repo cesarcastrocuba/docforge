@@ -1,0 +1,3 @@
+- {type: "https://api.larkspur.example/problems/validation-failed", title: The request is not valid, status: 422, use: A field is missing or has the wrong format; the invalid fields are listed in an errors extension member}
+- {type: "https://api.larkspur.example/problems/out-of-stock", title: The item is out of stock, status: 409, use: An order line asks for more units than the store holds}
+- {type: "https://api.larkspur.example/problems/payment-provider-unavailable", title: The payment provider is unavailable, status: 503, use: The provider did not answer in time; the order stays PAYMENT_PENDING and the client may retry after Retry-After}

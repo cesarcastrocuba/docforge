@@ -32,6 +32,8 @@ from docforge.packs.architecture.value_stream import ValueStreamFields
 from docforge.packs.architecture.tech_debt_register import TechDebtRegisterFields
 from docforge.packs.architecture.tech_standards import TechStandardsFields
 from docforge.packs.architecture.business_case import BusinessCaseFields
+from docforge.packs.architecture.api_guidelines import ApiGuidelinesFields
+from docforge.packs.architecture.operating_model import OperatingModelFields
 from docforge.packs.architecture.cover import CoverField, CoverMetaMixin, numbered
 
 ADR_STATUSES = ("proposed", "accepted", "rejected", "deprecated", "superseded")
@@ -160,4 +162,6 @@ FIELDS = {
     "tech-debt-register": TechDebtRegisterFields,
     "tech-standards": TechStandardsFields,
     "business-case": BusinessCaseFields,
+    "api-guidelines": ApiGuidelinesFields,
+    "operating-model": OperatingModelFields,
 }
