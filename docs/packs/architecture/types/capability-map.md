@@ -11,6 +11,17 @@ scale is **CMMI** maturity (levels 1 to 5), strategic importance or investment.
 The type is in the `architecture` pack and writes to
 `workspace/capability-map/<slug>/`.
 
+## Standards
+
+<!-- generated: standards -->
+The type follows:
+
+- BIZBOK Guide (Business Architecture Guild)
+- [TOGAF Standard, 10th Edition](https://www.opengroup.org/togaf)
+
+Following them is alignment with their structure and vocabulary, not a certification.
+<!-- /generated -->
+
 ## Frontmatter
 
 ```yaml
@@ -40,7 +51,9 @@ document_control:
 capability is, and `investment` how much funding it should attract. The heat
 scale is shown in the key under the map.
 
-## Capability data
+## Data file
+
+### Capability data
 
 `data.capabilities` points to a CSV or YAML list with one row per capability:
 
@@ -66,14 +79,18 @@ and every capability has at most one parent.
 
 ## Sections
 
-| Section | Id | Required |
-| --- | --- | --- |
-| Purpose and Scope | `sec-purpose_and_scope` | yes |
-| Capability Map | `sec-capability_map` | yes |
-| Capability Definitions | `sec-capability_definitions` | no |
-| Heat Map Analysis | `sec-heat_map_analysis` | no |
-| Application Mapping | `sec-application_mapping` | no |
-| Recommendations | `sec-recommendations` | no |
+<!-- generated: sections -->
+| # | Section | Required | What goes there |
+| --- | --- | --- | --- |
+| 1 | Purpose and Scope | yes | Which part of the business the map covers, and what it leaves out. |
+| 2 | Capability Map | yes | Nested L1-L3 map, generated from the data or drawn by hand. |
+| 3 | Capability Definitions | no | What each capability does, who owns it and which applications support it. |
+| 4 | Heat Map Analysis | no | Reading the maturity or importance: gaps, strengths and priorities. |
+| 5 | Application Mapping | no | Applications that support each capability, and overlaps. |
+| 6 | Recommendations | no | Proposed investments and changes, with their rationale. |
+
+The order is a recommendation; `validate` checks that the required sections are present.
+<!-- /generated -->
 
 The profile turns on the long-document structure from
 [Long documents](../../../guides/long-documents.md): cover page, document control, table of contents,
@@ -94,7 +111,7 @@ Two markers are replaced before every renderer and before validation:
 Both expansions are deterministic. Without a data file the markers are left in
 place, which lets a draft draw the map by hand.
 
-## The `capability-map` diagram
+### The `capability-map` diagram
 
 ````markdown
 ```diagram
@@ -134,20 +151,24 @@ disappearing.
 
 ## Checks
 
+<!-- generated: checks -->
+`validate` runs these checks of the type, besides the core checks every document gets (placeholders, required sections, cross-references and page limits).
+
 | Code | Level | When |
 | --- | --- | --- |
 | `capability_parent_unknown` | error | a capability names a parent that is not in the data |
 | `capability_level_invalid` | error | a level is not 1, 2 or 3, a child is not one level below its parent, or a level above 1 has no parent |
 | `capability_heat_range` | error | a heat value is outside 1 to 5 |
+<!-- /generated -->
 
-## Workflow
+## Commands
 
+<!-- generated: commands -->
 ```bash
-uv run docforge new retail-capabilities --type capability-map --company "Northwind Retail Group" --lang en
-uv run docforge build workspace/capability-map/retail-capabilities/
-uv run docforge validate workspace/capability-map/retail-capabilities/
+uv run docforge new <slug> --type capability-map   # scaffold workspace/capability-map/<slug>/
+uv run docforge build workspace/capability-map/<slug>/       # Word and PDF
+uv run docforge validate workspace/capability-map/<slug>/    # structure, checks and evidence
+uv run docforge lint workspace/capability-map/<slug>/        # depth and style warnings; never blocks
+uv run docforge publish workspace/capability-map/<slug>/     # an immutable version with checksums
 ```
-
-A fictitious, buildable example with three level 1 capabilities and a CSV
-inventory lives in
-[`examples/architecture/capability-map/`](../../../../examples/architecture/capability-map/draft.md).
+<!-- /generated -->

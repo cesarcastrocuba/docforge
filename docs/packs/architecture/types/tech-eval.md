@@ -2,7 +2,7 @@
 
 The `tech-eval` document type provides a deterministic, evidence-backed evaluation framework for comparing multiple technological alternatives against objective criteria before selecting an architectural baseline.
 
-## Standards and Citations
+## Standards
 
 The `tech-eval` type implements established decision-making and software quality standards:
 
@@ -18,7 +18,7 @@ The `tech-eval` type implements established decision-making and software quality
    - Flexibility (Portability)
    plus operational **Cost** and **Vendor & Community** criteria.
 
-## Frontmatter Specification
+## Frontmatter
 
 ```yaml
 ---
@@ -39,7 +39,9 @@ data:
 ---
 ```
 
-## Data Scoring Matrix (`data/scores.csv`)
+## Data file
+
+### Data Scoring Matrix (`data/scores.csv`)
 
 The data file defines criteria, groupings, weights, and ratings per option:
 
@@ -54,20 +56,26 @@ Ecosystem & Tooling,Vendor & Community,0.15,5,4,3
 
 Weights can be specified as fractions summing to `1.0` or percentages summing to `100`.
 
-## Canonical Sections
+## Sections
 
-The document skeleton guides comprehensive evaluation:
+<!-- generated: sections -->
+| # | Section | Required | What goes there |
+| --- | --- | --- | --- |
+| 1 | Context and Question | yes | Background context, technical drivers, and exact evaluation question. |
+| 2 | Evaluated Options | yes | Description of the competing technologies or solutions. |
+| 3 | Criteria and Weights | yes | Evaluation criteria based on ISO/IEC 25010 plus cost and vendor/community criteria, along with assigned weights. |
+| 4 | Scoring Matrix | yes | Multi-criteria weighted scoring matrix with computed totals (marker <!-- tech-eval-matrix -->). |
+| 5 | Sensitivity Analysis | no | Robustness check observing how altered weights impact the ranking. |
+| 6 | Recommendation | yes | Chosen option and detailed architectural justification. |
+| 7 | Risks and Mitigations | no | Identified adoption risks and mitigation strategies. |
+| 8 | References | no | Benchmarks, product documentation, and reference links. |
 
-1. **Context and Question** (`# Context and Question {#sec-context_and_question}`, required): Background context, architecture drivers, and the precise decision question.
-2. **Evaluated Options** (`# Evaluated Options {#sec-options}`, required): Overview and architectural summary of each candidate option.
-3. **Criteria and Weights** (`# Criteria and Weights {#sec-criteria_and_weights}`, required): Rationale for selected criteria across ISO 25010 characteristics and assigned weights.
-4. **Scoring Matrix** (`# Scoring Matrix {#sec-scoring_matrix}`, required): Contains the `<!-- tech-eval-matrix -->` placeholder, replaced deterministically by DocForge with the computed matrix table.
-5. **Sensitivity Analysis** (`# Sensitivity Analysis {#sec-sensitivity_analysis}`, optional): Evaluation of how outcome stability holds up when weights are adjusted.
-6. **Recommendation** (`# Recommendation {#sec-recommendation}`, required): Justification of the chosen technology based on matrix results.
-7. **Risks and Mitigations** (`# Risks and Mitigations {#sec-risks}`, optional): Adoption challenges, mitigation strategies, and operational caveats.
-8. **References** (`# References {#sec-references}`, optional): Official product benchmarks, performance whitepapers, and documentation.
+The order is a recommendation; `validate` checks that the required sections are present.
+<!-- /generated -->
 
-## Generated Content (`<!-- tech-eval-matrix -->`)
+## Generated content
+
+### Generated Content (`<!-- tech-eval-matrix -->`)
 
 Before rendering, DocForge expands `<!-- tech-eval-matrix -->` into a clean Markdown table containing:
 - Each criterion, ISO 25010 quality group, and normalized weight percentage.
@@ -76,31 +84,29 @@ Before rendering, DocForge expands `<!-- tech-eval-matrix -->` into a clean Mark
 - **Rank** row ranking the options from 1st place downwards.
 - Full localization: decimal points in English (`4.35`), commas in Spanish (`4,35`).
 
-## Validation Gates and Quality Checks
+## Checks
 
-- `tech_eval_weights_total` (**error**): Criteria weights MUST sum to 100 or 1.0 (with a ±0.05 margin).
-- `tech_eval_score_missing` (**error**): Every option MUST receive a score for every criterion.
-- `tech_eval_score_range` (**error**): Scores MUST fall within the declared `scale` bounds (e.g. `1-5`).
-- `tech_eval_unknown_option` (**error**): The `recommendation` MUST match one of the declared `options`.
-- `tech_eval_not_top` (**warning**): Warns if the recommendation is not the highest-scoring option and the recommendation section fails to mention or justify passing over the top-ranked option.
-- `tech_eval_adr_unknown` (**error**): When specified, `related_adr` MUST reference an existing ADR in the project.
+<!-- generated: checks -->
+`validate` runs these checks of the type, besides the core checks every document gets (placeholders, required sections, cross-references and page limits).
 
-## CLI Usage
+| Code | Level | When |
+| --- | --- | --- |
+| `tech_eval_weights_total` | error | Criteria weights MUST sum to 100 or 1.0 (with a ±0.05 margin). |
+| `tech_eval_score_missing` | error | Every option MUST receive a score for every criterion. |
+| `tech_eval_score_range` | error | Scores MUST fall within the declared `scale` bounds (e.g. `1-5`). |
+| `tech_eval_unknown_option` | error | The `recommendation` MUST match one of the declared `options`. |
+| `tech_eval_not_top` | warning | Warns if the recommendation is not the highest-scoring option and the recommendation section fails to mention or justify passing over the top-ranked option. |
+| `tech_eval_adr_unknown` | error | When specified, `related_adr` MUST reference an existing ADR in the project. |
+<!-- /generated -->
 
-### 1. Scaffold an Evaluation
+## Commands
 
+<!-- generated: commands -->
 ```bash
-uv run docforge new message-broker --type tech-eval --lang en
+uv run docforge new <slug> --type tech-eval   # scaffold workspace/tech-eval/<slug>/
+uv run docforge build workspace/tech-eval/<slug>/       # Word and PDF
+uv run docforge validate workspace/tech-eval/<slug>/    # structure, checks and evidence
+uv run docforge lint workspace/tech-eval/<slug>/        # depth and style warnings; never blocks
+uv run docforge publish workspace/tech-eval/<slug>/     # an immutable version with checksums
 ```
-
-### 2. Compile to PDF and DOCX
-
-```bash
-uv run docforge build workspace/tech-eval/message-broker/
-```
-
-### 3. Validate Conformance
-
-```bash
-uv run docforge validate workspace/tech-eval/message-broker/
-```
+<!-- /generated -->

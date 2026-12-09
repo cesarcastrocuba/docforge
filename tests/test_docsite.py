@@ -85,10 +85,10 @@ def test_the_architecture_overview_links_a_page_per_phase_and_lists_no_type(site
     assert "df-dot" not in types
 
 
-def test_the_config_has_the_switcher_and_the_package_menu(site):
+def test_the_config_has_no_switcher_and_has_the_package_menu(site):
     config = yaml.safe_load((site / "_quarto.yml").read_text(encoding="utf-8"))
     navbar = config["website"]["navbar"]
-    assert [item["text"] for item in navbar["left"]] == ["DocForge", "Architecture examples"]
+    assert "left" not in navbar
     menu = next(item for item in navbar["right"] if item.get("text") == "Packages")["menu"]
     assert menu[0] == {"text": "All packages", "href": "concepts/packages.md"} and len(menu) == len(load_packs()) + 1
     # Get started, Packages, Examples (the example sites, round 3), Reference.
@@ -106,12 +106,12 @@ def test_the_config_has_the_switcher_and_the_package_menu(site):
     assert [entry["section"] for entry in packages["contents"][1:]] == [p.display_title for p in order]
 
 
-def test_sidebar_has_no_samples_and_reference_keeps_all_samples(site):
+def test_sidebar_has_no_samples_page_and_no_gallery(site):
     config = yaml.safe_load((site / "_quarto.yml").read_text(encoding="utf-8"))
     sidebar = config["website"]["sidebar"]["contents"]
     get_started, packages, reference = sidebar
     assert "samples.qmd" not in get_started["contents"]
-    assert {"href": "samples.qmd", "text": "All samples"} in reference["contents"]
+    assert not (site / "samples.qmd").exists() and not (site / "diagrams" / "gallery.qmd").exists()
 
     def _walk_hrefs(items):
         for item in items:
@@ -124,6 +124,7 @@ def test_sidebar_has_no_samples_and_reference_keeps_all_samples(site):
                     yield from _walk_hrefs(item["contents"])
 
     hrefs = list(_walk_hrefs(sidebar))
+    assert "samples.qmd" not in hrefs and "diagrams/gallery.qmd" not in hrefs
     assert not any(h.startswith("samples/") and h.endswith("/index.qmd") for h in hrefs)
     for pack_entry in packages["contents"][1:]:
         assert not [item for item in pack_entry["contents"] if isinstance(item, dict) and item.get("section") == "Samples"]
@@ -135,9 +136,20 @@ def test_guides_and_automation_have_an_index_of_their_pages(site):
     assert 'href="mcp.html"' in (site / "automation" / "index.qmd").read_text(encoding="utf-8")
 
 
-def test_the_gallery_has_the_c4_component_card(site):
-    assert (site / "diagrams" / "c4-component.svg").read_text(encoding="utf-8").startswith("<svg")
-    assert "{#c4-component}" in (site / "diagrams" / "gallery.qmd").read_text(encoding="utf-8")
+def test_the_old_samples_and_gallery_urls_redirect():
+    from docforge.docsite.build import types_index
+
+    assert "aliases:\n  - ../samples.html\n" in types_index()
+
+
+def test_diagram_types_open_with_a_thumbnail_per_kind(site):
+    types = (site / "diagrams" / "types.md").read_text(encoding="utf-8")
+    assert "aliases:\n- gallery.html\n" in types
+    grid = types.split('<div class="df-grid">', 1)[1].split("</div>\n```", 1)[0]
+    for anchor in ("c4-context", "context-maps", "layered-views", "value-streams", "class-diagrams",
+                   "entity-relationship-diagrams", "state-machines", "module-dependencies", "aws", "kubernetes"):
+        assert f'href="types.html#{anchor}"' in grid, anchor
+    assert 'href="types.html#the-41-view-model"' not in grid
 
 
 def test_every_link_resolves_and_a_broken_one_is_reported(site):
@@ -178,29 +190,21 @@ def test_diagram_docs_log_no_unrendered_examples(tmp_path):
     assert not [line for line in logs if "not drawn" in line], logs
 
 
-def test_the_gallery_groups_diagrams_by_owner_and_packages_link_theirs(site):
-    gallery = (site / "diagrams" / "gallery.qmd").read_text(encoding="utf-8")
-    assert gallery.index('id="owner-core"') < gallery.index('id="owner-architecture"')
+def test_the_architecture_overview_shows_every_diagram_kind(site):
     package = (site / "packs" / "architecture" / "index.md").read_text(encoding="utf-8")
-    assert "## Diagrams of this package" in package and "gallery.html#c4-context" in package
+    assert "## Diagrams" in package and "diagrams/types.html#context-maps" in package
+    assert "gallery.html" not in package
 
 
-def test_samples_page_filters_by_package_and_type_and_cards_open_a_page(site):
-    page = (site / "samples.qmd").read_text(encoding="utf-8")
-    assert 'data-package=""' in page and 'id="df-sample-type"' in page
-    assert '<option value="adr" data-packages="architecture">adr</option>' in page
-    assert '<option value="generic" data-packages="architecture,core,generic">generic</option>' in page
-    assert 'Core features' in page and 'data-report' in page and 'long-document' in page
-    assert 'draft.pdf#page=1"><img' not in page
-    assert 'index.html" tabindex="-1" aria-hidden="true"><img src="samples/' in page
-    assert '>PDF</a>' in page
-
+def test_samples_live_on_their_type_page_only(site):
     curriculum = (site / "packs" / "curriculum" / "index.md").read_text(encoding="utf-8")
-    assert "## Samples" in curriculum and 'draft.pdf#page=1"><img' not in curriculum
-    assert 'samples/curriculum/workspace/curriculum/example-bakeries/index.html"' in curriculum
+    assert "## Samples" not in curriculum and 'class="df-samples' not in curriculum
 
     decide = (site / "packs" / "architecture" / "phases" / "decide.qmd").read_text(encoding="utf-8")
-    assert "## Samples" in decide and 'samples/architecture/rfc/index.html"' in decide
+    assert "## Samples" not in decide and "types/rfc.html" in decide
+
+    core = (site / "concepts" / "core.md").read_text(encoding="utf-8")
+    assert "## Samples of the core" in core and "samples/data-report/index.html" in core
 
     adr = (site / "packs" / "architecture" / "types" / "adr.md").read_text(encoding="utf-8")
     assert "## Sample" in adr and 'samples/architecture/adr/0001-use-postgresql/index.html"' in adr
@@ -255,8 +259,8 @@ def test_sample_page_breadcrumb_for_phased_unphased_and_core(site):
     assert 'packs/curriculum/types/curriculum.html">' in unphased
 
     core = (site / "samples" / "data-report" / "index.qmd").read_text(encoding="utf-8")
-    assert '<nav aria-label="Breadcrumb"><ol class="df-breadcrumb"><li>Reference</li>' in core
-    assert 'samples.html">All samples</a>' in core
+    assert '<nav aria-label="Breadcrumb"><ol class="df-breadcrumb"><li><a href="' in core
+    assert 'concepts/core.html">The core</a>' in core
 
 
 def test_no_two_samples_share_a_displayed_title(site):
@@ -267,8 +271,6 @@ def test_no_two_samples_share_a_displayed_title(site):
     assert len(titles) == len(set(titles))
     assert "CV — Sam Rivera" in titles
     assert "Cover letter — Sam Rivera" in titles
-    samples_qmd = (site / "samples.qmd").read_text(encoding="utf-8")
-    assert "CV — Sam Rivera" in samples_qmd and "Cover letter — Sam Rivera" in samples_qmd
     cv_page = (site / "samples" / "curriculum" / "workspace" / "curriculum" / "example-bakeries" / "index.qmd").read_text(encoding="utf-8")
     assert "title: CV — Sam Rivera\n" in cv_page
 
@@ -386,5 +388,28 @@ def test_the_contributor_pages_are_in_the_sidebar(site):
     config = yaml.safe_load((site / "_quarto.yml").read_text(encoding="utf-8"))
     reference = config["website"]["sidebar"]["contents"][2]["contents"]
     contributors = next(item for item in reference if isinstance(item, dict) and item.get("section") == "Contributors")
-    assert contributors["contents"] == ["onboarding.md", "architecture.md", "codebase-guide.md", "glossary.md"]
-    assert "```{mermaid}" in (site / "architecture.md").read_text(encoding="utf-8")
+    assert contributors["contents"] == ["onboarding.md", "architecture.qmd", "codebase-guide.md", "glossary.md"]
+    assert "```{mermaid}" in (site / "architecture.qmd").read_text(encoding="utf-8")
+
+
+def test_every_type_page_has_the_common_outline_and_is_up_to_date():
+    import runpy
+    from pathlib import Path
+
+    script = Path(__file__).resolve().parents[1] / "scripts" / "generate_type_pages.py"
+    main = runpy.run_path(str(script))["main"]
+    assert main(["--check"]) == 0
+    order = ["Standards", "Frontmatter", "Data file", "Data files", "Sections", "Generated content", "Checks", "Commands"]
+    for page in sorted((script.parents[1] / "docs" / "packs" / "architecture" / "types").glob("*.md")):
+        headings = [h for h in __import__("re").findall(r"^## (.+?)\s*$", page.read_text(encoding="utf-8"), __import__("re").M)
+                    if h in order]
+        assert headings == sorted(headings, key=order.index), page.name
+        assert {"Standards", "Frontmatter", "Sections", "Checks", "Commands"} <= set(headings), page.name
+
+
+def test_docs_pages_with_mermaid_are_published_as_qmd():
+    from docforge.docsite.build import _sidebar, published
+
+    assert published("architecture.md") == "architecture.qmd"
+    assert published("glossary.md") == "glossary.md"
+    assert "architecture.qmd" in json.dumps(_sidebar())

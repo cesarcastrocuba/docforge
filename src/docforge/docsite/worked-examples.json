@@ -1,6 +1,66 @@
 {
   "adr": [
     {
+      "case": "Retiring the ERP and leaving the data centre",
+      "site": "DocForge enterprise architecture examples",
+      "title": "Build order and stock, buy finance and merchandise planning",
+      "url": "https://cesarcastrocuba.github.io/docforge-enterprise-architecture/site/erp-datacentre-exit/adr-0003-build-order-and-stock-buy-finance.html"
+    },
+    {
+      "case": "Retiring the ERP and leaving the data centre",
+      "site": "DocForge enterprise architecture examples",
+      "title": "Retire custom ERP reports opened by fewer than five people a year",
+      "url": "https://cesarcastrocuba.github.io/docforge-enterprise-architecture/site/erp-datacentre-exit/adr-0004-retire-unused-custom-reports.html"
+    },
+    {
+      "case": "Governing generative AI in customer service",
+      "site": "DocForge enterprise architecture examples",
+      "title": "Build the customer assistants on the shared AI platform",
+      "url": "https://cesarcastrocuba.github.io/docforge-enterprise-architecture/site/generative-ai/adr-0005-build-assistants-on-the-ai-platform.html"
+    },
+    {
+      "case": "Keeping important business services within tolerance",
+      "site": "DocForge enterprise architecture examples",
+      "title": "Isolate recovery administration from production identity",
+      "url": "https://cesarcastrocuba.github.io/docforge-enterprise-architecture/site/operational-resilience/adr-0002-isolate-recovery-administration.html"
+    },
+    {
+      "case": "One view of stock, from strategy to code",
+      "site": "DocForge enterprise architecture examples",
+      "title": "Expose orders and stock as API products in front of the ERP",
+      "url": "https://cesarcastrocuba.github.io/docforge-enterprise-architecture/site/stock-visibility/adr-0001-api-products-before-the-erp.html"
+    },
+    {
+      "case": "The Order API and its events",
+      "site": "DocForge software architecture examples",
+      "title": "Expose orders through a resource-oriented API, versioned by major version in the path",
+      "url": "https://cesarcastrocuba.github.io/docforge-software-architecture/site/order-api/adr-0003-resource-oriented-api.html"
+    },
+    {
+      "case": "The Order service, from prototype to reference design",
+      "site": "DocForge software architecture examples",
+      "title": "Build the core as a modular monolith, with Catalogue as a separate service",
+      "url": "https://cesarcastrocuba.github.io/docforge-software-architecture/site/order-service/adr-0001-modular-monolith-first.html"
+    },
+    {
+      "case": "The Order service, from prototype to reference design",
+      "site": "DocForge software architecture examples",
+      "title": "Coordinate order placement with an orchestrated saga",
+      "url": "https://cesarcastrocuba.github.io/docforge-software-architecture/site/order-service/adr-0002-orchestrated-saga.html"
+    },
+    {
+      "case": "Extracting Payment from the core",
+      "site": "DocForge software architecture examples",
+      "title": "Extract Payment from the core into a separate Payments service",
+      "url": "https://cesarcastrocuba.github.io/docforge-software-architecture/site/payment-extraction/adr-0004-extract-payment.html"
+    },
+    {
+      "case": "Saved carts across devices",
+      "site": "DocForge software architecture examples",
+      "title": "Keep saved carts in the Cart and Pricing module, merged per line across devices",
+      "url": "https://cesarcastrocuba.github.io/docforge-software-architecture/site/saved-carts/adr-0005-server-side-saved-cart.html"
+    },
+    {
       "case": "Resilient checkout with external payment",
       "site": "DocForge solutions architecture examples",
       "title": "Publish order events using a transactional outbox",
@@ -19,7 +79,21 @@
       "url": "https://cesarcastrocuba.github.io/docforge-solutions-architecture/site/cloud-migration/adr-0001-azure-consolidation.html"
     }
   ],
+  "api-guidelines": [
+    {
+      "case": "The Order API and its events",
+      "site": "DocForge software architecture examples",
+      "title": "API Design Guidelines: The Checkout",
+      "url": "https://cesarcastrocuba.github.io/docforge-software-architecture/site/order-api/api-guidelines.html"
+    }
+  ],
   "app-portfolio": [
+    {
+      "case": "Rationalizing the application and technology estate",
+      "site": "DocForge enterprise architecture examples",
+      "title": "Application Portfolio Assessment: Order-to-Delivery Estate",
+      "url": "https://cesarcastrocuba.github.io/docforge-enterprise-architecture/site/portfolio-rationalization/app-portfolio.html"
+    },
     {
       "case": "Multi-tenant SaaS",
       "site": "DocForge solutions architecture examples",
@@ -29,6 +103,18 @@
   ],
   "arch-contract": [
     {
+      "case": "Integrating an acquired retailer",
+      "site": "DocForge enterprise architecture examples",
+      "title": "Statement of Architecture Work: Vantmoor Integration",
+      "url": "https://cesarcastrocuba.github.io/docforge-enterprise-architecture/site/acquisition-integration/statement-of-work.html"
+    },
+    {
+      "case": "Retiring the ERP and leaving the data centre",
+      "site": "DocForge enterprise architecture examples",
+      "title": "Architecture Contract: Finance and Procurement Slice",
+      "url": "https://cesarcastrocuba.github.io/docforge-enterprise-architecture/site/erp-datacentre-exit/arch-contract.html"
+    },
+    {
       "case": "Legacy ERP integration through an integration platform",
       "site": "DocForge solutions architecture examples",
       "title": "Architecture Contract: Distributor Order Integration",
@@ -36,6 +122,18 @@
     }
   ],
   "arch-review": [
+    {
+      "case": "Governing generative AI in customer service",
+      "site": "DocForge enterprise architecture examples",
+      "title": "Architecture Review: Customer Answer Service",
+      "url": "https://cesarcastrocuba.github.io/docforge-enterprise-architecture/site/generative-ai/arch-review.html"
+    },
+    {
+      "case": "Saved carts across devices",
+      "site": "DocForge software architecture examples",
+      "title": "Architecture Review: Saved Carts Across Devices",
+      "url": "https://cesarcastrocuba.github.io/docforge-software-architecture/site/saved-carts/arch-review.html"
+    },
     {
       "case": "Legacy ERP integration through an integration platform",
       "site": "DocForge solutions architecture examples",
@@ -45,6 +143,12 @@
   ],
   "arch-vision": [
     {
+      "case": "One view of stock, from strategy to code",
+      "site": "DocForge enterprise architecture examples",
+      "title": "Architecture Vision: Unified Commerce",
+      "url": "https://cesarcastrocuba.github.io/docforge-enterprise-architecture/site/stock-visibility/arch-vision.html"
+    },
+    {
       "case": "Multi-tenant SaaS",
       "site": "DocForge solutions architecture examples",
       "title": "Architecture Vision: Multi-Tenant Case Management",
@@ -53,13 +157,39 @@
   ],
   "bcdr": [
     {
+      "case": "Keeping important business services within tolerance",
+      "site": "DocForge enterprise architecture examples",
+      "title": "Operational Resilience Plan: Important Business Services",
+      "url": "https://cesarcastrocuba.github.io/docforge-enterprise-architecture/site/operational-resilience/bcdr.html"
+    },
+    {
       "case": "Multi-region SaaS resilience",
       "site": "DocForge solutions architecture examples",
       "title": "Business Continuity and Disaster Recovery Plan: Tenant Records Platform",
       "url": "https://cesarcastrocuba.github.io/docforge-solutions-architecture/site/multi-region-saas/bcdr.html"
     }
   ],
+  "business-case": [
+    {
+      "case": "Retiring the ERP and leaving the data centre",
+      "site": "DocForge enterprise architecture examples",
+      "title": "Business Case: Retiring the Legacy ERP",
+      "url": "https://cesarcastrocuba.github.io/docforge-enterprise-architecture/site/erp-datacentre-exit/business-case.html"
+    },
+    {
+      "case": "One view of stock, from strategy to code",
+      "site": "DocForge enterprise architecture examples",
+      "title": "Business Case: Single Stock View",
+      "url": "https://cesarcastrocuba.github.io/docforge-enterprise-architecture/site/stock-visibility/business-case.html"
+    }
+  ],
   "capability-map": [
+    {
+      "case": "One view of stock, from strategy to code",
+      "site": "DocForge enterprise architecture examples",
+      "title": "Business Capability Map: Quillmere Retail Group",
+      "url": "https://cesarcastrocuba.github.io/docforge-enterprise-architecture/site/stock-visibility/capability-map.html"
+    },
     {
       "case": "Multi-tenant SaaS",
       "site": "DocForge solutions architecture examples",
@@ -69,13 +199,65 @@
   ],
   "data-architecture": [
     {
+      "case": "One view of stock, from strategy to code",
+      "site": "DocForge enterprise architecture examples",
+      "title": "Data Architecture: Stock Data Product",
+      "url": "https://cesarcastrocuba.github.io/docforge-enterprise-architecture/site/stock-visibility/data-architecture.html"
+    },
+    {
+      "case": "Extracting Payment from the core",
+      "site": "DocForge software architecture examples",
+      "title": "Data Architecture: Payments Service",
+      "url": "https://cesarcastrocuba.github.io/docforge-software-architecture/site/payment-extraction/data-architecture.html"
+    },
+    {
       "case": "Streaming telemetry platform",
       "site": "DocForge solutions architecture examples",
       "title": "Data Architecture: Streaming Telemetry Platform",
       "url": "https://cesarcastrocuba.github.io/docforge-solutions-architecture/site/telemetry/data-architecture.html"
     }
   ],
+  "domain-model": [
+    {
+      "case": "The Order service, from prototype to reference design",
+      "site": "DocForge software architecture examples",
+      "title": "Domain Model: The Checkout",
+      "url": "https://cesarcastrocuba.github.io/docforge-software-architecture/site/order-service/domain-model.html"
+    }
+  ],
+  "gap-analysis": [
+    {
+      "case": "Integrating an acquired retailer",
+      "site": "DocForge enterprise architecture examples",
+      "title": "Gap Analysis: Vantmoor Integration",
+      "url": "https://cesarcastrocuba.github.io/docforge-enterprise-architecture/site/acquisition-integration/gap-analysis.html"
+    },
+    {
+      "case": "Retiring the ERP and leaving the data centre",
+      "site": "DocForge enterprise architecture examples",
+      "title": "Gap Analysis: Retiring the Legacy ERP",
+      "url": "https://cesarcastrocuba.github.io/docforge-enterprise-architecture/site/erp-datacentre-exit/gap-analysis.html"
+    }
+  ],
   "interface-spec": [
+    {
+      "case": "One view of stock, from strategy to code",
+      "site": "DocForge enterprise architecture examples",
+      "title": "STOCK-AVAILABILITY-v1: Stock Availability API Product",
+      "url": "https://cesarcastrocuba.github.io/docforge-enterprise-architecture/site/stock-visibility/interface-spec.html"
+    },
+    {
+      "case": "The Order API and its events",
+      "site": "DocForge software architecture examples",
+      "title": "ORDER-API-v1: Order Service API for Storefronts and Partners",
+      "url": "https://cesarcastrocuba.github.io/docforge-software-architecture/site/order-api/order-api-spec.html"
+    },
+    {
+      "case": "The Order API and its events",
+      "site": "DocForge software architecture examples",
+      "title": "ORDER-EVENTS-v1: Order Events and Payment Commands",
+      "url": "https://cesarcastrocuba.github.io/docforge-software-architecture/site/order-api/order-events-spec.html"
+    },
     {
       "case": "Resilient checkout with external payment",
       "site": "DocForge solutions architecture examples",
@@ -85,6 +267,18 @@
   ],
   "lld": [
     {
+      "case": "Governing generative AI in customer service",
+      "site": "DocForge enterprise architecture examples",
+      "title": "Low-Level Design: Customer Answer Service",
+      "url": "https://cesarcastrocuba.github.io/docforge-enterprise-architecture/site/generative-ai/lld.html"
+    },
+    {
+      "case": "The Order service, from prototype to reference design",
+      "site": "DocForge software architecture examples",
+      "title": "Low-Level Design: The Order Aggregate",
+      "url": "https://cesarcastrocuba.github.io/docforge-software-architecture/site/order-service/lld.html"
+    },
+    {
       "case": "Streaming telemetry platform",
       "site": "DocForge solutions architecture examples",
       "title": "Low-Level Design: Alerting Processor",
@@ -92,6 +286,24 @@
     }
   ],
   "migration-plan": [
+    {
+      "case": "Integrating an acquired retailer",
+      "site": "DocForge enterprise architecture examples",
+      "title": "Migration Plan: Vantmoor Integration",
+      "url": "https://cesarcastrocuba.github.io/docforge-enterprise-architecture/site/acquisition-integration/migration-plan.html"
+    },
+    {
+      "case": "Retiring the ERP and leaving the data centre",
+      "site": "DocForge enterprise architecture examples",
+      "title": "Migration Plan: Data Centre Exit, Wave 1",
+      "url": "https://cesarcastrocuba.github.io/docforge-enterprise-architecture/site/erp-datacentre-exit/migration-plan.html"
+    },
+    {
+      "case": "Extracting Payment from the core",
+      "site": "DocForge software architecture examples",
+      "title": "Migration Plan: Extracting Payment",
+      "url": "https://cesarcastrocuba.github.io/docforge-software-architecture/site/payment-extraction/migration-plan.html"
+    },
     {
       "case": "Cloud-to-cloud migration of a claims service",
       "site": "DocForge solutions architecture examples",
@@ -105,7 +317,33 @@
       "url": "https://cesarcastrocuba.github.io/docforge-solutions-architecture/site/erp-integration/migration-plan.html"
     }
   ],
+  "operating-model": [
+    {
+      "case": "Integrating an acquired retailer",
+      "site": "DocForge enterprise architecture examples",
+      "title": "Operating Model: Vantmoor in the Group",
+      "url": "https://cesarcastrocuba.github.io/docforge-enterprise-architecture/site/acquisition-integration/operating-model.html"
+    },
+    {
+      "case": "Governing generative AI in customer service",
+      "site": "DocForge enterprise architecture examples",
+      "title": "Operating Model: Enterprise AI",
+      "url": "https://cesarcastrocuba.github.io/docforge-enterprise-architecture/site/generative-ai/operating-model.html"
+    }
+  ],
   "postmortem": [
+    {
+      "case": "Governing generative AI in customer service",
+      "site": "DocForge enterprise architecture examples",
+      "title": "Incident Postmortem: Assistant quoted a retired return period",
+      "url": "https://cesarcastrocuba.github.io/docforge-enterprise-architecture/site/generative-ai/postmortem.html"
+    },
+    {
+      "case": "Two years of evolution",
+      "site": "DocForge software architecture examples",
+      "title": "Incident Postmortem: Duplicate order-confirmation emails",
+      "url": "https://cesarcastrocuba.github.io/docforge-software-architecture/site/platform-evolution/postmortem.html"
+    },
     {
       "case": "Streaming telemetry platform",
       "site": "DocForge solutions architecture examples",
@@ -114,6 +352,78 @@
     }
   ],
   "presentation": [
+    {
+      "case": "Integrating an acquired retailer",
+      "site": "DocForge enterprise architecture examples",
+      "title": "Two retailers, one in 24 months",
+      "url": "https://cesarcastrocuba.github.io/docforge-enterprise-architecture/site/acquisition-integration/deck.html"
+    },
+    {
+      "case": "Retiring the ERP and leaving the data centre",
+      "site": "DocForge enterprise architecture examples",
+      "title": "Retire the ERP in three slices",
+      "url": "https://cesarcastrocuba.github.io/docforge-enterprise-architecture/site/erp-datacentre-exit/deck.html"
+    },
+    {
+      "case": "Governing generative AI in customer service",
+      "site": "DocForge enterprise architecture examples",
+      "title": "Generative AI in customer service, six months on",
+      "url": "https://cesarcastrocuba.github.io/docforge-enterprise-architecture/site/generative-ai/deck.html"
+    },
+    {
+      "case": "Keeping important business services within tolerance",
+      "site": "DocForge enterprise architecture examples",
+      "title": "Within tolerance, with evidence",
+      "url": "https://cesarcastrocuba.github.io/docforge-enterprise-architecture/site/operational-resilience/deck.html"
+    },
+    {
+      "case": "Rationalizing the application and technology estate",
+      "site": "DocForge enterprise architecture examples",
+      "title": "Remove applications, not budgets",
+      "url": "https://cesarcastrocuba.github.io/docforge-enterprise-architecture/site/portfolio-rationalization/deck.html"
+    },
+    {
+      "case": "One view of stock, from strategy to code",
+      "site": "DocForge enterprise architecture examples",
+      "title": "Promise only stock that exists",
+      "url": "https://cesarcastrocuba.github.io/docforge-enterprise-architecture/site/stock-visibility/deck.html"
+    },
+    {
+      "case": "The annual sale",
+      "site": "DocForge software architecture examples",
+      "title": "Checkout is ready for three times last year's peak, on three conditions",
+      "url": "https://cesarcastrocuba.github.io/docforge-software-architecture/site/annual-sale/deck.html"
+    },
+    {
+      "case": "The Order API and its events",
+      "site": "DocForge software architecture examples",
+      "title": "Contracts five kinds of consumer can build on",
+      "url": "https://cesarcastrocuba.github.io/docforge-software-architecture/site/order-api/deck.html"
+    },
+    {
+      "case": "The Order service, from prototype to reference design",
+      "site": "DocForge software architecture examples",
+      "title": "An Order service that stays correct at peak and safe to change",
+      "url": "https://cesarcastrocuba.github.io/docforge-software-architecture/site/order-service/deck.html"
+    },
+    {
+      "case": "Extracting Payment from the core",
+      "site": "DocForge software architecture examples",
+      "title": "Payment leaves the core in six weeks, reversible until the last step",
+      "url": "https://cesarcastrocuba.github.io/docforge-software-architecture/site/payment-extraction/deck.html"
+    },
+    {
+      "case": "Two years of evolution",
+      "site": "DocForge software architecture examples",
+      "title": "Two years on, the core keeps changing in a day because its rules run in the build",
+      "url": "https://cesarcastrocuba.github.io/docforge-software-architecture/site/platform-evolution/deck.html"
+    },
+    {
+      "case": "Saved carts across devices",
+      "site": "DocForge software architecture examples",
+      "title": "Saved carts follow the customer, without touching another team's data",
+      "url": "https://cesarcastrocuba.github.io/docforge-software-architecture/site/saved-carts/deck.html"
+    },
     {
       "case": "Resilient checkout with external payment",
       "site": "DocForge solutions architecture examples",
@@ -153,13 +463,45 @@
   ],
   "principles": [
     {
+      "case": "Rationalizing the application and technology estate",
+      "site": "DocForge enterprise architecture examples",
+      "title": "Enterprise Architecture Principles: Quillmere Retail Group",
+      "url": "https://cesarcastrocuba.github.io/docforge-enterprise-architecture/site/portfolio-rationalization/principles.html"
+    },
+    {
+      "case": "Two years of evolution",
+      "site": "DocForge software architecture examples",
+      "title": "Architecture Principles: The Checkout Codebase",
+      "url": "https://cesarcastrocuba.github.io/docforge-software-architecture/site/platform-evolution/principles.html"
+    },
+    {
       "case": "Multi-tenant SaaS",
       "site": "DocForge solutions architecture examples",
       "title": "Architecture Principles: Multi-Tenant Case Management",
       "url": "https://cesarcastrocuba.github.io/docforge-solutions-architecture/site/multi-tenant-saas/principles.html"
     }
   ],
+  "quality-scenarios": [
+    {
+      "case": "The Order service, from prototype to reference design",
+      "site": "DocForge software architecture examples",
+      "title": "Quality Scenarios: The Order Service",
+      "url": "https://cesarcastrocuba.github.io/docforge-software-architecture/site/order-service/quality-scenarios.html"
+    }
+  ],
   "readiness": [
+    {
+      "case": "Governing generative AI in customer service",
+      "site": "DocForge enterprise architecture examples",
+      "title": "Production Readiness Review: Customer Assistant and Agent Copilot",
+      "url": "https://cesarcastrocuba.github.io/docforge-enterprise-architecture/site/generative-ai/readiness.html"
+    },
+    {
+      "case": "The annual sale",
+      "site": "DocForge software architecture examples",
+      "title": "Production Readiness Review: Checkout for the Annual Sale",
+      "url": "https://cesarcastrocuba.github.io/docforge-software-architecture/site/annual-sale/readiness.html"
+    },
     {
       "case": "Resilient checkout with external payment",
       "site": "DocForge solutions architecture examples",
@@ -169,6 +511,18 @@
   ],
   "reference-arch": [
     {
+      "case": "Rationalizing the application and technology estate",
+      "site": "DocForge enterprise architecture examples",
+      "title": "Reference Architecture: Web Service Paved Road",
+      "url": "https://cesarcastrocuba.github.io/docforge-enterprise-architecture/site/portfolio-rationalization/reference-arch.html"
+    },
+    {
+      "case": "Two years of evolution",
+      "site": "DocForge software architecture examples",
+      "title": "Reference Architecture: A Checkout Service or Consumer",
+      "url": "https://cesarcastrocuba.github.io/docforge-software-architecture/site/platform-evolution/reference-arch.html"
+    },
+    {
       "case": "Multi-region SaaS resilience",
       "site": "DocForge solutions architecture examples",
       "title": "Reference Architecture: Multi-Region Tenant Records Platform",
@@ -177,6 +531,18 @@
   ],
   "rfc": [
     {
+      "case": "Governing generative AI in customer service",
+      "site": "DocForge enterprise architecture examples",
+      "title": "Customer Assistants on the Shared AI Platform",
+      "url": "https://cesarcastrocuba.github.io/docforge-enterprise-architecture/site/generative-ai/rfc.html"
+    },
+    {
+      "case": "Saved carts across devices",
+      "site": "DocForge software architecture examples",
+      "title": "Saved Carts Across Devices",
+      "url": "https://cesarcastrocuba.github.io/docforge-software-architecture/site/saved-carts/rfc.html"
+    },
+    {
       "case": "Multi-tenant SaaS",
       "site": "DocForge solutions architecture examples",
       "title": "Tenancy Model per Layer and Quotas per Tier",
@@ -184,6 +550,18 @@
     }
   ],
   "risk-register": [
+    {
+      "case": "Keeping important business services within tolerance",
+      "site": "DocForge enterprise architecture examples",
+      "title": "Risk Register: Important Business Services",
+      "url": "https://cesarcastrocuba.github.io/docforge-enterprise-architecture/site/operational-resilience/risk-register.html"
+    },
+    {
+      "case": "Extracting Payment from the core",
+      "site": "DocForge software architecture examples",
+      "title": "Risk Register: Payment Extraction",
+      "url": "https://cesarcastrocuba.github.io/docforge-software-architecture/site/payment-extraction/risk-register.html"
+    },
     {
       "case": "Cloud-to-cloud migration of a claims service",
       "site": "DocForge solutions architecture examples",
@@ -199,6 +577,18 @@
   ],
   "roadmap": [
     {
+      "case": "Integrating an acquired retailer",
+      "site": "DocForge enterprise architecture examples",
+      "title": "Architecture Roadmap: Vantmoor Integration",
+      "url": "https://cesarcastrocuba.github.io/docforge-enterprise-architecture/site/acquisition-integration/roadmap.html"
+    },
+    {
+      "case": "Two years of evolution",
+      "site": "DocForge software architecture examples",
+      "title": "Architecture Roadmap: Evolving the Order Service",
+      "url": "https://cesarcastrocuba.github.io/docforge-software-architecture/site/platform-evolution/roadmap.html"
+    },
+    {
       "case": "Legacy ERP integration through an integration platform",
       "site": "DocForge solutions architecture examples",
       "title": "Architecture Roadmap: Distributor Order Integration",
@@ -207,6 +597,18 @@
   ],
   "sad": [
     {
+      "case": "Retiring the ERP and leaving the data centre",
+      "site": "DocForge enterprise architecture examples",
+      "title": "Order and Stock Platform Architecture Document",
+      "url": "https://cesarcastrocuba.github.io/docforge-enterprise-architecture/site/erp-datacentre-exit/sad.html"
+    },
+    {
+      "case": "The Order service, from prototype to reference design",
+      "site": "DocForge software architecture examples",
+      "title": "Order Service Architecture Document",
+      "url": "https://cesarcastrocuba.github.io/docforge-software-architecture/site/order-service/sad.html"
+    },
+    {
       "case": "Resilient checkout with external payment",
       "site": "DocForge solutions architecture examples",
       "title": "Checkout Platform Architecture Document",
@@ -214,6 +616,12 @@
     }
   ],
   "tco": [
+    {
+      "case": "Retiring the ERP and leaving the data centre",
+      "site": "DocForge enterprise architecture examples",
+      "title": "Total Cost of Ownership: Legacy ERP Options",
+      "url": "https://cesarcastrocuba.github.io/docforge-enterprise-architecture/site/erp-datacentre-exit/tco.html"
+    },
     {
       "case": "Cloud-to-cloud migration of a claims service",
       "site": "DocForge solutions architecture examples",
@@ -227,7 +635,27 @@
       "url": "https://cesarcastrocuba.github.io/docforge-solutions-architecture/site/multi-region-saas/tco.html"
     }
   ],
+  "tech-debt-register": [
+    {
+      "case": "Two years of evolution",
+      "site": "DocForge software architecture examples",
+      "title": "Technical Debt Register: The Order Service",
+      "url": "https://cesarcastrocuba.github.io/docforge-software-architecture/site/platform-evolution/tech-debt-register.html"
+    }
+  ],
   "tech-eval": [
+    {
+      "case": "Rationalizing the application and technology estate",
+      "site": "DocForge enterprise architecture examples",
+      "title": "Technology Evaluation: Relational Database Standard",
+      "url": "https://cesarcastrocuba.github.io/docforge-enterprise-architecture/site/portfolio-rationalization/tech-eval.html"
+    },
+    {
+      "case": "The annual sale",
+      "site": "DocForge software architecture examples",
+      "title": "Technology Evaluation: Removing Contention in Order Placement",
+      "url": "https://cesarcastrocuba.github.io/docforge-software-architecture/site/annual-sale/tech-eval.html"
+    },
     {
       "case": "Streaming telemetry platform",
       "site": "DocForge solutions architecture examples",
@@ -235,12 +663,40 @@
       "url": "https://cesarcastrocuba.github.io/docforge-solutions-architecture/site/telemetry/tech-eval.html"
     }
   ],
+  "tech-standards": [
+    {
+      "case": "Rationalizing the application and technology estate",
+      "site": "DocForge enterprise architecture examples",
+      "title": "Technology Standards: Quillmere Retail Group",
+      "url": "https://cesarcastrocuba.github.io/docforge-enterprise-architecture/site/portfolio-rationalization/tech-standards.html"
+    }
+  ],
   "threat-model": [
+    {
+      "case": "Keeping important business services within tolerance",
+      "site": "DocForge enterprise architecture examples",
+      "title": "Threat Model: Backup and Recovery Path",
+      "url": "https://cesarcastrocuba.github.io/docforge-enterprise-architecture/site/operational-resilience/threat-model.html"
+    },
+    {
+      "case": "The Order API and its events",
+      "site": "DocForge software architecture examples",
+      "title": "Threat Model: Saved Payment Methods",
+      "url": "https://cesarcastrocuba.github.io/docforge-software-architecture/site/order-api/threat-model.html"
+    },
     {
       "case": "Resilient checkout with external payment",
       "site": "DocForge solutions architecture examples",
       "title": "Threat Model: Checkout Platform",
       "url": "https://cesarcastrocuba.github.io/docforge-solutions-architecture/site/checkout/threat-model.html"
+    }
+  ],
+  "value-stream": [
+    {
+      "case": "One view of stock, from strategy to code",
+      "site": "DocForge enterprise architecture examples",
+      "title": "Value Stream: Fulfil Order",
+      "url": "https://cesarcastrocuba.github.io/docforge-enterprise-architecture/site/stock-visibility/value-stream.html"
     }
   ]
 }

@@ -1,8 +1,10 @@
 # Example sites
 
-DocForge has two kinds of site, built with Quarto from the same template and
-linked to each other by the switcher at the top left of every page: the DocForge
-site itself, and one example site per package that has worked cases.
+DocForge has two kinds of site, built with Quarto from the same template: the
+DocForge site itself, and one example site per package that has worked cases.
+The DocForge site lists the example sites on its Examples page; each example
+site links back with **DocForge** and **More examples** on the right of its
+navbar, and every footer links the other sites.
 
 | Site | Address | Repository | What it shows |
 | --- | --- | --- | --- |
@@ -11,11 +13,9 @@ site itself, and one example site per package that has worked cases.
 | Software Architecture Examples | <https://cesarcastrocuba.github.io/docforge-software-architecture/> | [`docforge-software-architecture`](https://github.com/cesarcastrocuba/docforge-software-architecture) | Worked software architecture cases, from the *Software Architecture* handbook |
 | Enterprise Architecture Examples | <https://cesarcastrocuba.github.io/docforge-enterprise-architecture/> | [`docforge-enterprise-architecture`](https://github.com/cesarcastrocuba/docforge-enterprise-architecture) | Worked enterprise architecture cases, from the *Enterprise Architecture* handbook |
 
-An example site holds the documents of one package, and the switcher names it
-after that package, so a reader knows what it shows. When several sites share a
-package, as the three architecture sites do, the switcher shows one menu named
-after the package ("Architecture examples") with each site under its own title.
-A repository finds its own entry by its folder name. Other packages, such as
+An example site holds the documents of one package. The footer names it after
+that package, or by its own title when several sites share a package, as the
+three architecture sites do. A repository finds its own entry by its folder name. Other packages, such as
 Career, get their own example site when there are worked cases for them.
 
 The sites' addresses are in `src/docforge/design/sites.yaml`; the navbar,
@@ -69,7 +69,7 @@ An entry without a release, or one that lists a document type this DocForge
 does not know, is refused, so the site never links to unreleased work.
 `docforge catalog check` validates the whole catalog against the JSON Schema in
 `docforge.catalog.catalog`. A new example site also needs its entry in
-`src/docforge/design/sites.yaml`, so the switcher and the footer link it.
+`src/docforge/design/sites.yaml`, so the footers link it.
 
 The DocForge site lists, on each type page, the released documents of that
 type. It reads them from `src/docforge/docsite/worked-examples.json`, an offline
@@ -98,7 +98,7 @@ uv run docforge site audit _docsite/_site    # one h1 per page, headings in orde
 ```
 
 It mirrors `docs/` (without `docs/specs/`), adds the home page, the document
-types index, the diagram gallery and the samples page, and puts generated facts
+types index, the Examples page and a page per sample, and puts generated facts
 on each package and type page: templates, commands, samples and worked
 examples. A link to a file outside `docs/` becomes its GitHub address.
 `.github/workflows/pages.yml` builds and deploys it on GitHub-hosted runners.
@@ -125,7 +125,7 @@ pin it in their `requirements.txt`.
   render` in this repository, or the `uv tool install` the example workflows
   use.
 - **DocForge's layer.** `src/docforge/design/handbook/docforge.css` holds only
-  what the Handbook has no equivalent for: the switcher between the sites, the caution callout, the package colours and the DocForge components.
+  what the Handbook has no equivalent for: the caution callout, the package colours, slides and principles on a page, and the DocForge components.
   The documents (Word, PDF, PowerPoint) read the same tokens from the toolkit.
 
 Upgrading the look is a reviewed pull request that moves the pin to a newer

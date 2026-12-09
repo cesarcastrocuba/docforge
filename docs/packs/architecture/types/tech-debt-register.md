@@ -61,40 +61,44 @@ data:
 
 ## Sections
 
-| Section | Required | Content |
-| --- | --- | --- |
-| Context and scope | yes | System, how debt is found, units |
-| Debt summary | yes | `<!-- debt-summary -->` and `<!-- debt-quadrant -->` |
-| Debt register | yes | `<!-- debt-register -->`, ranked by interest |
-| Technical debt items | yes | `<!-- debt-items -->`: one template per item |
-| Repayment plan | no | What is repaid when, and the capacity set aside |
-| Governance and review | no | Who accepts debt and how often the register is reviewed |
+<!-- generated: sections -->
+| # | Section | Required | What goes there |
+| --- | --- | --- | --- |
+| 1 | Context and Scope | yes | The system or portfolio, how debt is found and the unit used for principal and interest. |
+| 2 | Debt Summary | yes | Open principal and interest by type of debt, and the quadrant of how it was taken on. |
+| 3 | Debt Register | yes | Every item ranked by interest, with its status. |
+| 4 | Technical Debt Items | yes | One technical debt item template per item. |
+| 5 | Repayment Plan | no | Which items are repaid in which iteration or release, and the share of capacity set aside. |
+| 6 | Governance and Review | no | Who accepts new debt, how accepted debt is linked to the risk register, and the review cadence. |
+
+The order is a recommendation; `validate` checks that the required sections are present.
+<!-- /generated -->
 
 ## Checks
+
+<!-- generated: checks -->
+`validate` runs these checks of the type, besides the core checks every document gets (placeholders, required sections, cross-references and page limits).
 
 | Code | Level | When |
 | --- | --- | --- |
 | `td_data` | error | `data.items` is missing or is not a list of rows |
-| `td_id_missing`, `td_duplicate` | error | An item has no id, or two share one |
 | `td_name_missing` | error | An item has no name |
 | `td_template_incomplete` | error | Description, consequences or remediation approach is empty |
 | `td_assignee_missing` | warning | An open item has no assignee |
-| `td_type_missing`, `td_type_unknown` | warning | No type, or not one of the listed types |
 | `td_quadrant_invalid` | error | The quadrant is not one of the four |
 | `td_reckless_deliberate` | warning | Open debt taken on deliberately and recklessly |
-| `td_principal_invalid`, `td_interest_invalid` | error | Not a number of zero or more |
-| `td_principal_missing`, `td_interest_missing` | warning | An open item has no estimate |
 | `td_status_invalid` | error | The status is not one of the four |
-| `td_date_invalid`, `td_date_order` | error | A date is unreadable, or the target is before the date found |
 | `td_accepted_untracked` | warning | Accepted debt has no risk or ADR recording the decision |
+<!-- /generated -->
 
-## Usage
+## Commands
 
+<!-- generated: commands -->
 ```bash
-uv run docforge new checkout --type tech-debt-register --lang en
-uv run docforge build workspace/tech-debt-register/checkout/
-uv run docforge validate workspace/tech-debt-register/checkout/
+uv run docforge new <slug> --type tech-debt-register   # scaffold workspace/tech-debt-register/<slug>/
+uv run docforge build workspace/tech-debt-register/<slug>/       # Word and PDF
+uv run docforge validate workspace/tech-debt-register/<slug>/    # structure, checks and evidence
+uv run docforge lint workspace/tech-debt-register/<slug>/        # depth and style warnings; never blocks
+uv run docforge publish workspace/tech-debt-register/<slug>/     # an immutable version with checksums
 ```
-
-A fictitious, buildable example lives in
-[`examples/architecture/tech-debt-register/`](../../../../examples/architecture/tech-debt-register/draft.md).
+<!-- /generated -->

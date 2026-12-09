@@ -1,4 +1,4 @@
-"""The chrome every DocForge site shares: navbar with the site switcher, sidebar, footer.
+"""The chrome every DocForge site shares: navbar, sidebar, footer.
 
 The DocForge site, the hub and each example site write their ``_quarto.yml``
 through :func:`quarto_config`, so the three cannot drift apart. The look itself
@@ -51,7 +51,7 @@ def type_url(doc_type: str) -> str:
 
 
 def example_label(entry: Dict[str, str]) -> str:
-    """An example site's name in the switcher and the footer.
+    """An example site's name in the footer and on the Examples page.
 
     Its package, then "examples"; its own title when another site shares the package.
     """
@@ -65,30 +65,20 @@ def example_label(entry: Dict[str, str]) -> str:
     return f"{titles.get(entry.get('pack', ''), entry.get('title', 'Example'))} examples"
 
 
-def _pack_label(pack: str) -> str:
-    """A package's examples menu: "Architecture examples"."""
-    from docforge.packs import load_packs
+def site_links(current: str) -> List[Dict[str, Any]]:
+    """The navbar's links to the other DocForge sites, drawn on the right with the site's own items.
 
-    titles = {p.name: p.display_title for p in load_packs()}
-    return f"{titles.get(pack, 'Example')} examples"
-
-
-def switcher() -> List[Dict[str, Any]]:
-    """The navbar's left items: DocForge, then each example site named by its package.
-
-    With more than two example sites they go under one "Examples" menu.
+    DocForge's own site has none: its brand is its home and its Examples page lists the
+    example sites. An example site links DocForge and that Examples page, so a reader can
+    reach the tool and the other example sites without a site switcher (owner review, 2026-12-09).
     """
-    data = sites()
-    examples = data["examples"]
-    items: List[Dict[str, Any]] = [{"text": "DocForge", "href": data["docforge"]["url"]}]
-    if len(examples) <= 2:
-        items += [{"text": example_label(e), "href": e["url"]} for e in examples]
-    else:
-        packs = {e.get("pack") for e in examples}
-        # Sites of one package share a menu named after it ("Architecture examples").
-        title = _pack_label(next(iter(packs))) if len(packs) == 1 else "Examples"
-        items.append({"text": title, "menu": [{"text": example_label(e), "href": e["url"]} for e in examples]})
-    return items
+    if current == "docforge":
+        return []
+    url = sites()["docforge"]["url"].rstrip("/")
+    return [
+        {"text": "More examples", "href": f"{url}/examples.html", "icon": "collection"},
+        {"text": "DocForge", "href": f"{url}/", "icon": "hammer"},
+    ]
 
 
 @dataclass
@@ -172,14 +162,14 @@ def quarto_config(
 ) -> str:
     """A whole ``_quarto.yml`` for one of the three sites.
 
-    ``current`` is ``docforge`` or ``examples``: it highlights the
-    switcher and leaves that site out of the footer links. ``nav`` are the
-    site's own items, drawn right-aligned with their icons, before the source
-    link.
+    ``current`` is ``docforge`` or ``examples``: an example site gets links to
+    DocForge (:func:`site_links`), and the footer leaves the current site out.
+    ``nav`` are the site's own items, drawn right-aligned with their icons,
+    before the source link. The brand on the left is the site's title.
     """
     if current not in SITE_KEYS:
         raise ValueError(f"unknown site {current!r}")
-    right = list(nav)
+    right = list(nav) + site_links(current)
     if repository:
         # The Handbooks Hub's own repository link: "Source" with the GitHub mark, aligned by the
         # toolkit's .source-link rules. No star count: a site build stays offline.
@@ -190,7 +180,7 @@ def quarto_config(
         "title": title,
         "page-navigation": True,
         "search": {"location": "navbar", "type": "overlay"},
-        "navbar": {"left": switcher(), "right": right},
+        "navbar": {"right": right},
         "page-footer": {"center": footer.html(current)},
         "favicon": f"{theme_dir}/favicon.svg",
     }
@@ -221,6 +211,8 @@ def quarto_config(
             "code-overflow": "scroll",
             "fig-cap-location": "bottom",
             "tbl-cap-location": "bottom",
+            # Quarto's default mermaid theme follows the Bootstrap colours: dark boxes with blue text.
+            "mermaid": {"theme": "neutral"},
         }
     )
     html.update(extra_format or {})

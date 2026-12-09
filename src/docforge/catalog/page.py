@@ -86,7 +86,7 @@ def examples_page(catalog: Dict[str, Any], depth: str = "") -> str:
     parts = [
         "Worked cases live in their own repositories, one per package, each with its own site: every "
         "document of a case reads as a web page, and its Word, PDF and PowerPoint files are downloads. "
-        "The samples of every document type are under [All samples](samples.qmd)."
+        "Each document type shows its sample on its own page; see [Document types](types/index.qmd)."
     ]
     for family in present:
         pack = packs[family]

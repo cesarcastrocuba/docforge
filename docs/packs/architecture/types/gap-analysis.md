@@ -65,17 +65,24 @@ data:
 
 ## Sections
 
-| Section | Required | Content |
-| --- | --- | --- |
-| Purpose and scope | yes | Why, which domains, which part of the enterprise |
-| Baseline Architecture | yes | The blocks in place today and their sources |
-| Target Architecture | yes | The target blocks and what they answer |
-| Gap matrices | yes | `<!-- gap-summary -->` and `<!-- gap-matrix -->` |
-| Consolidated gaps, solutions and dependencies | yes | `<!-- gap-consolidated -->` |
-| Stakeholder concerns and impact | no | Unaddressed concerns and gaps by category |
-| Transition and next steps | no | Work packages and transition architectures |
+<!-- generated: sections -->
+| # | Section | Required | What goes there |
+| --- | --- | --- | --- |
+| 1 | Purpose and Scope | yes | Why the analysis is done, the architecture domains and the part of the enterprise it covers. |
+| 2 | Baseline Architecture | yes | The building blocks in place today and where their description comes from. |
+| 3 | Target Architecture | yes | The building blocks of the target and the vision or requirements they answer. |
+| 4 | Gap Matrices | yes | The summary and one gap matrix per domain: baseline rows plus New, target columns plus Eliminated. |
+| 5 | Consolidated Gaps, Solutions and Dependencies | yes | Every gap with its potential solutions and the gaps it depends on (TOGAF Phase E). |
+| 6 | Stakeholder Concerns and Impact | no | Concerns not yet addressed, and the people, process, tools, information, measurement, financial and facilities gaps. |
+| 7 | Transition and Next Steps | no | How the gaps group into work packages and transition architectures, with links to the roadmap and migration plan. |
+
+The order is a recommendation; `validate` checks that the required sections are present.
+<!-- /generated -->
 
 ## Checks
+
+<!-- generated: checks -->
+`validate` runs these checks of the type, besides the core checks every document gets (placeholders, required sections, cross-references and page limits).
 
 | Code | Level | When |
 | --- | --- | --- |
@@ -95,14 +102,16 @@ data:
 | `gap_dependency_unknown` | error | `depends_on` names an undeclared block |
 | `gap_dependency_self` | error | A block depends on itself |
 | `gap_matrix_wide` | warning | A domain matrix has more than six target columns |
+<!-- /generated -->
 
-## Usage
+## Commands
 
+<!-- generated: commands -->
 ```bash
-uv run docforge new order-management --type gap-analysis --lang en
-uv run docforge build workspace/gap-analysis/order-management/
-uv run docforge validate workspace/gap-analysis/order-management/
+uv run docforge new <slug> --type gap-analysis   # scaffold workspace/gap-analysis/<slug>/
+uv run docforge build workspace/gap-analysis/<slug>/       # Word and PDF
+uv run docforge validate workspace/gap-analysis/<slug>/    # structure, checks and evidence
+uv run docforge lint workspace/gap-analysis/<slug>/        # depth and style warnings; never blocks
+uv run docforge publish workspace/gap-analysis/<slug>/     # an immutable version with checksums
 ```
-
-A fictitious, buildable example lives in
-[`examples/architecture/gap-analysis/`](../../../../examples/architecture/gap-analysis/draft.md).
+<!-- /generated -->

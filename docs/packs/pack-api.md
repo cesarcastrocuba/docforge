@@ -71,6 +71,7 @@ documents when its `site.yaml` gives none.
 site:
   title: Architecture
   colour: "#0B5D5F"
+  diagrams: true
   phases:
     - title: Design
       summary: How one solution is built and why.
@@ -83,7 +84,8 @@ site:
 
 `phases` groups the types on the DocForge site and drives the phase filter of
 an example site; `roles` fills the "Usually written by" column of its
-Standards table. Both name only the pack's own types. A role is a guide:
+Standards table. Both name only the pack's own types. `diagrams: true` puts
+the diagram types on the package's overview page. A role is a guide:
 anyone may write any type.
 
 The core joins the orders of all packs in load order. A type that no pack

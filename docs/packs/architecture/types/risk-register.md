@@ -6,7 +6,7 @@ issues, dependencies and technical debt of one initiative. It follows
 adds the RAID grouping and the technical debt entries on top of the standard, as
 stated below.
 
-## Standard
+## Standards
 
 ISO 31000:2018 defines a risk management process, not a document layout. The type
 borrows its vocabulary and its steps, and cites the clause behind each section:
@@ -96,7 +96,9 @@ table column the same width and the full label no longer fits its column; the ca
 spells the two letters out. An unquoted YAML date in `review_date` is accepted, as it
 is in the other types.
 
-## Register data
+## Data file
+
+### Register data
 
 `data.items` is a CSV, YAML or JSON list with one row per entry:
 
@@ -123,7 +125,34 @@ row without a `title` is an error, like a row without a status.
 or dependency may carry them, but the matrix, the bands and the warnings do not use
 them: those kinds are not scored.
 
-## Score and bands
+## Sections
+
+<!-- generated: sections -->
+| # | Section | Required | What goes there |
+| --- | --- | --- | --- |
+| 1 | Context and Scope | yes | Initiative, objectives and the bounds of the register (ISO 31000:2018, 6.3.2 and 6.3.3). |
+| 2 | Risk Criteria | yes | Declared scale, bands and risk appetite; only risks and technical debt are scored (ISO 31000:2018, 6.3.4). |
+| 3 | Register Summary | yes | Count per kind and per band, open and closed; the table is generated from data.items. |
+| 4 | Risks | no | Likelihood × impact matrix and the register ordered by score (6.4.2 to 6.4.4). |
+| 5 | Assumptions | no | What is taken as true without proof, and what happens if it does not hold. |
+| 6 | Issues | no | Problems that have already materialised and their resolution. |
+| 7 | Dependencies | no | Teams, suppliers or external systems the initiative depends on. |
+| 8 | Technical Debt | no | Debt scored with the same likelihood × impact product; this is DocForge's choice. |
+| 9 | Treatment Plan | yes | Option per item (avoid, reduce, share, retain or pursue), owner, date and effectiveness measure (ISO 31000:2018, 6.5.2 and 6.5.3). |
+| 10 | Monitoring and Review | yes | Review cadence, indicators and who reports to whom (ISO 31000:2018, 6.6 and 6.7). |
+
+The order is a recommendation; `validate` checks that the required sections are present.
+<!-- /generated -->
+
+A section for a kind with no items is omitted, which is why only the sections that
+exist for every register are required. The profile turns on the long-document
+structure of [Long documents](../../../guides/long-documents.md) that suits a register: cover
+page, document control, table of contents, numbered captions, list of tables and
+section numbering. There are no figures, so the list of figures is off.
+
+## Generated content
+
+### Score and bands
 
 Only risks and technical debt carry a score: `likelihood x impact`, from 1 to
 `scale^2`. The bands are DocForge's choice, and the thresholds scale with the scale
@@ -139,29 +168,6 @@ A risk or debt item without a usable score, for example one with a blank likelih
 appears as *Not scored* in the per-band table. The arithmetic is in the model
 (`band_thresholds`) and repeated in the scaffold, so the document states the rule it
 applies.
-
-## Sections
-
-| Section | Id | Required |
-| :--- | :--- | :--- |
-| Context and Scope | `sec-context_and_scope` | yes |
-| Risk Criteria | `sec-risk_criteria` | yes |
-| Register Summary | `sec-register_summary` | yes |
-| Risks | `sec-risks` | no |
-| Assumptions | `sec-assumptions` | no |
-| Issues | `sec-issues` | no |
-| Dependencies | `sec-dependencies` | no |
-| Technical Debt | `sec-technical_debt` | no |
-| Treatment Plan | `sec-treatment_plan` | yes |
-| Monitoring and Review | `sec-monitoring_and_review` | yes |
-
-A section for a kind with no items is omitted, which is why only the sections that
-exist for every register are required. The profile turns on the long-document
-structure of [Long documents](../../../guides/long-documents.md) that suits a register: cover
-page, document control, table of contents, numbered captions, list of tables and
-section numbering. There are no figures, so the list of figures is off.
-
-## Generated content
 
 Four markers are replaced before every renderer and before validation:
 
@@ -196,8 +202,11 @@ repeat the same sentence twice.
 
 ## Checks
 
+<!-- generated: checks -->
+`validate` runs these checks of the type, besides the core checks every document gets (placeholders, required sections, cross-references and page limits).
+
 | Code | Level | When |
-| :--- | :--- | :--- |
+| --- | --- | --- |
 | `risk_score_range` | error | A likelihood or impact is not an integer from 1 to `scale`, or a risk or debt item has none |
 | `risk_unknown_kind` | error | `kind` is not one of the five |
 | `risk_duplicate_id` | error | Two items share an id, compared without regard to case |
@@ -210,35 +219,16 @@ repeat the same sentence twice.
 | `risk_overdue` | warning | An item that is not closed is due before `review_date` |
 | `risk_retained_high` | warning | A high risk or debt item that is still open is retained |
 | `risk_due_invalid` | warning | `due` cannot be read as a date, so it cannot be checked |
+<!-- /generated -->
 
-Errors block publishing. An overdue item and a retained high risk are warnings
-because both can be a deliberate decision: the Treatment Plan explains it, and the
-review reads the warning as an item to discuss rather than a defect to hide. An
-empty `treatment` is allowed: an item that has not been treated yet is exactly what
-`risk_high_without_treatment` reports when it is high and still open.
+## Commands
 
-Retaining a high risk needs an explicit acceptance by the owner in the Treatment
-Plan; the warning exists so that the register cannot retain one silently. The type
-does not try to detect blame or vague prose, and it does not score writing.
-
-## Example
-
-[`examples/architecture/risk-register/`](../../../../examples/architecture/risk-register/draft.md)
-is a fictitious register for the billing migration of a water utility: fourteen
-entries across the five kinds, two high risks, one retained medium risk, one issue
-already in progress and three debt items. Build and validate it with:
-
+<!-- generated: commands -->
 ```bash
-uv run docforge build examples/architecture/risk-register/
-uv run docforge validate examples/architecture/risk-register/
+uv run docforge new <slug> --type risk-register   # scaffold workspace/risk-register/<slug>/
+uv run docforge build workspace/risk-register/<slug>/       # Word and PDF
+uv run docforge validate workspace/risk-register/<slug>/    # structure, checks and evidence
+uv run docforge lint workspace/risk-register/<slug>/        # depth and style warnings; never blocks
+uv run docforge publish workspace/risk-register/<slug>/     # an immutable version with checksums
 ```
-
-## Scaffold
-
-```bash
-uv run docforge new billing-migration --type risk-register --company "Fictional Group" --lang en
-```
-
-`docforge new` writes `workspace/risk-register/billing-migration/draft.md` with every
-section, the band arithmetic, the four markers and a scale of 5. It validates with
-warnings for the empty sections until `data/items.csv` and the prose are added.
+<!-- /generated -->

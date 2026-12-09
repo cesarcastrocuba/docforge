@@ -2,18 +2,8 @@
 
    Everything the Handbook already draws (type, navbar, sidebar, tables, callouts,
    code, footer, phone chrome) comes from the toolkit's stylesheets. This file holds
-   only what the Handbook has no equivalent for: the switcher between the three
-   DocForge sites, DocForge's caution callout, package colours and the DocForge
+   only what the Handbook has no equivalent for: DocForge's caution callout, package colours and the DocForge
    components (cards for samples, types, packages and repositories). */
-
-/* The switcher is the navbar's left list: a pill group with the current site raised. */
-.navbar .navbar-nav.me-auto { background: var(--canvas); border: 1px solid var(--border); border-radius: 8px;
-  padding: 2px; margin-left: .75rem; gap: 2px; align-items: center; }
-.navbar .navbar-nav.me-auto .nav-link { padding: .2rem .65rem; border-radius: 6px; font-size: .78rem; color: var(--muted); }
-html[data-df-site="docforge"] .navbar .navbar-nav.me-auto > .nav-item:nth-child(1) > .nav-link,
-html[data-df-site="examples"] .navbar .navbar-nav.me-auto > .nav-item:nth-child(2) > .nav-link {
-  background: var(--surface); color: var(--accent); font-weight: 700; box-shadow: 0 1px 2px rgba(0, 0, 0, .08); }
-@media (max-width: 900px) { .navbar .navbar-nav.me-auto { margin-left: 0; } }
 
 /* Caution, DocForge's sixth callout, drawn like the Handbook's five. */
 div.callout.callout-caution { border-left-color: var(--callout-caution-accent); background: var(--callout-caution-tint); }
@@ -123,6 +113,9 @@ div.callout.callout-caution { border-left-color: var(--callout-caution-accent); 
 .df-phase ul { list-style: none; margin: 0; padding: .4rem .9rem .7rem; }
 .df-phase li { padding: .35rem 0; border-bottom: 1px solid var(--border); font-size: .9rem; }
 .df-phase li:last-child { border-bottom: 0; }
+.df-phase .df-phase-summary { margin: 0; padding: .7rem .9rem .1rem; font-size: .88rem; line-height: 1.45; color: var(--muted); }
+/* The hover ring of a cover takes the cover's own colour (--cover), as on the Handbooks Hub. */
+.cover-link:hover .cover, .cover-link:focus-visible .cover { box-shadow: 0 0 0 3px var(--cover, var(--accent)); }
 .df-phase li span { color: var(--muted); font-size: .8rem; }
 
 /* Samples. */
@@ -271,3 +264,17 @@ div.callout.callout-caution { border-left-color: var(--callout-caution-accent); 
   .df-preview-btn img { transition: none; }
   .df-preview-btn:hover img, .df-preview-btn:focus-visible img { transform: none; }
 }
+
+/* ---- Decks on a page: each slide as a picture, its kicker as an eyebrow, notes folded (owner review, 2026-12-09) ---- */
+.df-slide-kicker { display: block; margin: 2.25rem 0 -.35rem; font-size: .72rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--type, var(--accent)); }
+.df-slide { margin: .9rem 0 .6rem; }
+.df-slide img { display: block; width: 100%; height: auto; background: #FFFFFF; border: 1px solid var(--border); border-radius: 6px; box-shadow: 0 2px 10px rgba(0, 0, 0, .08); }
+.df-slide figcaption { margin-top: .35rem; font-size: .78rem; color: var(--muted); text-align: right; }
+.df-slide + .callout { margin-top: .4rem; }
+
+/* ---- Principles generated from data: one card per principle, its parts as small labels ---- */
+.df-doc-principles section.level3 { margin: 1.25rem 0; padding: 1rem 1.25rem .4rem; background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--type, var(--accent)); border-radius: 8px; }
+.df-doc-principles section.level3 > h3 { margin-top: 0; font-size: 1.08rem; }
+.df-doc-principles section.level4 > h4 { margin: .8rem 0 .2rem; font-size: .72rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.df-doc-principles section.level4 > h4 .anchorjs-link { display: none; }
+.df-doc-principles section.level4 > p { margin-bottom: .5rem; }

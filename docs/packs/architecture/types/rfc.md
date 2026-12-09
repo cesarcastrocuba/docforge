@@ -2,7 +2,7 @@
 
 The `rfc` (Request for Comments) document type provides a structured framework for proposing, reviewing, and reaching engineering consensus on significant architectural changes before committing them into formal Architecture Decision Records (ADRs).
 
-## Standards and Citations
+## Standards
 
 The `rfc` type adheres to established industry standards:
 
@@ -16,7 +16,7 @@ The `rfc` type adheres to established industry standards:
    - `superseded`: Replaced by a subsequent RFC.
 3. **RFC 2119 & RFC 8174 Requirement Keywords**: Conformance to [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) and [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174) ("Ambiguity of Uppercase vs Lowercase in RFC 2119 Key Words"). Requirement levels MUST be written in ALL-CAPS (`MUST`, `MUST NOT`, `SHOULD`, `SHOULD NOT`, `MAY`).
 
-## Frontmatter Specification
+## Frontmatter
 
 ```yaml
 ---
@@ -37,46 +37,48 @@ language: "en"                           # en | es
 ---
 ```
 
-## Canonical Sections
+## Sections
 
-The document skeleton enforces rigorous technical review:
+<!-- generated: sections -->
+| # | Section | Required | What goes there |
+| --- | --- | --- | --- |
+| 1 | Summary | yes | High-level executive summary of the design proposal. |
+| 2 | Motivation | yes | Problem statement and technical rationale for change. |
+| 3 | Proposal and Detailed Design | yes | Detailed technical specification. Requirements MUST use uppercase keywords. |
+| 4 | Alternatives Considered | yes | Other technical options evaluated and why they were not chosen. |
+| 5 | Drawbacks and Risks | no | Trade-offs, limitations, and operational risks. |
+| 6 | Migration and Rollout | no | Data migration strategy and progressive rollout plan. |
+| 7 | Security and Privacy | no | Security architecture, access control, and privacy aspects. |
+| 8 | Open Questions | no | Unresolved points and topics needing further discussion. |
+| 9 | Decision Record | no | Outcome of the review process and associated ADR. |
+| 10 | References | no | External specifications, related documents, and citations. |
 
-1. **Summary** (`# Summary {#sec-summary}`, required): Executive overview of the proposed change, context, and expected impact.
-2. **Motivation** (`# Motivation {#sec-motivation}`, required): Concrete business and technical drivers explaining why the change is necessary.
-3. **Proposal and Detailed Design** (`# Proposal and Detailed Design {#sec-proposal}`, required): Exact technical specification, protocol flows, and architectural models. Requirements MUST use uppercase keywords.
-4. **Alternatives Considered** (`# Alternatives Considered {#sec-alternatives_considered}`, required): Competing technical designs evaluated and reasons for rejection.
-5. **Drawbacks and Risks** (`# Drawbacks and Risks {#sec-drawbacks_and_risks}`, optional): Added complexity, performance trade-offs, and operational liabilities.
-6. **Migration and Rollout** (`# Migration and Rollout {#sec-migration_and_rollout}`, optional): Phased deployment, database migration, backward compatibility, and rollback strategy.
-7. **Security and Privacy** (`# Security and Privacy {#sec-security_and_privacy}`, optional): Threat boundaries, authentication, authorization, and data privacy impact.
-8. **Open Questions** (`# Open Questions {#sec-open_questions}`, optional): Unresolved points under discussion during the review period.
-9. **Decision Record** (`# Decision Record {#sec-decision_record}`, optional): Final review consensus and link to the resulting ADR.
-10. **References** (`# References {#sec-references}`, optional): Citations to official standards, RFCs, and external documentation.
+The order is a recommendation; `validate` checks that the required sections are present.
+<!-- /generated -->
 
-## Validation Gates and Quality Checks
+## Checks
 
-The RFC validator enforces strict quality controls:
+<!-- generated: checks -->
+`validate` runs these checks of the type, besides the core checks every document gets (placeholders, required sections, cross-references and page limits).
 
-- `rfc_accepted_without_adr` (**error**): An RFC with `status: accepted` MUST declare a `resulting_adr`.
-- `rfc_adr_unknown` (**error**): When declared, `resulting_adr` MUST reference an existing ADR in the project.
-- `rfc_review_closed` (**warning**): Warns when an RFC remains in `status: review` after `review_until` date has passed.
-- `rfc_keywords_lowercase` (**warning**): Warns when RFC requirement keywords (`must`, `should`, `may`) appear in lowercase in the Detailed Design section, violating RFC 8174.
+| Code | Level | When |
+| --- | --- | --- |
+| `rfc_accepted_without_adr` | error | An RFC with `status: accepted` MUST declare a `resulting_adr`. |
+| `rfc_adr_unknown` | error | When declared, `resulting_adr` MUST reference an existing ADR in the project. |
+| `rfc_review_closed` | warning | Warns when an RFC remains in `status: review` after `review_until` date has passed. |
+| `rfc_keywords_lowercase` | warning | Warns when RFC requirement keywords (`must`, `should`, `may`) appear in lowercase in the Detailed Design section, violating RFC 8174. |
+<!-- /generated -->
 
-## CLI Usage
+## Commands
 
-### 1. Scaffold an RFC
-
+<!-- generated: commands -->
 ```bash
-uv run docforge new payment-idempotency --type rfc --lang en
+uv run docforge new <slug> --type rfc   # scaffold workspace/rfc/NNNN-<slug>/
+uv run docforge build workspace/rfc/NNNN-<slug>/       # Word and PDF
+uv run docforge validate workspace/rfc/NNNN-<slug>/    # structure, checks and evidence
+uv run docforge lint workspace/rfc/NNNN-<slug>/        # depth and style warnings; never blocks
+uv run docforge publish workspace/rfc/NNNN-<slug>/     # an immutable version with checksums
 ```
 
-### 2. Compile to PDF and DOCX
-
-```bash
-uv run docforge build workspace/rfc/0001-payment-idempotency/
-```
-
-### 3. Validate Conformance
-
-```bash
-uv run docforge validate workspace/rfc/0001-payment-idempotency/
-```
+ADR and RFC folders are numbered when they are scaffolded.
+<!-- /generated -->

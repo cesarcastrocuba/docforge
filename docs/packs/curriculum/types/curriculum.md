@@ -5,6 +5,12 @@ checked for ATS parsing. One draft per offer, in
 `workspace/curriculum/<offer>/draft.md`, written in one language (English by
 default, Spanish with `language: es`).
 
+## Frontmatter
+
+`title` is required. `subtitle`, `target_company`, `target_role`, `max_pages`,
+`template`, `language` and `contact` are optional; `contact` comes from
+`resources/contact.yaml` when `docforge new` writes the draft.
+
 ## Templates
 
 | Template | Look |
@@ -14,15 +20,10 @@ default, Spanish with `language: es`).
 
 Both keep real Word headings and lists, so an ATS reads them in order.
 
-## Frontmatter
-
-`title` is required. `subtitle`, `target_company`, `target_role`, `max_pages`,
-`template`, `language` and `contact` are optional; `contact` comes from
-`resources/contact.yaml` when `docforge new` writes the draft.
-
 ## Checks
 
-The evidence check compares the draft with `resources/curriculum/profile.md`:
+<!-- generated: checks -->
+`validate` runs these checks of the type, besides the core checks every document gets (placeholders, required sections, cross-references and page limits).
 
 | Code | Level | When |
 | --- | --- | --- |
@@ -32,8 +33,16 @@ The evidence check compares the draft with `resources/curriculum/profile.md`:
 | `evidence_name` | error | A company or technology is not in the profile |
 | `evidence_contact` | error | A contact detail is not in the profile |
 | `evidence_forbidden` | error | A claim the profile lists under Limits |
+<!-- /generated -->
 
-`ats-check` and `validate` also review section names, dates, contact layout,
-headers and footers, text boxes, tables, hidden text, unusual characters and
-the PDF text layer; see the [ATS checklist](../ats-checklist.md). Language
-warnings and `lint` never block publication.
+## Commands
+
+<!-- generated: commands -->
+```bash
+uv run docforge new <slug> --type curriculum   # scaffold workspace/curriculum/<slug>/
+uv run docforge build workspace/curriculum/<slug>/       # Word and PDF
+uv run docforge validate workspace/curriculum/<slug>/    # structure, checks and evidence
+uv run docforge lint workspace/curriculum/<slug>/        # depth and style warnings; never blocks
+uv run docforge publish workspace/curriculum/<slug>/     # an immutable version with checksums
+```
+<!-- /generated -->

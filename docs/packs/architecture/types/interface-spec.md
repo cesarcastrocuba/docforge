@@ -13,6 +13,19 @@ contents, numbered section headings and numbered captions come from the
 long-document settings in `profiles/interface-spec.yaml`. No custom layout code
 is involved.
 
+## Standards
+
+<!-- generated: standards -->
+The type follows:
+
+- ISO/IEC/IEEE 29148
+- [OpenAPI 3.1](https://spec.openapis.org/oas/v3.1.0)
+- [AsyncAPI 3.0](https://www.asyncapi.com/docs/reference/specification/v3.0.0)
+- [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457)
+
+Following them is alignment with their structure and vocabulary, not a certification.
+<!-- /generated -->
+
 ## Frontmatter
 
 ```yaml
@@ -52,19 +65,25 @@ service levels cannot be tested.
 
 ## Sections
 
-| Section | Required | Content |
-| --- | --- | --- |
-| Overview and parties | yes | Purpose, provider, consumers and scope |
-| Interaction diagram | no | A `sequence` diagram of one call or message exchange |
-| Operations or messages | yes | Generated from `contract` at `<!-- interface-operations -->` |
-| Data model | no | Resources, fields, types and validation rules |
-| Errors | yes | RFC 9457 problem details and domain error codes |
-| Security | yes | Authentication, authorization, encryption and secrets |
-| Non-functional requirements and SLA | yes | Availability, latency, throughput and limits |
-| Versioning and deprecation | no | Semantic versioning, compatibility and retirement |
-| Change log | no | Published versions and what changed in each |
+<!-- generated: sections -->
+| # | Section | Required | What goes there |
+| --- | --- | --- | --- |
+| 1 | Overview and Parties | yes | Interface purpose, provider, consumers and contract scope. |
+| 2 | Interaction Diagram | no | Sequence of one call or one message exchange. |
+| 3 | Operations or Messages | yes | REST operations, event messages or gRPC calls, with their response codes. |
+| 4 | Data Model | no | Resources, fields, types, requiredness and validation rules. |
+| 5 | Errors | yes | RFC 9457 problem details and domain-specific error codes. |
+| 6 | Security | yes | Interface authentication, authorization, encryption and secrets. |
+| 7 | Non-Functional Requirements and SLA | yes | Availability, p95 latency, throughput and usage limits. |
+| 8 | Versioning and Deprecation | no | Semantic versioning, compatibility and retirement rules. |
+| 9 | Change Log | no | Published interface versions and what changed in each. |
 
-## Generated operations table
+The order is a recommendation; `validate` checks that the required sections are present.
+<!-- /generated -->
+
+## Generated content
+
+### Generated operations table
 
 When the draft declares a contract, the preprocessor replaces
 `<!-- interface-operations -->` with a Markdown table and a numbered caption:
@@ -90,25 +109,25 @@ Rebuild the document after editing the contract.
 
 ## Checks
 
+<!-- generated: checks -->
+`validate` runs these checks of the type, besides the core checks every document gets (placeholders, required sections, cross-references and page limits).
+
 | Code | Level | When |
 | --- | --- | --- |
 | `interface_version_invalid` | error | `version` is not Semantic Versioning 2.0.0 |
 | `interface_contract_missing` | error | `contract` does not exist or leaves the project root |
 | `interface_contract_invalid` | error | The file is neither OpenAPI 3.x nor AsyncAPI 3.x |
 | `interface_sla_missing` | warning | No `sla` mapping is declared |
+<!-- /generated -->
 
-Errors block publishing because an interface both parties integrate against
-cannot have an unknown version or an unreadable contract. A missing SLA is a
-warning: the document can still be reviewed while the targets are negotiated.
+## Commands
 
-## Usage
-
+<!-- generated: commands -->
 ```bash
-uv run docforge new order-intake --type interface-spec --lang en
-uv run docforge build workspace/interface-spec/order-intake/
-uv run docforge validate workspace/interface-spec/order-intake/
+uv run docforge new <slug> --type interface-spec   # scaffold workspace/interface-spec/<slug>/
+uv run docforge build workspace/interface-spec/<slug>/       # Word and PDF
+uv run docforge validate workspace/interface-spec/<slug>/    # structure, checks and evidence
+uv run docforge lint workspace/interface-spec/<slug>/        # depth and style warnings; never blocks
+uv run docforge publish workspace/interface-spec/<slug>/     # an immutable version with checksums
 ```
-
-The scaffold writes every required section, a valid `sequence` diagram and the
-`<!-- interface-operations -->` marker. A fictitious, buildable example lives in
-[`examples/architecture/interface-spec/`](../../../../examples/architecture/interface-spec/draft.md).
+<!-- /generated -->

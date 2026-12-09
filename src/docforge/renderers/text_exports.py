@@ -10,8 +10,8 @@ page. They never change the DOCX, PDF, PPTX or TXT outputs.
 - ``html`` writes one page with every diagram inline and loads nothing from
   outside.
 
-A deck becomes one document with one section per slide; its speaker notes
-follow each slide as a quote headed "Notes".
+A deck becomes one document with one section per slide; its kicker is a small
+label above the slide title and its speaker notes are folded under the slide.
 """
 
 from __future__ import annotations
@@ -40,6 +40,10 @@ _SLIDE_BREAK = re.compile(r"^---\s*$", re.MULTILINE)
 _HEADING_ATTRS = re.compile(r"^(#{1,6}\s+.*?)\s*\{[^{}\n]*\}\s*$", re.MULTILINE)
 _KICKER = re.compile(r"^Kicker:\s*(.+)$", re.MULTILINE)
 _NOTE = re.compile(r"^Note:\s*$|^Note:\s+", re.MULTILINE)
+# A heading with an id: ``## Quality goals {#sec-quality}``.
+_ID_HEADING = re.compile(r"^(#{1,6}\s+(.*?))\s*\{[^{}\n]*?#((?:sec|fig|tbl)-[A-Za-z0-9_-]+)[^{}\n]*\}\s*$", re.MULTILINE)
+_SECTION_REF = re.compile(r"(?<![\[\w@])@(sec-[A-Za-z0-9][A-Za-z0-9_-]*)")
+_FIGURE_REF = re.compile(r"(?<![\[\w@])@(fig-[A-Za-z0-9][A-Za-z0-9_-]*)")
 
 
 @dataclass
@@ -145,8 +149,22 @@ def export_figures(
     return "".join(pieces), figures
 
 
-def _deck_sections(text: str, notes: bool) -> str:
-    """One section per slide: headings one level down, notes as a note callout."""
+@dataclass
+class Slide:
+    """One slide of a deck as the text exports see it."""
+
+    kicker: str
+    body: str
+    notes: str
+
+    @property
+    def title(self) -> str:
+        match = re.search(r"^#{1,6}\s+(.+?)\s*$", self.body, re.MULTILINE)
+        return match.group(1).strip() if match else ""
+
+
+def deck_slides(text: str) -> List[Slide]:
+    """The slides of a deck's Markdown, in order: kicker, body and speaker notes apart."""
     slides = []
     for slide in _SLIDE_BREAK.split(text):
         slide = slide.strip("\n")
@@ -156,15 +174,35 @@ def _deck_sections(text: str, notes: bool) -> str:
         match = _NOTE.search(slide)
         if match:
             body, note = slide[: match.start()], slide[match.end() :]
-        body = _KICKER.sub(lambda m: m.group(1).strip(), body)
-        body = re.sub(r"^(#{1,5})(\s)", r"#\1\2", body, flags=re.MULTILINE)
-        part = body.strip()
-        if notes and note.strip():
-            quoted = "\n".join(f"> {line}" if line.strip() else ">" for line in note.strip().splitlines())
-            # A note callout: a box on the site and in HTML, a GitHub alert in Markdown.
-            part += "\n\n> [!NOTE] Speaker notes\n" + quoted
-        slides.append(part)
-    return "\n\n".join(slides) + "\n"
+        kicker = ""
+        found = _KICKER.search(body)
+        if found:
+            kicker = found.group(1).strip()
+            body = body[: found.start()] + body[found.end() :]
+        slides.append(Slide(kicker=kicker, body=body.strip(), notes=note.strip()))
+    return slides
+
+
+def speaker_notes(notes: str, flavour: str) -> str:
+    """Speaker notes folded under their slide: a collapsed callout on a site, ``<details>`` on GitHub."""
+    if flavour == "qmd":
+        return f'::: {{.callout-note collapse="true" title="Speaker notes"}}\n{notes}\n:::'
+    return f"<details>\n<summary>Speaker notes</summary>\n\n{notes}\n\n</details>"
+
+
+def _deck_sections(text: str, notes: bool, flavour: str = "md") -> str:
+    """One section per slide: its kicker as an eyebrow, headings one level down, notes folded."""
+    parts = []
+    for slide in deck_slides(text):
+        body = re.sub(r"^(#{1,5})(\s)", r"#\1\2", slide.body, flags=re.MULTILINE)
+        if slide.kicker:
+            # The kicker is the small label above a slide title, not a paragraph of its own.
+            eyebrow = f"[{slide.kicker}]{{.df-slide-kicker}}" if flavour == "qmd" else f"<sub>{slide.kicker.upper()}</sub>"
+            body = f"{eyebrow}\n\n{body}"
+        if notes and slide.notes:
+            body += "\n\n" + speaker_notes(slide.notes, flavour)
+        parts.append(body.strip())
+    return "\n\n".join(parts) + "\n"
 
 
 # A DocForge attribute block on a heading, a table cell or a line:
@@ -183,14 +221,20 @@ def _without_attributes(text: str) -> str:
     return "\n".join(out) + ("\n" if text.endswith("\n") else "")
 
 
-def prepared_body(ir: DocumentIR, notes: bool = True) -> str:
-    """The body every text export starts from, without DocForge-only markup."""
+def prepared_body(ir: DocumentIR, notes: bool = True, flavour: str = "md", anchors: bool = False) -> str:
+    """The body every text export starts from, without DocForge-only markup.
+
+    With ``anchors`` a heading's ``{#sec-...}`` id stays as an HTML anchor above it, so a
+    Markdown reader can follow a section reference.
+    """
     text = source_markdown(ir)
     text = _COMMENT.sub("", text)
+    if anchors:
+        text = _ID_HEADING.sub(lambda m: f'<a id="{m.group(3)}"></a>\n\n{m.group(1)}', text)
     text = _HEADING_ATTRS.sub(r"\1", text)
     text = _without_attributes(text)
     if is_deck(ir):
-        text = _deck_sections(text, notes)
+        text = _deck_sections(text, notes, flavour)
         # The title slide repeats the document title, which the front matter holds.
         title = ir.frontmatter.title or ""
         text = re.sub(r"^##\s+" + re.escape(title) + r"\s*\n", "", text, count=1, flags=re.MULTILINE)
@@ -322,9 +366,40 @@ def _caption_line(figure: ExportedFigure, language: str) -> str:
     return f"{word} {figure.index}. {figure.caption}"
 
 
+def cross_references(text: str, figures: List[ExportedFigure], language: str = "en") -> str:
+    """``@fig-...`` and ``@sec-...`` as links GitHub can follow, as Word and PDF print them.
+
+    A figure reference reads "Figure 2" and opens the figure; a section reference reads the
+    section's title and opens it. A reference to nothing in the document stays as written.
+    """
+    word = "Figura" if (language or "en").startswith("es") else "Figure"
+    numbers = {figure.figure_id: figure.index for figure in figures}
+    titles: Dict[str, str] = {}
+    for match in re.finditer(r'<a id="(sec-[^"]+)"></a>\s*\n+#{1,6}\s+(.+?)\s*$', text, re.MULTILINE):
+        titles[match.group(1)] = re.sub(r"[*_`]", "", match.group(2)).strip()
+
+    def figure(match: re.Match) -> str:
+        number = numbers.get(match.group(1))
+        return f"[{word} {number}](#{match.group(1)})" if number else match.group(0)
+
+    def section(match: re.Match) -> str:
+        title = titles.get(match.group(1))
+        return f"[{title}](#{match.group(1)})" if title else match.group(0)
+
+    out: List[str] = []
+    fenced = False
+    for line in text.splitlines():
+        if _FENCE.match(line.strip()):
+            fenced = not fenced
+        elif not fenced:
+            line = _SECTION_REF.sub(section, _FIGURE_REF.sub(figure, line))
+        out.append(line)
+    return "\n".join(out) + ("\n" if text.endswith("\n") else "")
+
+
 def _md_figure(figure: ExportedFigure, files: str, diagrams: str, language: str = "en") -> str:
     caption = _caption_line(figure, language)
-    image = f"![{_escape_alt(figure.alt)}]({files}/{figure.file_name})\n\n{caption}"
+    image = f'<a id="{figure.figure_id}"></a>\n\n![{_escape_alt(figure.alt)}]({files}/{figure.file_name})\n\n{caption}'
     if diagrams == "svg" or not figure.mermaid:
         return image
     fenced = f"```mermaid\n{figure.mermaid.rstrip()}\n```"
@@ -456,7 +531,7 @@ def write_text_export(
     if ir.source_file is not None and target.resolve() == Path(ir.source_file).resolve():
         raise DraftError("the export would overwrite the draft itself")
     files_name = f"{output_path.stem}{FILES_SUFFIX}"
-    text = prepared_body(ir, notes)
+    text = prepared_body(ir, notes, flavour, anchors=flavour == "md")
     if flavour == "qmd":
         # Quarto prints the title from the front matter.
         text = without_title_heading(text, ir.frontmatter.title or "")
@@ -476,6 +551,8 @@ def write_text_export(
             else _md_figure(figure, files_name, diagrams, ir.frontmatter.language)
         )
         body = body.replace(f"@@FIGURE_{figure.index}@@", markup)
+    if flavour == "md":
+        body = cross_references(body, figures, ir.frontmatter.language)
     body = spaced_headings(body)
     folder.mkdir(parents=True, exist_ok=True)
     files_dir = folder / files_name

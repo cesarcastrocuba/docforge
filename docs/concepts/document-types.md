@@ -1,36 +1,92 @@
 # Document types and profiles
 
-`doc_type` is a profile name, not a closed enum. The built-in profiles are
-`curriculum`, `cover_letter`, `generic`, `proposal`, `presentation`, and the thirty-one architecture types:
-- `generic` (the default) builds clean DOCX and PDF from arbitrary Markdown without application checks.
-- `curriculum` and `cover_letter` run evidence, ATS, style, and language quality gates.
-- `proposal` generates commercial proposals with a cover page, pre-populated TOC, automatic section numbering, styled tables with repeating headers, two-column layout (`template: two-column`), and financial validation. Required frontmatter: `client`, `reference`, `date`, and `valid_until`. The DOCX TOC caches real page numbers measured with LibreOffice; without `soffice` it falls back to Word updating the field and reports a warning.
-- The [architecture pack](../packs/architecture/index.md) covers the life of an architecture decision, each type following a published standard:
-  - `adr` (MADR 4.0.0) and `sad` (arc42 9.1 with an ISO/IEC/IEEE 42010 viewpoints annex, C4 views, index of ADRs);
-  - `rfc` (IETF RFC structure, PEP 1 lifecycle, RFC 2119/8174 keywords) and `tech-eval` (weighted decision matrix over ISO/IEC 25010:2023);
-  - `tco` (FinOps cost categories, NPV, ROI, payback) and `roadmap` (TOGAF ADM phases E and F, quarter timeline);
-  - `arch-review` (SEI ATAM) and `threat-model` (STRIDE over a data-flow diagram, OWASP risk levels);
-  - `interface-spec` (ISO/IEC/IEEE 29148 with OpenAPI 3.1 or AsyncAPI 3.0, RFC 9457, SemVer), `principles` (TOGAF principle template) and `capability-map` (BIZBOK/TOGAF L1-L3 with a heat map);
-  - `lld` (IEEE 1016-2009 design viewpoints, generated traceability) and `readiness` (production readiness review over the six AWS Well-Architected pillars, after Google SRE);
-  - `migration-plan` (AWS 7 Rs per workload, TOGAF ADM phase F waves) and `bcdr` (ISO 22301:2019 with the ISO/TS 22317:2021 business impact analysis);
-  - `arch-vision` (TOGAF 10 ADM phase A with a power/interest stakeholder map) and `arch-contract` (TOGAF Statement of Architecture Work or Architecture Contract);
-  - `app-portfolio` (Gartner TIME over a TOGAF Application Portfolio Catalog) and `data-architecture` (DAMA-DMBOK 2nd edition, revised 2024);
-  - `postmortem` (blameless incident postmortem following Google SRE 2016 chapter 15 and appendix D, with the 2018 Workbook on action items);
-  - `reference-arch` (TOGAF Standard 10th Edition ABBs in the Architecture Continuum and SBBs in the Solutions Continuum, C4 overview);
-  - `risk-register` (ISO 31000:2018 with the RAID grouping, a likelihood × impact matrix and technical debt);
-  - `domain-model` (Domain-Driven Design: bounded contexts, a context map with Evans's patterns, the DDD Crew Bounded Context Canvas, ubiquitous language and aggregates) and `quality-scenarios` (six-part quality attribute scenarios in an SEI ATAM utility tree over ISO/IEC 25010:2023, with fitness functions);
-  - `gap-analysis` (the TOGAF gap analysis technique: a gap matrix per domain with New and Eliminated, and the Phase E consolidated gaps, solutions and dependencies) and `value-stream` (TOGAF Series Guide and BIZBOK value stream stages, with the value stream diagram and the capability cross-mapping);
-  - `tech-debt-register` (the SEI technical debt item template of Kruchten, Nord and Ozkaya, with principal, interest, the Li, Avgeriou and Liang debt types and Fowler's quadrant) and `tech-standards` (the TOGAF Standards Information Base: classes of standard, the five lifecycle stages and the phase-out of retiring standards);
-  - `business-case` (the HM Treasury Five Case Model: strategic, economic, commercial, financial and management cases, with SMART spending objectives, critical success factors, the long and short list of options and a net present social value appraisal);
-  - `api-guidelines` (API design rules with BCP 14 requirement levels, RFC 9457 problem details and the OpenAPI Specification) and `operating-model` (the Operating Model Canvas of Campbell, Gutierrez and Lancelott, with the operating model types of Ross, Weill and Robertson).
-- `presentation` compiles PowerPoint (`.pptx`) and PDF slides via LibreOffice. Slide layouts include `title`, `section`, `content`, `two-column`, `image`, `closing`, `timeline`, `cards`, `comparison`, and `appendix` (with `<!-- appendix-index -->` and `A1, A2…` footer numbering). Supports optional `Kicker:` lines above slide titles, `variants: [full, share]` (stripping speaker notes and `<!-- private -->` slides into `draft.share.pptx`/`draft.share.pdf`), material evidence checks, overflow detection measured against the real template font via `fc-match` and Pillow, proportional table columns with Markdown alignment, and native PowerPoint charts (`<!-- chart: bar|column|line|pie -->`).
+A document type is a profile: a YAML file that says what a document of that kind
+must contain, how it looks and which checks it runs. A draft picks its type with
+`doc_type` in its frontmatter; without one it is `generic`.
 
-A project can add `profiles/<type>.yaml` to define a new type or override a
-built-in. Project data is deep-merged over the built-in profile of the same name
-(or over `generic` for a new type). A profile declares required frontmatter,
-DOCX styles and themes, optional `docx.base_docx` (or `base_pptx`) template path,
-default template, default formats (`default_formats: [pptx, pdf]`), closing text by language, and the `checks` it enables.
-Setting `base_docx` or `base_pptx` allows using a corporate template while preserving its
-styling and layouts. Profiles are validated with a pydantic model that
-forbids unknown fields; an invalid profile or an unknown `doc_type` fails with the
-file and field in the message.
+DocForge ships 36 types in five packages. A project can add its own types or
+change a built-in one without touching the code.
+
+## What a profile decides
+
+| Question | Profile fields | Example |
+| --- | --- | --- |
+| What must the frontmatter hold? | `required_frontmatter` | A proposal needs `client`, `reference`, `date` and `valid_until` |
+| Which sections, in what order? | `sections` (with `required` and a `hint`), `section_order`, `sections_check` | An ADR has the MADR 4.0.0 sections in a strict order |
+| Which public standard does it follow? | `standards` | `<!-- standards -->` in a draft names them in one sentence |
+| Which checks run? | `checks` (`ats`, `evidence`, `lint`, `language`, `proposal`, `deck`) and `evidence_mode` | A CV runs the evidence and ATS checks |
+| How long-document features behave | `cover_page`, `table_of_contents`, `toc_depth`, `section_numbering`, `caption_numbering`, `list_of_figures`, `list_of_tables`, `glossary`, `annexes_from` | A SAD has a cover, contents and numbered captions |
+| What it looks like | `default_template`, `docx` (styles and themes), `base_docx` or `base_pptx` | A corporate Word template keeps its own styles |
+| Which files it builds | `default_formats` | A presentation builds `pptx` and `pdf` |
+| What it is called | `display_title`, `file_label` (per language) | "Architecture Decision Record" on the cover, `ADR` in file names |
+
+Each type has its own page with these facts read from its profile: its sections,
+its standards, its checks and its commands. The Document types
+page of the Reference menu lists them all by package.
+
+## The built-in types
+
+| Package | Types | What they cover |
+| --- | --- | --- |
+| [Architecture](../packs/architecture/index.md) | 31 | The documents of an architecture practice, from the vision of an initiative to the postmortem of an incident, each following the public standard its profession uses |
+| [Career](../packs/curriculum/index.md) | `curriculum`, `cover_letter` | A CV and a cover letter, checked for evidence, ATS reading order, style and language |
+| [Presentations](../packs/presentation/index.md) | `presentation` | Slides in PowerPoint and PDF, with layouts, speaker notes, variants and overflow checks |
+| [Business](../packs/proposal/index.md) | `proposal` | A commercial proposal with a cover, numbered sections and financial checks |
+| [Generic](../packs/generic/index.md) | `generic` | Any Markdown to Word and PDF, with no checks of a type; the default |
+
+## The architecture types and their standards
+
+| Type | Standard it follows |
+| --- | --- |
+| `adr` | MADR 4.0.0 |
+| `sad` | arc42 9.1, with an ISO/IEC/IEEE 42010 viewpoints annex and C4 views |
+| `rfc` | IETF RFC structure, the PEP 1 lifecycle, RFC 2119 and RFC 8174 keywords |
+| `tech-eval` | A weighted decision matrix over ISO/IEC 25010:2023 |
+| `tco` | FinOps cost categories, with NPV, ROI and payback |
+| `roadmap` | TOGAF ADM phases E and F, on a quarter timeline |
+| `arch-review` | SEI ATAM |
+| `threat-model` | STRIDE over a data-flow diagram, with OWASP risk levels |
+| `interface-spec` | ISO/IEC/IEEE 29148, with OpenAPI 3.1 or AsyncAPI 3.0, RFC 9457 and SemVer |
+| `principles` | The TOGAF architecture principle template |
+| `capability-map` | BIZBOK and TOGAF capability levels 1 to 3, with a heat map |
+| `lld` | IEEE 1016-2009 design viewpoints, with generated traceability |
+| `readiness` | A production readiness review over the six AWS Well-Architected pillars, after Google SRE |
+| `migration-plan` | The AWS 7 Rs per workload, in TOGAF ADM phase F waves |
+| `bcdr` | ISO 22301:2019, with the ISO/TS 22317:2021 business impact analysis |
+| `arch-vision` | TOGAF 10 ADM phase A, with a power and interest stakeholder map |
+| `arch-contract` | The TOGAF Statement of Architecture Work or Architecture Contract |
+| `app-portfolio` | Gartner TIME over a TOGAF Application Portfolio Catalog |
+| `data-architecture` | DAMA-DMBOK, 2nd edition, revised 2024 |
+| `postmortem` | A blameless postmortem after Google SRE (2016, chapter 15 and appendix D) and the 2018 Workbook |
+| `reference-arch` | TOGAF 10 building blocks in the Architecture and Solutions Continuum, with a C4 overview |
+| `risk-register` | ISO 31000:2018, with the RAID grouping and a likelihood and impact matrix |
+| `domain-model` | Domain-Driven Design: bounded contexts, a context map, the Bounded Context Canvas and aggregates |
+| `quality-scenarios` | Six-part quality attribute scenarios in an SEI ATAM utility tree over ISO/IEC 25010:2023 |
+| `gap-analysis` | The TOGAF gap analysis technique and the Phase E consolidated gaps |
+| `value-stream` | The TOGAF Series Guide and BIZBOK value stream, with the capability cross-mapping |
+| `tech-debt-register` | The SEI technical debt item of Kruchten, Nord and Ozkaya, with Fowler's quadrant |
+| `tech-standards` | The TOGAF Standards Information Base and its lifecycle stages |
+| `business-case` | The HM Treasury Five Case Model |
+| `api-guidelines` | BCP 14 requirement levels, RFC 9457 problem details and the OpenAPI Specification |
+| `operating-model` | The Operating Model Canvas, with the operating model types of Ross, Weill and Robertson |
+
+Following a standard means using its structure and vocabulary; it is not a
+certification of conformance.
+
+## Adding or changing a type in a project
+
+1. Create `profiles/<type>.yaml` in the project.
+2. Write only the fields that differ. A file named after a built-in type is
+   deep-merged over it; a new name is merged over `generic`.
+3. Set `doc_type: <type>` in a draft and build it.
+
+```yaml
+# profiles/sad.yaml: the built-in SAD with the company's Word template
+docx:
+  base_docx: templates/company.docx
+default_formats: [docx, pdf]
+```
+
+Profiles are validated when they load, and unknown fields are refused. An invalid
+profile or an unknown `doc_type` stops the build with the file and the field in
+the message.

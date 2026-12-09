@@ -5,7 +5,7 @@ platform for a target one. It records one strategy per workload, groups the work
 into waves and generates the inventory, the wave schedule and the strategy
 summary from one data file.
 
-## Standard
+## Standards
 
 The type follows two published sources:
 
@@ -54,7 +54,9 @@ data:
 `YYYY-MM-DD`. `program` is required: a migration plan without a named programme
 has no subject.
 
-## Workloads
+## Data file
+
+### Workloads
 
 `data.workloads` is a CSV, YAML or JSON list of rows:
 
@@ -83,30 +85,28 @@ wave and the acceptance record, not by a second state machine.
 
 ## Sections
 
+<!-- generated: sections -->
+| # | Section | Required | What goes there |
+| --- | --- | --- | --- |
+| 1 | Context and Scope | yes | Why the migration happens, what the programme covers and what it leaves out. |
+| 2 | Baseline | yes | Starting inventory, current costs and constraints. |
+| 3 | Target | yes | Target platform, standards and acceptance criteria. |
+| 4 | Strategy by Workload | yes | One of the AWS 7 Rs per workload; the tables are generated from data.workloads. |
+| 5 | Waves and Schedule | yes | Wave grouping, dates and the entry and exit criteria of each wave. |
+| 6 | Dependencies | no | Dependencies between workloads, teams and suppliers. |
+| 7 | Cutover | yes | Cutover sequence, window, checks and the trigger to roll back. |
+| 8 | Rollback | yes | How each wave is reversed and how long it takes. |
+| 9 | Validation and Acceptance | no | Tests, acceptance criteria and who signs off. |
+| 10 | Decommissioning | no | What is switched off, when and with what evidence. |
+| 11 | Risks | no | Programme risks, impact and mitigation. |
+| 12 | Communication | no | Who is informed, when and through which channel. |
+
+The order is a recommendation; `validate` checks that the required sections are present.
+<!-- /generated -->
+
 The profile declares the sections in order and checks the required ones:
 
-1. Context and Scope (required)
-2. Baseline (required)
-3. Target (required)
-4. Strategy by Workload (required, contains `<!-- migration-inventory -->` and
-   `<!-- migration-strategy-summary -->`)
-5. Waves and Schedule (required, contains `<!-- migration-waves -->`)
-6. Dependencies
-7. Cutover (required)
-8. Rollback (required)
-9. Validation and Acceptance
-10. Decommissioning
-11. Risks
-12. Communication
-
 The markers are replaced, before rendering and validation, with:
-
-- a **workload inventory** sorted by wave and then id: strategy, wave,
-  complexity, owner, target and dependencies of each workload;
-- a **strategy summary**: the count and share of workloads per R, one row for
-  each of the seven strategies and a bold total;
-- a **wave schedule**: one row per wave, with the workloads it moves and how many
-  there are.
 
 Counts and shares use the data-binding helpers (`number`, `percent`), so Spanish
 prints `16,7%` where English prints `16.7%`. The inventory order does not depend
@@ -119,35 +119,27 @@ captions and section numbering.
 
 ## Checks
 
+<!-- generated: checks -->
+`validate` runs these checks of the type, besides the core checks every document gets (placeholders, required sections, cross-references and page limits).
+
 | Code | Level | When |
-| :--- | :--- | :--- |
+| --- | --- | --- |
 | `migration_unknown_strategy` | error | `strategy` is not one of the 7 Rs |
 | `migration_unknown_dependency` | error | `depends_on` names an id that no workload declares |
 | `migration_dependency_order` | error | A workload depends on one in a later wave |
 | `migration_dependency_cycle` | error | A workload depends on itself, or the dependencies form a cycle |
 | `migration_rollback_empty` | warning | The rollback section has no visible text |
 | `migration_data` | error | A row is malformed: no id, a repeated id, a wave that is not a positive integer, or not a list of rows |
+<!-- /generated -->
 
-A workload may depend on another workload in the same wave; only a dependency in
-a strictly later wave is `migration_dependency_order`.
+## Commands
 
-## Example
-
-[`examples/architecture/migration-plan/`](../../../../examples/architecture/migration-plan/draft.md)
-is a fictitious twelve-workload migration across four waves that uses all seven
-strategies. Build and validate it with:
-
+<!-- generated: commands -->
 ```bash
-uv run docforge build examples/architecture/migration-plan/
-uv run docforge validate examples/architecture/migration-plan/
+uv run docforge new <slug> --type migration-plan   # scaffold workspace/migration-plan/<slug>/
+uv run docforge build workspace/migration-plan/<slug>/       # Word and PDF
+uv run docforge validate workspace/migration-plan/<slug>/    # structure, checks and evidence
+uv run docforge lint workspace/migration-plan/<slug>/        # depth and style warnings; never blocks
+uv run docforge publish workspace/migration-plan/<slug>/     # an immutable version with checksums
 ```
-
-## Scaffold
-
-```bash
-uv run docforge new order-platform-migration --type migration-plan --lang en
-```
-
-`docforge new` writes `workspace/migration-plan/order-platform-migration/draft.md`
-with every section and the three markers. It validates with warnings for the
-empty sections until the workload file and the prose are added.
+<!-- /generated -->

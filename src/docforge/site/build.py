@@ -191,7 +191,8 @@ def build_documents(repo: Path, cases: List[Case], log=print) -> List[str]:
             name = f"{case.slug}/{document.slug}"
             document.formats = _formats(document)
             built = build(document.folder, document.formats)
-            checked = validate(document.folder, generate_previews=False)
+            # A deck's page shows its slides as pictures: validate draws them from the PDF.
+            checked = validate(document.folder, generate_previews="pptx" in document.formats)
             for problem in [*built.problems, *checked.problems]:
                 if problem.severity == "error":
                     stopping.append(f"{name}: {problem.code}: {problem.message}")
@@ -601,6 +602,11 @@ def _document_page(
             body = site_figure_tabs(body, diagram_sources(parse_draft_markdown(draft)))
         except (DraftError, DiagramError) as error:
             raise SiteError(f"{draft}: {error}") from error
+    if "pptx" in (document.formats or _formats(document)):
+        body = _deck_body(repo, case, document, body)
+    # The body sits in a div named after its type, so a type's page can be styled on its own
+    # (principles read as cards with small labels: owner review, 2026-12-09).
+    body = f"::: {{.df-doc-{document.doc_type}}}\n\n{body.strip()}\n\n:::\n"
     # Diagram files are in the page's one Download menu, not in a row of buttons under each
     # figure (owner review, round 3: the buttons made the page look like a storefront).
     header = {"title": meta.get("title", document.title)}
@@ -643,6 +649,40 @@ def _document_page(
     # The page title is the only h1: a document's top-level sections become h2 (HTML structure).
     body = page_headings(without_title_heading(body, str(header["title"])))
     return _yaml_header(header) + "\n\n".join(intro) + "\n\n" + body
+
+
+def _deck_body(repo: Path, case: Case, document: Document, body: str) -> str:
+    """A deck's page: each slide as the picture the PDF shows, its title as a heading, its notes folded.
+
+    The pictures are the slide previews ``validate`` draws. Without them, or when their count
+    does not match the slides, the page keeps the text of each slide.
+    """
+    from docforge.renderers.base import parse_draft_markdown
+    from docforge.renderers.text_exports import deck_slides, source_markdown, speaker_notes
+
+    previews = sorted((document.folder / "previews").glob("draft_slide-*.png"))
+    draft = document.folder / "draft.md"
+    if not previews or not draft.is_file():
+        return body
+    ir = parse_draft_markdown(draft)
+    slides = deck_slides(source_markdown(ir))
+    if len(slides) != len(previews):
+        return body
+    folder = f"{document.slug}_slides"
+    target = repo / SITE / case.slug / folder
+    target.mkdir(parents=True, exist_ok=True)
+    parts = []
+    for number, (slide, png) in enumerate(zip(slides, previews), 1):
+        shutil.copy2(png, target / f"slide-{number:02d}.png")
+        title = re.sub(r"\[@[^\]]+\]", "", slide.title).strip()
+        alt = _esc(f"Slide {number}: {title}" if title else f"Slide {number}")
+        heading = "" if number == 1 else f"## {title}\n\n" if title else ""
+        kicker = f"[{slide.kicker}]{{.df-slide-kicker}}\n\n" if slide.kicker and number > 1 else ""
+        notes = f"\n\n{speaker_notes(slide.notes, 'qmd')}" if slide.notes else ""
+        image = (f'```{{=html}}\n<figure class="df-slide"><img src="{folder}/slide-{number:02d}.png" alt="{alt}" '
+                 f'loading="lazy"><figcaption>Slide {number} of {len(slides)}</figcaption></figure>\n```')
+        parts.append(f"{kicker}{heading}{image}{notes}")
+    return "\n\n".join(parts) + "\n"
 
 
 def _cell(value) -> str:
