@@ -192,7 +192,7 @@ def build_documents(repo: Path, cases: List[Case], log=print) -> List[str]:
             document.formats = _formats(document)
             built = build(document.folder, document.formats)
             # A deck's page shows its slides as pictures: validate draws them from the PDF.
-            checked = validate(document.folder, generate_previews=document.doc_type == "presentation")
+            checked = validate(document.folder, generate_previews="pptx" in document.formats)
             for problem in [*built.problems, *checked.problems]:
                 if problem.severity == "error":
                     stopping.append(f"{name}: {problem.code}: {problem.message}")
@@ -602,11 +602,11 @@ def _document_page(
             body = site_figure_tabs(body, diagram_sources(parse_draft_markdown(draft)))
         except (DraftError, DiagramError) as error:
             raise SiteError(f"{draft}: {error}") from error
-    if document.doc_type == "presentation":
+    if "pptx" in (document.formats or _formats(document)):
         body = _deck_body(repo, case, document, body)
-    elif document.doc_type == "principles":
-        # Each principle reads as a card with small labels, not as four headings (owner review, 2026-12-09).
-        body = f"::: {{.df-principles}}\n\n{body.strip()}\n\n:::\n"
+    # The body sits in a div named after its type, so a type's page can be styled on its own
+    # (principles read as cards with small labels: owner review, 2026-12-09).
+    body = f"::: {{.df-doc-{document.doc_type}}}\n\n{body.strip()}\n\n:::\n"
     # Diagram files are in the page's one Download menu, not in a row of buttons under each
     # figure (owner review, round 3: the buttons made the page look like a storefront).
     header = {"title": meta.get("title", document.title)}

@@ -21,8 +21,8 @@ change a built-in one without touching the code.
 | What it is called | `display_title`, `file_label` (per language) | "Architecture Decision Record" on the cover, `ADR` in file names |
 
 Each type has its own page with these facts read from its profile: its sections,
-its standards, its checks and its commands. The [Document types](../types/index.qmd)
-page lists them all by package.
+its standards, its checks and its commands. The Document types
+page of the Reference menu lists them all by package.
 
 ## The built-in types
 

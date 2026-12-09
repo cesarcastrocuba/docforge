@@ -333,9 +333,8 @@ def sample_page(sample: Sample, out: Path, examples: Path = EXAMPLES) -> Optiona
     header = {"title": sample.title}
     if meta.get("subtitle"):
         header["subtitle"] = meta["subtitle"]
-    if sample.doc_type == "principles":
-        # Each principle reads as a card with small labels, as on the example sites.
-        body = f"::: {{.df-principles}}\n\n{body.strip()}\n\n:::\n"
+    # The body sits in a div named after its type, as on the example sites (principles read as cards).
+    body = f"::: {{.df-doc-{sample.doc_type}}}\n\n{body.strip()}\n\n:::\n"
     return "---\n" + yaml.safe_dump(header, sort_keys=False, allow_unicode=True) + "---\n" + _html(card) + "\n" + body
 
 
@@ -586,7 +585,7 @@ def package_extras(pack, samples: List[Sample]) -> Tuple[str, str]:
     parts = []
     if not phased:
         parts += ["\n## Document types\n", _html(_phase_grid(pack, reference, 2))]
-    if pack.name == "architecture" and DIAGRAM_TILES:
+    if pack.site and pack.site.diagrams and DIAGRAM_TILES:
         parts += [f"\n## Diagrams\n\nArchitecture documents draw {len(DIAGRAM_TILES)} kinds of diagram from a few lines "
                   "of YAML. Each opens on [Diagram types](../../diagrams/types.md) with its YAML.\n",
                   _html(diagram_grid(DIAGRAM_TILES, "../../diagrams/"))]

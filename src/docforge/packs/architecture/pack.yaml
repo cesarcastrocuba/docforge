@@ -47,6 +47,8 @@ family:
 site:
   title: Architecture
   colour: "#0B5D5F"
+  # The package overview shows the diagram types, which architecture documents draw.
+  diagrams: true
   # The DocForge site groups the types by the phase of an initiative, as
   # docs/packs/architecture/index.md does; a test keeps the two in step.
   phases:
