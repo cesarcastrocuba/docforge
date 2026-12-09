@@ -784,6 +784,7 @@ def _sidebar(samples: Optional[List[Sample]] = None) -> List[Any]:
         {"section": "Document types", "contents": ["types/index.qmd", "concepts/document-types.md"]},
         {"section": "Diagrams", "contents": [p for p in ["diagrams/index.md", "diagrams/types.md",
                                                        "diagrams/embedding-and-layout.md", "diagrams/icons.md"] if have(p)]},
+        _examples_section(samples or []),
         {"section": "Guides", "contents": ["guides/index.qmd", *_pages("guides")]},
         {"section": "Automation", "contents": ["automation/index.qmd", *_pages("automation")]},
         {"section": "Commands", "contents": [p for p in ["reference/commands.md", "packs/authoring.md",
@@ -793,6 +794,19 @@ def _sidebar(samples: Optional[List[Sample]] = None) -> List[Any]:
     ]
     contents.append({"section": "Reference", "contents": reference})
     return _site_paths(contents)
+
+
+def _examples_section(samples: List[Sample]) -> Dict[str, Any]:
+    """Reference > Examples: the worked cases, then every sample page by package, so a sample's
+    page is marked in the sidebar like any other page (owner review, 2026-12-09)."""
+    titles = {p.name: p.display_title for p in _packs()}
+    groups: List[Any] = []
+    for package in [CORE, *titles]:
+        pages = [{"href": f"samples/{s.path}/index.qmd", "text": s.title}
+                 for s in sorted(samples, key=lambda s: s.title.lower()) if s.package == package]
+        if pages:
+            groups.append({"section": "The core" if package == CORE else titles[package], "contents": pages})
+    return {"section": "Examples", "contents": [{"href": "examples.qmd", "text": "Worked cases"}, *groups]}
 
 
 def _site_paths(item: Any) -> Any:
