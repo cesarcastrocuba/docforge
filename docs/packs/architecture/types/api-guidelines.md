@@ -63,42 +63,49 @@ data:
 
 ## Sections
 
-| Section | Required | Content |
-| --- | --- | --- |
-| Introduction | yes | Purpose, scope and `<!-- api-conformance -->` |
-| Principles | yes | The beliefs the rules follow from |
-| Rules | yes | `<!-- api-rules-summary -->` and `<!-- api-rules -->`, one table per category |
-| Errors | yes | `<!-- api-problem-types -->`: the RFC 9457 members and the registry |
-| Versioning and compatibility | no | Breaking changes, version names and deprecation |
-| Security | no | Authentication, authorization and data never exposed |
-| Governance and exceptions | yes | Linting, reviews, exceptions and changes to the guidelines |
+<!-- generated: sections -->
+| # | Section | Required | What goes there |
+| --- | --- | --- | --- |
+| 1 | Introduction | yes | Purpose, the APIs in scope and the conformance language (BCP 14). |
+| 2 | Principles | yes | The few beliefs the rules follow from, such as API first and a contract described in OpenAPI. |
+| 3 | Rules | yes | The summary by category and level, then one table of rules per category. |
+| 4 | Errors | yes | The problem details format (RFC 9457) and the registry of problem types. |
+| 5 | Versioning and Compatibility | no | What counts as a breaking change, how versions are named and how long old ones are kept. |
+| 6 | Security | no | Authentication, authorization and the data an API must never expose. |
+| 7 | Governance and Exceptions | yes | How conformance is checked (review, linting), how an exception is granted and how the guidelines change. |
+
+The order is a recommendation; `validate` checks that the required sections are present.
+<!-- /generated -->
 
 ## Checks
+
+<!-- generated: checks -->
+`validate` runs these checks of the type, besides the core checks every document gets (placeholders, required sections, cross-references and page limits).
 
 | Code | Level | When |
 | --- | --- | --- |
 | `api_data` | error | A data file is missing or is not a list of rows |
 | `api_rules_missing` | error | No rules |
-| `api_id_missing`, `api_duplicate` | error | A rule has no id, or two share one |
 | `api_level_invalid` | error | The level is not a BCP 14 keyword |
 | `api_statement_missing` | error | A rule has no statement |
 | `api_keyword_missing` | warning | The statement has no BCP 14 keyword in capitals |
 | `api_keyword_mismatch` | warning | The statement's keyword is not the rule's level |
 | `api_category_missing` | warning | A rule has no category |
 | `api_rationale_missing` | warning | A MUST or MUST NOT rule gives no rationale |
-| `api_problem_type_missing`, `api_problem_duplicate` | error | A problem type has no URI, or two share one |
 | `api_problem_type_relative` | warning | The type URI is relative; RFC 9457 recommends absolute URIs |
 | `api_problem_blank` | warning | `about:blank` is listed; it needs no registry entry |
 | `api_problem_title_missing` | error | A problem type has no title |
 | `api_problem_status_invalid` | error | The status is not a 4xx or 5xx code |
+<!-- /generated -->
 
-## Usage
+## Commands
 
+<!-- generated: commands -->
 ```bash
-uv run docforge new platform --type api-guidelines --lang en
-uv run docforge build workspace/api-guidelines/platform/
-uv run docforge validate workspace/api-guidelines/platform/
+uv run docforge new <slug> --type api-guidelines   # scaffold workspace/api-guidelines/<slug>/
+uv run docforge build workspace/api-guidelines/<slug>/       # Word and PDF
+uv run docforge validate workspace/api-guidelines/<slug>/    # structure, checks and evidence
+uv run docforge lint workspace/api-guidelines/<slug>/        # depth and style warnings; never blocks
+uv run docforge publish workspace/api-guidelines/<slug>/     # an immutable version with checksums
 ```
-
-A fictitious, buildable example lives in
-[`examples/architecture/api-guidelines/`](../../../../examples/architecture/api-guidelines/draft.md).
+<!-- /generated -->

@@ -8,7 +8,7 @@ from pathlib import Path
 import yaml
 
 from docforge.design.handbook import CALLOUT_KINDS, pack_colour_css
-from docforge.design.portal import Footer, licence_fact, quarto_config, sites, switcher
+from docforge.design.portal import Footer, licence_fact, quarto_config, site_links, sites
 from docforge.packs import load_packs
 
 DOCS = Path(__file__).resolve().parents[1] / "docs"
@@ -30,14 +30,17 @@ def _config(current: str) -> dict:
     )
 
 
-def test_every_site_has_the_switcher_on_the_left_and_its_own_items_on_the_right():
+def test_no_site_switcher_and_example_sites_link_docforge_on_the_right():
     for current in ("docforge", "examples"):
         config = _config(current)
         navbar = config["website"]["navbar"]
-        assert [item["text"] for item in navbar["left"]] == ["DocForge", "Architecture examples"]
+        assert "left" not in navbar
         assert navbar["right"][0]["icon"] == "briefcase"
         assert "source-link" in navbar["right"][-1]["text"]
         assert any(f'dfSite = "{current}"' in item["text"] for item in config["format"]["html"]["include-in-header"])
+    assert [item["text"] for item in _config("docforge")["website"]["navbar"]["right"][:-1]] == ["Cases"]
+    assert [item["text"] for item in _config("examples")["website"]["navbar"]["right"][:-1]] == [
+        "Cases", "More examples", "DocForge"]
 
 
 def test_the_footer_links_the_other_sites_and_the_fonts():
@@ -48,13 +51,10 @@ def test_the_footer_links_the_other_sites_and_the_fonts():
     assert "Inter OFL" in footer and "Report an issue" in footer
 
 
-def test_the_switcher_urls_come_from_sites_yaml():
-    data = sites()
-    items = switcher()
-    hrefs = [items[0]["href"]] + [entry["href"] for entry in items[1]["menu"]]
-    assert hrefs == [data["docforge"]["url"]] + [e["url"] for e in data["examples"]]
-    # Three sites of one package share one menu, each named by its own title.
-    assert [entry["text"] for entry in items[1]["menu"]] == [e["title"] for e in data["examples"]]
+def test_the_links_to_docforge_come_from_sites_yaml():
+    url = sites()["docforge"]["url"].rstrip("/")
+    assert site_links("docforge") == []
+    assert [item["href"] for item in site_links("examples")] == [f"{url}/examples.html", f"{url}/"]
 
 
 def test_each_example_repository_finds_its_own_site(tmp_path):
@@ -155,7 +155,7 @@ def test_a_cover_card_draws_its_text_outside_the_link_colour():
     card = cover_card(href="a.html", kicker="Case 1", title="T", foot="3 documents", body="<h3>T</h3>",
                       colour="#1F5F8B")
     assert card.startswith('<article class="book df-card">')
-    assert '<a class="cover-link" href="a.html" tabindex="-1" aria-hidden="true"><div class="cover" style="background: #1F5F8B">' in card
+    assert '<a class="cover-link" href="a.html" tabindex="-1" aria-hidden="true"><div class="cover" style="--cover: #1F5F8B; background: #1F5F8B">' in card
     assert "spine" not in card and "--pack" not in card
 
 

@@ -62,16 +62,23 @@ data:
 
 ## Sections
 
-| Section | Required | Content |
-| --- | --- | --- |
-| Value stream overview | yes | Name, description, trigger and value |
-| Value stream diagram | yes | `<!-- value-stream-diagram -->` |
-| Value stream stages | yes | `<!-- value-stream-stages -->`: the guide's six columns |
-| Capability cross-mapping | yes | `<!-- capability-cross-map -->`: capabilities against stages |
-| Assessment and opportunities | no | Stages or capabilities that fall short |
-| Open questions | no | What is still under discussion |
+<!-- generated: sections -->
+| # | Section | Required | What goes there |
+| --- | --- | --- | --- |
+| 1 | Value Stream Overview | yes | Name, description, triggering stakeholder and the value delivered, in the stakeholder terms. |
+| 2 | Value Stream Diagram | yes | The stages in order, from the triggering stakeholder to the value delivered, with their enabling capabilities. |
+| 3 | Value Stream Stages | yes | One row per stage: description, participating stakeholders, entrance and exit criteria and value items. |
+| 4 | Capability Cross-Mapping | yes | The business capabilities that enable each stage, from the capability map. |
+| 5 | Assessment and Opportunities | no | Stages or capabilities that fall short, and the initiatives that would close the gap. |
+| 6 | Open Questions | no | Stages, stakeholders or mappings still under discussion and who decides them. |
+
+The order is a recommendation; `validate` checks that the required sections are present.
+<!-- /generated -->
 
 ## Checks
+
+<!-- generated: checks -->
+`validate` runs these checks of the type, besides the core checks every document gets (placeholders, required sections, cross-references and page limits).
 
 | Code | Level | When |
 | --- | --- | --- |
@@ -82,20 +89,21 @@ data:
 | `vs_stage_name_missing` | error | A stage has no name |
 | `vs_stage_name_long` | warning | A stage name has more than four words |
 | `vs_value_item_missing` | error | A stage adds no value item |
-| `vs_entrance_missing`, `vs_exit_missing` | warning | A stage has no entrance or exit criteria |
 | `vs_stakeholders_missing` | warning | A stage names no participating stakeholder |
 | `vs_stage_unenabled` | warning | A stage maps to no capability |
 | `vs_too_many_stages` | warning | The stream has more than eight stages |
 | `vs_stakeholder_missing` | warning | No triggering stakeholder |
 | `vs_value_missing` | warning | No value for the stakeholder |
+<!-- /generated -->
 
-## Usage
+## Commands
 
+<!-- generated: commands -->
 ```bash
-uv run docforge new acquire-product --type value-stream --lang en
-uv run docforge build workspace/value-stream/acquire-product/
-uv run docforge validate workspace/value-stream/acquire-product/
+uv run docforge new <slug> --type value-stream   # scaffold workspace/value-stream/<slug>/
+uv run docforge build workspace/value-stream/<slug>/       # Word and PDF
+uv run docforge validate workspace/value-stream/<slug>/    # structure, checks and evidence
+uv run docforge lint workspace/value-stream/<slug>/        # depth and style warnings; never blocks
+uv run docforge publish workspace/value-stream/<slug>/     # an immutable version with checksums
 ```
-
-A fictitious, buildable example lives in
-[`examples/architecture/value-stream/`](../../../../examples/architecture/value-stream/draft.md).
+<!-- /generated -->

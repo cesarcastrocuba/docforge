@@ -12,5 +12,18 @@ required.
 
 ## Checks
 
-Placeholders, broken cross-references and, when the frontmatter asks for them,
-required sections.
+<!-- generated: checks -->
+The type has no checks of its own; `validate` runs the core checks every document gets (placeholders, required sections, cross-references and page limits).
+<!-- /generated -->
+
+## Commands
+
+<!-- generated: commands -->
+```bash
+uv run docforge new <slug> --type generic   # scaffold workspace/generic/<slug>/
+uv run docforge build workspace/generic/<slug>/       # Word and PDF
+uv run docforge validate workspace/generic/<slug>/    # structure, checks and evidence
+uv run docforge lint workspace/generic/<slug>/        # depth and style warnings; never blocks
+uv run docforge publish workspace/generic/<slug>/     # an immutable version with checksums
+```
+<!-- /generated -->

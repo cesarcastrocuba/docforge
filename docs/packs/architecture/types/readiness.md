@@ -4,7 +4,7 @@ The `readiness` document type records a production readiness review (PRR): the
 checklist a service must pass before it launches, the evidence behind each answer,
 the open items and the decision of the review panel.
 
-## Standard
+## Standards
 
 The checklist is structured on the **six pillars of the AWS Well-Architected
 Framework** (operational excellence, security, reliability, performance efficiency,
@@ -57,21 +57,27 @@ lists the service, both dates, the decision and the reviewers.
 
 ## Sections
 
-| Section | Id | Required |
-| --- | --- | --- |
-| Summary and Decision | `summary_and_decision` | yes |
-| Scope and Service Description | `scope_and_service` | yes |
-| Review Method | `review_method` | yes |
-| Results by Pillar | `results_by_pillar` | yes |
-| Open Items and Conditions | `open_items` | yes |
-| Sign-off | `sign_off` | yes |
+<!-- generated: sections -->
+| # | Section | Required | What goes there |
+| --- | --- | --- | --- |
+| 1 | Summary and Decision | yes | Service, review scope, the decision and the conditions attached to it. |
+| 2 | Scope and Service Description | yes | What launches, for whom, with which dependencies, and what this review leaves out. |
+| 3 | Review Method | yes | Reviewers, sources consulted, tests run, and how each AWS Well-Architected pillar was scored. |
+| 4 | Results by Pillar | yes | One part per AWS Well-Architected pillar; the table is generated from `data.checklist` at the `readiness-summary` marker. |
+| 5 | Open Items and Conditions | yes | Partial and not-met items, by risk, with owner and due date; the `readiness-open-items` marker. |
+| 6 | Sign-off | yes | Who accepts the decision, under which conditions, and when it is reviewed again. |
+
+The order is a recommendation; `validate` checks that the required sections are present.
+<!-- /generated -->
 
 The review is a narrative, not a fixed sequence of clauses, so the profile uses
 `section_order: loose`: the six sections are required, and the panel may move the
 middle sections when the service needs another order. Section numbering and the
 table of contents follow whatever order the draft uses.
 
-## Checklist and generated tables
+## Generated content
+
+### Checklist and generated tables
 
 The checklist lives in the file declared by `data.checklist` (CSV, YAML or JSON):
 
@@ -111,6 +117,9 @@ columns instead of an empty table.
 
 ## Checks
 
+<!-- generated: checks -->
+`validate` runs these checks of the type, besides the core checks every document gets (placeholders, required sections, cross-references and page limits).
+
 | Code | Level | When |
 | --- | --- | --- |
 | `readiness_go_with_blockers` | error | `decision: go` while a high-risk item is `not-met` |
@@ -121,25 +130,16 @@ columns instead of an empty table.
 | `readiness_condition_without_owner` | warning | A partial or not-met item has no owner or no due date |
 | `readiness_met_without_evidence` | warning | An item is `met` with no evidence |
 | `readiness_data` | error | The checklist file cannot be read or parsed |
-
-`readiness_go_with_blockers` is the gate the review exists for: a launch decision
-cannot be `go` while a high-risk item is unmet. A `partial` high-risk item is a
-condition, not a blocker, and is reported through the open-items table. The
-warning codes let a panel publish a review with known gaps while the owner, the
-risk or the evidence is being completed. An item with an unrecognised status is
-an error and does not reach the generated counters, so a bad cell cannot quietly
-change the percentage.
+<!-- /generated -->
 
 ## Commands
 
+<!-- generated: commands -->
 ```bash
-uv run docforge new order-intake-prr --type readiness --lang en
-uv run docforge build workspace/readiness/order-intake-prr/
-uv run docforge validate workspace/readiness/order-intake-prr/
+uv run docforge new <slug> --type readiness   # scaffold workspace/readiness/<slug>/
+uv run docforge build workspace/readiness/<slug>/       # Word and PDF
+uv run docforge validate workspace/readiness/<slug>/    # structure, checks and evidence
+uv run docforge lint workspace/readiness/<slug>/        # depth and style warnings; never blocks
+uv run docforge publish workspace/readiness/<slug>/     # an immutable version with checksums
 ```
-
-The example is
-[`examples/architecture/readiness/draft.md`](../../../../examples/architecture/readiness/draft.md).
-
-See [long documents](../../../guides/long-documents.md) for cover, document control, TOC and
-captions.
+<!-- /generated -->

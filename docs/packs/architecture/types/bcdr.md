@@ -6,7 +6,7 @@ business impact analysis, the continuity strategies, the recovery procedures and
 the exercise record, and generates the impact and exercise tables from one data
 file.
 
-## Standard
+## Standards
 
 The type follows two published standards for the plan itself:
 
@@ -61,7 +61,9 @@ is a profile requirement, because the profile cannot express an "or" and the
 fields model enforces it instead. `review_date` is an ISO date, quoted or
 unquoted in YAML, and anchors the twelve-month exercise check.
 
-## Services
+## Data file
+
+### Services
 
 `data.services` is a CSV, YAML or JSON list of rows:
 
@@ -92,22 +94,24 @@ numbers, so tier 2 comes before tier 10.
 
 ## Sections
 
+<!-- generated: sections -->
+| # | Section | Required | What goes there |
+| --- | --- | --- | --- |
+| 1 | Scope and Context | yes | Protected organisation or system, scope, assumptions and exclusions. |
+| 2 | Business Impact Analysis | yes | Services, tiers, MTPD, RTO and RPO; the table is generated from data.services. |
+| 3 | Risk Assessment | yes | Threats, vulnerabilities and risk for each critical service. |
+| 4 | Continuity Strategies | yes | Backup and restore, pilot light, warm standby or multi-site per service. |
+| 5 | Recovery Procedures | yes | Declaration, recovery and return-to-normal steps. |
+| 6 | Roles and Communication | yes | Who decides, who executes and how the crisis is communicated. |
+| 7 | Exercising and Testing | yes | Exercise calendar and the latest result per service. |
+| 8 | Maintenance and Review | no | Periodic review, changes that force an update and the evidence kept. |
+
+The order is a recommendation; `validate` checks that the required sections are present.
+<!-- /generated -->
+
 The profile declares the sections in order and checks the required ones:
 
-1. Scope and Context (required)
-2. Business Impact Analysis (required, contains `<!-- bcdr-bia -->`)
-3. Risk Assessment (required)
-4. Continuity Strategies (required)
-5. Recovery Procedures (required)
-6. Roles and Communication (required)
-7. Exercising and Testing (required, contains `<!-- bcdr-tests -->`)
-8. Maintenance and Review
-
 The markers are replaced, before rendering and validation, with:
-
-- a **business impact analysis** table: service, tier, MTPD, RTO, RPO and
-  continuity strategy, sorted by tier and then name;
-- a **continuity exercise record**: the last test date and result per service.
 
 Tier, strategy and result are localised (`Nivel 1`, `Standby cálido`,
 `Superada`). The tables carry caption ids (`tbl-bcdr-bia`, `tbl-bcdr-tests`) and
@@ -116,8 +120,11 @@ the core: cover, document control, TOC, numbered captions and section numbering.
 
 ## Checks
 
+<!-- generated: checks -->
+`validate` runs these checks of the type, besides the core checks every document gets (placeholders, required sections, cross-references and page limits).
+
 | Code | Level | When |
-| :--- | :--- | :--- |
+| --- | --- | --- |
 | `bcdr_rto_exceeds_mtpd` | error | A service's RTO is longer than its MTPD, so recovery always breaches the impact limit |
 | `bcdr_unknown_dependency` | error | `depends_on` names a service that the file does not declare |
 | `bcdr_dependency_slower` | warning | A service depends on one with a longer RTO |
@@ -125,32 +132,16 @@ the core: cover, document control, TOC, numbered captions and section numbering.
 | `bcdr_strategy_invalid` | error | `strategy` is not one of the four continuity strategies |
 | `bcdr_test_result_invalid` | error | `test_result` is not `pass`, `partial` or `fail` |
 | `bcdr_data` | error | A row is malformed: no service name, a repeated name, an unreadable duration or date, or not a list of rows |
+<!-- /generated -->
 
-An RTO equal to the MTPD is accepted: it still meets the limit. A missing MTPD or
-RTO is not compared, and a missing dependency RTO cannot trigger
-`bcdr_dependency_slower`. The twelve-month
-window is counted in calendar months back from `review_date`, and a test exactly
-twelve months old is still accepted. Without a `review_date`, only a missing test
-warns, so validation stays deterministic.
+## Commands
 
-## Example
-
-[`examples/architecture/bcdr/`](../../../../examples/architecture/bcdr/draft.md) is a
-fictitious water utility with eight services across three tiers, all four
-continuity strategies and a failed exercise with a corrective action. Build and
-validate it with:
-
+<!-- generated: commands -->
 ```bash
-uv run docforge build examples/architecture/bcdr/
-uv run docforge validate examples/architecture/bcdr/
+uv run docforge new <slug> --type bcdr   # scaffold workspace/bcdr/<slug>/
+uv run docforge build workspace/bcdr/<slug>/       # Word and PDF
+uv run docforge validate workspace/bcdr/<slug>/    # structure, checks and evidence
+uv run docforge lint workspace/bcdr/<slug>/        # depth and style warnings; never blocks
+uv run docforge publish workspace/bcdr/<slug>/     # an immutable version with checksums
 ```
-
-## Scaffold
-
-```bash
-uv run docforge new water-continuity --type bcdr --lang en
-```
-
-`docforge new` writes `workspace/bcdr/water-continuity/draft.md` with every
-section, both markers and a review date of today. It validates with warnings for
-the empty sections until the service file and the prose are added.
+<!-- /generated -->

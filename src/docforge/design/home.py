@@ -37,7 +37,8 @@ class Cover:
 
 
 def _cover_style(colour: Optional[str]) -> str:
-    return f' style="background: {_text(colour)}"' if colour else ""
+    # --cover names the colour for the hover ring, so it follows the cover's hue, not the site accent.
+    return f' style="--cover: {_text(colour)}; background: {_text(colour)}"' if colour else ""
 
 
 def cover_card(*, href: str, kicker: str, title: str, foot: str, body: str, colour: Optional[str] = None,

@@ -5,7 +5,7 @@ investment before the decision is recorded in an ADR. It compares two or more
 scenarios over a fixed horizon and generates every total from the draft's data
 files, so the prose never carries a hand-copied figure.
 
-## Standard
+## Standards
 
 The type follows three published sources:
 
@@ -65,23 +65,24 @@ warning `tco_kind_invalid`, so a typo cannot silently leave a line out.
 
 ## Sections
 
+<!-- generated: sections -->
+| # | Section | Required | What goes there |
+| --- | --- | --- | --- |
+| 1 | Executive Summary | yes | Proposed decision, size of the investment and expected outcome. |
+| 2 | Scope and Assumptions | yes | What is included, what is out of scope and the model's assumptions. |
+| 3 | Cost Model | yes | CAPEX and OPEX categories, horizon and exchange rates used. |
+| 4 | Scenarios Compared | yes | Cost, NPV and return comparison per scenario. |
+| 5 | Benefits and ROI | no | Quantified benefits, ROI and payback period. |
+| 6 | Sensitivity and Risks | no | Sensitivity of the result and financial risks. |
+| 7 | Recommendation | yes | Recommended scenario and conditions for approval. |
+| 8 | Annexes | no | Line-item detail, sources and supporting calculations. |
+
+The order is a recommendation; `validate` checks that the required sections are present.
+<!-- /generated -->
+
 The profile declares the sections in order and checks the required ones:
 
-1. Executive Summary (required)
-2. Scope and Assumptions (required)
-3. Cost Model (required)
-4. Scenarios Compared (required, contains `<!-- tco-summary -->`)
-5. Benefits and ROI
-6. Sensitivity and Risks
-7. Recommendation (required)
-8. Annexes
-
 `<!-- tco-summary -->` is replaced, before rendering and validation, with:
-
-- a **scenario comparison** table: total cost, NPV when `discount_rate` is set,
-  total benefits, ROI and payback year when `data.benefits` exists;
-- one **annual cost profile** per scenario: CAPEX, OPEX, total and cumulative
-  total for every year of the horizon, with a bold total row.
 
 Money uses the same layout as the data-binding `money` filter, so Spanish prints
 `1.234,56 €` and English `€1,234.56`. A declared scenario with no cost rows is
@@ -94,37 +95,27 @@ cover, document control, TOC, numbered captions and section numbering.
 
 ## Checks
 
+<!-- generated: checks -->
+`validate` runs these checks of the type, besides the core checks every document gets (placeholders, required sections, cross-references and page limits).
+
 | Code | Level | When |
-| :--- | :--- | :--- |
+| --- | --- | --- |
 | `tco_currency_invalid` | error | `currency` is not a three-letter ISO 4217 code |
 | `tco_year_out_of_horizon` | error | A cost or benefit row's year is outside `1..horizon_years` |
 | `tco_unknown_scenario` | error | A row names a scenario that `scenarios` does not declare |
 | `tco_assumptions_missing` | warning | The scope and assumptions section has no visible text |
 | `tco_kind_invalid` | warning | A cost row's `kind` is not `capex` or `opex` |
 | `tco_data` | error | A declared data file cannot be read as a list of rows |
+<!-- /generated -->
 
-Errors are reserved for defects that would make the totals wrong. `validate`
-also reports stale builds, so rebuild after editing either data file: both are
-tracked as build inputs.
+## Commands
 
-## Example
-
-[`examples/architecture/tco/`](../../../../examples/architecture/tco/draft.md) is a
-fictitious five-year business case with two scenarios, a 7.5% discount rate and
-a benefits file. Build and validate it with:
-
+<!-- generated: commands -->
 ```bash
-uv run docforge build examples/architecture/tco/
-uv run docforge validate examples/architecture/tco/
+uv run docforge new <slug> --type tco   # scaffold workspace/tco/<slug>/
+uv run docforge build workspace/tco/<slug>/       # Word and PDF
+uv run docforge validate workspace/tco/<slug>/    # structure, checks and evidence
+uv run docforge lint workspace/tco/<slug>/        # depth and style warnings; never blocks
+uv run docforge publish workspace/tco/<slug>/     # an immutable version with checksums
 ```
-
-## Scaffold
-
-```bash
-uv run docforge new warehouse-platform --type tco --lang en
-```
-
-`docforge new` writes `workspace/tco/warehouse-platform/draft.md` with every
-section, the `tco-summary` marker and the model settings (EUR, five years, 8%).
-It validates with warnings for the empty sections until the data file and the
-prose are added.
+<!-- /generated -->

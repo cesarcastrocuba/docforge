@@ -54,21 +54,27 @@ data:
 
 ## Sections
 
-| Section | Required | Content |
-| --- | --- | --- |
-| Purpose and scope | yes | What is governed and how exemptions are asked for |
-| Standards lifecycle | yes | The five stages and `<!-- standards-summary -->` |
-| Standards catalogue | yes | `<!-- standards-catalog -->`: one table per domain |
-| Phase-out and replacement | yes | `<!-- standards-transitions -->` |
-| Exemptions | no | Granted exemptions and their expiry |
-| Governance and review | no | Who proposes, approves and reviews |
+<!-- generated: sections -->
+| # | Section | Required | What goes there |
+| --- | --- | --- | --- |
+| 1 | Purpose and Scope | yes | What the catalogue governs, who must follow it and how exemptions are requested. |
+| 2 | Standards Lifecycle | yes | The five stages (proposed, trial, active, deprecated, obsolete) and the summary by domain. |
+| 3 | Standards Catalogue | yes | One table per architecture domain: category, standard, class, status and next review. |
+| 4 | Phase-Out and Replacement | yes | Standards being phased out or retired, what replaces them and why. |
+| 5 | Exemptions | no | Granted exemptions, their scope and expiry. |
+| 6 | Governance and Review | no | Who proposes, approves and reviews standards, and how a change of status is assessed. |
+
+The order is a recommendation; `validate` checks that the required sections are present.
+<!-- /generated -->
 
 ## Checks
+
+<!-- generated: checks -->
+`validate` runs these checks of the type, besides the core checks every document gets (placeholders, required sections, cross-references and page limits).
 
 | Code | Level | When |
 | --- | --- | --- |
 | `std_data` | error | `data.standards` is missing or is not a list of rows |
-| `std_id_missing`, `std_duplicate` | error | A standard has no id, or two share one |
 | `std_name_missing` | error | A standard has no name |
 | `std_domain_invalid` | error | The domain is not business, data, application or technology |
 | `std_class_missing` | warning | No class |
@@ -80,17 +86,18 @@ data:
 | `std_review_overdue` | warning | The review date is before the document date |
 | `std_replacement_missing` | warning | A deprecated standard names no replacement |
 | `std_replacement_unused` | warning | A standard that is not retiring names a replacement |
-| `std_replacement_unknown`, `std_replacement_self` | error | The replacement is not in the catalogue, or is the standard itself |
 | `std_replacement_retiring` | error | The replacement is itself deprecated or obsolete |
 | `std_trial_unscoped` | warning | A trial standard does not state the pilot it is limited to |
+<!-- /generated -->
 
-## Usage
+## Commands
 
+<!-- generated: commands -->
 ```bash
-uv run docforge new enterprise --type tech-standards --lang en
-uv run docforge build workspace/tech-standards/enterprise/
-uv run docforge validate workspace/tech-standards/enterprise/
+uv run docforge new <slug> --type tech-standards   # scaffold workspace/tech-standards/<slug>/
+uv run docforge build workspace/tech-standards/<slug>/       # Word and PDF
+uv run docforge validate workspace/tech-standards/<slug>/    # structure, checks and evidence
+uv run docforge lint workspace/tech-standards/<slug>/        # depth and style warnings; never blocks
+uv run docforge publish workspace/tech-standards/<slug>/     # an immutable version with checksums
 ```
-
-A fictitious, buildable example lives in
-[`examples/architecture/tech-standards/`](../../../../examples/architecture/tech-standards/draft.md).
+<!-- /generated -->

@@ -93,6 +93,9 @@ know Pandoc captions. There a table caption moves above its table as
 `**Table N.** Caption`, with an anchor for its id, and `@tbl-...` becomes a
 link to it. Tables are numbered through the whole document in that export, even
 with `caption_numbering: chapter`.
+In the same export `@fig-...` and `@sec-...` become links to the figure and
+the section (each gets an anchor), and a deck's speaker notes fold under a
+"Speaker notes" summary.
 
 ## Annexes
 

@@ -59,23 +59,29 @@ data:
 
 ## Sections
 
-| Section | Required | Content |
-| --- | --- | --- |
-| Strategy and value proposition | yes | What is offered to whom, and the strategic choices |
-| Operating model type | yes | `<!-- operating-model-type -->`: the two-by-two with the chosen model |
-| Operating Model Canvas | yes | `<!-- operating-model-canvas -->`: the value proposition and the six areas |
-| Current operating model | no | How the work is done today |
-| Target operating model | yes | How the work will be done |
-| Changes and transition | yes | `<!-- operating-model-changes -->` and the order of the transition |
-| Governance | no | Who owns the model and how it is reviewed |
+<!-- generated: sections -->
+| # | Section | Required | What goes there |
+| --- | --- | --- | --- |
+| 1 | Strategy and Value Proposition | yes | What the organization offers to whom, and the strategic choices the operating model must serve. |
+| 2 | Operating Model Type | yes | The levels of process integration and standardization the business needs, and the resulting type. |
+| 3 | Operating Model Canvas | yes | The value proposition and the six areas: processes, organisation, locations, information, suppliers and management system. |
+| 4 | Current Operating Model | no | How the work is done today and where it falls short of the value proposition. |
+| 5 | Target Operating Model | yes | How the work will be done, and the design principles behind it. |
+| 6 | Changes and Transition | yes | Every element that changes, its owner, and the order of the transition. |
+| 7 | Governance | no | Who owns the operating model and how it is reviewed. |
+
+The order is a recommendation; `validate` checks that the required sections are present.
+<!-- /generated -->
 
 ## Checks
+
+<!-- generated: checks -->
+`validate` runs these checks of the type, besides the core checks every document gets (placeholders, required sections, cross-references and page limits).
 
 | Code | Level | When |
 | --- | --- | --- |
 | `om_value_proposition_missing` | warning | No `value_proposition` |
 | `om_type_missing` | warning | No operating model type, and no integration and standardization |
-| `om_data`, `om_elements_missing` | error | `data.elements` is unreadable or empty |
 | `om_area_invalid` | error | The area is not one of the six POLISM areas |
 | `om_name_missing` | error | An element has no name |
 | `om_state_missing` | error | An element has neither a current nor a target state |
@@ -83,16 +89,16 @@ data:
 | `om_duplicate` | warning | The same element appears twice in one area |
 | `om_area_empty` | warning | An area of the canvas has no element |
 | `om_no_change` | warning | Nothing changes between the current and the target model |
+<!-- /generated -->
 
-An `operating_model` that contradicts `integration` or `standardization` is a frontmatter error.
+## Commands
 
-## Usage
-
+<!-- generated: commands -->
 ```bash
-uv run docforge new retail --type operating-model --lang en
-uv run docforge build workspace/operating-model/retail/
-uv run docforge validate workspace/operating-model/retail/
+uv run docforge new <slug> --type operating-model   # scaffold workspace/operating-model/<slug>/
+uv run docforge build workspace/operating-model/<slug>/       # Word and PDF
+uv run docforge validate workspace/operating-model/<slug>/    # structure, checks and evidence
+uv run docforge lint workspace/operating-model/<slug>/        # depth and style warnings; never blocks
+uv run docforge publish workspace/operating-model/<slug>/     # an immutable version with checksums
 ```
-
-A fictitious, buildable example lives in
-[`examples/architecture/operating-model/`](../../../../examples/architecture/operating-model/draft.md).
+<!-- /generated -->

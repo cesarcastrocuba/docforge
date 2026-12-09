@@ -4,7 +4,7 @@ The `app-portfolio` document type assesses the application estate of an
 organisation and records the result as an application portfolio catalog. It
 combines two published models.
 
-## Standard
+## Standards
 
 - The **Gartner TIME model** classifies every application as **Tolerate**,
   **Invest**, **Migrate** or **Eliminate** ([Gartner glossary](https://www.gartner.com/en/information-technology/glossary/time-tolerate-invest-migrate-eliminate)).
@@ -46,7 +46,9 @@ data:
 ISO 4217 code list in the frontmatter model, so a misspelt code stops the build
 before any amount is formatted. `date` is the standard document date field.
 
-## Application data
+## Data file
+
+### Application data
 
 `data.applications` is a CSV, YAML or JSON list with one row per application:
 
@@ -68,7 +70,30 @@ decimal-comma score such as `3,0` is read as 3, so a spreadsheet export does not
 need editing. The generated tables are sorted by `id`, so reordering rows in the
 data file does not change the document.
 
-## TIME from the scores
+## Sections
+
+<!-- generated: sections -->
+| # | Section | Required | What goes there |
+| --- | --- | --- | --- |
+| 1 | Purpose and Scope | yes | Which organisation and period the assessment covers, and what it leaves out. |
+| 2 | Method | yes | Business value and technical fit scale, and the rule that derives TIME. |
+| 3 | Application Catalog | yes | Tables generated from data.applications: each application's identity and its assessment. |
+| 4 | TIME Assessment | yes | 2 × 2 matrix with the applications of each quadrant. |
+| 5 | Cost by Quadrant | no | Number of applications and annual cost of each quadrant, with the total. |
+| 6 | Recommendations | yes | Proposed decisions per quadrant: invest, migrate, tolerate or eliminate. |
+| 7 | Roadmap Link | no | How the decisions fit the architecture roadmap. |
+
+The order is a recommendation; `validate` checks that the required sections are present.
+<!-- /generated -->
+
+The profile turns on the long-document structure of
+[Long documents](../../../guides/long-documents.md) that suits a catalog: cover page, document
+control, table of contents, numbered captions, list of tables and section
+numbering. There are no figures, so the list of figures is off.
+
+## Generated content
+
+### TIME from the scores
 
 When a row leaves `time` empty, the quadrant comes from the two scores:
 
@@ -87,25 +112,6 @@ An explicit `time` is a recorded judgement and wins over the scores. The check
 `portfolio_time_disagrees` warns when the two differ, so the assessment never
 hides the difference. The rule is repeated in the scaffold's Method section, so
 the document states how its own decisions were reached.
-
-## Sections
-
-| Section | Id | Required |
-| :--- | :--- | :--- |
-| Purpose and Scope | `sec-purpose_and_scope` | yes |
-| Method | `sec-method` | yes |
-| Application Catalog | `sec-catalog` | yes |
-| TIME Assessment | `sec-time_assessment` | yes |
-| Cost by Quadrant | `sec-cost_by_quadrant` | no |
-| Recommendations | `sec-recommendations` | yes |
-| Roadmap Link | `sec-roadmap_link` | no |
-
-The profile turns on the long-document structure of
-[Long documents](../../../guides/long-documents.md) that suits a catalog: cover page, document
-control, table of contents, numbered captions, list of tables and section
-numbering. There are no figures, so the list of figures is off.
-
-## Generated content
 
 Three markers are replaced before every renderer and before validation:
 
@@ -130,36 +136,26 @@ marker becomes a short note that names the expected columns.
 
 ## Checks
 
+<!-- generated: checks -->
+`validate` runs these checks of the type, besides the core checks every document gets (placeholders, required sections, cross-references and page limits).
+
 | Code | Level | When |
-| :--- | :--- | :--- |
+| --- | --- | --- |
 | `portfolio_score_range` | error | A business value or technical fit is not an integer from 1 to 5 |
 | `portfolio_duplicate_id` | error | Two applications share an id, compared without regard to case |
 | `portfolio_time_invalid` | error | An explicit `time` is not one of the four TIME decisions |
 | `portfolio_data` | error | The data file cannot be read as a list of rows, or an amount is not a number |
 | `portfolio_time_disagrees` | warning | An explicit `time` differs from the quadrant the scores select |
+<!-- /generated -->
 
-Errors block publishing. The disagreement between an explicit decision and the
-scores is a warning: it may be a deliberate exception that the Recommendations
-section explains.
+## Commands
 
-## Example
-
-[`examples/architecture/app-portfolio/`](../../../../examples/architecture/app-portfolio/draft.md)
-is a fictitious nine-application portfolio with all four quadrants, a derived
-decision and one explicit one. Build and validate it with:
-
+<!-- generated: commands -->
 ```bash
-uv run docforge build examples/architecture/app-portfolio/
-uv run docforge validate examples/architecture/app-portfolio/
+uv run docforge new <slug> --type app-portfolio   # scaffold workspace/app-portfolio/<slug>/
+uv run docforge build workspace/app-portfolio/<slug>/       # Word and PDF
+uv run docforge validate workspace/app-portfolio/<slug>/    # structure, checks and evidence
+uv run docforge lint workspace/app-portfolio/<slug>/        # depth and style warnings; never blocks
+uv run docforge publish workspace/app-portfolio/<slug>/     # an immutable version with checksums
 ```
-
-## Scaffold
-
-```bash
-uv run docforge new retail-portfolio --type app-portfolio --company "Fictional Group" --lang en
-```
-
-`docforge new` writes `workspace/app-portfolio/retail-portfolio/draft.md` with
-every section, the TIME rule, the three markers and a EUR currency. It validates
-with warnings for the empty sections until `data/applications.csv` and the prose
-are added.
+<!-- /generated -->

@@ -5,7 +5,7 @@ its assets, a data-flow diagram, the threats found on each element and the
 mitigations that reduce them. It is the security review artefact that a design or
 a release is checked against.
 
-## Standard
+## Standards
 
 The type applies **STRIDE per element** from the Microsoft Security Development
 Lifecycle ([STRIDE threat model](https://learn.microsoft.com/en-us/azure/security/develop/threat-modeling-tool-threats))
@@ -45,16 +45,20 @@ captions, list of figures and list of tables.
 
 ## Sections
 
-| Section | Id | Required | OWASP question |
+<!-- generated: sections -->
+| # | Section | Required | What goes there |
 | --- | --- | --- | --- |
-| Scope and Assets | `scope_and_assets` | yes | What are we working on |
-| Data-Flow Diagram | `data_flow_diagram` | yes | What are we working on |
-| Trust Boundaries | `trust_boundaries` | no | What are we working on |
-| Threats | `threats` | yes | What can go wrong |
-| Mitigations | `mitigations` | no | What are we going to do about it |
-| Residual Risk | `residual_risk` | yes | Did we do a good job |
-| Assumptions | `assumptions` | no | What the model assumes |
-| Validation | `validation` | no | Did we do a good job |
+| 1 | Scope and Assets | yes | What is modelled and which assets it protects. |
+| 2 | Data-Flow Diagram | yes | A dataflow diagram with elements, trust boundaries and flows. |
+| 3 | Trust Boundaries | no | Boundaries where the trust level changes. |
+| 4 | Threats | yes | STRIDE table generated from data.threats with computed risk. |
+| 5 | Mitigations | no | Controls that reduce each threat. |
+| 6 | Residual Risk | yes | Likelihood x impact matrix and the risk left after mitigation. |
+| 7 | Assumptions | no | Model assumptions and missing data. |
+| 8 | Validation | no | How the model was reviewed and when it will be repeated. |
+
+The order is a recommendation; `validate` checks that the required sections are present.
+<!-- /generated -->
 
 The data-flow diagram section must contain at least one `dataflow` diagram block.
 The diagram's element ids are the vocabulary the threat rows refer to:
@@ -78,7 +82,9 @@ relations:
 On a slide, `min_text: 9` reports `diagram_text_below_minimum` when the data
 flow prints smaller than 9 pt, so you know to split it or shorten its labels.
 
-## Generated threats and matrix
+## Generated content
+
+### Generated threats and matrix
 
 The threats come from the file named by `data.threats` (CSV, YAML or JSON). The
 CSV header is:
@@ -107,26 +113,25 @@ The example is [`examples/architecture/threat-model/draft.md`](../../../../examp
 
 ## Checks
 
+<!-- generated: checks -->
+`validate` runs these checks of the type, besides the core checks every document gets (placeholders, required sections, cross-references and page limits).
+
 | Code | Level | When |
 | --- | --- | --- |
 | `threat_dfd_missing` | error | The draft has no `dataflow` diagram |
 | `threat_element_unknown` | error | A threat's `element` is not an element id of a data-flow diagram |
 | `threat_stride_invalid` | error | `stride` is not one of `S T R I D E` |
 | `threat_unmitigated` | warning | A high risk has no mitigation |
-
-Errors block publishing; a high risk without a mitigation is a warning so the
-team can publish the model while the control is being implemented. The element
-check only runs when a data-flow diagram exists, so a missing diagram is reported
-once as `threat_dfd_missing` rather than once per row.
+<!-- /generated -->
 
 ## Commands
 
+<!-- generated: commands -->
 ```bash
-uv run docforge new order-service-threats --type threat-model --lang en
-uv run docforge build workspace/threat-model/order-service-threats/
-uv run docforge validate workspace/threat-model/order-service-threats/
+uv run docforge new <slug> --type threat-model   # scaffold workspace/threat-model/<slug>/
+uv run docforge build workspace/threat-model/<slug>/       # Word and PDF
+uv run docforge validate workspace/threat-model/<slug>/    # structure, checks and evidence
+uv run docforge lint workspace/threat-model/<slug>/        # depth and style warnings; never blocks
+uv run docforge publish workspace/threat-model/<slug>/     # an immutable version with checksums
 ```
-
-See [long documents](../../../guides/long-documents.md) for cover, TOC, captions, cross-references
-and annexes, and the [diagrams](../../../diagrams/index.md) section of the README
-for the data-flow notation and its checks.
+<!-- /generated -->

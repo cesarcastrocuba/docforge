@@ -2,7 +2,7 @@
 
 The `arch-vision` document type articulates the high-level architecture vision, business goals and drivers, constraints, baseline summary, target vision, value proposition and KPIs, and next steps for a transformation initiative. It also generates a stakeholder power/interest management matrix from a declared data file.
 
-## Standard
+## Standards
 
 The type strictly follows the **TOGAF Standard, 10th Edition** (The Open Group, 2022), specifically:
 
@@ -32,7 +32,9 @@ data:
 ---
 ```
 
-## Stakeholder Data
+## Data file
+
+### Stakeholder Data
 
 When declared under `data.stakeholders` (CSV or YAML), the file supplies:
 
@@ -43,32 +45,54 @@ When declared under `data.stakeholders` (CSV or YAML), the file supplies:
 | `interest` | Level of stakeholder interest (`high` or `low`, Spanish `alto`/`bajo`) |
 | `concerns` | Core concerns, expectations, or requirements |
 
-## Generated Marker
+## Sections
 
-The draft includes `<!-- vision-stakeholder-map -->` inside the **Stakeholders and Concerns** section. During preprocessing, this marker is replaced with a table grouping all stakeholders across the four quadrants, sorted by quadrant and stakeholder name, with caption id `tbl-stakeholder-map`.
+<!-- generated: sections -->
+| # | Section | Required | What goes there |
+| --- | --- | --- | --- |
+| 1 | Problem and Opportunity | yes | Business context, problem addressed, and strategic opportunity. |
+| 2 | Business Goals and Drivers | yes | Strategic goals and business drivers compelling the initiative. |
+| 3 | Scope | yes | In-scope and out-of-scope boundaries of the architecture. |
+| 4 | Stakeholders and Concerns | yes | Stakeholder map with <!-- vision-stakeholder-map --> and key concerns. |
+| 5 | Constraints | yes | Business, financial, time, technical, and regulatory constraints. |
+| 6 | Principles That Apply | yes | Governing architecture principles relevant to this initiative. |
+| 7 | Baseline Architecture Summary | yes | High-level summary of current state, existing capabilities, and gaps. |
+| 8 | Target Architecture Vision | yes | High-level vision of the target state and new capabilities enabled. |
+| 9 | Value Proposition and KPIs | yes | Expected business value and key performance indicators with targets. |
+| 10 | Risks and Mitigations | yes | Architecture transformation risks, criticality, and mitigations. |
+| 11 | Next Steps | yes | Next steps toward the Statement of Architecture Work. |
 
-## Sections (Strict Order)
+The sections must appear in this order; `validate` checks it.
+<!-- /generated -->
 
 Following TOGAF ADM Phase A, the profile requires eleven sections in strict order:
 
-1. **Problem and Opportunity** (`# Problem and Opportunity {#sec-problem_and_opportunity}`, required)
-2. **Business Goals and Drivers** (`# Business Goals and Drivers {#sec-business_goals_and_drivers}`, required)
-3. **Scope** (`# Scope {#sec-scope}`, required)
-4. **Stakeholders and Concerns** (`# Stakeholders and Concerns {#sec-stakeholders_and_concerns}`, required, contains `<!-- vision-stakeholder-map -->`)
-5. **Constraints** (`# Constraints {#sec-constraints}`, required)
-6. **Principles That Apply** (`# Principles That Apply {#sec-principles_that_apply}`, required)
-7. **Baseline Architecture Summary** (`# Baseline Architecture Summary {#sec-baseline_architecture}`, required)
-8. **Target Architecture Vision** (`# Target Architecture Vision {#sec-target_vision}`, required)
-9. **Value Proposition and KPIs** (`# Value Proposition and KPIs {#sec-value_proposition_and_kpis}`, required)
-10. **Risks and Mitigations** (`# Risks and Mitigations {#sec-risks}`, required)
-11. **Next Steps** (`# Next Steps {#sec-next_steps}`, required)
-
 Spanish drafts use the corresponding Spanish headings (`Problema y Oportunidad`, `Objetivos de Negocio y Motores`, etc.).
 
-## Validation Gates
+## Generated content
 
-| Rule | Level | Description |
-| :--- | :--- | :--- |
+The draft includes `<!-- vision-stakeholder-map -->` inside the **Stakeholders and Concerns** section. During preprocessing, this marker is replaced with a table grouping all stakeholders across the four quadrants, sorted by quadrant and stakeholder name, with caption id `tbl-stakeholder-map`.
+
+## Checks
+
+<!-- generated: checks -->
+`validate` runs these checks of the type, besides the core checks every document gets (placeholders, required sections, cross-references and page limits).
+
+| Code | Level | When |
+| --- | --- | --- |
 | `vision_stakeholder_invalid` | error | A stakeholder row has a `power` or `interest` value other than `high` or `low` (or Spanish `alto`/`bajo`). |
 | `vision_kpi_without_target` | warning | A KPI table row in the Value Proposition and KPIs section lacks a target value or the table has no target column. |
 | `section_order` | error | Sections appear out of the strict TOGAF ADM Phase A order. |
+<!-- /generated -->
+
+## Commands
+
+<!-- generated: commands -->
+```bash
+uv run docforge new <slug> --type arch-vision   # scaffold workspace/arch-vision/<slug>/
+uv run docforge build workspace/arch-vision/<slug>/       # Word and PDF
+uv run docforge validate workspace/arch-vision/<slug>/    # structure, checks and evidence
+uv run docforge lint workspace/arch-vision/<slug>/        # depth and style warnings; never blocks
+uv run docforge publish workspace/arch-vision/<slug>/     # an immutable version with checksums
+```
+<!-- /generated -->

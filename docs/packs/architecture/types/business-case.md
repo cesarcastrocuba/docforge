@@ -57,44 +57,48 @@ data:
 
 ## Sections
 
-| Section | Required | Content |
-| --- | --- | --- |
-| Executive summary | yes | The proposal, the preferred option and the decision asked for |
-| Strategic case | yes | Case for change and `<!-- spending-objectives -->` |
-| Economic case | yes | `<!-- critical-success-factors -->`, `<!-- options-longlist -->`, `<!-- economic-appraisal -->` |
-| Commercial case | yes | Procurement, risk allocation, payment and contract |
-| Financial case | yes | Funding, budget, accounting and contingency |
-| Management case | yes | Governance, plan, benefits, risk, assurance and evaluation |
+<!-- generated: sections -->
+| # | Section | Required | What goes there |
+| --- | --- | --- | --- |
+| 1 | Executive Summary | yes | The proposal, the preferred option, its cost and value, and the decision asked for. |
+| 2 | Strategic Case | yes | The case for change: strategic fit, existing arrangements, business needs, SMART spending objectives, scope, benefits, risks, constraints and dependencies. |
+| 3 | Economic Case | yes | Critical success factors, the long list and short list of options, the appraisal of costs and benefits and the preferred option. |
+| 4 | Commercial Case | yes | How the preferred option is sourced: procurement strategy, required outputs, risk allocation, payment and contract. |
+| 5 | Financial Case | yes | Whether it is affordable: funding, budget by year, accounting treatment and contingency. |
+| 6 | Management Case | yes | Whether it can be delivered: governance, plan, change, benefits realisation, risk management, assurance and evaluation. |
+
+The sections must appear in this order; `validate` checks it.
+<!-- /generated -->
 
 ## Checks
+
+<!-- generated: checks -->
+`validate` runs these checks of the type, besides the core checks every document gets (placeholders, required sections, cross-references and page limits).
 
 | Code | Level | When |
 | --- | --- | --- |
 | `bc_data` | error | A data file is missing or is not a list of rows |
 | `bc_objectives_missing` | warning | No spending objectives declared |
-| `bc_objective_duplicate`, `bc_objective_missing` | error | Duplicate id, or no objective text |
-| `bc_objective_unmeasured`, `bc_objective_untimed` | warning | No measure or target, or no date |
 | `bc_date_invalid` | error | A date is not `YYYY-MM-DD` |
-| `bc_csf_duplicate`, `bc_option_duplicate`, `bc_option_id_missing` | error | Duplicate or missing ids |
 | `bc_option_kind_invalid` | error | Unknown option kind |
 | `bc_csf_unknown` | error | An option meets an undeclared critical success factor |
 | `bc_flag_invalid` | error | `shortlisted` is not yes or no |
 | `bc_shortlist_fails_csf` | warning | A shortlisted option, other than the benchmarks, misses a critical success factor |
 | `bc_discard_unexplained` | warning | A discarded option has no reason |
 | `bc_optimism_invalid` | error | Optimism bias is not a percentage of zero or more |
-| `bc_bau_missing`, `bc_do_minimum_missing` | warning | The short list lacks business as usual or a do-minimum option |
 | `bc_preferred_count` | error | The short list does not have exactly one preferred way forward |
-| `bc_cashflow_unknown`, `bc_cashflow_year_invalid`, `bc_cashflow_invalid` | error | A cash flow names an unknown option, a bad year or a non-number |
 | `bc_appraisal_missing` | warning | An outline or full business case has a shortlisted option without cash flows |
 | `bc_preferred_not_best` | warning | The preferred option does not have the highest net present social value |
+<!-- /generated -->
 
-## Usage
+## Commands
 
+<!-- generated: commands -->
 ```bash
-uv run docforge new order-management --type business-case --lang en
-uv run docforge build workspace/business-case/order-management/
-uv run docforge validate workspace/business-case/order-management/
+uv run docforge new <slug> --type business-case   # scaffold workspace/business-case/<slug>/
+uv run docforge build workspace/business-case/<slug>/       # Word and PDF
+uv run docforge validate workspace/business-case/<slug>/    # structure, checks and evidence
+uv run docforge lint workspace/business-case/<slug>/        # depth and style warnings; never blocks
+uv run docforge publish workspace/business-case/<slug>/     # an immutable version with checksums
 ```
-
-A fictitious, buildable example lives in
-[`examples/architecture/business-case/`](../../../../examples/architecture/business-case/draft.md).
+<!-- /generated -->

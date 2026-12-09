@@ -74,18 +74,24 @@ note that names the columns it needs.
 
 ## Sections
 
-| Section | Required | Content |
-| --- | --- | --- |
-| Domain overview | yes | The domain, its goals and its subdomains |
-| Bounded contexts | yes | `<!-- context-catalog -->`: one row per context, core first |
-| Context map | yes | `<!-- context-map -->` (the diagram) and `<!-- context-relationships -->` (the patterns table) |
-| Bounded context canvases | no | `<!-- context-canvas -->`: one level-2 heading and canvas table per context, core first; only the canvas sections with content are shown |
-| Ubiquitous language | no | `<!-- ubiquitous-language -->`: the terms of each context |
-| Aggregates | no | `<!-- aggregate-catalog -->`: aggregates with root, then invariants and events |
-| Design decisions | no | Why the boundaries fall where they do, with links to the ADRs |
-| Open questions | no | Boundaries or terms still under discussion |
+<!-- generated: sections -->
+| # | Section | Required | What goes there |
+| --- | --- | --- | --- |
+| 1 | Domain Overview | yes | The business domain, its goals and the subdomains it splits into: core, supporting and generic. |
+| 2 | Bounded Contexts | yes | One row per context with its type, team and responsibility; generated from data.contexts. |
+| 3 | Context Map | yes | The context-map diagram and the relationship patterns between contexts (Evans, chapter 14). |
+| 4 | Bounded Context Canvases | no | One Bounded Context Canvas (DDD Crew, v5) per context: purpose, strategic classification, roles, communication, decisions and metrics. |
+| 5 | Ubiquitous Language | no | The terms of each context and what they mean inside it. |
+| 6 | Aggregates | no | The consistency boundaries: root, invariants and the domain events they publish. |
+| 7 | Design Decisions | no | Why the boundaries fall where they do, with links to the ADRs. |
+| 8 | Open Questions | no | Boundaries or terms still under discussion and who decides them. |
 
-## The context map
+The order is a recommendation; `validate` checks that the required sections are present.
+<!-- /generated -->
+
+## Generated content
+
+### The context map
 
 `<!-- context-map -->` becomes a `context-map` diagram (see
 [Diagram types](../../../diagrams/types.md#context-map)) with the id
@@ -95,6 +101,9 @@ the pattern on each side, such as `U: OHS, PL / D: ACL`. Partnership, shared
 kernel and separate ways are symmetric and are drawn without an arrow.
 
 ## Checks
+
+<!-- generated: checks -->
+`validate` runs these checks of the type, besides the core checks every document gets (placeholders, required sections, cross-references and page limits).
 
 | Code | Level | When |
 | --- | --- | --- |
@@ -121,16 +130,16 @@ kernel and separate ways are symmetric and are drawn without an arrow.
 | `domain_aggregate_context_missing` | error | An aggregate names no context |
 | `domain_aggregate_root_missing` | error | An aggregate names no root entity |
 | `domain_aggregate_invariants_missing` | warning | An aggregate states no invariant |
+<!-- /generated -->
 
-The same term in two contexts is allowed: that is what a bounded context is for.
+## Commands
 
-## Usage
-
+<!-- generated: commands -->
 ```bash
-uv run docforge new checkout --type domain-model --lang en
-uv run docforge build workspace/domain-model/checkout/
-uv run docforge validate workspace/domain-model/checkout/
+uv run docforge new <slug> --type domain-model   # scaffold workspace/domain-model/<slug>/
+uv run docforge build workspace/domain-model/<slug>/       # Word and PDF
+uv run docforge validate workspace/domain-model/<slug>/    # structure, checks and evidence
+uv run docforge lint workspace/domain-model/<slug>/        # depth and style warnings; never blocks
+uv run docforge publish workspace/domain-model/<slug>/     # an immutable version with checksums
 ```
-
-A fictitious, buildable example lives in
-[`examples/architecture/domain-model/`](../../../../examples/architecture/domain-model/draft.md).
+<!-- /generated -->

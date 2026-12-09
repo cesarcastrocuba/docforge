@@ -6,7 +6,7 @@ follow and what the team learned. It generates the incident metrics, the timelin
 and the action tables from the four incident instants and two data files, so the
 narrative never carries a hand-copied duration or a stale action list.
 
-## Standard
+## Standards
 
 The type follows two books:
 
@@ -87,7 +87,9 @@ document date and is validated as `YYYY-MM-DD`.
 stays a code (`SEV-2`) in both languages, as the Workbook keeps P0 and P1 as
 codes.
 
-## Incident instants
+## Data files
+
+### Incident instants
 
 The four fields are the markers appendix D uses, with one field each:
 
@@ -104,7 +106,7 @@ when the impact stopped and `resolved` when the incident was closed. `started` i
 OUTAGE BEGINS, not INCIDENT BEGINS, which in appendix D is declared later, after
 the pager and the investigation have begun.
 
-## Timeline data
+### Timeline data
 
 `data.timeline` is a CSV, YAML or JSON list with one row per event:
 
@@ -118,7 +120,7 @@ Rows may arrive in any order: the table sorts them and the check warns when the
 file is out of order. A row without `event`, or with a `time` that is not a
 date-time with an offset, is an error rather than a silently dropped row.
 
-## Action data
+### Action data
 
 `data.actions` is a CSV, YAML or JSON list with one row per action item:
 
@@ -138,66 +140,34 @@ error, because the table cannot classify the row. Appendix D prints one wide
 table; DocForge splits the action list in two so the action text keeps its width
 in the PDF and in Word, which gives every column the same width.
 
-## Sections (appendix D order)
+## Sections
+
+<!-- generated: sections -->
+| # | Section | Required | What goes there |
+| --- | --- | --- | --- |
+| 1 | Summary | yes | What happened and how long it lasted, in one or two sentences. |
+| 2 | Impact | yes | Effect on users, revenue and the team; an estimate is valid when it says so. |
+| 3 | Root Causes | yes | Circumstances that made it possible, not people; the 5 Whys can help. |
+| 4 | Trigger | yes | The change, load or latent defect that started it. |
+| 5 | Resolution | yes | What stopped the impact, what was deployed and what remains. |
+| 6 | Detection | yes | How it was detected: monitoring, an alert or a person. |
+| 7 | Action Items | yes | The tables are generated from data.actions: type, priority, owner, due date and ticket. |
+| 8 | Lessons Learned | yes | What went well, what went wrong and where the team got lucky. |
+| 9 | Timeline | yes | The table is generated from data.timeline, in order and with the offset from the start. |
+| 10 | Supporting Information | yes | Dashboards, logs, screenshots and chat threads that support the account. |
+
+The sections must appear in this order; `validate` checks it.
+<!-- /generated -->
 
 Appendix D fixes the order, so the profile uses `section_order: strict`:
 
-1. Summary: what happened and how long it lasted
-2. Impact: users, revenue and the team; an estimate says it is one
-3. Root causes: the circumstances, not the people (the 5 Whys help)
-4. Trigger: the change, load or latent defect that started it
-5. Resolution: what stopped the impact and what remains
-6. Detection: an alert, a dashboard or a person
-7. Action items (contains `<!-- postmortem-actions -->`)
-8. Lessons learned: what went well, what went wrong, where we got lucky
-9. Timeline (contains `<!-- postmortem-timeline -->`)
-10. Supporting information: dashboards, logs, screenshots, chat threads
-
 The Summary also holds `<!-- postmortem-metrics -->`. The markers are replaced,
 before rendering and validation, with:
-
-- **Incident metrics**: time to detect (`started` → `detected`), time to
-  mitigate (`detected` → `mitigated`), time to resolve (`mitigated` → `resolved`),
-  total duration (`started` → `resolved`) and impact duration (`started` →
-  `mitigated`). Each row prints its interval, so no two rows cover the same span.
-  Durations read `12m` and `2h 28m` in English, `12 min` and `2 h 28 min` in
-  Spanish.
-- **Incident timeline**: the events in time order with the offset from `started`
-  (`+0:12`), the time to the minute, the event and its source. Every row is shown
-  on `started`'s clock, so a log written in another offset is converted instead of
-  sitting in a different time base. The date appears only when an entry falls on a
-  different day from `started`.
-- **Action items and action ownership**: the actions by priority and then id, with
-  their type, owner, due date, status and ticket. The id travels inside the action
-  cell, and its table pairs it with the priority and type. Type, priority and
-  status are localised (`P1 · Prevenir`, `Abierta`).
 
 The tables carry caption ids (`tbl-postmortem-metrics`, `tbl-postmortem-timeline`,
 `tbl-postmortem-actions`, `tbl-postmortem-action-owners`) and appear in the list
 of tables. The profile uses the core long-document settings: cover, document
 control, TOC, numbered captions and section numbering.
-
-## Checks
-
-| Code | Level | When |
-| :--- | :--- | :--- |
-| `postmortem_time_order` | error | The four instants do not read `started` ≤ `detected` ≤ `mitigated` ≤ `resolved` |
-| `postmortem_final_with_open_p0` | error | `status` is `final` while a P0 action is not `done` |
-| `postmortem_duplicate_action` | error | Two actions share an id, compared without regard to case |
-| `postmortem_unknown_action_type` | error | `type` is not `mitigate`, `prevent`, `detect` or `process` |
-| `postmortem_unknown_priority` | error | `priority` is not `p0`, `p1` or `p2` |
-| `postmortem_unknown_action_status` | error | `status` is not `open` or `done` |
-| `postmortem_data` | error | A row is malformed: no event or action id, an unreadable timestamp or due date, or not a list of rows |
-| `postmortem_timeline_unsorted` | warning | The timeline rows are out of order; the table still sorts them |
-| `postmortem_action_without_owner` | warning | An action has no owner or no due date |
-| `postmortem_no_prevent_action` | warning | No action of type `prevent` |
-| `postmortem_lessons_empty` | warning | The Lessons Learned section has content before its subheadings but no prose: only headings, comments or images. A section that is wholly empty is already reported by the core `section_empty` warning, and this check stays quiet |
-
-The time-order check accepts equal instants. `postmortem_final_with_open_p0` is
-DocForge's rule, not a line from either book: a document marked final while its
-highest-priority fix is open claims a closure it does not have. The Workbook's
-position that a user-affecting outage must carry a P0 or P1 bug is the reason the
-rule exists, not its exact text.
 
 ## Blameless writing
 
@@ -209,26 +179,34 @@ team in polite words. The scaffold hint and this page ask the writer to name the
 role, the system and the process. A review of the draft, as the Workbook
 recommends, is the control that works.
 
-## Example
+## Checks
 
-[`examples/architecture/postmortem/`](../../../../examples/architecture/postmortem/draft.md)
-is a fictitious checkout incident: a pricing-cache release that removed the
-warm-up step, a burn-rate alert, a rollback and six action items, one of them P0
-and done. Build and validate it with:
+<!-- generated: checks -->
+`validate` runs these checks of the type, besides the core checks every document gets (placeholders, required sections, cross-references and page limits).
 
+| Code | Level | When |
+| --- | --- | --- |
+| `postmortem_time_order` | error | The four instants do not read `started` ≤ `detected` ≤ `mitigated` ≤ `resolved` |
+| `postmortem_final_with_open_p0` | error | `status` is `final` while a P0 action is not `done` |
+| `postmortem_duplicate_action` | error | Two actions share an id, compared without regard to case |
+| `postmortem_unknown_action_type` | error | `type` is not `mitigate`, `prevent`, `detect` or `process` |
+| `postmortem_unknown_priority` | error | `priority` is not `p0`, `p1` or `p2` |
+| `postmortem_unknown_action_status` | error | `status` is not `open` or `done` |
+| `postmortem_data` | error | A row is malformed: no event or action id, an unreadable timestamp or due date, or not a list of rows |
+| `postmortem_timeline_unsorted` | warning | The timeline rows are out of order; the table still sorts them |
+| `postmortem_action_without_owner` | warning | An action has no owner or no due date |
+| `postmortem_no_prevent_action` | warning | No action of type `prevent` |
+| `postmortem_lessons_empty` | warning | The Lessons Learned section has content before its subheadings but no prose: only headings, comments or images. A section that is wholly empty is already reported by the core `section_empty` warning, and this check stays quiet |
+<!-- /generated -->
+
+## Commands
+
+<!-- generated: commands -->
 ```bash
-uv run docforge build examples/architecture/postmortem/
-uv run docforge validate examples/architecture/postmortem/
+uv run docforge new <slug> --type postmortem   # scaffold workspace/postmortem/<slug>/
+uv run docforge build workspace/postmortem/<slug>/       # Word and PDF
+uv run docforge validate workspace/postmortem/<slug>/    # structure, checks and evidence
+uv run docforge lint workspace/postmortem/<slug>/        # depth and style warnings; never blocks
+uv run docforge publish workspace/postmortem/<slug>/     # an immutable version with checksums
 ```
-
-## Scaffold
-
-```bash
-uv run docforge new checkout-latency --type postmortem --lang en
-uv run docforge new latencia-pago --type postmortem --lang es
-```
-
-`docforge new` writes `workspace/postmortem/<slug>/draft.md` with every section,
-the three markers and the four instants of today. Until the data files and the
-prose are added it validates with warnings (`section_empty`,
-`postmortem_no_prevent_action`, `postmortem_lessons_empty`), never with errors.
+<!-- /generated -->

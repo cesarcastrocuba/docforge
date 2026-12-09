@@ -5,7 +5,7 @@ was reviewed, which quality attributes matter, what the reviewers found and what
 they recommend. It is the evidence the architecture board keeps between the
 architecture description and the next decision record.
 
-## Standard
+## Standards
 
 The type follows the **SEI Architecture Tradeoff Analysis Method (ATAM)**
 ([SEI ATAM](https://www.sei.cmu.edu/library/atam-method-for-architecture-evaluation/)),
@@ -52,26 +52,32 @@ numbered captions and list of tables are enabled by the profile.
 
 ## Sections
 
-| Section | Id | Required | ATAM purpose |
+<!-- generated: sections -->
+| # | Section | Required | What goes there |
 | --- | --- | --- | --- |
-| Executive Summary | `executive_summary` | yes | Verdict and headline findings |
-| Scope and Method | `scope_and_method` | yes | What was reviewed against 42010, and how |
-| Business Drivers | `business_drivers` | no | Goals and constraints that shape the architecture (step 2) |
-| Architectural Approaches | `architectural_approaches` | no | Patterns and tactics in use and the attribute each serves (step 4) |
-| Quality Attribute Utility Tree | `quality_attribute_utility_tree` | no | Generated utility tree, scenarios ranked H/M/L (step 5) |
-| Scenarios Analysed | `scenarios_analysed` | no | Stimulus, response and measure |
-| Findings | `findings` | yes | Generated findings table and summary |
-| Risks and Non-Risks | `risks_and_non_risks` | no | Architectural risks and accepted decisions |
-| Risk Themes | `risk_themes` | no | Risks grouped into themes, each tied to the business driver it threatens |
-| Sensitivity Points and Trade-offs | `sensitivity_points_and_trade_offs` | no | Where quality attributes trade against each other |
-| Recommendations | `recommendations` | yes | Recommended actions in priority order |
-| Action Plan | `action_plan` | no | Owner, due date and status per action |
-| Annexes | `annexes` | no | Evidence and supporting material |
+| 1 | Executive Summary | yes | Review verdict and headline findings. |
+| 2 | Scope and Method | yes | What was reviewed, against which 42010 description and with which ATAM method. |
+| 3 | Business Drivers | no | Business goals and constraints that shape the architecture. |
+| 4 | Architectural Approaches | no | Patterns and tactics in use and the quality attributes they serve (ATAM step 4). |
+| 5 | Quality Attribute Utility Tree | no | ISO/IEC 25010 attributes, refinements and scenarios ranked by importance and difficulty (H, M, L), generated from data.utility_tree. |
+| 6 | Scenarios Analysed | no | Quality scenarios with stimulus, response and measure. |
+| 7 | Findings | yes | Findings table generated from data.findings and summary by severity. |
+| 8 | Risks and Non-Risks | no | Architectural risks and decisions the review considers safe. |
+| 9 | Risk Themes | no | Risks grouped into themes and the business driver each theme threatens. |
+| 10 | Sensitivity Points and Trade-offs | no | Sensitivity points and trade-offs between quality attributes. |
+| 11 | Recommendations | yes | Recommended actions, in priority order. |
+| 12 | Action Plan | no | Owner, due date and status for each action. |
+| 13 | Annexes | no | Evidence, questionnaires and supporting material. |
+
+The order is a recommendation; `validate` checks that the required sections are present.
+<!-- /generated -->
 
 `docforge new <slug> --type arch-review` writes every heading with its `{#sec-<id>}`
 anchor and the section hint as an HTML comment.
 
-## Generated findings
+## Generated content
+
+### Generated findings
 
 The findings come from the file named by `data.findings` (CSV, YAML or JSON). The
 CSV header is:
@@ -96,7 +102,7 @@ Counts and shares use the data-binding helpers in `docforge/data.py`, so Spanish
 writes `33,3%` and English writes `33.3%`. With no `data.findings`, each marker
 becomes a short "no findings recorded" note instead of an empty table.
 
-## Generated utility tree
+### Generated utility tree
 
 The utility tree comes from the file named by `data.utility_tree`. The CSV
 header is:
@@ -119,6 +125,9 @@ The example is [`examples/architecture/arch-review/draft.md`](../../../../exampl
 
 ## Checks
 
+<!-- generated: checks -->
+`validate` runs these checks of the type, besides the core checks every document gets (placeholders, required sections, cross-references and page limits).
+
 | Code | Level | When |
 | --- | --- | --- |
 | `review_finding_incomplete` | error | A finding has no severity or no recommendation |
@@ -128,18 +137,16 @@ The example is [`examples/architecture/arch-review/draft.md`](../../../../exampl
 | `review_utility_incomplete` | error | A scenario has no id, attribute, refinement or scenario, or repeats an id |
 | `review_utility_priority_invalid` | error | `importance` or `difficulty` is not H, M or L |
 | `review_scenario_unknown` | warning | A finding cites a scenario the utility tree does not list |
-
-Errors block publishing; the ownership gap is a warning because the review can
-still be published while an action is being assigned.
+<!-- /generated -->
 
 ## Commands
 
+<!-- generated: commands -->
 ```bash
-uv run docforge new ledger-review --type arch-review --lang en
-uv run docforge build workspace/arch-review/ledger-review/
-uv run docforge validate workspace/arch-review/ledger-review/
+uv run docforge new <slug> --type arch-review   # scaffold workspace/arch-review/<slug>/
+uv run docforge build workspace/arch-review/<slug>/       # Word and PDF
+uv run docforge validate workspace/arch-review/<slug>/    # structure, checks and evidence
+uv run docforge lint workspace/arch-review/<slug>/        # depth and style warnings; never blocks
+uv run docforge publish workspace/arch-review/<slug>/     # an immutable version with checksums
 ```
-
-See [long documents](../../../guides/long-documents.md) for cover, TOC, captions, cross-references
-and annexes, and the [data-bound documents](../../../guides/data-bound-documents.md)
-section of the README for data files and filters.
+<!-- /generated -->

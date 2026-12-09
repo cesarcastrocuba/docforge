@@ -4,7 +4,7 @@ The `data-architecture` document type describes how an organisation or a system
 manages its data: the domains and their owners, the entities, the flows between
 systems, the quality rules, the security classification and the lifecycle.
 
-## Standard
+## Standards
 
 The type follows **DAMA-DMBOK, 2nd Edition (revised 2024)**, the Data Management
 Body of Knowledge of DAMA International. DAMA defines eleven knowledge areas;
@@ -71,7 +71,9 @@ At least one of `organisation` and `system` is required, in the frontmatter mode
 rather than in a check: a data architecture without a subject cannot be read.
 `date` is the standard document date field.
 
-## Entity data
+## Data file
+
+### Entity data
 
 `data.entities` is a CSV, YAML or JSON list with one row per entity:
 
@@ -95,18 +97,22 @@ not change the document.
 
 ## Sections
 
-| Section | Id | Required |
-| :--- | :--- | :--- |
-| Scope | `sec-scope` | yes |
-| Data Domains and Ownership | `sec-data_domains_and_ownership` | yes |
-| Conceptual Model | `sec-conceptual_model` | no |
-| Data Flows and Lineage | `sec-data_flows_and_lineage` | no |
-| Master and Reference Data | `sec-master_and_reference_data` | no |
-| Data Quality | `sec-data_quality` | no |
-| Metadata | `sec-metadata` | no |
-| Security and Classification | `sec-security_and_classification` | no |
-| Retention and Lifecycle | `sec-retention_and_lifecycle` | no |
-| Integration and Interoperability | `sec-integration_and_interoperability` | no |
+<!-- generated: sections -->
+| # | Section | Required | What goes there |
+| --- | --- | --- | --- |
+| 1 | Scope | yes | Which organisation or system the architecture covers, and what it leaves out. |
+| 2 | Data Domains and Ownership | yes | Domains, owners and stewards; table generated from data.entities. |
+| 3 | Conceptual Model | no | Entities, relationships and the catalog (governance, classification and lifecycle). |
+| 4 | Data Flows and Lineage | no | Origin, transformations and destination, with a dataflow diagram. |
+| 5 | Master and Reference Data | no | Which master and reference data exists and who governs it. |
+| 6 | Data Quality | no | Quality dimensions, measures and thresholds (DAMA-DMBOK, quality). |
+| 7 | Metadata | no | Technical and business metadata, and its catalog. |
+| 8 | Security and Classification | no | Classification public, internal, confidential or restricted, and its controls. |
+| 9 | Retention and Lifecycle | no | Retention periods, archiving and deletion (DAMA-DMBOK, lifecycle). |
+| 10 | Integration and Interoperability | no | Interfaces, formats and contracts between systems. |
+
+The order is a recommendation; `validate` checks that the required sections are present.
+<!-- /generated -->
 
 `Data Flows and Lineage` is drawn with a `dataflow` diagram: externals, processes
 and data stores, with a label on every relation because it carries the data. See
@@ -140,37 +146,25 @@ the inventory is complete.
 
 ## Checks
 
+<!-- generated: checks -->
+`validate` runs these checks of the type, besides the core checks every document gets (placeholders, required sections, cross-references and page limits).
+
 | Code | Level | When |
-| :--- | :--- | :--- |
+| --- | --- | --- |
 | `data_entity_without_owner` | error | An entity has no accountable owner |
 | `data_unknown_classification` | error | `classification` is not `public`, `internal`, `confidential` or `restricted` |
 | `data_catalog_unreadable` | error | The data file cannot be read as a list of rows, or a non-blank row has no `entity` |
 | `data_restricted_without_retention` | warning | A restricted entity has no retention period |
+<!-- /generated -->
 
-Errors block publishing: an unowned entity has no one to certify its definition,
-and an unknown classification has no agreed control. A restricted entity without
-a retention period is a warning so the architecture can be reviewed while the
-legal period is confirmed.
+## Commands
 
-## Example
-
-[`examples/architecture/data-architecture/`](../../../../examples/architecture/data-architecture/draft.md)
-is a fictitious freight forwarder with five domains, nine entities, a customer
-and shipment lineage diagram and the classification and quality tables. Build and
-validate it with:
-
+<!-- generated: commands -->
 ```bash
-uv run docforge build examples/architecture/data-architecture/
-uv run docforge validate examples/architecture/data-architecture/
+uv run docforge new <slug> --type data-architecture   # scaffold workspace/data-architecture/<slug>/
+uv run docforge build workspace/data-architecture/<slug>/       # Word and PDF
+uv run docforge validate workspace/data-architecture/<slug>/    # structure, checks and evidence
+uv run docforge lint workspace/data-architecture/<slug>/        # depth and style warnings; never blocks
+uv run docforge publish workspace/data-architecture/<slug>/     # an immutable version with checksums
 ```
-
-## Scaffold
-
-```bash
-uv run docforge new customer-data --type data-architecture --company "Fictional Group" --lang en
-```
-
-`docforge new` writes `workspace/data-architecture/customer-data/draft.md` with
-every section, both markers and a small valid `dataflow` diagram. It validates
-with warnings for the empty sections until `data/entities.csv` and the prose are
-added.
+<!-- /generated -->

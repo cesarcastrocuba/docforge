@@ -2,7 +2,7 @@
 
 The `arch-contract` document type governs architecture engagements and commitments. It provides templates, frontmatter validation, and sign-off generation for two key governance deliverables: the Statement of Architecture Work and the Architecture Contract.
 
-## Standard
+## Standards
 
 The type follows the **TOGAF Standard, 10th Edition** (The Open Group, 2022), Architecture Governance deliverables:
 
@@ -34,46 +34,66 @@ date: "2026-11-22"
 ---
 ```
 
-## Generated Marker
-
-The marker `<!-- contract-signatures -->` is placed in the approvals or sign-off section. During preprocessing, it is replaced with an approvals table displaying each signatory's name, role, signature date, and status (`Signed` / `Firmado` or `Pending` / `Pendiente`), with caption id `tbl-contract-signatures`.
-
 ## Sections
+
+<!-- generated: sections -->
+| # | Section | Required | What goes there |
+| --- | --- | --- | --- |
+| 1 | Request and Background | no | Architecture work request and business background. |
+| 2 | Parties | no | Contracting parties, sponsors, and participating organisations. |
+| 3 | Scope | no | Boundaries of the work or architecture contract. |
+| 4 | Architecture Vision Reference | no | Link to approved architecture vision and strategic goals. |
+| 5 | Architecture and Principles to Comply With | no | Baseline, target architecture, and governing principles to comply with. |
+| 6 | Roles and Responsibilities | no | Governance structure, RACI matrix, and team responsibilities. |
+| 7 | Approach | no | Methodology, ADM phases, and architecture tools applied. |
+| 8 | Plan and Deliverables | no | Schedule of work, milestones, and architecture deliverables. |
+| 9 | Deliverables | no | Contractually agreed deliverables with specifications. |
+| 10 | Acceptance Criteria | no | Verifiable criteria for acceptance of deliverables. |
+| 11 | Conformance Requirements | no | Mandatory architecture conformance requirements. |
+| 12 | Measures | no | Success metrics, SLAs, and measurement mechanisms. |
+| 13 | Governance and Dispensations | no | Governance board, dispensation waiver process, and escalation. |
+| 14 | Change Process | no | Change management procedure for contract or scope amendments. |
+| 15 | Risks | no | Assumed risks, contingencies, and caveats. |
+| 16 | Approvals and Sign-off | no | Signatures and approvals with <!-- contract-signatures -->. |
+| 17 | Sign-off | no | Contractual signatures with <!-- contract-signatures -->. |
+
+The order is a recommendation; `validate` checks that the required sections are present.
+<!-- /generated -->
 
 The required sections are tailored to the document `kind`:
 
 ### Statement of Architecture Work (`kind: statement-of-work`)
 
-1. Request and Background (`# Request and Background {#sec-request_and_background}`)
-2. Scope (`# Scope {#sec-scope}`)
-3. Architecture Vision Reference (`# Architecture Vision Reference {#sec-architecture_vision_reference}`)
-4. Roles and Responsibilities (`# Roles and Responsibilities {#sec-roles_and_responsibilities}`)
-5. Approach (`# Approach {#sec-approach}`)
-6. Plan and Deliverables (`# Plan and Deliverables {#sec-plan_and_deliverables}`)
-7. Acceptance Criteria (`# Acceptance Criteria {#sec-acceptance_criteria}`)
-8. Risks (`# Risks {#sec-risks}`)
-9. Approvals (`# Approvals {#sec-approvals}`, contains `<!-- contract-signatures -->`)
-
 ### Architecture Contract (`kind: contract`)
 
 Scaffold it with `docforge new <slug> --type arch-contract --kind contract`; without `--kind` the scaffold is the Statement of Architecture Work.
 
-1. Parties (`# Parties {#sec-parties}`)
-2. Scope (`# Scope {#sec-scope}`)
-3. Architecture and Principles to Comply With (`# Architecture and Principles to Comply With {#sec-architecture_and_principles}`)
-4. Deliverables (`# Deliverables {#sec-deliverables}`)
-5. Conformance Requirements (`# Conformance Requirements {#sec-conformance_requirements}`)
-6. Measures (`# Measures {#sec-measures}`)
-7. Governance and Dispensations (`# Governance and Dispensations {#sec-governance_and_dispensations}`)
-8. Change Process (`# Change Process {#sec-change_process}`)
-9. Sign-off (`# Sign-off {#sec-sign_off}`, contains `<!-- contract-signatures -->`)
-
 Spanish equivalents (`Solicitud y Antecedentes`, `Alcance`, `Criterios de Aceptación`, etc.) are fully supported.
 
-## Validation Gates
+## Generated content
 
-| Rule | Level | Description |
-| :--- | :--- | :--- |
+The marker `<!-- contract-signatures -->` is placed in the approvals or sign-off section. During preprocessing, it is replaced with an approvals table displaying each signatory's name, role, signature date, and status (`Signed` / `Firmado` or `Pending` / `Pendiente`), with caption id `tbl-contract-signatures`.
+
+## Checks
+
+<!-- generated: checks -->
+`validate` runs these checks of the type, besides the core checks every document gets (placeholders, required sections, cross-references and page limits).
+
+| Code | Level | When |
+| --- | --- | --- |
 | `contract_missing_section` | error | A required section for the declared `kind` (`statement-of-work` or `contract`) is missing. |
 | `contract_signed_without_signatures` | error | Status is `signed` but no signatories are recorded, or a signatory lacks a signature date. |
 | `contract_acceptance_empty` | warning | The acceptance criteria section (for `statement-of-work`) or conformance requirements section (for `contract`) contains no body content. |
+<!-- /generated -->
+
+## Commands
+
+<!-- generated: commands -->
+```bash
+uv run docforge new <slug> --type arch-contract   # scaffold workspace/arch-contract/<slug>/
+uv run docforge build workspace/arch-contract/<slug>/       # Word and PDF
+uv run docforge validate workspace/arch-contract/<slug>/    # structure, checks and evidence
+uv run docforge lint workspace/arch-contract/<slug>/        # depth and style warnings; never blocks
+uv run docforge publish workspace/arch-contract/<slug>/     # an immutable version with checksums
+```
+<!-- /generated -->

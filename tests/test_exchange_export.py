@@ -101,9 +101,13 @@ def test_quarto_figure_has_an_id_and_alt_text(adr):
 def test_a_deck_becomes_one_document_with_notes_under_each_slide(deck):
     text = (deck / "md" / "draft.md").read_text()
     assert "## 1 · Where we start" in text
-    assert "> [!NOTE] Speaker notes" in text
+    # GitHub folds the notes under the slide; an alert would only show on one line of its own.
+    assert "<details>\n<summary>Speaker notes</summary>" in text and "[!NOTE]" not in text
     assert "<!-- layout" not in text and "Note:" not in text and "Kicker:" not in text
     assert "{.highlight" not in text
+    quarto = (deck / "qmd" / "draft.qmd").read_text()
+    assert '::: {.callout-note collapse="true" title="Speaker notes"}' in quarto
+    assert "Kicker:" not in quarto
 
 
 def test_html_is_one_self_contained_accessible_page(adr):

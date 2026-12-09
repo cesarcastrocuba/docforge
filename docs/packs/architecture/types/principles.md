@@ -12,6 +12,16 @@ contents, numbered section headings and numbered captions come from the
 long-document settings in `profiles/principles.yaml`. No custom layout code is
 involved.
 
+## Standards
+
+<!-- generated: standards -->
+The type follows:
+
+- [TOGAF Standard, 10th Edition, architecture principles](https://www.opengroup.org/togaf)
+
+Following them is alignment with their structure and vocabulary, not a certification.
+<!-- /generated -->
+
 ## Frontmatter
 
 ```yaml
@@ -35,46 +45,21 @@ data:
 
 ## Sections
 
-| Section | Required | Content |
-| --- | --- | --- |
-| Purpose and scope | yes | Which decisions the principles govern and where they apply |
-| Principles | yes | One H2 per principle, or `<!-- principles -->` generated from data |
-| Standards and guidelines | no | Mandatory and recommended standards and their scope |
-| Exceptions and waivers process | no | Who requests, reviews, approves and expires a waiver |
-| Governance and review | no | Owners, review cadence and retirement criteria |
+<!-- generated: sections -->
+| # | Section | Required | What goes there |
+| --- | --- | --- | --- |
+| 1 | Purpose and Scope | yes | Which decisions the principles govern and which organisation they apply to. |
+| 2 | Principles | yes | One H2 per principle with its four H3 headings: statement, rationale, implications and status. |
+| 3 | Standards and Guidelines | no | Mandatory and recommended standards and where each applies. |
+| 4 | Exceptions and Waivers Process | no | Who requests, reviews, approves and expires a waiver. |
+| 5 | Governance and Review | no | Owners, review cadence and retirement criteria. |
 
-## The principle template
+The order is a recommendation; `validate` checks that the required sections are present.
+<!-- /generated -->
 
-Each principle is a level-2 heading with the name, followed by four level-3
-headings. TOGAF's name is the heading itself, so it is not repeated inside the
-body:
+## Generated content
 
-```markdown
-## P-01 · Build once for the whole programme
-
-**Domain:** Business
-
-### Statement
-
-A capability needed by two programme teams is delivered once as a shared service.
-
-### Rationale
-
-Four teams solving the same problem produce four support burdens.
-
-### Implications
-
-Teams fund a shared service before their own delivery.
-
-### Status
-
-Approved
-```
-
-`Status` is the fourth H3 heading. The `Domain:` line carries the TOGAF domain so
-the four domain groups stay visible even when principles are generated.
-
-## Generated principles
+### Generated principles
 
 Declare the data file in the frontmatter and place `<!-- principles -->` under
 the Principles section. Each row becomes one H2 section with the four H3
@@ -97,26 +82,58 @@ an empty heading, which `principle_incomplete` reports as an error. When the dat
 file declares no principles, the marker becomes a short localized note instead of
 an empty section.
 
+## The principle template
+
+Each principle is a level-2 heading with the name, followed by four level-3
+headings. TOGAF's name is the heading itself, so it is not repeated inside the
+body:
+
+```markdown
+
+### P-01 · Build once for the whole programme
+
+**Domain:** Business
+
+#### Statement
+
+A capability needed by two programme teams is delivered once as a shared service.
+
+#### Rationale
+
+Four teams solving the same problem produce four support burdens.
+
+#### Implications
+
+Teams fund a shared service before their own delivery.
+
+#### Status
+
+Approved
+```
+
+`Status` is the fourth H3 heading. The `Domain:` line carries the TOGAF domain so
+the four domain groups stay visible even when principles are generated.
+
 ## Checks
+
+<!-- generated: checks -->
+`validate` runs these checks of the type, besides the core checks every document gets (placeholders, required sections, cross-references and page limits).
 
 | Code | Level | When |
 | --- | --- | --- |
 | `principle_incomplete` | error | A principle H2 lacks a non-empty statement, rationale or implications H3 |
 | `principle_duplicate` | error | Two principles share an id or a name |
 | `principle_domain_invalid` | warning | `Domain:` is outside business, data, application and technology |
+<!-- /generated -->
 
-The checks read the rendered Markdown, so they cover both hand-written principles
-and principles generated from data. The id is the leading token of the H2, such
-as `P-01` in `## P-01 · Name`; a heading without an id is identified by its name.
+## Commands
 
-## Usage
-
+<!-- generated: commands -->
 ```bash
-uv run docforge new platform-principles --type principles --lang en
-uv run docforge build workspace/principles/platform-principles/
-uv run docforge validate workspace/principles/platform-principles/
+uv run docforge new <slug> --type principles   # scaffold workspace/principles/<slug>/
+uv run docforge build workspace/principles/<slug>/       # Word and PDF
+uv run docforge validate workspace/principles/<slug>/    # structure, checks and evidence
+uv run docforge lint workspace/principles/<slug>/        # depth and style warnings; never blocks
+uv run docforge publish workspace/principles/<slug>/     # an immutable version with checksums
 ```
-
-The scaffold writes every section and one complete principle with the four H3
-headings. A fictitious, buildable example lives in
-[`examples/architecture/principles/`](../../../../examples/architecture/principles/draft.md).
+<!-- /generated -->

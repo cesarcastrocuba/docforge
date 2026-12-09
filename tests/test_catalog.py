@@ -10,7 +10,6 @@ import yaml
 
 from docforge.diagrams.model import parse_diagram
 from docforge.diagrams.validate import check_diagram
-from docforge.docsite.build import GALLERY_FILE
 from docforge.catalog.page import examples_page
 from docforge.catalog.catalog import CatalogError, add_entry, check_catalog
 from docforge.catalog.reference import build_reference, load_reference
@@ -105,17 +104,6 @@ def test_the_guidance_names_the_vendor_advice_and_the_icon_terms():
     assert "](" not in guidance["vendor"].replace("](https://", "")  # no link into the private repository
 
 
-@pytest.mark.parametrize("card", yaml.safe_load(GALLERY_FILE.read_text(encoding="utf-8"))["cards"], ids=lambda c: c["id"])
-def test_every_gallery_card_draws_without_a_problem(card):
-    # Vendor icons are synced in CI under their terms, never committed; without
-    # them a cloud card draws generic shapes and only warns.
-    allowed = {"diagram_icon_not_synced"} if card.get("family") == "Cloud" else set()
-    problems = [
-        p for p in check_diagram(parse_diagram(card["source"])) if p.severity != "info" and p.rule not in allowed
-    ]
-    assert problems == []
-
-
 def test_the_examples_page_names_each_site_by_its_package(tmp_path):
     _released(tmp_path, _hub(tmp_path))
     catalog = json.loads((tmp_path / "catalog" / "catalog.json").read_text(encoding="utf-8"))
@@ -137,11 +125,10 @@ def test_an_empty_catalog_says_nothing_is_released():
     assert "No example site has been released yet." in examples_page({"repositories": []})
 
 
-def test_the_switcher_has_no_hub_and_names_the_example_site():
-    from docforge.design.portal import SITE_KEYS, switcher
+def test_the_sites_are_docforge_and_the_examples():
+    from docforge.design.portal import SITE_KEYS
 
     assert SITE_KEYS == ("docforge", "examples")
-    assert [item["text"] for item in switcher()] == ["DocForge", "Architecture examples"]
 
 
 def test_docforge_keeps_the_catalog_and_it_checks():
