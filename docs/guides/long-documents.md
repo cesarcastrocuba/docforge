@@ -88,6 +88,12 @@ Write a bare reference to an id with a known prefix:
 References are internal links in DOCX and PDF. They never clash with citations
 from the sources registry, which use brackets: `[@source-id]`.
 
+The Markdown export (`build --formats md`) is read on GitHub, which does not
+know Pandoc captions. There a table caption moves above its table as
+`**Table N.** Caption`, with an anchor for its id, and `@tbl-...` becomes a
+link to it. Tables are numbered through the whole document in that export, even
+with `caption_numbering: chapter`.
+
 ## Annexes
 
 A level-1 heading `# Anexos`, `# Annexes`, `# Appendices` or `# Apéndices`

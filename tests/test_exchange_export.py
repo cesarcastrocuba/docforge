@@ -170,3 +170,29 @@ def test_the_title_is_printed_once_in_each_export(adr, deck):
     assert md.count(f"# {deck_title}") == 1 and f"## {deck_title}" not in md
     assert f"# {deck_title}" not in (deck / "qmd" / "draft.qmd").read_text()
     assert (deck / "draft.html").read_text().count(f">{deck_title}</h") == 1
+
+
+def test_markdown_table_captions_read_as_github_markdown():
+    from docforge.renderers.text_exports import table_captions
+
+    text = (
+        "As @tbl-utility-tree shows.\n\n"
+        "| Attribute | Scenario |\n| --- | --- |\n| Latency | p99 under 300 ms |\n\n"
+        ": Utility tree {#tbl-utility-tree}\n\n"
+        "| A | B |\n| --- | --- |\n| 1 | 2 |\n"
+        "Table: Table 9: Second one\n\n"
+        "```text\n@tbl-utility-tree stays in code\n: not a caption\n```\n"
+    )
+    out = table_captions(text)
+    assert "{#tbl" not in out and "\n: Utility" not in out
+    assert '<a id="tbl-utility-tree"></a>**Table 1.** Utility tree\n\n| Attribute |' in out
+    assert "**Table 2.** Second one\n\n| A | B |" in out
+    assert out.startswith("As [Table 1](#tbl-utility-tree) shows.")
+    assert "@tbl-utility-tree stays in code\n: not a caption" in out
+
+
+def test_spanish_table_captions_say_tabla():
+    from docforge.renderers.text_exports import table_captions
+
+    out = table_captions("| A |\n| --- |\n| 1 |\n\n: Riesgos {#tbl-riesgos}\n", "es")
+    assert '<a id="tbl-riesgos"></a>**Tabla 1.** Riesgos' in out

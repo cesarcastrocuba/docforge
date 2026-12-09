@@ -243,6 +243,80 @@ def front_matter(ir: DocumentIR, flavour: str) -> str:
     return "\n".join(lines) + "\n\n"
 
 
+_TABLE_CAPTION = re.compile(r"^(?::|Table:)\s+(.*\S)\s*$", re.IGNORECASE)
+_CAPTION_ID = re.compile(r"\s*\{#([A-Za-z0-9:_-]+)\}\s*$")
+_CAPTION_NUMBER = re.compile(r"^(?:Tabla|Table)\s+[\dA-Z.]+(?::|\.|\s*[-—])\s*")
+_TABLE_REF = re.compile(r"(?<![\[\w@])@(tbl-[A-Za-z0-9][A-Za-z0-9_-]*)")
+
+
+def _is_table_row(line: str) -> bool:
+    stripped = line.strip()
+    return stripped.startswith("|") and stripped.endswith("|") and len(stripped) > 1
+
+
+def table_captions(text: str, language: str = "en") -> str:
+    """Pandoc table captions as GitHub Markdown shows them.
+
+    A caption line after a table (``: Utility tree {#tbl-utility-tree}``) is
+    printed literally by GitHub. It moves above its table as a numbered line,
+    ``**Table 3.** Utility tree``, with an anchor for its id, and each
+    ``@tbl-...`` reference becomes a link to it, numbered like the Word and PDF
+    outputs number tables without chapters.
+    """
+    word = "Tabla" if (language or "en").startswith("es") else "Table"
+    lines = text.splitlines()
+    out: List[str] = []
+    numbers: Dict[str, int] = {}
+    count = 0
+    fenced = False
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        if _FENCE.match(line.strip()):
+            fenced = not fenced
+        if fenced or not _is_table_row(line):
+            out.append(line)
+            i += 1
+            continue
+        start = i
+        while i < len(lines) and _is_table_row(lines[i]):
+            i += 1
+        table = lines[start:i]
+        count += 1
+        caption = None
+        for offset in (0, 1):
+            j = i + offset
+            if j < len(lines) and (offset == 0 or not lines[i].strip()):
+                match = _TABLE_CAPTION.match(lines[j].strip())
+                if match:
+                    caption, i = match.group(1), j + 1
+                    break
+        if caption is not None:
+            found = _CAPTION_ID.search(caption)
+            table_id = found.group(1) if found else ""
+            words = _CAPTION_NUMBER.sub("", _CAPTION_ID.sub("", caption)).strip()
+            label = f"**{word} {count}.**" + (f" {words}" if words else "")
+            if table_id:
+                numbers[table_id] = count
+                label = f'<a id="{table_id}"></a>{label}'
+            if out and out[-1].strip():
+                out.append("")
+            out += [label, ""]
+        out += table
+
+    def link(match: re.Match) -> str:
+        number = numbers.get(match.group(1))
+        return f"[{word} {number}](#{match.group(1)})" if number else match.group(0)
+
+    fenced = False
+    for index, line in enumerate(out):
+        if _FENCE.match(line.strip()):
+            fenced = not fenced
+        elif not fenced:
+            out[index] = _TABLE_REF.sub(link, line)
+    return "\n".join(out) + ("\n" if text.endswith("\n") else "")
+
+
 def _caption_line(figure: ExportedFigure, language: str) -> str:
     word = "Figura" if (language or "en").startswith("es") else "Figure"
     return f"{word} {figure.index}. {figure.caption}"
@@ -389,9 +463,11 @@ def write_text_export(
         from docforge.callouts import to_quarto
 
         text = to_quarto(text)
-    elif is_deck(ir) and ir.frontmatter.title:
-        # GitHub and most viewers do not show front matter; a deck has no H1 of its own.
-        text = f"# {ir.frontmatter.title}\n\n{text}"
+    else:
+        if is_deck(ir) and ir.frontmatter.title:
+            # GitHub and most viewers do not show front matter; a deck has no H1 of its own.
+            text = f"# {ir.frontmatter.title}\n\n{text}"
+        text = table_captions(text, ir.frontmatter.language)
     body, figures = export_figures(text, ir, mermaid if flavour == "md" else None)
     for figure in figures:
         markup = (
