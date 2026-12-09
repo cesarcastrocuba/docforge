@@ -125,7 +125,6 @@ def test_sidebar_has_no_samples_page_and_no_gallery(site):
 
     hrefs = list(_walk_hrefs(sidebar))
     assert "samples.qmd" not in hrefs and "diagrams/gallery.qmd" not in hrefs
-    assert not any(h.startswith("samples/") and h.endswith("/index.qmd") for h in hrefs)
     for pack_entry in packages["contents"][1:]:
         assert not [item for item in pack_entry["contents"] if isinstance(item, dict) and item.get("section") == "Samples"]
 
@@ -413,3 +412,13 @@ def test_docs_pages_with_mermaid_are_published_as_qmd():
     assert published("architecture.md") == "architecture.qmd"
     assert published("glossary.md") == "glossary.md"
     assert "architecture.qmd" in json.dumps(_sidebar())
+
+
+def test_every_sample_page_is_in_the_reference_examples_section(site):
+    config = yaml.safe_load((site / "_quarto.yml").read_text(encoding="utf-8"))
+    reference = config["website"]["sidebar"]["contents"][2]["contents"]
+    examples = next(item for item in reference if isinstance(item, dict) and item.get("section") == "Examples")
+    assert examples["contents"][0]["href"] == "examples.qmd"
+    hrefs = [page["href"] for group in examples["contents"][1:] for page in group["contents"]]
+    pages = sorted(p.relative_to(site).as_posix() for p in (site / "samples").rglob("index.qmd"))
+    assert sorted(hrefs) == pages

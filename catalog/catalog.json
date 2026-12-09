@@ -8,13 +8,13 @@
       "family": "architecture",
       "summary": "Worked enterprise architecture cases from the Enterprise Architecture Handbook, with the documents an enterprise architect writes for each, built with DocForge.",
       "licence": "CC-BY-SA-4.0",
-      "docforge": "0.5.1",
+      "docforge": "0.5.2",
       "cases": [
         {
           "slug": "acquisition-integration",
           "title": "Integrating an acquired retailer",
           "summary": "The retailer integrates a regional competitor in 24 months and three tranches, from a stable Day 1 to shared commerce and consolidated operations, keeping both businesses trading through two peak seasons.",
-          "download": "https://github.com/cesarcastrocuba/docforge-enterprise-architecture/releases/download/v1.0.1/acquisition-integration.zip",
+          "download": "https://github.com/cesarcastrocuba/docforge-enterprise-architecture/releases/download/v1.0.2/acquisition-integration.zip",
           "documents": [
             {
               "slug": "operating-model",
@@ -58,7 +58,7 @@
           "slug": "erp-datacentre-exit",
           "title": "Retiring the ERP and leaving the data centre",
           "summary": "The retailer retires its legacy ERP in three slices over 34 months and moves out of its owned data centre, starting with the seven important-service applications that ran only there.",
-          "download": "https://github.com/cesarcastrocuba/docforge-enterprise-architecture/releases/download/v1.0.1/erp-datacentre-exit.zip",
+          "download": "https://github.com/cesarcastrocuba/docforge-enterprise-architecture/releases/download/v1.0.2/erp-datacentre-exit.zip",
           "documents": [
             {
               "slug": "sad",
@@ -120,7 +120,7 @@
           "slug": "generative-ai",
           "title": "Governing generative AI in customer service",
           "summary": "The retailer designs its enterprise approach to AI with customer service as the first domain, building a customer assistant and an agent copilot on a shared AI platform under risk-tiered governance.",
-          "download": "https://github.com/cesarcastrocuba/docforge-enterprise-architecture/releases/download/v1.0.1/generative-ai.zip",
+          "download": "https://github.com/cesarcastrocuba/docforge-enterprise-architecture/releases/download/v1.0.2/generative-ai.zip",
           "documents": [
             {
               "slug": "operating-model",
@@ -176,7 +176,7 @@
           "slug": "operational-resilience",
           "title": "Keeping important business services within tolerance",
           "summary": "The retailer meets an operational resilience regulation by setting impact tolerances for six important business services, mapping and testing them, and remediating what the tests find, including a ransomware finding that reached the backups.",
-          "download": "https://github.com/cesarcastrocuba/docforge-enterprise-architecture/releases/download/v1.0.1/operational-resilience.zip",
+          "download": "https://github.com/cesarcastrocuba/docforge-enterprise-architecture/releases/download/v1.0.2/operational-resilience.zip",
           "documents": [
             {
               "slug": "adr-0002-isolate-recovery-administration",
@@ -214,7 +214,7 @@
           "slug": "portfolio-rationalization",
           "title": "Rationalizing the application and technology estate",
           "summary": "The retailer assesses its applications with the TIME model, consolidates its databases, sets the principles every design is reviewed against and offers platform paved roads, to cut technology cost per order without a uniform budget cut.",
-          "download": "https://github.com/cesarcastrocuba/docforge-enterprise-architecture/releases/download/v1.0.1/portfolio-rationalization.zip",
+          "download": "https://github.com/cesarcastrocuba/docforge-enterprise-architecture/releases/download/v1.0.2/portfolio-rationalization.zip",
           "documents": [
             {
               "slug": "principles",
@@ -258,7 +258,7 @@
           "slug": "stock-visibility",
           "title": "One view of stock, from strategy to code",
           "summary": "An omnichannel retailer turns a strategy that competes on stock availability into a vision, a capability map, a stock data product, an API product in front of its ERP and the decision record that ties them together.",
-          "download": "https://github.com/cesarcastrocuba/docforge-enterprise-architecture/releases/download/v1.0.1/stock-visibility.zip",
+          "download": "https://github.com/cesarcastrocuba/docforge-enterprise-architecture/releases/download/v1.0.2/stock-visibility.zip",
           "documents": [
             {
               "slug": "arch-vision",
@@ -311,12 +311,12 @@
           ]
         }
       ],
-      "download": "https://github.com/cesarcastrocuba/docforge-enterprise-architecture/releases/download/v1.0.1/all-cases.zip",
+      "download": "https://github.com/cesarcastrocuba/docforge-enterprise-architecture/releases/download/v1.0.2/all-cases.zip",
       "repository": "https://github.com/cesarcastrocuba/docforge-enterprise-architecture",
       "site_url": "https://cesarcastrocuba.github.io/docforge-enterprise-architecture/",
       "release": {
-        "version": "v1.0.1",
-        "url": "https://github.com/cesarcastrocuba/docforge-enterprise-architecture/releases/tag/v1.0.1",
+        "version": "v1.0.2",
+        "url": "https://github.com/cesarcastrocuba/docforge-enterprise-architecture/releases/tag/v1.0.2",
         "published_at": "2026-12-09"
       }
     },
@@ -326,13 +326,13 @@
       "family": "architecture",
       "summary": "Worked cases from the Software Architecture Handbook, each with the design documents a software architect writes for it, built with DocForge.",
       "licence": "CC-BY-SA-4.0",
-      "docforge": "0.5.1",
+      "docforge": "0.5.2",
       "cases": [
         {
           "slug": "annual-sale",
           "title": "The annual sale",
           "summary": "Get checkout through an annual sale at three times last year's peak, after last year's sale slowed it eightfold and took three hours to diagnose, by removing the measured contention and proving readiness before the day.",
-          "download": "https://github.com/cesarcastrocuba/docforge-software-architecture/releases/download/v1.0.1/annual-sale.zip",
+          "download": "https://github.com/cesarcastrocuba/docforge-software-architecture/releases/download/v1.0.2/annual-sale.zip",
           "documents": [
             {
               "slug": "tech-eval",
@@ -358,7 +358,7 @@
           "slug": "order-api",
           "title": "The Order API and its events",
           "summary": "Replace an API grown endpoint by endpoint over eight years with contracts that partners can rely on, that confirm orders without a synchronous chain, and that never again let one customer see another's saved cards.",
-          "download": "https://github.com/cesarcastrocuba/docforge-software-architecture/releases/download/v1.0.1/order-api.zip",
+          "download": "https://github.com/cesarcastrocuba/docforge-software-architecture/releases/download/v1.0.2/order-api.zip",
           "documents": [
             {
               "slug": "api-guidelines",
@@ -402,7 +402,7 @@
           "slug": "order-service",
           "title": "The Order service, from prototype to reference design",
           "summary": "A new team takes over the Order service of the checkout four weeks before release and must turn a working prototype into a structure that keeps orders correct at peak, survives a slow payment provider and can change without fear.",
-          "download": "https://github.com/cesarcastrocuba/docforge-software-architecture/releases/download/v1.0.1/order-service.zip",
+          "download": "https://github.com/cesarcastrocuba/docforge-software-architecture/releases/download/v1.0.2/order-service.zip",
           "documents": [
             {
               "slug": "sad",
@@ -452,7 +452,7 @@
           "slug": "payment-extraction",
           "title": "Extracting Payment from the core",
           "summary": "Meet a regulatory audit that asks for separate controls on payment data by moving Payment out of the Order service core, in four steps that can be reversed until the last, without slowing the teams that do not handle payments.",
-          "download": "https://github.com/cesarcastrocuba/docforge-software-architecture/releases/download/v1.0.1/payment-extraction.zip",
+          "download": "https://github.com/cesarcastrocuba/docforge-software-architecture/releases/download/v1.0.2/payment-extraction.zip",
           "documents": [
             {
               "slug": "adr-0004-extract-payment",
@@ -490,7 +490,7 @@
           "slug": "platform-evolution",
           "title": "Two years of evolution",
           "summary": "Keep the Order service changeable two years after the rebuild, when lead time has tripled, debt has piled up and a convention broke in production, by turning the architecture's rules into checks and steering the next nine months by evidence.",
-          "download": "https://github.com/cesarcastrocuba/docforge-software-architecture/releases/download/v1.0.1/platform-evolution.zip",
+          "download": "https://github.com/cesarcastrocuba/docforge-software-architecture/releases/download/v1.0.2/platform-evolution.zip",
           "documents": [
             {
               "slug": "principles",
@@ -534,7 +534,7 @@
           "slug": "saved-carts",
           "title": "Saved carts across devices",
           "summary": "Let a customer's cart follow them between web and mobile, including offline edits, and use a one-hour design review to keep the feature inside the module that owns carts instead of another team's schema.",
-          "download": "https://github.com/cesarcastrocuba/docforge-software-architecture/releases/download/v1.0.1/saved-carts.zip",
+          "download": "https://github.com/cesarcastrocuba/docforge-software-architecture/releases/download/v1.0.2/saved-carts.zip",
           "documents": [
             {
               "slug": "adr-0005-server-side-saved-cart",
@@ -563,12 +563,12 @@
           ]
         }
       ],
-      "download": "https://github.com/cesarcastrocuba/docforge-software-architecture/releases/download/v1.0.1/all-cases.zip",
+      "download": "https://github.com/cesarcastrocuba/docforge-software-architecture/releases/download/v1.0.2/all-cases.zip",
       "repository": "https://github.com/cesarcastrocuba/docforge-software-architecture",
       "site_url": "https://cesarcastrocuba.github.io/docforge-software-architecture/",
       "release": {
-        "version": "v1.0.1",
-        "url": "https://github.com/cesarcastrocuba/docforge-software-architecture/releases/tag/v1.0.1",
+        "version": "v1.0.2",
+        "url": "https://github.com/cesarcastrocuba/docforge-software-architecture/releases/tag/v1.0.2",
         "published_at": "2026-12-09"
       }
     },
@@ -578,13 +578,13 @@
       "family": "architecture",
       "summary": "Worked architecture cases from the Solutions Architecture Handbook, each with the documents an architect writes for it, built with DocForge.",
       "licence": "CC-BY-SA-4.0",
-      "docforge": "0.5.1",
+      "docforge": "0.5.2",
       "cases": [
         {
           "slug": "checkout",
           "title": "Resilient checkout with external payment",
           "summary": "A new checkout for an online retailer that acknowledges orders at peak, reserves stock and takes payment from an external provider without losing an order or charging twice.",
-          "download": "https://github.com/cesarcastrocuba/docforge-solutions-architecture/releases/download/v1.3.1/checkout.zip",
+          "download": "https://github.com/cesarcastrocuba/docforge-solutions-architecture/releases/download/v1.3.2/checkout.zip",
           "documents": [
             {
               "slug": "sad",
@@ -634,7 +634,7 @@
           "slug": "cloud-migration",
           "title": "Cloud-to-cloud migration of a claims service",
           "summary": "A merged insurer moves its claims service from AWS to Azure workload by workload, with an honest five-year business case and the exit plan DORA requires.",
-          "download": "https://github.com/cesarcastrocuba/docforge-solutions-architecture/releases/download/v1.3.1/cloud-migration.zip",
+          "download": "https://github.com/cesarcastrocuba/docforge-solutions-architecture/releases/download/v1.3.2/cloud-migration.zip",
           "documents": [
             {
               "slug": "adr-0001-azure-consolidation",
@@ -672,7 +672,7 @@
           "slug": "erp-integration",
           "title": "Legacy ERP integration through an integration platform",
           "summary": "A distributor connects a new online store and two logistics partners to an on-premises ERP that stays the system of record, without letting the ERP's limits reach the customer.",
-          "download": "https://github.com/cesarcastrocuba/docforge-solutions-architecture/releases/download/v1.3.1/erp-integration.zip",
+          "download": "https://github.com/cesarcastrocuba/docforge-solutions-architecture/releases/download/v1.3.2/erp-integration.zip",
           "documents": [
             {
               "slug": "migration-plan",
@@ -710,7 +710,7 @@
           "slug": "multi-region-saas",
           "title": "Multi-region SaaS resilience",
           "summary": "A B2B records platform for regulated tenants chooses its recovery strategy per capability, keeps each tenant's data in its home region, and proves its recovery times by drills.",
-          "download": "https://github.com/cesarcastrocuba/docforge-solutions-architecture/releases/download/v1.3.1/multi-region-saas.zip",
+          "download": "https://github.com/cesarcastrocuba/docforge-solutions-architecture/releases/download/v1.3.2/multi-region-saas.zip",
           "documents": [
             {
               "slug": "reference-arch",
@@ -748,7 +748,7 @@
           "slug": "multi-tenant-saas",
           "title": "Multi-tenant SaaS",
           "summary": "A B2B case-management product decides tenancy per layer, separates its control plane and rolls changes out by rings, so about 800 tenants share the cost while about twenty regulated ones keep their own data.",
-          "download": "https://github.com/cesarcastrocuba/docforge-solutions-architecture/releases/download/v1.3.1/multi-tenant-saas.zip",
+          "download": "https://github.com/cesarcastrocuba/docforge-solutions-architecture/releases/download/v1.3.2/multi-tenant-saas.zip",
           "documents": [
             {
               "slug": "arch-vision",
@@ -792,7 +792,7 @@
           "slug": "telemetry",
           "title": "Streaming telemetry platform",
           "summary": "A fleet of devices streams measurements into partitioned, durable streams that feed near-real-time alerts and a replayable history, and a hot-partition incident tests the design.",
-          "download": "https://github.com/cesarcastrocuba/docforge-solutions-architecture/releases/download/v1.3.1/telemetry.zip",
+          "download": "https://github.com/cesarcastrocuba/docforge-solutions-architecture/releases/download/v1.3.2/telemetry.zip",
           "documents": [
             {
               "slug": "data-architecture",
@@ -827,12 +827,12 @@
           ]
         }
       ],
-      "download": "https://github.com/cesarcastrocuba/docforge-solutions-architecture/releases/download/v1.3.1/all-cases.zip",
+      "download": "https://github.com/cesarcastrocuba/docforge-solutions-architecture/releases/download/v1.3.2/all-cases.zip",
       "repository": "https://github.com/cesarcastrocuba/docforge-solutions-architecture",
       "site_url": "https://cesarcastrocuba.github.io/docforge-solutions-architecture/",
       "release": {
-        "version": "v1.3.1",
-        "url": "https://github.com/cesarcastrocuba/docforge-solutions-architecture/releases/tag/v1.3.1",
+        "version": "v1.3.2",
+        "url": "https://github.com/cesarcastrocuba/docforge-solutions-architecture/releases/tag/v1.3.2",
         "published_at": "2026-12-09"
       }
     }
