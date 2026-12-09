@@ -1,0 +1,62 @@
+name: Release
+
+# Creates the tag vX.Y.Z and its GitHub release on a commit of main, after the
+# owner has approved the release. The version must already be in pyproject.toml
+# at that commit.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to release, such as 0.5.0 (must match pyproject.toml)"
+        required: true
+      sha:
+        description: "Commit of main to tag (defaults to the head of main)"
+        required: false
+      notes:
+        description: "Release notes (Markdown)"
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write # create the release and its tag
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Check the version and the commit
+        env:
+          VERSION: ${{ inputs.version }}
+          SHA: ${{ inputs.sha }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::version must be X.Y.Z"; exit 1; }
+          TARGET="${SHA:-$(git rev-parse origin/main)}"
+          git merge-base --is-ancestor "$TARGET" origin/main || { echo "::error::$TARGET is not on main"; exit 1; }
+          FOUND=$(git show "$TARGET:pyproject.toml" | sed -n 's/^version = "\(.*\)"/\1/p' | head -1)
+          [ "$FOUND" = "$VERSION" ] || { echo "::error::pyproject.toml at $TARGET says $FOUND, not $VERSION"; exit 1; }
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v$VERSION" > /dev/null 2>&1; then
+            echo "::error::tag v$VERSION already exists"; exit 1
+          fi
+          echo "TARGET=$TARGET" >> "$GITHUB_ENV"
+      - name: Create the tag and the release
+        env:
+          VERSION: ${{ inputs.version }}
+          NOTES: ${{ inputs.notes }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          printf '%s\n' "$NOTES" > notes.md
+          gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --target "$TARGET" \
+            --title "DocForge $VERSION" --notes-file notes.md
