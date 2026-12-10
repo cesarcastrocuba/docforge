@@ -6,8 +6,8 @@ Owner reviews and merges. See [`AGENTS.md`](AGENTS.md) for roles and rules.
 ## Repository checks
 
 Besides this repository's own checks, every pull request runs the `hygiene` workflow, the common
-tier of the [SDLC baseline](https://github.com/cesarcastrocuba/handbookforge/blob/main/sdlc/README.md)
-shipped by HandbookForge:
+tier of the [SDLC baseline](https://github.com/cesarcastrocuba/coreforge/blob/main/sdlc/README.md)
+shipped by CoreForge:
 
 - the branch is named `<type>/<topic>` (for example `fix/broken-link` or `content/chapter-5`) and the
   pull request title is a Conventional Commit (for example `fix(ch05): correct the latency figure`);
