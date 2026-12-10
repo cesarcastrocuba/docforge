@@ -69,7 +69,10 @@ An entry without a release, or one that lists a document type this DocForge
 does not know, is refused, so the site never links to unreleased work.
 `docforge catalog check` validates the whole catalog against the JSON Schema in
 `docforge.catalog.catalog`. A new example site also needs its entry in
-`src/docforge/design/sites.yaml`, so the footers link it.
+`src/docforge/design/sites.yaml`, so the footers link it. When its release publishes the cases as
+Markdown on a branch (`read` in the DocForge example repositories), the entry's
+`read_branch` names it, and each document page's Download menu then opens with
+"Read on GitHub".
 
 The DocForge site lists, on each type page, the released documents of that
 type. It reads them from `src/docforge/docsite/worked-examples.json`, an offline

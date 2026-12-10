@@ -5,8 +5,8 @@ All content is invented.
 
 from __future__ import annotations
 
-import re
 import json
+import re
 import shutil
 from pathlib import Path
 
@@ -170,7 +170,7 @@ def test_a_validation_error_stops_the_site(tmp_path):
 def test_links_between_documents_point_to_their_pages_and_stale_outputs_stay_out(built):
     repo, _ = built
     page = (repo / "site" / "bakery" / "design.qmd").read_text()
-    assert "](adr-0001-queue.qmd)" in page and "draft.md)" not in page
+    assert "](adr-0001-queue.qmd)" in page and not re.search(r"\]\([^)]*draft\.md\)", page)
     manifest = json.loads((repo / "site" / "downloads" / "downloads.json").read_text())
     assert not any(item["file"].endswith(".pptx") for item in manifest["files"])
 
@@ -328,3 +328,27 @@ def test_a_long_case_summary_is_cut_for_the_meta_description(tmp_path):
     summary = "A bakery " + "sells bread every morning and " * 10 + "closes at noon."
     short = page_description(summary)
     assert len(short) <= 160 and short.endswith("…")
+
+
+def test_a_document_links_its_markdown_on_the_read_branch(tmp_path, monkeypatch):
+    from docforge.site import build as site_build
+
+    repo = tmp_path / "docforge-enterprise-architecture"
+    folder = repo / "cases" / "stock" / "adr" / "0001-x"
+    folder.mkdir(parents=True)
+    document = site_build.Document(case="stock", slug="adr-0001-x", folder=folder, doc_type="adr", title="X", meta={})
+    url = site_build.read_url(repo, document)
+    assert url == ("https://github.com/cesarcastrocuba/docforge-enterprise-architecture/blob/read/"
+                   "cases/stock/adr/0001-x/draft.md")
+    document.downloads.append(site_build.Download("x.pdf", "stock", "adr-0001-x", "document", "pdf", "PDF"))
+    menu = site_build._download_menu(document, None, url)
+    assert menu.index("Read on GitHub") < menu.index(">PDF<")
+    # A document outside the repository gets no link.
+    assert site_build.read_url(tmp_path / "elsewhere", document) == ""
+
+
+def test_the_download_labels_say_what_each_file_is():
+    from docforge.site.build import FORMAT_LABELS, ZIP_LABELS
+
+    assert FORMAT_LABELS["source"] == "DocForge source (draft.md)"
+    assert ZIP_LABELS == {"md": "Markdown with figures (zip)", "qmd": "Quarto project (zip)"}

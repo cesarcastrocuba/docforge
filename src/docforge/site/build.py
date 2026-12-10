@@ -46,7 +46,7 @@ FORMAT_LABELS = {
     "html": "HTML",
     "md": "Markdown",
     "qmd": "Quarto",
-    "source": "DocForge source",
+    "source": "DocForge source (draft.md)",
     "svg": "SVG",
     "png": "PNG",
     "mermaid": "Mermaid (lossy)",
@@ -54,6 +54,8 @@ FORMAT_LABELS = {
     "yaml": "DocForge YAML",
     "zip": "ZIP",
 }
+# The Markdown and Quarto exports come with their figures, so they download as zips.
+ZIP_LABELS = {"md": "Markdown with figures (zip)", "qmd": "Quarto project (zip)"}
 
 
 def type_order() -> List[str]:
@@ -316,7 +318,7 @@ def write_downloads(repo: Path, cases: List[Case], version: str) -> List[Downloa
             for fmt in ("md", "qmd"):
                 if (folder / fmt).is_dir():
                     tree = _tree(folder / fmt, document.slug)
-                    item = Download("", case.slug, document.slug, "document", fmt, FORMAT_LABELS[fmt] + " (zip)")
+                    item = Download("", case.slug, document.slug, "document", fmt, ZIP_LABELS[fmt])
                     document.downloads.append(add(tree, f"{key}--{fmt}.zip", item))
                     case_entries.update(_tree(folder / fmt, f"{inside}/{fmt}"))
             source = Download("", case.slug, document.slug, "document", "source", FORMAT_LABELS["source"])
@@ -536,8 +538,25 @@ def _size(size: int) -> str:
     return f"{size / 1048576:.1f} MB" if size >= 1048576 else f"{max(1, round(size / 1024))} KB"
 
 
-def _download_menu(document: Document, release_url: Optional[str]) -> str:
-    """One "Download" menu for a document page: its files, then each figure's diagram files.
+def read_url(repo: Path, document: Document) -> str:
+    """The document's Markdown on the repository's read branch (sites.yaml ``read_branch``), or ""."""
+    entry = {}
+    if (repo / "catalog-entry.json").is_file():
+        entry = json.loads((repo / "catalog-entry.json").read_text(encoding="utf-8"))
+    me = _listed_site(repo, entry)
+    branch, repository = me.get("read_branch"), me.get("repository", "").rstrip("/")
+    if not (branch and repository):
+        return ""
+    try:
+        folder = document.folder.resolve().relative_to(repo.resolve()).as_posix()
+    except ValueError:
+        return ""
+    return f"{repository}/blob/{branch}/{folder}/draft.md"
+
+
+def _download_menu(document: Document, release_url: Optional[str], read: str = "") -> str:
+    """One "Download" menu for a document page: a link to its Markdown on GitHub (when the
+    repository publishes one), its files, then each figure's diagram files.
 
     A native ``<details>``, so it opens with the keyboard and without a script.
     """
@@ -550,7 +569,9 @@ def _download_menu(document: Document, release_url: Optional[str]) -> str:
         return (f'<a href="{_esc(_link(item.file, 1, release_url))}" download>{_esc(text)}</a>'
                 + (f' <span class="df-download-size">{size}</span>' if size else ""))
 
-    rows = "".join(f"<li>{link(item, item.label)}</li>" for item in files)
+    rows = (f'<li><a href="{_esc(read)}">Read on GitHub</a> <span class="df-download-size">Markdown</span></li>'
+            if read else "")
+    rows += "".join(f"<li>{link(item, item.label)}</li>" for item in files)
     figures = []
     for number in range(1, document.figures + 1):
         items = [d for d in document.downloads if d.kind == "diagram" and d.figure == number]
@@ -636,7 +657,7 @@ def _document_page(
         + "</div>"
         + (f'<p class="df-doc-summary">{_esc(str(document.meta.get("summary")).strip())}</p>' if document.meta.get("summary") else "")
         + (("<p class=\"df-doc-label\">What this example shows</p><ul>" + "".join(f"<li>{_esc(item)}</li>" for item in shows) + "</ul>") if shows else "")
-        + _download_menu(document, release_url)
+        + _download_menu(document, release_url, read_url(repo, document))
         + f'<p class="df-doc-foot">{derived} Built with <code>docforge build {_esc(relative)}/</code>'
         + (" · standards followed for alignment, not certification." if standards else ".")
         + "</p></section>"

@@ -8,19 +8,24 @@ docforge:
 # One entry per example repository in catalog/catalog.json. "pack" is the
 # DocForge package its documents belong to; the switcher names the site after it
 # ("Architecture examples"), or by its own title when several sites share a package.
+# "read_branch" names the branch where the release publishes the cases as Markdown that
+# github.com renders; each document page then links its copy there ("Read on GitHub").
 examples:
   - name: docforge-solutions-architecture
     title: Solutions Architecture Examples
     pack: architecture
     url: https://cesarcastrocuba.github.io/docforge-solutions-architecture/
     repository: https://github.com/cesarcastrocuba/docforge-solutions-architecture
+    read_branch: read
   - name: docforge-software-architecture
     title: Software Architecture Examples
     pack: architecture
     url: https://cesarcastrocuba.github.io/docforge-software-architecture/
     repository: https://github.com/cesarcastrocuba/docforge-software-architecture
+    read_branch: read
   - name: docforge-enterprise-architecture
     title: Enterprise Architecture Examples
     pack: architecture
     url: https://cesarcastrocuba.github.io/docforge-enterprise-architecture/
     repository: https://github.com/cesarcastrocuba/docforge-enterprise-architecture
+    read_branch: read

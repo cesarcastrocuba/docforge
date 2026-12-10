@@ -253,7 +253,7 @@ def sample_page(sample: Sample, out: Path, examples: Path = EXAMPLES) -> Optiona
     # One Download menu, as on a document page of an example site (owner review, round 3).
     rows = "".join(f'<li><a href="{escape(Path(path).name)}" download>{escape(label)}</a></li>'
                    for label, path in sample.files.items())
-    rows += f'<li><a href="{escape(sample.source_url)}">Markdown source</a></li>'
+    rows += f'<li><a href="{escape(sample.source_url)}">DocForge source (draft.md)</a></li>'
     downloads = (f'<details class="df-download"><summary>Download</summary><div class="df-download-menu">'
                  f"<ul>{rows}</ul></div></details>")
     depth = "../" * (sample.path.count("/") + 2)
