@@ -1,8 +1,8 @@
-"""The web look of the three DocForge sites, taken from ``handbook-toolkit``.
+"""The web look of the three DocForge sites, taken from ``handbookforge`` (HandbookForge).
 
 DocForge does not keep a copy of the Handbook look. Each site stages the
 toolkit's own generators, exactly as the Handbook Hub does
-(``handbook_toolkit.portal_quarto.stage_theme``): the Bootstrap defaults
+(``handbookforge.portal_quarto.stage_theme``): the Bootstrap defaults
 (``design.book_scss``), the token preamble, the book layout, the reading
 controls, the portal layout, the web fonts and the reading scripts. After
 Quarto renders, :func:`apply_chrome` writes the toolkit's site chrome into the
@@ -32,9 +32,9 @@ from importlib.resources import files
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-from handbook_toolkit import design as toolkit
-from handbook_toolkit import site_chrome
-from handbook_toolkit.reading_site import mark_table_scrollers
+from handbookforge import design as toolkit
+from handbookforge import site_chrome
+from handbookforge.reading_site import mark_table_scrollers
 
 EXTENSION_CSS = Path(__file__).with_name("handbook") / "docforge.css"
 TOOLKIT_STYLES = (
@@ -56,14 +56,14 @@ EXTENSION = "html/docforge.css"
 
 
 def _resource(relative: str) -> str:
-    return files("handbook_toolkit").joinpath(relative).read_text(encoding="utf-8")
+    return files("handbookforge").joinpath(relative).read_text(encoding="utf-8")
 
 
 def toolkit_version() -> str:
     try:
         from importlib.metadata import version
 
-        return version("handbook-toolkit")
+        return version("handbookforge")
     except Exception:  # noqa: BLE001 - a source tree without metadata
         return "unknown"
 

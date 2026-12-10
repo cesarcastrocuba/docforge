@@ -142,7 +142,7 @@ def builtin_data() -> dict:
 
 
 # DocForge role -> Handbook Hub role. Every document takes the platform style
-# from the Handbook tokens of the pinned handbook-toolkit, like the web.
+# from the Handbook tokens of the pinned handbookforge, like the web.
 HANDBOOK_ROLES = {
     "canvas": "surface",
     "surface": "canvas",
