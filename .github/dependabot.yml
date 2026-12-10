@@ -1,0 +1,29 @@
+# SDLC baseline: weekly, grouped updates with a seven-day cooldown. The HandbookForge pin in
+# pyproject.toml moves with HandbookForge releases, not with Dependabot.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: ci
+  - package-ecosystem: uv
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    ignore:
+      - dependency-name: handbook-toolkit
+      - dependency-name: handbookforge
+    groups:
+      python:
+        patterns: ["*"]
+    commit-message:
+      prefix: deps
