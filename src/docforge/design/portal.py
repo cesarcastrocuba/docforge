@@ -17,6 +17,7 @@ from typing import Any, Dict, List, Optional
 import yaml
 
 from coreforge.site import robots_txt
+from designforge import sitechrome as site_chrome
 
 SITES_FILE = Path(__file__).with_name("sites.yaml")
 SOCIAL = Path(__file__).with_name("social")
@@ -70,16 +71,20 @@ def example_label(entry: Dict[str, str]) -> str:
 def site_links(current: str) -> List[Dict[str, Any]]:
     """The navbar's links to the other DocForge sites, drawn on the right with the site's own items.
 
-    DocForge's own site has none: its brand is its home and its Examples page lists the
-    example sites. An example site links DocForge and that Examples page, so a reader can
-    reach the tool and the other example sites without a site switcher (owner review, 2026-12-09).
+    Every site ends with the Forge Platform home (``PLAT-DEC-006``). DocForge's own site has
+    nothing else: its brand is its home and its Examples page lists the example sites. An
+    example site links DocForge and that Examples page, so a reader can reach the tool and the
+    other example sites without a site switcher (owner review, 2026-12-09).
     """
+    title, href = site_chrome.PLATFORM_LINK
+    platform = {"text": title, "href": href, "icon": "signpost-split"}
     if current == "docforge":
-        return []
+        return [platform]
     url = sites()["docforge"]["url"].rstrip("/")
     return [
         {"text": "More examples", "href": f"{url}/examples.html", "icon": "collection"},
         {"text": "DocForge", "href": f"{url}/", "icon": "hammer"},
+        platform,
     ]
 
 
