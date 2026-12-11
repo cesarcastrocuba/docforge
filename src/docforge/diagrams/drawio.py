@@ -7,7 +7,7 @@ import html
 import re
 from typing import Dict, List, Optional, Sequence, Tuple
 from xml.etree import ElementTree
-from xml.sax.saxutils import escape, quoteattr
+from xml.sax.saxutils import quoteattr
 
 from docforge.diagrams.icons import drawio_shape_for_icon, resolve_icon
 from docforge.diagrams.layout import (
@@ -18,7 +18,6 @@ from docforge.diagrams.layout import (
     SceneFrame,
     SceneLine,
     ScenePill,
-    SceneText,
     box_text_color,
     frame_label_color,
     frame_label_lines,

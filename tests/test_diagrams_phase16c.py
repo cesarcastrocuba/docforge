@@ -109,7 +109,7 @@ def test_widening_shrinks_a_region_only_to_place_more_pills():
         # Phase 19b: a slide may shrink to the floor, and only to place more pills.
         assert after >= before * PILL_SHRINK_FLOOR - 1e-6
         if after < before - 1e-6:
-            placed = lambda scene: sum(pill.placed for pill in scene.pills)
+            placed = lambda scene: sum(pill.placed for pill in scene.pills)  # noqa: E731
             assert placed(grown) > placed(plain), name
 
 

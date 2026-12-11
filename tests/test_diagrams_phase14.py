@@ -15,7 +15,6 @@ from docforge.diagrams.layout import (
     scene_slide_font_size,
 )
 from docforge.diagrams.model import parse_diagram
-from docforge.diagrams.routing import line_defects
 from docforge.diagrams.validate import check_diagram_source
 
 FIXTURES = Path(__file__).parent / "fixtures" / "diagrams" / "phase14"

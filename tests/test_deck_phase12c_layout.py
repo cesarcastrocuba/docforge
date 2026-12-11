@@ -35,7 +35,6 @@ from docforge.renderers.pptx_renderer import (
     content_lead_error,
     content_subregions,
     deck_diagram_regions,
-    diagram_draw_region,
     exact_width_pt,
     measured_width_pt,
     open_base_presentation,

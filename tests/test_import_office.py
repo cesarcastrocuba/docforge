@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import copy
 from pathlib import Path
 
 import pytest
@@ -43,7 +42,7 @@ def make_docx(path: Path, image: Path) -> Path:
     return path
 
 
-def test_a_word_sad_keeps_its_structure(project: Path, tmp_path: Path):
+def test_a_word_sad_keeps_its_structure(project: Path, tmp_path: Path):  # noqa: F811
     (tmp_path / "oven.png").write_bytes(PNG)
     source = make_docx(tmp_path / "bakery-sad.docx", tmp_path / "oven.png")
     res = api.import_document(source, doc_type="sad")
@@ -80,7 +79,7 @@ HTML = """<!doctype html><html><head><title>Invented wiki: bakery</title>
 </main><footer>Invented footer</footer></body></html>"""
 
 
-def test_an_html_page_gives_its_main_content(project: Path, tmp_path: Path):
+def test_an_html_page_gives_its_main_content(project: Path, tmp_path: Path):  # noqa: F811
     (tmp_path / "page").mkdir()
     (tmp_path / "page" / "oven.png").write_bytes(PNG)
     (tmp_path / "outside.png").write_bytes(PNG)
@@ -126,7 +125,7 @@ def make_pptx(path: Path, image: Path) -> Path:
     return path
 
 
-def test_a_powerpoint_deck_becomes_a_deck_draft(project: Path, tmp_path: Path):
+def test_a_powerpoint_deck_becomes_a_deck_draft(project: Path, tmp_path: Path):  # noqa: F811
     (tmp_path / "oven.png").write_bytes(PNG)
     source = make_pptx(tmp_path / "review.pptx", tmp_path / "oven.png")
     res = api.import_document(source, doc_type="presentation")
@@ -144,7 +143,7 @@ def test_a_powerpoint_deck_becomes_a_deck_draft(project: Path, tmp_path: Path):
     assert "| North | 6-14 |" in slides[3]
 
 
-def test_a_powerpoint_file_needs_the_presentation_type(project: Path, tmp_path: Path):
+def test_a_powerpoint_file_needs_the_presentation_type(project: Path, tmp_path: Path):  # noqa: F811
     (tmp_path / "oven.png").write_bytes(PNG)
     source = make_pptx(tmp_path / "review.pptx", tmp_path / "oven.png")
     with pytest.raises(api.DocforgeError, match="--type presentation"):

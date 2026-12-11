@@ -5,7 +5,6 @@ from __future__ import annotations
 import re
 from pathlib import Path
 import shutil
-import tempfile
 
 import anyio
 import pytest

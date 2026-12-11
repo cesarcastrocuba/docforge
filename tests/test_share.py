@@ -20,7 +20,6 @@ from docforge.cli import app
 from docforge.delivery import ShareError, inspect_traces, share_copy
 from docforge.provenance import verify_release
 from docforge.renderers.base import parse_draft_markdown
-from docforge.renderers.docx_renderer import DocxRenderer
 from docforge.renderers.package_meta import read_package, write_package
 from docforge.renderers.pdf_renderer import PdfRenderer
 from docforge.renderers.pptx_renderer import PptxRenderer

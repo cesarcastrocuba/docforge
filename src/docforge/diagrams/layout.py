@@ -167,7 +167,7 @@ COMPACT_CAN_CAP_HEIGHT = 8.0
 MAX_SAFE_DIAGRAM_WIDTH = 3 * CELL_W + 2 * GAP_X + 2 * MARGIN
 
 # C4 colours, shared by every emitter so the outputs stay visually identical.
-from docforge.design import load_tokens
+from docforge.design import load_tokens  # noqa: E402
 
 DIAGRAM_STYLES: Dict[str, Dict[str, str]] = load_tokens().diagram["classic"]
 
@@ -822,7 +822,6 @@ def _place_header_icon(frame: SceneFrame) -> SceneFrame:
     if icon is None or frame.label_x is None:
         return frame
     lines = frame_label_lines(frame)
-    height = frame_label_block_height(lines) if lines else 0.0
     top = frame.label_y if frame.label_y is not None else frame.y + 6.0
     x = frame.label_x - FRAME_ICON_GAP - FRAME_ICON_SIZE
     if x < frame.x + 2.0:
@@ -3475,7 +3474,6 @@ def header_clearance_targets(diagram) -> Dict[str, Tuple[str, ...]]:
     frames = _frame_list(diagram)
     if not frames:
         return set()
-    by_id = {frame.id: frame for frame in frames}
     resolved = (
         boundary_element_ids(diagram)
         if getattr(diagram, "boundaries", None) is not None

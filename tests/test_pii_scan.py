@@ -75,7 +75,7 @@ def test_staged_hook_blocks_a_commit(tmp_path):
     (repo / "scripts").mkdir(parents=True)
     script = Path(pii_scan.__file__)
     (repo / "scripts" / "pii_scan.py").write_text(script.read_text(encoding="utf-8"), encoding="utf-8")
-    run = lambda *a: subprocess.run(a, cwd=repo, capture_output=True, text=True, timeout=60)
+    run = lambda *a: subprocess.run(a, cwd=repo, capture_output=True, text=True, timeout=60)  # noqa: E731
     run("git", "init", "-q")
     (repo / "notes.md").write_text(f"NIE {NIE}\n", encoding="utf-8")
     run("git", "add", "notes.md")

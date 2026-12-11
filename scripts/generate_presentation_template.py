@@ -16,7 +16,7 @@ from pptx.util import Inches
 FIXED_DATE = datetime(2026, 1, 1)
 WIDTH = Inches(13.333)
 HEIGHT = Inches(7.5)
-from docforge.design import key_tokens
+from docforge.design import key_tokens  # noqa: E402
 
 _TOKENS = key_tokens()  # templates stay in the key palette
 NAVY = _TOKENS.color_value("heading").lstrip("#")

@@ -11,7 +11,6 @@ from docforge.diagrams.layout import (
     MIN_FRAME_CLEARANCE,
     MIN_VISIBLE_STROKE,
     build_scene,
-    element_cells,
     fit_region,
     frame_label_rect,
     line_points,

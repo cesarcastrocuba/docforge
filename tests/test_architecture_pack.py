@@ -23,7 +23,6 @@ from docforge.packs.architecture.checks import (
     check_adr,
     check_sad,
     expand_adr_index,
-    get_known_adr_ids,
 )
 from docforge.packs.architecture.fields import AdrFields, SadFields
 from docforge.renderers.base import parse_draft_markdown

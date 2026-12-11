@@ -5,13 +5,17 @@ from __future__ import annotations
 import json
 from datetime import date
 from pathlib import Path
-from typing import Optional
+from typing import TYPE_CHECKING, Optional
 
 import typer
 from rich.markup import escape
 from rich.table import Table
 
 from docforge.cli.common import console, project_root
+
+if TYPE_CHECKING:
+    from docforge.api import Problem
+    from docforge.initiative.models import Issue
 
 initiative_app = typer.Typer(
     help="Version and publish a set of documents together: deck, blueprint, ADRs."

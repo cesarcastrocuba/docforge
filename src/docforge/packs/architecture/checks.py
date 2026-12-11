@@ -163,7 +163,6 @@ def check_adr(ir: Any, root: Optional[Path], report: Any) -> None:
     """Validate ADR specific rules: adr_superseded_link, adr_option_chosen."""
     fm = ir.frontmatter
     content = ir.markdown_content
-    source_file = ir.source_file or Path("draft.md")
 
     # 1. adr_superseded_link: an error when status: superseded lacks superseded_by
     status = getattr(fm, "status", None)

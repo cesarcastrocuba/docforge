@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from pathlib import Path
 
 import docx
 import pytest
@@ -17,7 +16,6 @@ from docforge.diagrams.cloud import (
     CLOUD_ICON_SIZE,
     _label_rect,
     build_cloud_scene,
-    check_cloud_diagram,
 )
 from docforge.diagrams.docx import add_scene_paragraph
 from docforge.diagrams.icons import resolve_icon

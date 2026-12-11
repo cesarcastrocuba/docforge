@@ -24,7 +24,6 @@ from docforge.diagrams.icons import (
     available_packs,
     cache_root,
     clear_caches,
-    find_icons,
     icon_problems,
     icons_used,
     load_index,

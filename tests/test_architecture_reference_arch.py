@@ -21,14 +21,12 @@ from docforge.packs import (
 )
 from docforge.packs.architecture.reference_arch import (
     OVERVIEW_TITLES,
-    BuildingBlock,
     ReferenceArchFields,
     build_abbs_table,
     build_coverage_table,
     build_sbbs_table,
     building_blocks_from_rows,
     check_reference_arch,
-    expand_reference_arch_tables,
     section_text,
 )
 from docforge.renderers.base import parse_draft_markdown

@@ -60,7 +60,7 @@ from docforge.diagrams.svg import scene_description
 
 EMU_PER_PT = 12700
 CORNER_RADIUS_PT = 6.0
-from docforge.design import builtin_data
+from docforge.design import builtin_data  # noqa: E402
 
 DIAGRAM_FONT = builtin_data()["type"]["pptx_family"]  # metrically compatible with the SVG's Liberation Sans
 

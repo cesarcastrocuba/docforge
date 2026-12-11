@@ -15,7 +15,6 @@ from docforge.ingest.extractors import compute_file_sha256
 from docforge.provenance import (
     collect_inputs,
     verify_release,
-    write_release_manifest,
 )
 from docforge.publish.manager import ReleaseManager
 from docforge.renderers.base import parse_draft_markdown

@@ -152,7 +152,7 @@ def calculate_column_widths(rows: List[List[str]], cols: int, total_width: float
     max_w = total_width * max_fraction
 
     total_len = sum(lengths)
-    raw_widths = [total_width * (l / total_len) for l in lengths]
+    raw_widths = [total_width * (l / total_len) for l in lengths]  # noqa: E741
     clamped = [max(min_w, min(max_w, w)) for w in raw_widths]
 
     current_sum = sum(clamped)
@@ -1635,7 +1635,7 @@ def _parse_slide(
                 else:
                     record_error(
                         DeckSyntaxError(
-                            f"unexpected second '#' title in 'cards' layout; use '## Title' for cards",
+                            "unexpected second '#' title in 'cards' layout; use '## Title' for cards",
                             line=line_no,
                             slide_index=index,
                         )

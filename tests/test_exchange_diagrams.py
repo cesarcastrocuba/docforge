@@ -14,7 +14,7 @@ from typer.testing import CliRunner
 
 from docforge.api import diagram
 from docforge.cli import app
-from docforge.diagrams import build_scene, parse_diagram, scene_to_drawio
+from docforge.diagrams import build_scene, parse_diagram
 
 ROOT = Path(__file__).resolve().parents[1]
 DIAGRAM_FIXTURES = ROOT / "tests" / "fixtures" / "diagrams"

@@ -514,7 +514,6 @@ def diagram_from_drawing(drawing: Drawing, diagram_type: Optional[str] = None) -
             label_lines = texts[:bracket]
         else:
             label_lines = texts[:1]
-        head = label_lines[0]
         rest = [t.text for t in texts if t not in label_lines]
         label = " ".join(t.text for t in label_lines)
         entry: Dict[str, object] = {"label": label, "kind": "database" if shape.cylinder else shape.kind or "container"}

@@ -16,7 +16,9 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
       - name: Install system tools (PDF, Office, OCR, fonts)
         run: |
@@ -29,7 +31,7 @@ jobs:
             tesseract-ocr tesseract-ocr-spa tesseract-ocr-eng \
             hunspell-en-us hunspell-es
 
-      - uses: astral-sh/setup-uv@v5
+      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5.4.2
         with:
           python-version: "3.12"
 
@@ -46,8 +48,9 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Install pdftotext
@@ -55,8 +58,12 @@ jobs:
 
       - name: Scan changed files for national identifiers
         if: github.event_name == 'pull_request'
-        run: python3 scripts/pii_scan.py --since "origin/${{ github.base_ref }}"
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: python3 scripts/pii_scan.py --since "origin/$BASE_REF"
 
       - name: Scan the pushed commits
         if: github.event_name == 'push' && github.event.before != '0000000000000000000000000000000000000000'
-        run: python3 scripts/pii_scan.py --since "${{ github.event.before }}"
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: python3 scripts/pii_scan.py --since "$BEFORE"

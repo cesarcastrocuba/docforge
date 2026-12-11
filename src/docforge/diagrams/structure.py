@@ -40,7 +40,6 @@ from docforge.diagrams.layout import (
     SceneDecoration,
     SceneLine,
     SceneText,
-    TEXT_PAD,
     place_line_labels,
     text_width,
 )

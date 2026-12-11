@@ -53,7 +53,7 @@ from docforge.models.document import ValidationIssue
 from docforge.packs import application_doc_types, pack_hook
 from docforge.profiles import resolve_base_pptx
 from docforge.project import find_project_root, require_project_root
-from docforge.provenance import VerificationResult, verify_release
+from docforge.provenance import verify_release
 from docforge.publish.manager import ReleaseManager, existing_versions, latest_release
 from docforge.renderers.base import (
     document_author,

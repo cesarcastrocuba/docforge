@@ -14,7 +14,7 @@ import pytest
 from typer.testing import CliRunner
 
 from docforge.cli import app
-from docforge.longdoc.models import DocumentControlData, DocumentControlEntry, LongDocContext
+from docforge.longdoc.models import LongDocContext
 from docforge.longdoc.processor import (
     extract_table_captions_from_markdown,
     inject_glossary_markdown,
@@ -25,16 +25,14 @@ from docforge.longdoc.processor import (
 from docforge.longdoc.validator import LongDocValidator
 from docforge.models.document import DocumentFrontmatter, DocumentIR
 from docforge.packs import frontmatter_model
-from docforge.profiles import get_profile, load_profiles
+from docforge.profiles import get_profile
 from docforge.renderers.base import markdown_to_html, parse_draft_markdown
-from docforge.renderers.docx_renderer import DocxRenderer
-from docforge.renderers.pdf_renderer import PdfRenderer
 from docforge.scaffold import create_document_scaffold
 from docforge.validate.checker import DocumentValidator
 from docx import Document
 
 runner = CliRunner()
-from support import builtin_templates
+from support import builtin_templates  # noqa: E402
 
 TEMPLATES_DIR = builtin_templates()
 TINY_PNG = base64.b64decode(
@@ -447,7 +445,7 @@ def test_scaffold_proposal_with_sections(tmp_path: Path) -> None:
         "name: María Gómez\nemail: maria@example.com\nphone: '+34 600 000 000'\n",
         encoding="utf-8",
     )
-    paths = create_document_scaffold(
+    create_document_scaffold(
         root=tmp_path,
         slug="sample-bid",
         doc_type="proposal",
