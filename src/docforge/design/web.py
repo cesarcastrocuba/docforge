@@ -1,10 +1,10 @@
-"""The web look of the three DocForge sites: DesignForge's Handbook theme and HandbookForge's chrome.
+"""The web look of the three DocForge sites: DesignForge's Handbook theme and site chrome.
 
 DocForge does not keep a copy of the Handbook look. Each site stages DesignForge's
 generators (``designforge.design``), exactly as the Handbook Hub does: the
 Bootstrap defaults (``book_scss``), the token preamble, the book layout, the
 reading controls, the portal layout, the web fonts and the reading scripts.
-After Quarto renders, :func:`apply_chrome` writes HandbookForge's site chrome
+After Quarto renders, :func:`apply_chrome` writes DesignForge's site chrome
 into the pages: table scrollers, the enhanced sidebar, phone bars and the
 offline search index.
 
@@ -17,8 +17,8 @@ DesignForge ``design`` (``book_scss``, ``book_theme_css``, ``book_layout_css``,
 ``reading_css``, ``portal_layout_css``, ``font_assets``, ``font_licenses``,
 ``theme_transition_js``, ``page_transition_js``, ``table_scrollers_js``,
 ``load_tokens``) and its packaged ``html/search-palette.js`` and
-``reading-nav.js``; HandbookForge ``site_chrome`` (``apply_book_site``,
-``apply_portal_chrome``) and ``reading_site.mark_table_scrollers`` and its ``render_data/portal/metadata.html``.
+``reading-nav.js``, ``portal/metadata.html`` and ``sitechrome`` (``apply_book_site``,
+``apply_portal_chrome``, ``mark_table_scrollers``, ``icon``, ``source_item``; ``DF-DEC-002``).
 """
 
 from __future__ import annotations
@@ -26,14 +26,13 @@ from __future__ import annotations
 import os
 import re
 from html import escape, unescape
-from importlib.resources import files
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 from designforge import design as toolkit
 from designforge.assets import asset_text
-from handbookforge import site_chrome
-from handbookforge.reading_site import mark_table_scrollers
+from designforge import sitechrome as site_chrome
+from designforge.sitechrome import mark_table_scrollers
 
 EXTENSION_CSS = Path(__file__).with_name("handbook") / "docforge.css"
 TOOLKIT_STYLES = (
@@ -109,7 +108,7 @@ def theme_format(theme_dir: str, current: str) -> Dict[str, Any]:
     """
     canvas = toolkit.load_tokens()["color"]["canvas"]
     metadata = (
-        files("handbookforge").joinpath("render_data/portal/metadata.html").read_text(encoding="utf-8")
+        asset_text("portal/metadata.html")
         .replace("{{light-canvas}}", canvas["light"])
         .replace("{{dark-canvas}}", canvas["dark"])
     )

@@ -1,7 +1,7 @@
 """The home pages of the three sites, on the Handbook Hub's pattern.
 
-The markup is the Hub's own (``handbookforge/render_data/portal/index.qmd``)
-and the toolkit's ``portal.css`` draws it: a hero with its copy on the left and
+The markup follows the Hub's home page (HandbookForge's portal ``index.qmd``)
+and DesignForge's ``portal.css`` draws it: a hero with its copy on the left and
 three fanned covers on the right, a strip of paths, and a band of features.
 Only the content differs: sample, repository or case covers instead of books.
 """
@@ -13,7 +13,7 @@ from html import escape
 from typing import Iterable, List, Optional, Sequence, Tuple
 
 import yaml
-from handbookforge.portal_markup import icon
+from designforge.sitechrome import icon
 
 
 # Covers differ by hue, so two cases or two repositories never look alike. Every hue keeps

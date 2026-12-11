@@ -64,7 +64,7 @@ flowchart TB
 | Diagrams | `diagramforge` (DiagramForge package) | Diagram YAML is parsed, laid out once into a `Scene`, then drawn as SVG, DrawingML (Word), PowerPoint shapes or exported formats. |
 | Checks | `validate/`, `longdoc/validator.py`, `diagramforge.validate`, pack `checks.py` | `validate` blocks on errors; `lint` only warns. |
 | Releases | `publish/manager.py`, `provenance.py`, `build_state.py`, `delivery.py`, `initiative/` | Immutable versions, manifests, freshness of built files, clean copies, and initiatives that version several documents together. |
-| Sites | `site/`, `docsite/`, `catalog/`, `design/` | Example repositories and their sites, the DocForge site, the catalog of example repositories, and the web look (from DesignForge, with HandbookForge's site chrome; `llms.txt`, `robots.txt` and contrast from CoreForge). |
+| Sites | `site/`, `docsite/`, `catalog/`, `design/` | Example repositories and their sites, the DocForge site, the catalog of example repositories, and the web look (theme and site chrome from DesignForge; `llms.txt`, `robots.txt` and contrast from CoreForge). |
 
 ## From draft to release
 
