@@ -30,8 +30,8 @@ dependencies = [
     # HandbookForge tag v0.26.0 at 5a0bf66d2d4b816c921b22303273d69a1a5dd50d (HF-DEC-002).
     "handbookforge @ git+https://github.com/cesarcastrocuba/handbookforge.git@5a0bf66d2d4b816c921b22303273d69a1a5dd50d",
     # Diagrams: DiagramForge, which left DocForge with its history (DG-DEC-001).
-    # Pre-release commit; moves to the DiagramForge v0.1.0 release commit before merge.
-    "diagramforge[docx,pptx,pdf] @ git+https://github.com/cesarcastrocuba/diagramforge.git@20ce09a4e2f27db4d0bc3e0296882559c7a64ced",
+    # DiagramForge tag v0.1.0 at 0b2ab9bf2c87d4fdff8c37afe553ca6ebf0b2a85.
+    "diagramforge[docx,pptx,pdf] @ git+https://github.com/cesarcastrocuba/diagramforge.git@0b2ab9bf2c87d4fdff8c37afe553ca6ebf0b2a85",
 ]
 
 [project.optional-dependencies]
