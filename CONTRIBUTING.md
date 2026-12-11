@@ -19,3 +19,8 @@ shipped by CoreForge:
 The workflow reports findings as warnings until it is switched to `enforce: true`. Dependabot keeps
 the pinned actions current, and [`SECURITY.md`](SECURITY.md) explains how to report a
 vulnerability.
+
+The `code` workflow, the code tier of the same baseline, runs Ruff (rules `E4,E7,E9,F`), a
+known-vulnerability audit of the installed packages (pip-audit) and a license check
+(`coreforge licenses`). It is report-only too: its job summary lists what to fix before it becomes
+blocking.
