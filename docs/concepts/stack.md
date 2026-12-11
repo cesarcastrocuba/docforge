@@ -8,7 +8,7 @@ and OCR. `uv run docforge doctor` reports what this machine has.
 
 | Piece | Used for |
 | --- | --- |
-| Python 3.11+ | The whole tool |
+| Python 3.14+ | The whole tool |
 | [uv](https://docs.astral.sh/uv/) | Environment, install and `uv run` |
 | Typer and Rich | The `docforge` command line and its output |
 | Pydantic, PyYAML, jsonschema | Frontmatter, profiles, pack manifests and data files, validated |
