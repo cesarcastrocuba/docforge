@@ -1,4 +1,4 @@
-"""The platform's web style is the Handbook's, staged from the pinned handbookforge."""
+"""The platform's web style is the Handbook's, staged from the pinned designforge."""
 
 from __future__ import annotations
 

@@ -2,8 +2,8 @@
 
 The DocForge site, the hub and each example site write their ``_quarto.yml``
 through :func:`quarto_config`, so the three cannot drift apart. The look itself
-is the Handbook's, staged from ``handbookforge`` (``docforge.design.web``);
-after Quarto renders, ``docforge site chrome`` writes the toolkit's site chrome.
+is the Handbook's, staged from ``designforge`` (``docforge.design.web``);
+after Quarto renders, ``docforge site chrome`` writes DesignForge's site chrome.
 """
 
 from __future__ import annotations
@@ -156,9 +156,9 @@ def quarto_config(
     if repository:
         # The Handbooks Hub's own repository link: "Source" with the GitHub mark, aligned by the
         # toolkit's .source-link rules. No star count: a site build stays offline.
-        from handbookforge.stars import source_item
+        from designforge.sitechrome import source_item
 
-        right.append(source_item(repository, repository.removeprefix("https://github.com/"), None))
+        right.append(source_item(repository))
     website: Dict[str, Any] = {
         "title": title,
         "page-navigation": True,

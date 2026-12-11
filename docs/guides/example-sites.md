@@ -108,11 +108,12 @@ examples. A link to a file outside `docs/` becomes its GitHub address.
 
 ## Shared visual style
 
-The sites look like the Handbook Hub because they use its code, not a
-copy of it. DocForge depends on `handbookforge`, pinned in `pyproject.toml`
-to the commit of a `vX.Y.Z` tag of the HandbookForge repository (the toolkit
-moved there from the hub; it was named `handbook-toolkit` up to 0.25.0), as
-the handbooks pin it in their `requirements.txt`.
+The sites look like the Handbook Hub because they use the same code, not a
+copy of it. DocForge depends on `designforge`, pinned in `pyproject.toml`
+to the commit of a `vX.Y.Z` tag of the DesignForge repository, which holds
+the Handbook theme and site chrome for every forge (`CF-DEC-005`,
+`DF-DEC-002`); HandbookForge uses the same release. Below, "the toolkit"
+means DesignForge.
 
 - **Theme.** `docforge site build` and the DocForge site build stage the toolkit's generators as the Handbook Hub does: the Bootstrap
   defaults (`handbook-light.scss`, `handbook-dark.scss`), the token preamble,

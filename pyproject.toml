@@ -29,12 +29,10 @@ dependencies = [
     # Shared web utilities (llms.txt, robots.txt) and WCAG contrast (CF-DEC-005).
     # CoreForge tag v0.7.0 at c898c25f87892e173887d4ed7a19f19de2e39892.
     "coreforge @ git+https://github.com/cesarcastrocuba/coreforge.git@c898c25f87892e173887d4ed7a19f19de2e39892",
-    # The Handbook look: tokens, stylesheets, scripts and fonts (CF-DEC-005), reused, never copied.
-    # DesignForge tag v0.2.0 at b21974425ba02c8579cb9d4c4884bf58fdd2b6d6.
-    "designforge @ git+https://github.com/cesarcastrocuba/designforge.git@b21974425ba02c8579cb9d4c4884bf58fdd2b6d6",
-    # The Handbook site chrome (site_chrome, reading_site) until it moves to DesignForge.
-    # HandbookForge tag v0.26.0 at 5a0bf66d2d4b816c921b22303273d69a1a5dd50d (HF-DEC-002).
-    "handbookforge @ git+https://github.com/cesarcastrocuba/handbookforge.git@5a0bf66d2d4b816c921b22303273d69a1a5dd50d",
+    # The Handbook look and site chrome: tokens, stylesheets, scripts, fonts, header, sidebar
+    # and bars (CF-DEC-005, DF-DEC-002), reused, never copied.
+    # DesignForge tag v0.3.0 at 0074b6a9ddb9c683f117d680ca3fae8e94814e59.
+    "designforge @ git+https://github.com/cesarcastrocuba/designforge.git@0074b6a9ddb9c683f117d680ca3fae8e94814e59",
     # Diagrams: DiagramForge, which left DocForge with its history (DG-DEC-001).
     # DiagramForge tag v0.1.0 at 0b2ab9bf2c87d4fdff8c37afe553ca6ebf0b2a85.
     "diagramforge[docx,pptx,pdf] @ git+https://github.com/cesarcastrocuba/diagramforge.git@0b2ab9bf2c87d4fdff8c37afe553ca6ebf0b2a85",
@@ -66,7 +64,7 @@ docforge = "docforge.cli:app"
 docforge = "docforge.design.diagram_host:host"
 
 [tool.hatch.metadata]
-# coreforge, designforge, diagramforge and handbookforge are direct references to tagged commits.
+# coreforge, designforge and diagramforge are direct references to tagged commits.
 allow-direct-references = true
 
 [tool.hatch.build.targets.wheel]
