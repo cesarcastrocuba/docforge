@@ -73,7 +73,7 @@ def test_a_licence_is_printed_only_when_the_repository_has_one(tmp_path):
 
 
 def test_the_theme_carries_the_callout_colours_for_both_schemes():
-    from handbook_toolkit import design as toolkit
+    from handbookforge import design as toolkit
 
     from docforge.design.web import extension_css
 

@@ -1,11 +1,11 @@
-"""The platform's web style is the Handbook's, staged from the pinned handbook-toolkit."""
+"""The platform's web style is the Handbook's, staged from the pinned handbookforge."""
 
 from __future__ import annotations
 
 from pathlib import Path
 
 import yaml
-from handbook_toolkit import design as toolkit
+from handbookforge import design as toolkit
 
 from docforge.design.handbook import contrast_problems, handbook_tokens
 from docforge.design.web import TOOLKIT_STYLES, apply_chrome, chrome_page, theme_format, write_theme

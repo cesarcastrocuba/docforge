@@ -1,4 +1,4 @@
-"""The Handbook Hub's design tokens, read from the pinned ``handbook-toolkit``.
+"""The Handbook Hub's design tokens, read from the pinned ``handbookforge``.
 
 DocForge keeps no copy of them: the web look comes from the toolkit's generators
 (``docforge.design.web``) and the documents' platform layer reads the same tokens
@@ -33,7 +33,7 @@ THEME_PAIRS: Tuple[Tuple[str, str, float], ...] = (
 
 def handbook_tokens() -> Dict:
     """The toolkit's tokens (a fresh copy, so a caller may change it)."""
-    from handbook_toolkit.design import load_tokens
+    from handbookforge.design import load_tokens
 
     return json.loads(json.dumps(load_tokens()))
 
