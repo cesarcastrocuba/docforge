@@ -532,7 +532,9 @@ def diagram(
         if not yaml_path.is_file():
             raise DocforgeError("file_not_found", f"File not found at {yaml_path}")
         try:
-            target, problems = compare(yaml_path, Path(compare_image), Path(output) if output else None)
+            target, problems = compare(
+                yaml_path, Path(compare_image), Path(output) if output else None, render=diagram
+            )
         except DiagramError as error:
             raise DocforgeError("diagram_compare_failed", str(error)) from error
         root = find_project_root(yaml_path.parent) or find_project_root()

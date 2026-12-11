@@ -15,7 +15,7 @@ import math
 from dataclasses import dataclass, replace
 from typing import Dict, List, Optional, Sequence, Tuple
 
-from docforge.design import current_tokens
+from docforge.diagrams.host import current_tokens
 from docforge.diagrams.deployment import (
     DeploymentDiagram,
     node_depths,

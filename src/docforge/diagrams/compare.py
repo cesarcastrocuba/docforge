@@ -10,7 +10,7 @@ from __future__ import annotations
 import subprocess
 import tempfile
 from pathlib import Path
-from typing import Optional
+from typing import Callable, Optional
 
 from docforge.diagrams.model import DiagramError
 
@@ -88,15 +88,19 @@ def compare_images(redrawn: Path, original: Path, target: Path) -> Path:
     return target
 
 
-def compare(yaml_path: Path, image: Path, output: Optional[Path] = None):
-    """Render ``yaml_path`` to PNG and write it beside ``image``; returns the target and problems."""
-    from docforge.api import diagram
+def compare(yaml_path: Path, image: Path, output: Optional[Path] = None, *, render: Callable):
+    """Render ``yaml_path`` to PNG and write it beside ``image``; returns the target and problems.
 
+    ``render`` is the caller's diagram command (``docforge.api.diagram``): it takes the
+    YAML path and ``check``, ``output``, ``to`` and ``no_source`` keywords and returns a
+    result with ``ok`` and ``problems``. Passing it in keeps this package from importing
+    the DocForge API (``tests/test_diagrams_boundary.py``).
+    """
     if not image.is_file():
         raise DiagramError(f"File not found at {image}")
     target = output or yaml_path.with_name(f"{yaml_path.stem}.compare.png")
     with tempfile.TemporaryDirectory() as folder:
-        rendered = diagram(yaml_path, check=False, output=Path(folder), to="png", no_source=True)
+        rendered = render(yaml_path, check=False, output=Path(folder), to="png", no_source=True)
         if not rendered.ok:
             return None, rendered.problems
         pngs = sorted(Path(folder).glob("*.png"))

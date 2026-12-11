@@ -22,7 +22,7 @@ from typing import Dict, List, Literal, Optional, Tuple
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
 
-from docforge.design import current_tokens
+from docforge.diagrams.host import current_tokens
 from docforge.diagrams.layout import (
     CAPTION_HEIGHT,
     CELL_W,

@@ -29,7 +29,7 @@ Line counts are rounded and show where the weight of the code is.
 
 | Area | Lines | Main modules |
 | --- | --- | --- |
-| `diagrams/` | 39,600 | `model.py` (parse and validate), `layout.py` and `autolayout.py` (positions), `routing.py` (orthogonal lines), `svg.py`, `docx.py`, `pptx.py` (drawing), one module per diagram family, `importers.py`, `drawio*.py`, `plantuml.py`, `recognise.py`, `icons/` |
+| `diagrams/` | 39,600 | `model.py` (parse and validate), `layout.py` and `autolayout.py` (positions), `routing.py` (orthogonal lines), `svg.py`, `docx.py`, `pptx.py` (drawing), one module per diagram family, `importers.py`, `drawio*.py`, `plantuml.py`, `recognise.py`, `icons/`; `host.py` is its only import from the rest of DocForge |
 | `packs/` | 16,300 | `__init__.py` (registry and discovery) and five packs: `architecture` (31 types, one module each), `curriculum`, `presentation`, `proposal`, `generic` |
 | `renderers/` | 10,200 | `base.py` (draft parsing, shared helpers), `docx_renderer.py`, `pdf_renderer.py`, `pptx_renderer.py`, `text_exports.py`, `txt_renderer.py`, `registry.py` |
 | top-level modules | 8,800 | `api.py`, `data.py`, `deck.py`, `sources.py`, `provenance.py`, `delivery.py`, `scaffold.py`, `importing*.py`, `callouts.py`, `build_state.py`, `lock.py`, `doctor.py` |

@@ -37,7 +37,7 @@ from docforge.diagrams.model import (
     describe_validation_errors,
     diagram_caption,
 )
-from docforge.design import current_tokens
+from docforge.diagrams.host import current_tokens
 
 # How many steps and series one chart may hold, and how many units one cell.
 MAX_UNITS_STEPS = 8

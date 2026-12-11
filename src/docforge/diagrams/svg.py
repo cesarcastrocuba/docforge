@@ -42,7 +42,7 @@ from docforge.diagrams.layout import (
     line_stroke,
 )
 
-from docforge.design import builtin_data
+from docforge.diagrams.host import builtin_data
 
 FONT_FAMILY = builtin_data()["type"]["text_family"] + ", Arial, Helvetica, sans-serif"
 ARROW_LENGTH = 8.0

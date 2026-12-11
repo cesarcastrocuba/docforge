@@ -167,7 +167,7 @@ COMPACT_CAN_CAP_HEIGHT = 8.0
 MAX_SAFE_DIAGRAM_WIDTH = 3 * CELL_W + 2 * GAP_X + 2 * MARGIN
 
 # C4 colours, shared by every emitter so the outputs stay visually identical.
-from docforge.design import load_tokens  # noqa: E402
+from docforge.diagrams.host import load_tokens  # noqa: E402
 
 DIAGRAM_STYLES: Dict[str, Dict[str, str]] = load_tokens().diagram["classic"]
 
