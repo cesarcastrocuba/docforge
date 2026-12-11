@@ -11,12 +11,7 @@ from pptx import Presentation
 from typer.testing import CliRunner
 
 from docforge.cli import app
-from docforge.deck import parse_deck_slides
-from docforge.packs.presentation.authoring import create_deck_scaffold
 from docforge.ingest.extractors import compute_file_sha256
-from docforge.models.document import DocumentIR
-from docforge.project import find_project_root
-from docforge.publish.manager import ReleaseManager
 from docforge.renderers.base import parse_draft_markdown
 from docforge.renderers.pptx_renderer import PptxRenderer
 from docforge.validate.checker import DocumentValidator
@@ -135,7 +130,7 @@ Questions and Strategic Next Steps
 Note:
 Open the floor for questions from stakeholders.
 """
-    draft = create_presentation_draft(draft_dir, body, title="Digital Transformation 2026")
+    create_presentation_draft(draft_dir, body, title="Digital Transformation 2026")
 
     # Build PPTX and PDF
     res = runner.invoke(app, ["build", str(draft_dir)])
@@ -655,7 +650,7 @@ def test_table_column_alignment_and_proportional_widths(presentation_project: Pa
         "| Cloud Infrastructure Migration | Active | 101 | 1.250,50 |\n"
         "| Storage | Idle | 202 | 450,00 |\n"
     )
-    draft = create_presentation_draft(draft_dir, body)
+    create_presentation_draft(draft_dir, body)
     assert runner.invoke(app, ["build", str(draft_dir)]).exit_code == 0
 
     prs = Presentation(str(draft_dir / "draft.pptx"))
@@ -665,7 +660,6 @@ def test_table_column_alignment_and_proportional_widths(presentation_project: Pa
     col0_w = table.columns[0].width
     col1_w = table.columns[1].width
     col2_w = table.columns[2].width
-    col3_w = table.columns[3].width
     assert col0_w > col1_w
     assert col0_w > col2_w
     assert col0_w != col1_w
@@ -723,7 +717,7 @@ def test_native_charts_created_for_bar_column_line_and_pie(presentation_project:
         "| Mobile | 60% |\n"
         "| Desktop | 40% |\n"
     )
-    draft = create_presentation_draft(draft_dir, body)
+    create_presentation_draft(draft_dir, body)
     assert runner.invoke(app, ["build", str(draft_dir)]).exit_code == 0
     assert runner.invoke(app, ["validate", str(draft_dir)]).exit_code == 0
 

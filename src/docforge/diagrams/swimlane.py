@@ -63,11 +63,11 @@ MAX_TASK_LINES = 3
 MAX_DECISION_LINES = 2
 MAX_EVENT_LINES = 2
 
-from docforge.design import current_tokens, load_tokens
+from docforge.design import current_tokens, load_tokens  # noqa: E402
 
 LANE_FILLS = tuple(load_tokens().diagram["swimlane"][k]["fill"] for k in ("lane_even", "lane_odd"))
 
-from docforge.design import load_tokens
+from docforge.design import load_tokens  # noqa: E402
 
 SWIMLANE_STYLES = {k: {**v, "width": {"start": 1.0, "end": 2.0, "task": 1.0, "decision": 1.5, "event": 1.0}.get(k, 1.0)} for k,v in load_tokens().diagram["swimlane"].items()}
 

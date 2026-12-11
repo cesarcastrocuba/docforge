@@ -8,7 +8,6 @@ from pathlib import Path
 import docx
 import pypdf
 import pytest
-from lxml import etree
 from pptx import Presentation
 from pptx.oxml.ns import qn
 from pptx.util import Pt

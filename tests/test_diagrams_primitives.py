@@ -9,7 +9,7 @@ phase 1 fixtures keep their byte-identical SVG through the golden files in
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Iterable, Sequence, Tuple
+from typing import Iterable, Sequence
 
 import docx
 import pytest

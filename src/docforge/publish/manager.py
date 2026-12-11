@@ -7,7 +7,7 @@ import shutil
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Dict, Any, List, Optional
+from typing import Dict, List, Optional
 
 from docforge.build_state import artifact_problems, load_build_record
 from docforge.ingest.extractors import compute_file_sha256

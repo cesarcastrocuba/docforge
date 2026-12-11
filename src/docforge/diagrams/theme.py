@@ -28,7 +28,7 @@ from docforge.diagrams.layout import (
 )
 
 # The outline palette: stroke and text colour per kind, all on a white fill.
-from docforge.design import current_tokens, load_tokens, builtin_data, platform_data
+from docforge.design import current_tokens, load_tokens, platform_data
 
 _DEFAULT_OUTLINE = load_tokens().diagram["outline"]
 OUTLINE_PALETTE = {k: v["stroke"] for k, v in _DEFAULT_OUTLINE.items()}

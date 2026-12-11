@@ -15,7 +15,7 @@ from contextvars import ContextVar
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Callable, List, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
 import pypdf
 from lxml import etree
@@ -56,7 +56,7 @@ from docforge.deck import (
 from docforge.diagrams import build_scene, parse_diagram
 from docforge.diagrams.pptx import draw_scene_on_slide, fit_scale
 from docforge.renderers.deck_condensed import PANEL_PAD_EMU, PanelMeasure, plan_sheet
-from docforge.design import TokenError, builtin_data, current_tokens, document_brand, platform_data, resolve_tokens, using_tokens
+from docforge.design import TokenError, current_tokens, document_brand, platform_data, resolve_tokens, using_tokens
 from docforge.models.document import DocumentIR, RenderResult
 from docforge.profiles import DocumentProfile, profile_for, resolve_base_pptx
 from docforge.project import find_project_root

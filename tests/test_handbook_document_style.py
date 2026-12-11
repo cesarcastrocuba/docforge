@@ -10,7 +10,6 @@ import docx
 
 from docforge.design.handbook import handbook_tokens
 from docforge.design import (
-    DIRECTORY,
     DOCUMENT_FONTS,
     FONTS_DIRECTORY,
     HANDBOOK_ROLES,

@@ -11,7 +11,7 @@ from pptx import Presentation
 from typer.testing import CliRunner
 from PIL import Image
 
-from docforge.build_state import artifact_problems, record_build
+from docforge.build_state import artifact_problems
 from docforge.cli import app
 from docforge.validate.checker import DocumentValidator
 

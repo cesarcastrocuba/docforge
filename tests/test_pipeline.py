@@ -1,11 +1,8 @@
 """Unit and integration tests for DocForge."""
 
-import pytest
 from pathlib import Path
-from docforge.models.document import DocumentFrontmatter
 from docforge.renderers.base import parse_draft_markdown
 from docforge.ingest.extractors import compute_file_sha256, extract_to_markdown
-from docforge.ingest.engine import ingest_domain
 from docforge.renderers.docx_renderer import DocxRenderer
 from docforge.renderers.pdf_renderer import PdfRenderer
 from docforge.validate.checker import DocumentValidator
@@ -14,7 +11,6 @@ from docforge.publish.manager import ReleaseManager
 from support import builtin_templates
 from docx import Document
 
-from support import builtin_templates
 
 
 def test_compute_sha256(tmp_path: Path):

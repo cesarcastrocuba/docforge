@@ -8,7 +8,7 @@ from pathlib import Path
 import jinja2
 import pypdf
 
-from docforge.diagrams.page import figure_height, page_geometry_for_template
+from docforge.diagrams.page import page_geometry_for_template
 from docforge.design import document_brand
 from docforge.models.document import DocumentIR, RenderResult
 from docforge.profiles import profile_for

@@ -20,7 +20,6 @@ from docforge.packs import (
 from docforge.packs.architecture.arch_vision import (
     ArchVisionFields,
     check_arch_vision,
-    expand_vision_stakeholder_map,
     stakeholder_map_table,
 )
 from docforge.renderers.base import parse_draft_markdown

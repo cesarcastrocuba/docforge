@@ -8,7 +8,6 @@ from docforge.cli import app
 from docforge.functions import match_requirements
 from docforge.models.document import ValidationReport
 from docforge.renderers.base import parse_draft_markdown
-from docforge.synonyms import load_synonyms
 from docforge.validate.evidence import EvidenceChecker
 
 runner = CliRunner()

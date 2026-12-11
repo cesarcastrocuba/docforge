@@ -15,7 +15,6 @@ from docforge.diagrams import (
     check_diagram,
     check_diagram_source,
     diagram_to_yaml,
-    import_file,
     layout_mode,
     parse_diagram,
     place_diagram,

@@ -156,7 +156,6 @@ def test_ocr_options_never_reach_other_extractors(tmp_path):
 
 
 def test_ocr_tool_failure_is_a_clean_error(tmp_path, monkeypatch):
-    import subprocess
     from docforge.ingest import extractors
 
     def fail(*args, **kwargs):
@@ -169,7 +168,6 @@ def test_ocr_tool_failure_is_a_clean_error(tmp_path, monkeypatch):
 
 
 def _pdfhtml(monkeypatch, xml: str):
-    import subprocess
     from docforge.ingest import extractors
 
     monkeypatch.setattr(extractors.shutil, "which", lambda name: f"/usr/bin/{name}")

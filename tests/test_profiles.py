@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import shutil
 from pathlib import Path
 
 import pytest
@@ -19,7 +18,6 @@ from docforge.renderers.base import DraftError, parse_draft_markdown, resolve_te
 from docforge.renderers.pdf_renderer import PdfRenderer
 from docforge.renderers.registry import RendererRegistry
 from docforge.validate.checker import DocumentValidator
-from docforge.validate.evidence import EvidenceChecker
 from docforge.validate.language import check_language
 from docforge.validate.lint import StyleLinter
 from support import copy_builtin_templates

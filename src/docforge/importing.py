@@ -43,7 +43,7 @@ _CALLOUT = re.compile(
 )
 _SHORTCODE = re.compile(r"\{\{<\s*(?P<name>[\w-]+)[^>]*>\}\}")
 _FOOTNOTE_DEF = re.compile(r"^\[\^(?P<id>[^\]]+)\]:\s*(?P<text>.+)$")
-from docforge.callouts import TITLES as _CALLOUT_TITLES
+from docforge.callouts import TITLES as _CALLOUT_TITLES  # noqa: E402
 
 
 class ImportError_(ValueError):

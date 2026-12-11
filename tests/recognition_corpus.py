@@ -98,7 +98,6 @@ def measure(original, recognised):
 
 def noisy(png: Path, target: Path) -> Path:
     import cv2
-    import numpy as np
 
     image = cv2.imread(str(png), cv2.IMREAD_COLOR)
     scale = 800.0 / image.shape[1]

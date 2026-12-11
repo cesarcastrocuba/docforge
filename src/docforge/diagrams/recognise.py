@@ -139,11 +139,11 @@ def _without_legend(lines, boxes=()):
             best = row
     if len(best) < 2 and not (best and len(best[0][4]) > 8):
         return lines, None  # one short word is not a key; "External Software System" alone is
-    height = max(l[3] - l[1] for l in best)
-    top = int(min(l[1] for l in best) - 1.5 * height)
-    bottom = int(max(l[3] for l in best) + 1.5 * height)
+    height = max(l[3] - l[1] for l in best)  # noqa: E741
+    top = int(min(l[1] for l in best) - 1.5 * height)  # noqa: E741
+    bottom = int(max(l[3] for l in best) + 1.5 * height)  # noqa: E741
     # The key runs across the figure, under everything but the caption.
-    kept = [l for l in lines if boxed(l) or not (top <= (l[1] + l[3]) / 2 <= bottom)]
+    kept = [l for l in lines if boxed(l) or not (top <= (l[1] + l[3]) / 2 <= bottom)]  # noqa: E741
     return kept, (0, max(0, top), 100000, bottom)
 
 
@@ -407,9 +407,9 @@ def recognise(path: Path, diagram_type: Optional[str] = None) -> ImportedDiagram
             last = block[-1]
             if line is not first and 0 <= line[1] - last[3] <= 0.8 * (last[3] - last[1]) and abs((line[0] + line[2]) / 2 - (first[0] + first[2]) / 2) < w + (first[2] - first[0]) / 2:
                 block.append(line)
-        left = min([x] + [l[0] for l in block]) - 2
-        right = max([x + w] + [l[2] for l in block]) + 2
-        bottom = max(l[3] for l in block) + 2
+        left = min([x] + [l[0] for l in block]) - 2  # noqa: E741
+        right = max([x + w] + [l[2] for l in block]) + 2  # noqa: E741
+        bottom = max(l[3] for l in block) + 2  # noqa: E741
         if any(sh.contains(cx, y + h / 2) and sh.area < 4 * (right - left) * (bottom - y) for sh in drawing.shapes):
             continue  # already a box
         drawing.shapes.append(Shape("rect", float(left), float(y - 2), float(right - left), float(bottom - y + 2), icon="none"))

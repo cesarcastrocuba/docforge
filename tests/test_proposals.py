@@ -17,17 +17,13 @@ import pytest
 from typer.testing import CliRunner
 
 from docforge.cli import app
-from docforge.models.document import DocumentIR, DocumentFrontmatter
-from docforge.profiles import get_profile, load_profiles
 from docforge.publish.manager import ReleaseManager
 from docforge.renderers.base import final_output_stem, parse_draft_markdown
 from docx import Document
 from pypdf import PdfReader
 from docforge.renderers.pdf_renderer import PdfRenderer
 from docforge.renderers.docx_renderer import DocxRenderer
-from docforge.renderers.pdf_renderer import PdfRenderer
 from docforge.validate.checker import DocumentValidator
-from docforge.validate.proposal import ProposalValidator
 
 from support import builtin_templates
 
@@ -129,7 +125,7 @@ A continuación se detalla el presupuesto:
 El importe total de la propuesta es de 3.000,00 €.
 """
     draft = create_proposal_draft(draft_dir, body)
-    ir = parse_draft_markdown(draft, root=proposal_project)
+    parse_draft_markdown(draft, root=proposal_project)
 
     docx_path = draft_dir / "draft.docx"
     pdf_path = draft_dir / "draft.pdf"

@@ -16,12 +16,10 @@ from typer.testing import CliRunner
 from docforge import api
 from docforge.cli import app
 from docforge.deck import parse_deck_slides
-from docforge.models.document import ValidationReport
 from docforge.renderers.base import markdown_to_html, parse_draft_markdown
 from docforge.renderers.pptx_renderer import PptxRenderer
 from docforge.sources import (
     apply_document_citations,
-    citation_occurrences,
     deck_markdown,
     document_markdown,
     load_registry_for_ir,

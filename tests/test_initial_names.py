@@ -1,7 +1,6 @@
 """Evidence for sentence-initial names, with local dictionary and safe fallbacks."""
 
 from contextlib import contextmanager
-from pathlib import Path
 
 import pytest
 

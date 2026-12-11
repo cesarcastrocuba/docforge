@@ -173,7 +173,7 @@ def check_rfc(ir: Any, root: Optional[Path], report: Any) -> None:
                 matching_lines.append(idx)
 
     if matching_lines:
-        lines_str = ", ".join(str(l) for l in matching_lines)
+        lines_str = ", ".join(str(l) for l in matching_lines)  # noqa: E741
         issue = ValidationIssue(
             level="warning",
             rule="rfc_keywords_lowercase",

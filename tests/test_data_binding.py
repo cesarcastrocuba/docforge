@@ -14,8 +14,7 @@ from typer.testing import CliRunner
 
 from docforge.build_state import artifact_problems
 from docforge.cli import app
-from docforge.data import DataError, data_files, expand_data
-from docforge.models.document import ValidationReport
+from docforge.data import data_files, expand_data
 from docforge.renderers.base import markdown_to_html, parse_draft_markdown
 from docforge.renderers.pptx_renderer import PptxRenderer
 from docforge.renderers.txt_renderer import TxtRenderer
@@ -332,7 +331,8 @@ def test_data_type_reports_line_and_file(project):
     draft = write_draft(project, '{{ costs | sum("amount") }}\n', data={"costs": "data/costs.csv"})
     issues = data_issues(project, draft)
     assert [issue.rule for issue in issues] == ["data_type"]
-    assert f"line {line_of(draft, 'sum(\"amount\")')}" in issues[0].message
+    needle = 'sum("amount")'
+    assert f"line {line_of(draft, needle)}" in issues[0].message
     assert "costs.csv" in issues[0].message
 
 

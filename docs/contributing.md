@@ -9,7 +9,12 @@ How changes to DocForge are checked before they reach `main`: the CI jobs, the s
 - **tests**: installs LibreOffice, Poppler, Tesseract (Spanish and English) and the fonts, then runs `docforge doctor` and `uv run pytest -q`.
 - **sensitive-data**: scans the files a pull request changes for national identifiers.
 
-`main` is protected: every change goes through a pull request, and both checks must pass before merging.
+Two more workflows call the shared SDLC baseline from [CoreForge](https://github.com/cesarcastrocuba/coreforge/blob/main/sdlc/README.md), pinned by commit, and both are blocking (`enforce: true`):
+
+- **hygiene** (`.github/workflows/hygiene.yml`): workflow lint (actionlint, zizmor), secret scan (gitleaks), spelling (typos, with project words in `_typos.toml`) and editorconfig, and on pull requests the branch name (`<type>/<topic>`) and the Conventional Commit title.
+- **code** (`.github/workflows/code.yml`): Ruff with the rules `E4,E7,E9,F` on `src`, `tests` and `scripts`, pip-audit and the license check (mypy is off until its paths are set). An exception is a `# noqa: <rule>` on that line, never a file- or rule-wide ignore.
+
+`main` is protected by a ruleset: every change goes through a pull request (squash merge only), and `tests`, `sensitive-data` and the `hygiene` and `code` jobs must pass before merging.
 
 The test suite uses fictitious applications in `tests/fixtures/applications/`, so it never reads the real drafts in `workspace/`, `published/` or `resources/`.
 

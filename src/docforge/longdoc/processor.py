@@ -2,10 +2,9 @@
 
 from __future__ import annotations
 
-import html
 import re
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Set, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 import yaml
 from lxml import html as lxml_html
@@ -311,7 +310,6 @@ def process_longdoc_headings_and_captions(
         # 1. Headings
         if tag in HEADING_TAGS:
             level = int(tag[1])
-            raw_text = (el.text or "").strip()
             full_raw = el.text_content().strip()
 
             # Check explicit ID on heading: e.g. {#sec-id} or el.get('id')
@@ -445,8 +443,6 @@ def process_longdoc_headings_and_captions(
 
         # 2. Figures & Diagrams
         elif tag == "figure":
-            classes = (el.get("class") or "").split()
-            is_diagram = "diagram" in classes
             fig_id = el.get("id")
             figcaption = el.find("figcaption")
             caption_text = figcaption.text_content().strip() if figcaption is not None else ""

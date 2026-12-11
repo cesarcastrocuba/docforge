@@ -8,8 +8,6 @@ from pathlib import Path
 import pytest
 import yaml
 
-from docforge.diagrams.model import parse_diagram
-from docforge.diagrams.validate import check_diagram
 from docforge.catalog.page import examples_page
 from docforge.catalog.catalog import CatalogError, add_entry, check_catalog
 from docforge.catalog.reference import build_reference, load_reference

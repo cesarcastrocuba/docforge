@@ -28,10 +28,8 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from docforge.diagrams.layout import (
     CAPTION_HEIGHT,
-    FRAME_LABEL_SIZE,
     LANE_HEADER_W,
     LEGEND_ENTRY_GAP,
-    LEGEND_ROW_GAP,
     LEGEND_SIZE,
     LEGEND_SWATCH_GAP,
     LEGEND_SWATCH_H,

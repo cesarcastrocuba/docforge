@@ -22,7 +22,6 @@ from docforge.packs.architecture.arch_contract import (
     Signatory,
     check_arch_contract,
     contract_signatures_table,
-    expand_contract_signatures,
 )
 from docforge.renderers.base import parse_draft_markdown
 from docforge.scaffold import create_document_scaffold

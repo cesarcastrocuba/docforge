@@ -9,7 +9,6 @@ import pytest
 import yaml
 from docx import Document
 from docx.oxml import OxmlElement
-from docx.oxml.ns import qn
 from pypdf.generic import BooleanObject, DecodedStreamObject, DictionaryObject, NameObject
 from typer.testing import CliRunner
 from weasyprint import HTML

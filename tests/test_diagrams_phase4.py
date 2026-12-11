@@ -287,8 +287,8 @@ def test_examples_draw_native_docx_shapes(name: str):
     else:
         assert docx_shape(shapes, "Element shopper") is not None
         assert docx_shape(shapes, "Boundary fragment-1") is not None
-        tag = docx_shape(shapes, "Label fragment-1-tag")
-        guard = docx_shape(shapes, "Label fragment-1-guard")
+        docx_shape(shapes, "Label fragment-1-tag")
+        docx_shape(shapes, "Label fragment-1-guard")
         assert "loop" in text_of(docx_shape(shapes, "Label fragment-1-tag text"))
         assert "[every order]" in text_of(docx_shape(shapes, "Label fragment-1-guard text"))
         relation = docx_shape(shapes, "Relation")
