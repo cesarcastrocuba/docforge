@@ -19,7 +19,9 @@ from typing import Any, Dict, List, Optional, Tuple
 import yaml
 
 from docforge.callouts import to_quarto
-from docforge.design.portal import Footer, example_sites, llms_txt, quarto_config, sites, type_page, write_root_files
+from coreforge.site import Link, llms_txt
+
+from docforge.design.portal import Footer, example_sites, quarto_config, sites, type_page, write_root_files
 from docforge.docsite.links import LINK, rewrite
 from docforge.docsite.samples import CORE, EXAMPLES, REPO, Sample, load_match, load_samples
 from docforge.renderers.text_exports import example_tabs
@@ -872,16 +874,16 @@ def docsite_llms(samples: List[Sample]) -> str:
     """The DocForge site's llms.txt: packages, document types, guides and reference."""
     base = sites()["docforge"]["url"].rstrip("/")
     packages = [
-        (p.display_title, f"{base}/packs/{p.name}/index.html", p.description or "") for p in _packs()
+        Link(p.display_title, f"{base}/packs/{p.name}/index.html", p.description or "") for p in _packs()
     ]
-    types = [(type_title(t), f"{base}/{type_path(t)[:-3]}.html", f"`{t}`") for t in all_types()]
-    def pages(folder: str) -> List[tuple]:
+    types = [Link(type_title(t), f"{base}/{type_path(t)[:-3]}.html", f"`{t}`") for t in all_types()]
+    def pages(folder: str) -> List[Link]:
         found = []
         for path in sorted((DOCS / folder).glob("*.md")):
             first = path.read_text(encoding="utf-8").splitlines()[0].lstrip("# ").strip()
-            found.append((first, f"{base}/{folder}/{path.stem}.html", ""))
+            found.append(Link(first, f"{base}/{folder}/{path.stem}.html"))
         return found
-    start = [("Getting started", f"{base}/getting-started.html", "install, check the environment, build a first document")]
+    start = [Link("Getting started", f"{base}/getting-started.html", "install, check the environment, build a first document")]
     return llms_txt(
         "DocForge",
         DESCRIPTION,
@@ -891,8 +893,8 @@ def docsite_llms(samples: List[Sample]) -> str:
             ("Document types", types),
             ("Guides", pages("guides")),
             ("Reference", pages("reference") + pages("automation")),
-            ("Optional", [("Document types", f"{base}/types/", f"every type, each with its sample ({len(samples)} samples)"),
-                          ("Source", sites()["docforge"]["repository"], "")]),
+            ("Optional", [Link("Document types", f"{base}/types/", f"every type, each with its sample ({len(samples)} samples)"),
+                          Link("Source", sites()["docforge"]["repository"])]),
         ],
     )
 

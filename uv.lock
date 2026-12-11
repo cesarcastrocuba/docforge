@@ -278,6 +278,11 @@ wheels = [
 ]
 
 [[package]]
+name = "coreforge"
+version = "0.7.0"
+source = { git = "https://github.com/cesarcastrocuba/coreforge.git?rev=c898c25f87892e173887d4ed7a19f19de2e39892#c898c25f87892e173887d4ed7a19f19de2e39892" }
+
+[[package]]
 name = "coverage"
 version = "7.17.2"
 source = { registry = "https://pypi.org/simple" }
@@ -486,6 +491,14 @@ wheels = [
 ]
 
 [[package]]
+name = "designforge"
+version = "0.2.0"
+source = { git = "https://github.com/cesarcastrocuba/designforge.git?rev=b21974425ba02c8579cb9d4c4884bf58fdd2b6d6#b21974425ba02c8579cb9d4c4884bf58fdd2b6d6" }
+dependencies = [
+    { name = "jsonschema" },
+]
+
+[[package]]
 name = "diagramforge"
 version = "0.1.0"
 source = { git = "https://github.com/cesarcastrocuba/diagramforge.git?rev=0b2ab9bf2c87d4fdff8c37afe553ca6ebf0b2a85#0b2ab9bf2c87d4fdff8c37afe553ca6ebf0b2a85" }
@@ -512,6 +525,8 @@ name = "docforge"
 version = "0.5.3"
 source = { editable = "." }
 dependencies = [
+    { name = "coreforge" },
+    { name = "designforge" },
     { name = "diagramforge", extra = ["docx", "pdf", "pptx"] },
     { name = "handbookforge" },
     { name = "jinja2" },
@@ -549,6 +564,8 @@ xlsx = [
 
 [package.metadata]
 requires-dist = [
+    { name = "coreforge", git = "https://github.com/cesarcastrocuba/coreforge.git?rev=c898c25f87892e173887d4ed7a19f19de2e39892" },
+    { name = "designforge", git = "https://github.com/cesarcastrocuba/designforge.git?rev=b21974425ba02c8579cb9d4c4884bf58fdd2b6d6" },
     { name = "diagramforge", extras = ["docx", "pptx", "pdf"], git = "https://github.com/cesarcastrocuba/diagramforge.git?rev=0b2ab9bf2c87d4fdff8c37afe553ca6ebf0b2a85" },
     { name = "handbookforge", git = "https://github.com/cesarcastrocuba/handbookforge.git?rev=5a0bf66d2d4b816c921b22303273d69a1a5dd50d" },
     { name = "jinja2", specifier = ">=3.1.3" },

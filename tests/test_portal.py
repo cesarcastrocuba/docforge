@@ -115,13 +115,16 @@ def test_every_site_has_the_search_and_social_metadata():
         assert {"robots.txt", "llms.txt"} <= set(config["project"]["resources"])
 
 
-def test_robots_names_the_sitemap_and_llms_lists_linked_sections():
-    from docforge.design.portal import llms_txt, robots_txt
+def test_root_files_name_the_sitemap_and_list_linked_sections(tmp_path):
+    from coreforge.site import Link, llms_txt
 
-    assert robots_txt("https://example.github.io/t/").endswith("Sitemap: https://example.github.io/t/sitemap.xml\n")
-    text = llms_txt("T", "Summary.", [("Pages", [("A", "https://x/a.html", "first")]), ("Empty", [])])
-    assert text.startswith("# T\n\n> Summary.\n") and "- [A](https://x/a.html): first" in text
-    assert "## Empty" not in text
+    from docforge.design.portal import write_root_files
+
+    text = llms_txt("T", "Summary.", [("Pages", [Link("A", "https://x/a.html", "first")]), ("Empty", [])])
+    robots, guide = write_root_files(tmp_path, "https://example.github.io/t/", text)
+    assert robots.read_text().endswith("Sitemap: https://example.github.io/t/sitemap.xml\n")
+    assert guide.read_text().startswith("# T\n\n> Summary.\n") and "- [A](https://x/a.html): first" in guide.read_text()
+    assert "## Empty" not in guide.read_text()
 
 
 def test_the_social_images_are_1200_by_630():

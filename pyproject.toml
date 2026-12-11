@@ -26,7 +26,13 @@ dependencies = [
     "weasyprint>=61.0",
     "python-pptx>=1.0.2",
     "jsonschema>=4.23",
-    # The web look and site chrome of the Handbook look, reused, never copied.
+    # Shared web utilities (llms.txt, robots.txt) and WCAG contrast (CF-DEC-005).
+    # CoreForge tag v0.7.0 at c898c25f87892e173887d4ed7a19f19de2e39892.
+    "coreforge @ git+https://github.com/cesarcastrocuba/coreforge.git@c898c25f87892e173887d4ed7a19f19de2e39892",
+    # The Handbook look: tokens, stylesheets, scripts and fonts (CF-DEC-005), reused, never copied.
+    # DesignForge tag v0.2.0 at b21974425ba02c8579cb9d4c4884bf58fdd2b6d6.
+    "designforge @ git+https://github.com/cesarcastrocuba/designforge.git@b21974425ba02c8579cb9d4c4884bf58fdd2b6d6",
+    # The Handbook site chrome (site_chrome, reading_site) until it moves to DesignForge.
     # HandbookForge tag v0.26.0 at 5a0bf66d2d4b816c921b22303273d69a1a5dd50d (HF-DEC-002).
     "handbookforge @ git+https://github.com/cesarcastrocuba/handbookforge.git@5a0bf66d2d4b816c921b22303273d69a1a5dd50d",
     # Diagrams: DiagramForge, which left DocForge with its history (DG-DEC-001).
@@ -60,7 +66,7 @@ docforge = "docforge.cli:app"
 docforge = "docforge.design.diagram_host:host"
 
 [tool.hatch.metadata]
-# handbookforge is a direct reference to a tagged HandbookForge commit.
+# coreforge, designforge, diagramforge and handbookforge are direct references to tagged commits.
 allow-direct-references = true
 
 [tool.hatch.build.targets.wheel]
