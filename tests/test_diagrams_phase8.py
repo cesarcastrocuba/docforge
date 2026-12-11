@@ -14,7 +14,7 @@ from pptx.util import Pt
 from typer.testing import CliRunner
 
 from docforge.cli import app
-from docforge.diagrams import (
+from diagramforge import (
     build_scene,
     check_diagram_source,
     diagram_to_yaml,
@@ -23,8 +23,8 @@ from docforge.diagrams import (
     parse_diagram,
     scene_to_svg,
 )
-from docforge.diagrams.docx import add_scene_paragraph
-from docforge.diagrams.layout import (
+from diagramforge.docx import add_scene_paragraph
+from diagramforge.layout import (
     BOUNDARY_PAD,
     CAPTION_HEIGHT,
     LEGEND_SIZE,
@@ -39,8 +39,8 @@ from docforge.diagrams.layout import (
     label_overlaps,
     relation_label_lines,
 )
-from docforge.diagrams.model import diagram_caption
-from docforge.diagrams.pptx import draw_scene_on_slide
+from diagramforge.model import diagram_caption
+from diagramforge.pptx import draw_scene_on_slide
 from docforge.renderers.base import markdown_to_html
 from docforge.validate.checker import DocumentValidator
 

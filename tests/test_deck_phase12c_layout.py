@@ -21,7 +21,7 @@ from docforge.deck import (
     plain_text,
     prepare_variant_slides,
 )
-from docforge.diagrams import build_scene, find_diagram_blocks, parse_diagram
+from diagramforge import build_scene, find_diagram_blocks, parse_diagram
 from docforge.profiles import profile_for
 from docforge.renderers.base import parse_draft_markdown
 from docforge.renderers.deck_condensed import MIN_BODY_PT, plan_sheet

@@ -14,12 +14,12 @@ import yaml
 from typer.testing import CliRunner
 
 from docforge.cli import app
-from docforge.diagrams import (
+from diagramforge import (
     check_diagram_source,
     diagram_to_yaml,
     parse_diagram,
 )
-from docforge.diagrams.icons import (
+from diagramforge.icons import (
     IconTermsError,
     available_packs,
     cache_root,
@@ -31,12 +31,12 @@ from docforge.diagrams.icons import (
     resolve_icon,
     sync_pack,
 )
-from docforge.diagrams.icons import catalog
+from diagramforge.icons import catalog
 from docforge.provenance import verify_release, write_release_manifest
 from docforge.renderers.base import parse_draft_markdown
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-PACKS = REPO_ROOT / "src" / "docforge" / "diagrams" / "icons" / "packs"
+PACKS = Path(catalog.__file__).resolve().parent / "packs"
 VENDOR_PACKS = {"azure", "aws", "gcp", "k8s"}
 runner = CliRunner()
 
@@ -284,7 +284,7 @@ def test_yaml_round_trip_keeps_icon_and_pins_in_a_stable_order(demo):
 
 def test_icons_do_not_change_the_drawn_scene(demo):
     """Phase 10c resolves the icon; drawing it belongs to phase 10d."""
-    from docforge.diagrams import build_scene, scene_to_svg
+    from diagramforge import build_scene, scene_to_svg
 
     with_icon = parse_diagram(diagram_yaml())
     without_icon = parse_diagram(diagram_yaml().replace(', icon: "demo/alpha"', ""))

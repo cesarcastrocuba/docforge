@@ -14,7 +14,7 @@ import markdown
 import yaml
 from lxml import html as lxml_html
 from pydantic import ValidationError
-from docforge.diagrams import (
+from diagramforge import (
     DiagramBlock,
     DiagramError,
     build_scene,
@@ -23,8 +23,8 @@ from docforge.diagrams import (
     parse_diagram,
     scene_to_svg,
 )
-from docforge.diagrams.model import diagram_caption
-from docforge.diagrams.page import (
+from diagramforge.model import diagram_caption
+from diagramforge.page import (
     DEFAULT_GEOMETRY,
     PaperGeometry,
     resolve_orientation,
@@ -265,7 +265,7 @@ def parse_draft_markdown(
 ) -> DocumentIR:
     """Parse a Markdown draft file with YAML frontmatter into a DocumentIR instance."""
     text = file_path.read_text(encoding="utf-8")
-    from docforge.diagrams.infra import register_model_dir
+    from diagramforge.infra import register_model_dir
 
     # A view may name a model file next to the draft (phase 17).
     register_model_dir(file_path.parent)

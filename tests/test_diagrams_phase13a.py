@@ -8,7 +8,7 @@ import pytest
 from typer.testing import CliRunner
 
 from docforge.cli import app
-from docforge.diagrams import (
+from diagramforge import (
     DiagramError,
     build_scene,
     check_diagram,
@@ -16,8 +16,8 @@ from docforge.diagrams import (
     parse_diagram,
     scene_to_svg,
 )
-from docforge.diagrams.deployment import node_element_ids
-from docforge.diagrams.layout import (
+from diagramforge.deployment import node_element_ids
+from diagramforge.layout import (
     CELL_H,
     CELL_W,
     GAP_X,
@@ -41,12 +41,12 @@ from docforge.diagrams.layout import (
     scene_min_font_size,
     segment_rect_interval,
 )
-from docforge.diagrams.model import diagram_to_yaml, element_block
-from docforge.diagrams.pptx import _shift_text_below_icon
-from docforge.diagrams.routing import frame_crossings
-from docforge.diagrams.svg import scene_description
-from docforge.diagrams.cloud import _label_rect, _padded_icon_frame
-from docforge.diagrams.theme import line_tone_stroke
+from diagramforge.model import diagram_to_yaml, element_block
+from diagramforge.pptx import _shift_text_below_icon
+from diagramforge.routing import frame_crossings
+from diagramforge.svg import scene_description
+from diagramforge.cloud import _label_rect, _padded_icon_frame
+from diagramforge.theme import line_tone_stroke
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures" / "diagrams"
 PHASE13 = FIXTURES / "phase13"

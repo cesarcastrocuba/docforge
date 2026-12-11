@@ -53,8 +53,8 @@ from docforge.deck import (
     timeline_card_lines,
     variant_artifact_path,
 )
-from docforge.diagrams import build_scene, parse_diagram
-from docforge.diagrams.pptx import draw_scene_on_slide, fit_scale
+from diagramforge import build_scene, parse_diagram
+from diagramforge.pptx import draw_scene_on_slide, fit_scale
 from docforge.renderers.deck_condensed import PANEL_PAD_EMU, PanelMeasure, plan_sheet
 from docforge.design import TokenError, current_tokens, document_brand, platform_data, resolve_tokens, using_tokens
 from docforge.models.document import DocumentIR, RenderResult
@@ -5345,7 +5345,7 @@ def deck_diagram_regions(
     ir: DocumentIR, root: Optional[Path] = None, variant: str = "full"
 ) -> DiagramRegionMap:
     """Map each diagram block to the region it is drawn in for one variant."""
-    from docforge.diagrams import find_diagram_blocks
+    from diagramforge import find_diagram_blocks
 
     profile = profile_for(ir)
     prs: Optional[Any] = None

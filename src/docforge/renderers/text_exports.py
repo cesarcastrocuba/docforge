@@ -99,15 +99,15 @@ def export_figures(
     the flavour's figure markup. A model block (``infra-model``) draws nothing
     and leaves nothing behind.
     """
-    from docforge.diagrams.layout import build_scene
-    from docforge.diagrams.model import (
+    from diagramforge.layout import build_scene
+    from diagramforge.model import (
         DiagramError,
         diagram_caption,
         find_diagram_blocks,
         parse_diagram,
     )
-    from docforge.diagrams.svg import scene_description, scene_to_svg
-    from docforge.diagrams.validate import check_diagram
+    from diagramforge.svg import scene_description, scene_to_svg
+    from diagramforge.validate import check_diagram
 
     fm = ir.frontmatter
     figures: List[ExportedFigure] = []
@@ -426,7 +426,7 @@ def _qmd_figure(figure: ExportedFigure, files: str) -> str:
 
 def diagram_sources(ir: DocumentIR) -> Dict[str, str]:
     """Map each drawn figure's id (matching export_figures, models skipped) to its block source."""
-    from docforge.diagrams.model import find_diagram_blocks, parse_diagram
+    from diagramforge.model import find_diagram_blocks, parse_diagram
 
     sources: Dict[str, str] = {}
     number = 0
@@ -523,7 +523,7 @@ def write_text_export(
     mermaid = None
     if diagrams != "svg":
         try:
-            from docforge.diagrams.mermaid_export import diagram_to_mermaid as mermaid
+            from diagramforge.mermaid_export import diagram_to_mermaid as mermaid
         except ImportError as error:  # pragma: no cover - until the exporter lands
             raise DraftError("the Mermaid diagram export is not available") from error
     folder = output_path.parent / flavour

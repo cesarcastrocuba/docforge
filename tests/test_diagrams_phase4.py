@@ -13,7 +13,7 @@ from pptx import Presentation
 from pptx.oxml.ns import qn
 from pptx.util import Pt
 
-from docforge.diagrams import (
+from diagramforge import (
     DeploymentDiagram,
     build_scene,
     check_diagram_source,
@@ -23,8 +23,8 @@ from docforge.diagrams import (
     place_diagram,
     scene_to_svg,
 )
-from docforge.diagrams.docx import add_scene_paragraph
-from docforge.diagrams.layout import (
+from diagramforge.docx import add_scene_paragraph
+from diagramforge.layout import (
     CHAR_WIDTH_FACTOR,
     LINE_HEIGHT,
     Scene,
@@ -33,8 +33,8 @@ from docforge.diagrams.layout import (
     line_label_center,
     line_label_rect,
 )
-from docforge.diagrams.pptx import draw_scene_on_slide
-from docforge.diagrams.sequence import SELF_LOOP_H, SELF_LOOP_W
+from diagramforge.pptx import draw_scene_on_slide
+from diagramforge.sequence import SELF_LOOP_H, SELF_LOOP_W
 from docforge.validate.checker import DocumentValidator
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures" / "diagrams"

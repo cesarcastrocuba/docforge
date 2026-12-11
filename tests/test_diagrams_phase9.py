@@ -12,7 +12,7 @@ from pptx.util import Pt
 from typer.testing import CliRunner
 
 from docforge.cli import app
-from docforge.diagrams import (
+from diagramforge import (
     build_scene,
     check_diagram_source,
     diagram_to_yaml,
@@ -20,10 +20,10 @@ from docforge.diagrams import (
     parse_diagram,
     scene_to_svg,
 )
-from docforge.diagrams.docx import add_scene_paragraph
-from docforge.diagrams.layout import LINE_HEIGHT, box_text_center, can_cap_height
-from docforge.diagrams.pptx import draw_scene_on_slide
-from docforge.diagrams.theme import (
+from diagramforge.docx import add_scene_paragraph
+from diagramforge.layout import LINE_HEIGHT, box_text_center, can_cap_height
+from diagramforge.pptx import draw_scene_on_slide
+from diagramforge.theme import (
     OUTLINE_FILL,
     OUTLINE_FRAME,
     OUTLINE_FRAME_WIDTH,
@@ -51,7 +51,7 @@ def diagram_of(name: str, index: int = 0):
     text = fixture(name)
     if name.endswith(".yaml"):
         return parse_diagram(text)
-    from docforge.diagrams import find_diagram_blocks
+    from diagramforge import find_diagram_blocks
 
     return parse_diagram(find_diagram_blocks(text)[index].source)
 
@@ -714,7 +714,7 @@ def test_an_outline_bidirectional_relation_keeps_both_heads_and_its_legend_entry
 
 
 def test_a_landscape_figure_keeps_the_outline_theme():
-    from docforge.diagrams.page import page_geometry_for_template
+    from diagramforge.page import page_geometry_for_template
 
     geometry = page_geometry_for_template(TEMPLATES / "generic" / "modern.html")
     wide = "type: c4-container\nelements:\n" + "".join(
@@ -731,7 +731,7 @@ def test_a_landscape_figure_keeps_the_outline_theme():
 
 
 def test_the_text_sized_data_flow_store_keeps_the_outline_theme():
-    from docforge.diagrams.layout import CELL_H
+    from diagramforge.layout import CELL_H
 
     source = """
 type: dataflow

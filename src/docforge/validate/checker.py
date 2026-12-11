@@ -13,14 +13,14 @@ from docx import Document
 from docforge.build_state import artifact_problems, clear_previews
 from docforge.data import DataError, expand_data
 from docforge.packs import PackError, apply_preprocessors
-from docforge.diagrams import build_scene, check_diagram_source, find_diagram_blocks, parse_diagram
-from docforge.diagrams.layout import (
+from diagramforge import build_scene, check_diagram_source, find_diagram_blocks, parse_diagram
+from diagramforge.layout import (
     CELL_W,
     GAP_X,
     MARGIN,
     max_safe_diagram_width,
 )
-from docforge.diagrams.page import (
+from diagramforge.page import (
     DEFAULT_GEOMETRY,
     PaperGeometry,
     fit_diagram,
@@ -238,7 +238,7 @@ class DocumentValidator:
                 ))
         all_blocks = find_diagram_blocks(ir.markdown_content)
         draft_lines = _draft_lines(ir, all_blocks)
-        from docforge.diagrams.crossblock import document_problems
+        from diagramforge.crossblock import document_problems
 
         shared_problems: dict = {}
         if len(all_blocks) > 1:
@@ -278,7 +278,7 @@ class DocumentValidator:
                 continue
             diagram = parse_diagram(block.source)
             if generate_previews and output_dir is not None:
-                from docforge.diagrams.preview import render_scene_png
+                from diagramforge.preview import render_scene_png
 
                 preview_scene = build_scene(
                     diagram,
@@ -596,7 +596,7 @@ def _draft_lines(ir, blocks) -> dict:
     block the draft does not hold verbatim falls back to the body line plus the
     frontmatter offset.
     """
-    from docforge.diagrams.model import find_diagram_blocks
+    from diagramforge.model import find_diagram_blocks
 
     fallback = {block.index: block.line + ir.body_line_offset for block in blocks}
     path = getattr(ir, "source_file", None)

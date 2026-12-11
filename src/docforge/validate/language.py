@@ -4,7 +4,7 @@ import re
 import yaml
 
 from docforge.models.document import ValidationIssue
-from docforge.diagrams.model import strip_diagram_blocks
+from diagramforge.model import strip_diagram_blocks
 from docforge.profiles import profile_for
 from docforge.validate.ats import MONTH, SECTION_ALIASES
 from docforge.validate.evidence import fold

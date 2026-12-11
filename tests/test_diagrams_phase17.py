@@ -9,16 +9,16 @@ import yaml
 from typer.testing import CliRunner
 
 from docforge.cli import app
-from docforge.diagrams.infra import (
+from diagramforge.infra import (
     expand_view,
     load_model,
     register_model_dir,
     register_model_source,
 )
-from docforge.diagrams.layout import build_scene
-from docforge.diagrams.model import DiagramError, find_diagram_blocks, parse_diagram
-from docforge.diagrams.svg import scene_to_svg
-from docforge.diagrams.validate import check_diagram_source
+from diagramforge.layout import build_scene
+from diagramforge.model import DiagramError, find_diagram_blocks, parse_diagram
+from diagramforge.svg import scene_to_svg
+from diagramforge.validate import check_diagram_source
 
 PHASE17 = Path(__file__).parent / "fixtures" / "diagrams" / "phase17"
 MODEL = (PHASE17 / "riverside.yaml").read_text(encoding="utf-8")
@@ -82,7 +82,7 @@ def test_a_broken_model_is_an_error(change, message):
 
 
 def test_levels_are_inferred_from_the_kinds_and_can_be_overridden():
-    from docforge.diagrams.infra import element_level, zone_level
+    from diagramforge.infra import element_level, zone_level
 
     model = load_model("riverside.yaml")
     zones = {zone.id: zone for zone in model.zones}

@@ -23,7 +23,7 @@ from pptx.util import Pt
 from typer.testing import CliRunner
 
 from docforge.cli import app
-from docforge.diagrams import (
+from diagramforge import (
     PaperGeometry,
     build_scene,
     check_diagram_source,
@@ -38,9 +38,9 @@ from docforge.diagrams import (
     resolve_orientation,
     scene_to_svg,
 )
-from docforge.diagrams.docx import EMU_PER_PT, add_scene_paragraph
-from docforge.diagrams.page import CAPTION_HEADROOM
-from docforge.diagrams.layout import (
+from diagramforge.docx import EMU_PER_PT, add_scene_paragraph
+from diagramforge.page import CAPTION_HEADROOM
+from diagramforge.layout import (
     BOX_SHAPES,
     CELL_H,
     CELL_W,
@@ -55,7 +55,7 @@ from docforge.diagrams.layout import (
     frame_label_rect,
     segment_between,
 )
-from docforge.diagrams.pptx import draw_scene_on_slide
+from diagramforge.pptx import draw_scene_on_slide
 from docforge.renderers.base import markdown_to_html
 
 from support import builtin_templates

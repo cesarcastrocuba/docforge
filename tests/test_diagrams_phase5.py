@@ -20,7 +20,7 @@ from pptx.util import Pt
 from typer.testing import CliRunner
 
 from docforge.cli import app
-from docforge.diagrams import (
+from diagramforge import (
     build_scene,
     check_diagram_source,
     diagram_to_yaml,
@@ -30,8 +30,8 @@ from docforge.diagrams import (
     place_diagram,
     scene_to_svg,
 )
-from docforge.diagrams.docx import EMU_PER_PT, add_scene_paragraph
-from docforge.diagrams.layout import (
+from diagramforge.docx import EMU_PER_PT, add_scene_paragraph
+from diagramforge.layout import (
     CELL_H,
     CELL_W,
     GAP_X,
@@ -39,8 +39,8 @@ from docforge.diagrams.layout import (
     MARGIN,
     Scene,
 )
-from docforge.diagrams.pptx import draw_scene_on_slide
-from docforge.diagrams.swimlane import swimlane_columns
+from diagramforge.pptx import draw_scene_on_slide
+from diagramforge.swimlane import swimlane_columns
 
 from support import builtin_templates
 

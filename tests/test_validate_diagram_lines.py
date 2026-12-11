@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
-from docforge.diagrams.model import find_diagram_blocks
+from diagramforge.model import find_diagram_blocks
 from docforge.validate.checker import _draft_lines
 
 BLOCK = "```diagram\ntype: c4-container\nelements:\n  - {id: a, kind: container, label: A, at: [0, 0]}\n```\n"

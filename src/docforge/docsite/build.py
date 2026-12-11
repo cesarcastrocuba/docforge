@@ -727,9 +727,9 @@ def draw_examples(text: str, target: Path, log=print) -> str:
     diagram ``type``, becomes two tabs: the drawing, then the block as written. The SVGs are written next to the page as
     ``<page>-diagram-<n>.svg``. A block that does not parse stays as it is.
     """
-    from docforge.diagrams.layout import build_scene
-    from docforge.diagrams.model import parse_diagram
-    from docforge.diagrams.svg import scene_to_svg
+    from diagramforge.layout import build_scene
+    from diagramforge.model import parse_diagram
+    from diagramforge.svg import scene_to_svg
 
     count = 0
 

@@ -52,7 +52,7 @@ def _opens(path: Path, fmt: str) -> str | None:
             if ElementTree.fromstring(data).tag != "mxfile":
                 return "not a draw.io file"
         elif fmt == "mermaid":
-            from docforge.diagrams.mermaid_export import HEADER
+            from diagramforge.mermaid_export import HEADER
 
             if HEADER not in data.decode("utf-8").splitlines()[:5]:
                 return "no Mermaid export header"

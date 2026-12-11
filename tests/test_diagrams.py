@@ -12,7 +12,7 @@ from lxml import etree
 from typer.testing import CliRunner
 
 from docforge.cli import app
-from docforge.diagrams import (
+from diagramforge import (
     DiagramError,
     build_scene,
     check_diagram_source,
@@ -21,7 +21,7 @@ from docforge.diagrams import (
     scene_to_svg,
     strip_diagram_blocks,
 )
-from docforge.diagrams.layout import (
+from diagramforge.layout import (
     CAPTION_HEIGHT,
     CELL_H,
     CELL_W,
@@ -316,7 +316,7 @@ def test_caption_band_can_be_left_to_the_caller():
 
 
 def test_horizontal_relation_labels_use_the_narrow_gap_width():
-    from docforge.diagrams.model import Relation
+    from diagramforge.model import Relation
 
     relation = Relation(from_="a", to="b", label="Sends invoices to the merchant")
     horizontal = relation_label_lines(relation, dx=230.0, dy=0.0)

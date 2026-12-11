@@ -41,8 +41,8 @@ EXCEPTIONS: Dict[str, Tuple[Set[str], str]] = {
 
 def _diagram_types() -> Set[str]:
     """Diagram types; capability-map is one, beside the document type of that name."""
-    from docforge.diagrams.extended5 import EXTENDED_TYPES
-    from docforge.diagrams.model import DIAGRAM_TYPES
+    from diagramforge.extended5 import EXTENDED_TYPES
+    from diagramforge.model import DIAGRAM_TYPES
 
     return set(DIAGRAM_TYPES) | set(EXTENDED_TYPES)
 

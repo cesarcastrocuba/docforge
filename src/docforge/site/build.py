@@ -242,8 +242,8 @@ REQUIRED_FIGURE_FORMATS = ("svg", "png", "pdf")
 def _diagram_files(document: Document, scratch: Path) -> List[Dict[str, Path]]:
     """Per drawn figure, its files by format (svg, png, pdf, mermaid, yaml…)."""
     from docforge.api import diagram
-    from docforge.diagrams.exports import FORMATS
-    from docforge.diagrams.model import find_diagram_blocks
+    from diagramforge.exports import FORMATS
+    from diagramforge.model import find_diagram_blocks
 
     draft = document.folder / "draft.md"
     out = scratch / document.key
@@ -271,7 +271,7 @@ def _diagram_files(document: Document, scratch: Path) -> List[Dict[str, Path]]:
 
 def write_downloads(repo: Path, cases: List[Case], version: str) -> List[Download]:
     """Every download under site/downloads/, its manifest and its checksums."""
-    from docforge.diagrams.exports import SUFFIXES
+    from diagramforge.exports import SUFFIXES
 
     downloads_dir = repo / SITE / DOWNLOADS
     if downloads_dir.exists():
@@ -615,7 +615,7 @@ def _document_page(
     if draft.is_file():
         body = section_refs(body, draft.read_text(encoding="utf-8"))
         # Each drawn diagram shows as Preview | YAML tabs on the page (not in the downloads).
-        from docforge.diagrams.model import DiagramError
+        from diagramforge.model import DiagramError
         from docforge.renderers.base import DraftError, parse_draft_markdown
         from docforge.renderers.text_exports import diagram_sources, site_figure_tabs
 

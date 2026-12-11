@@ -9,7 +9,7 @@ from . import Tokens, css_variables, using_tokens
 
 def create_preview(tokens: Tokens, output: Path | str) -> list[Path]:
     from weasyprint import HTML
-    from docforge.diagrams import build_scene, parse_diagram, scene_to_svg
+    from diagramforge import build_scene, parse_diagram, scene_to_svg
     from docforge.models.document import DocumentFrontmatter, DocumentIR
     from docforge.profiles import deck_types, get_profile
     from docforge.renderers.docx_renderer import DocxRenderer

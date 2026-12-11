@@ -12,7 +12,7 @@ from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Set, 
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
 
-from docforge.diagrams import find_diagram_blocks
+from diagramforge import find_diagram_blocks
 from docforge.models.document import DocumentIR, ValidationIssue, ValidationReport
 from docforge.profiles import profile_for
 from docforge.project import find_project_root

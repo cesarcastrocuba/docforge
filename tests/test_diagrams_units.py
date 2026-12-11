@@ -7,16 +7,16 @@ import pytest
 
 from docforge.design import default_tokens
 
-from docforge.diagrams import build_scene, parse_diagram
-from docforge.diagrams.docx import add_scene_paragraph
-from docforge.diagrams.model import DiagramError
-from docforge.diagrams.svg import scene_to_svg
-from docforge.diagrams.units import (
+from diagramforge import build_scene, parse_diagram
+from diagramforge.docx import add_scene_paragraph
+from diagramforge.model import DiagramError
+from diagramforge.svg import scene_to_svg
+from diagramforge.units import (
     MAX_UNITS_PER_CELL,
     build_units_scene,
     square_columns,
 )
-from docforge.diagrams.validate import check_diagram, check_diagram_source
+from diagramforge.validate import check_diagram, check_diagram_source
 
 # ---------------------------------------------------------------------------
 # R11: the unit chart diagram

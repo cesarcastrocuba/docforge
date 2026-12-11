@@ -73,7 +73,7 @@ def match(original, recognised):
 
 
 def measure(original, recognised):
-    from docforge.diagrams.model import Diagram  # noqa: F401  (types only)
+    from diagramforge.model import Diagram  # noqa: F401  (types only)
 
     found = match(original, recognised)
     labels = {e.id: e.label for e in recognised.elements}
@@ -110,9 +110,9 @@ def noisy(png: Path, target: Path) -> Path:
 
 def run(limit=None):
     from docforge.api import diagram
-    from docforge.diagrams.importers import import_file
-    from docforge.diagrams.model import parse_diagram
-    from docforge.diagrams.placement import complete_grid
+    from diagramforge.importers import import_file
+    from diagramforge.model import parse_diagram
+    from diagramforge.placement import complete_grid
 
     rows = []
     for count, (path, group) in enumerate(corpus()):

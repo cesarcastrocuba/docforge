@@ -21,7 +21,7 @@ from pydantic import BaseModel, Field, PrivateAttr
 
 from docforge.build_state import artifact_problems, clear_previews, record_build
 from docforge.design import TokenError, resolve_tokens, using_tokens
-from docforge.diagrams import (
+from diagramforge import (
     DiagramError,
     build_scene,
     check_diagram_source,
@@ -34,7 +34,7 @@ from docforge.diagrams import (
     place_diagram,
     scene_to_svg,
 )
-from docforge.diagrams.page import (
+from diagramforge.page import (
     fit_diagram,
     page_geometry_for_template,
     resolve_orientation,
@@ -393,7 +393,7 @@ def ats_check(target: Path | str) -> Result:
 
 def _suggest_diagrams(path, root, text, is_yaml, blocks, write) -> Result:
     """``docforge diagram --suggest [--write]`` (diagrams phase 16 R1)."""
-    from docforge.diagrams.placement import suggested_source
+    from diagramforge.placement import suggested_source
 
     sources = [text] if is_yaml else [block.source for block in blocks]
     lines = [1] if is_yaml else [block.line for block in blocks]
@@ -455,7 +455,7 @@ def _report_diagrams(path, root, sources, lines, found, deck_region, deck_region
     """Phase 18 R4: measure every block; write nothing."""
     import json
 
-    from docforge.diagrams.report import compare, measure
+    from diagramforge.report import compare, measure
 
     entries = []
     problems = []
@@ -506,7 +506,7 @@ def diagram(
     recognise=False,
 ) -> Result:
     from docforge.deck import ALL_DECK_VARIANTS
-    from docforge.diagrams.exports import DEFAULT_WIDTH, FORMATS, export_suffix
+    from diagramforge.exports import DEFAULT_WIDTH, FORMATS, export_suffix
 
     if to not in FORMATS:
         raise DocforgeError(
@@ -521,7 +521,7 @@ def diagram(
             "'full', 'share', 'condensed' or 'condensed-share'",
         )
     if str(draft) == "compare":
-        from docforge.diagrams.compare import compare
+        from diagramforge.compare import compare
 
         if import_target is None or compare_image is None:
             raise DocforgeError(
@@ -556,7 +556,7 @@ def diagram(
         imported = import_file(path, diagram_type=diagram_type, recognise=recognise)
         text = imported.source_text or diagram_to_yaml(imported.diagram)
         if imported.confidence:
-            from docforge.diagrams.recognise import with_confidence
+            from diagramforge.recognise import with_confidence
 
             text = with_confidence(text, imported.confidence)
         if not text.endswith("\n"):
@@ -591,7 +591,7 @@ def diagram(
     root = find_project_root(path.parent) or find_project_root()
     text = path.read_text(encoding="utf-8")
     is_yaml = path.suffix.lower() in (".yaml", ".yml")
-    from docforge.diagrams.infra import register_model_dir
+    from diagramforge.infra import register_model_dir
 
     register_model_dir(path.parent)
     style = None if is_yaml else draft_diagram_style(text)
@@ -670,7 +670,7 @@ def diagram(
         for idx, s in enumerate(sources)
     ]
     if len(sources) > 1:
-        from docforge.diagrams.crossblock import document_problems
+        from diagramforge.crossblock import document_problems
 
         for block_index, problem in document_problems(sources):
             found[block_index] = [*found[block_index], problem]
@@ -764,7 +764,7 @@ def diagram(
                         )
                     )
             if print_layout:
-                from docforge.diagrams.icons.theme import freeze_diagram_icons
+                from diagramforge.icons.theme import freeze_diagram_icons
 
                 layouts.append(
                     diagram_to_yaml(
@@ -775,14 +775,14 @@ def diagram(
                     )
                 )
             elif not check:
-                from docforge.diagrams.exports import write_export
+                from diagramforge.exports import write_export
 
                 directory.mkdir(parents=True, exist_ok=True)
                 target = directory / name
                 if to == "svg":
                     svg = scene_to_svg(scene)
                     if not no_source:
-                        from docforge.diagrams.embed import embed_svg
+                        from diagramforge.embed import embed_svg
 
                         svg = embed_svg(svg, source)
                     target.write_text(svg, encoding="utf-8")
@@ -790,11 +790,11 @@ def diagram(
                     with using_tokens(brand):
                         write_export(scene, parsed, target, to, width or DEFAULT_WIDTH)
                     if to == "png" and not no_source and target.is_file():
-                        from docforge.diagrams.embed import embed_png
+                        from diagramforge.embed import embed_png
 
                         target.write_bytes(embed_png(target.read_bytes(), source))
                 if to == "mermaid":
-                    from docforge.diagrams.mermaid_export import mermaid_dropped
+                    from diagramforge.mermaid_export import mermaid_dropped
 
                     problems.append(
                         Problem(
@@ -843,7 +843,7 @@ def icons_sync(
     accept_terms: bool = False,
 ) -> Result:
     """Download one icon pack into the cache, after the user accepts its terms."""
-    from docforge.diagrams.icons import IconPackError, IconTermsError, sync_pack
+    from diagramforge.icons import IconPackError, IconTermsError, sync_pack
 
     try:
         synced = sync_pack(
@@ -878,7 +878,7 @@ def icons_sync(
 @operation
 def icons_list(pack: str | None = None, search: str | None = None) -> Result:
     """List the indexed icons, or search them by id, title, alias or technology."""
-    from docforge.diagrams.icons import (
+    from diagramforge.icons import (
         available_packs,
         find_icons,
         icon_files,
@@ -911,7 +911,7 @@ def icons_list(pack: str | None = None, search: str | None = None) -> Result:
 @operation
 def icons_status() -> Result:
     """Where the cache is, which releases are synced and whether terms are accepted."""
-    from docforge.diagrams.icons import cache_root, pack_rows
+    from diagramforge.icons import cache_root, pack_rows
 
     return result(
         "icons-status",
@@ -922,7 +922,7 @@ def icons_status() -> Result:
 @operation
 def icons_show(icon_id: str) -> Result:
     """The resolved files, title, pack and release of one icon."""
-    from docforge.diagrams.icons import icon_files, icon_problems, index_entry
+    from diagramforge.icons import icon_files, icon_problems, index_entry
 
     entry = index_entry(icon_id)
     if entry is None:
@@ -935,7 +935,7 @@ def icons_show(icon_id: str) -> Result:
             "icon_not_synced",
             f"icon '{entry.id}' is not synced; run `docforge icons sync {entry.pack}`",
         )
-    from docforge.diagrams.icons import icon_size_from_svg
+    from diagramforge.icons import icon_size_from_svg
 
     svg_path, png_path, release = files
     svg = svg_path.read_bytes()

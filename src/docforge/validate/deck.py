@@ -33,8 +33,8 @@ from docforge.deck import (
     timeline_card_lines,
     variant_artifact_path,
 )
-from docforge.diagrams import DiagramError, build_scene, parse_diagram
-from docforge.diagrams.pptx import MIN_DIAGRAM_FONT_PT, fit_scale, scene_min_font_size
+from diagramforge import DiagramError, build_scene, parse_diagram
+from diagramforge.pptx import MIN_DIAGRAM_FONT_PT, fit_scale, scene_min_font_size
 from docforge.models.document import DocumentIR, ValidationIssue, ValidationReport
 from docforge.profiles import DocumentProfile, profile_for
 from docforge.renderers.base import is_spanish

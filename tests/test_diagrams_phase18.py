@@ -13,11 +13,11 @@ import yaml
 from typer.testing import CliRunner
 
 from docforge.cli import app
-from docforge.diagrams.infra import register_model_dir, reference_cells, _order_breaks
-from docforge.diagrams.layout import build_scene, scene_slide_font_size
-from docforge.diagrams.model import parse_diagram
-from docforge.diagrams.routing import line_crossing_pairs
-from docforge.diagrams.validate import check_diagram_source
+from diagramforge.infra import register_model_dir, reference_cells, _order_breaks
+from diagramforge.layout import build_scene, scene_slide_font_size
+from diagramforge.model import parse_diagram
+from diagramforge.routing import line_crossing_pairs
+from diagramforge.validate import check_diagram_source
 
 ROOT = Path(__file__).parent.parent
 FIXTURES = Path(__file__).parent / "fixtures" / "diagrams"
@@ -89,7 +89,7 @@ def test_a_bundle_never_runs_through_a_box():
         "  - {id: audit,", "  - {id: wall, kind: container, label: Wall, size: small, at: [0, 3]}\n  - {id: audit,"
     ).replace("contains: [gateway,", "contains: [wall, gateway,")
     scene = _scene(source)
-    from docforge.diagrams.bundles import _crosses, _extent
+    from diagramforge.bundles import _crosses, _extent
 
     wall = next(box for box in scene.boxes if box.id == "wall")
     rect = _extent(wall, True)
@@ -129,7 +129,7 @@ def test_a_request_and_its_reply_become_one_annotated_arrow():
     # One single-headed arrow from the side that starts the exchange.
     assert pairs == [("desk", "records", False), ("records", "insurer", False)]
     diagram = parse_diagram(_source("r2-merge-reverse"))
-    from docforge.diagrams.bundles import merged_reverse
+    from diagramforge.bundles import merged_reverse
 
     assert merged_reverse(diagram).relations[0].label == "Asks for a record / reply: Pushes updates"
     assert [pill.text.text for pill in scene.pills] == ["HTTPS 443 / reply WSS 8443", "HTTPS 443"]
@@ -158,7 +158,7 @@ def test_auto_spacing_prints_at_least_as_large_as_compact_and_fits_every_pill(na
         if spacing == "auto":
             assert all(pill.placed for pill in scene.pills)
 
-    from docforge.diagrams.room import PILL_SHRINK_FLOOR
+    from diagramforge.room import PILL_SHRINK_FLOOR
 
     # Phase 19b: both take the room pass; auto may differ by the shrink floor.
     assert sizes["auto"] >= sizes["compact"] * PILL_SHRINK_FLOOR - 1e-6
@@ -213,8 +213,8 @@ def test_a_baseline_shows_the_deltas(tmp_path: Path):
 
 
 def test_min_text_steps_appear_in_the_report():
-    from docforge.diagrams.report import measure
-    from docforge.diagrams.validate import check_diagram_source as check
+    from diagramforge.report import measure
+    from diagramforge.validate import check_diagram_source as check
 
     source = (FIXTURES / "phase16" / "r3-min-text.yaml").read_text(encoding="utf-8")
     entry = measure(source, region=REGION, problems=check(source, region=REGION))
@@ -296,14 +296,14 @@ def test_matching_blocks_raise_nothing():
     fixed = text.replace("label: Counter app", "label: Front desk").replace(
         "{from: store, to: parcels, label: Feeds parcels", "{from: parcels, to: store, label: Feeds parcels"
     )
-    from docforge.diagrams.crossblock import document_problems
-    from docforge.diagrams.model import find_diagram_blocks
+    from diagramforge.crossblock import document_problems
+    from diagramforge.model import find_diagram_blocks
 
     assert document_problems([b.source for b in find_diagram_blocks(fixed)]) == []
 
 
 def test_compare_with_an_unknown_id_warns():
-    from docforge.diagrams.crossblock import document_problems
+    from diagramforge.crossblock import document_problems
 
     sources = [
         "type: deployment\nid: a\nelements:\n  - {id: x, kind: container, label: X}\n",
@@ -314,7 +314,7 @@ def test_compare_with_an_unknown_id_warns():
 
 
 def test_views_of_one_model_agree_and_unshown_elements_are_listed():
-    from docforge.diagrams.crossblock import document_problems
+    from diagramforge.crossblock import document_problems
 
     register_model_dir(PHASE17)
     sources = [yaml.safe_dump(_view(level=1)), yaml.safe_dump(_view(as_of="today", level=2))]
@@ -327,7 +327,7 @@ def test_views_of_one_model_agree_and_unshown_elements_are_listed():
 
 
 def test_a_document_showing_every_element_has_no_unshown_info():
-    from docforge.diagrams.crossblock import document_problems
+    from diagramforge.crossblock import document_problems
 
     register_model_dir(PHASE17)
     sources = [yaml.safe_dump(_view(level=3, transition=True)), yaml.safe_dump(_view(level=2, transition=True))]

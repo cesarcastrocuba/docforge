@@ -6,7 +6,7 @@ import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Set, Tuple
 
-from docforge.diagrams import find_diagram_blocks
+from diagramforge import find_diagram_blocks
 from docforge.longdoc.processor import (
     CROSSREF_PATTERN,
     EXPLICIT_ID_PATTERN,

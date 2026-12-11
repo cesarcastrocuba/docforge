@@ -13,9 +13,9 @@ from pathlib import Path
 import pytest
 
 from docforge.api import diagram
-from docforge.diagrams.importers import import_mermaid
-from docforge.diagrams.mermaid_export import HEADER, diagram_to_mermaid, mermaid_dropped
-from docforge.diagrams.model import parse_diagram
+from diagramforge.importers import import_mermaid
+from diagramforge.mermaid_export import HEADER, diagram_to_mermaid, mermaid_dropped
+from diagramforge.model import parse_diagram
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = ROOT / "tests" / "fixtures" / "diagrams"
