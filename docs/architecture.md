@@ -141,6 +141,20 @@ without touching the C4 path. Imports from Mermaid, D2, PlantUML, draw.io, SVG
 and raster images, and exports to draw.io, Mermaid and PlantUML, sit beside the
 model. See [Diagrams](diagrams/index.md).
 
+The package is being prepared to become a standalone product (owner decision of
+2026-12-11: an internal boundary first, then its own repository). Two rules hold
+meanwhile, checked by `tests/test_diagrams_boundary.py`:
+
+- **One door in.** No module of `diagrams/` imports from the rest of DocForge
+  except `diagrams/host.py`, which may reach only `docforge.design` (the active,
+  built-in and platform tokens) and `renderers/package_meta.py` (reproducible PDF
+  properties). Whatever a caller must give a standalone diagram package is that
+  file's list. `diagrams/compare.py` receives the render command from
+  `api.diagram` instead of importing the API.
+- **A known surface out.** The rest of DocForge imports from the package only the
+  names in the test's `PUBLIC_SURFACE`. A new name is added there in the same pull
+  request; a name no longer used is removed.
+
 ## Delivery
 
 ```mermaid

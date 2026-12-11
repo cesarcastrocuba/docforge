@@ -40,7 +40,7 @@ FIXED_DATE = datetime(2000, 1, 1, tzinfo=timezone.utc)
 
 def _clean_pdf(path: Path, diagram, date: Optional[datetime]) -> None:
     """No tool name and a fixed date, as for the document PDFs."""
-    from docforge.renderers.package_meta import finalize_pdf
+    from docforge.diagrams.host import finalize_pdf
 
     finalize_pdf(path, title=getattr(diagram, "title", None) or "", author="", date=date or FIXED_DATE)
 

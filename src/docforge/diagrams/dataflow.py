@@ -45,7 +45,7 @@ from docforge.diagrams.model import (
     diagram_caption,
 )
 
-from docforge.design import current_tokens, load_tokens
+from docforge.diagrams.host import current_tokens, load_tokens
 
 DATAFLOW_KINDS = frozenset({"external", "process", "store"})
 DATAFLOW_KIND_TO_C4 = {

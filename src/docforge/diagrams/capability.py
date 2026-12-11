@@ -44,7 +44,7 @@ from docforge.diagrams.model import (
     describe_validation_errors,
     diagram_caption,
 )
-from docforge.design import current_tokens
+from docforge.diagrams.host import current_tokens
 
 CAPABILITY_HEAT_SCALES = ("maturity", "importance", "investment")
 
