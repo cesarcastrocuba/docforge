@@ -10,6 +10,9 @@ import json
 from pathlib import Path
 from typing import Literal
 
+from coreforge.contrast import contrast_ratio
+from coreforge.contrast import relative_luminance as relative_luminance  # re-exported
+from designforge.assets import asset_dir
 from jsonschema import Draft202012Validator
 from pydantic import BaseModel, ConfigDict
 
@@ -84,21 +87,6 @@ def deep_merge(base: dict, patch: dict) -> dict:
             else deepcopy(value)
         )
     return merged
-
-
-def relative_luminance(value: str) -> float:
-    channels = [int(value[i : i + 2], 16) / 255 for i in (1, 3, 5)]
-    linear = [
-        c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in channels
-    ]
-    return sum(c * weight for c, weight in zip(linear, (0.2126, 0.7152, 0.0722)))
-
-
-def contrast_ratio(foreground: str, background: str) -> float:
-    bright, dark = sorted(
-        (relative_luminance(foreground), relative_luminance(background)), reverse=True
-    )
-    return (bright + 0.05) / (dark + 0.05)
 
 
 def validate_data(data: dict) -> Tokens:
@@ -202,8 +190,10 @@ def platform_layer() -> dict:
     }
 
 
-FONTS_DIRECTORY = DIRECTORY / "fonts"
-# (family, file under design/fonts, weight, style); SIL OFL 1.1, see each folder's OFL.txt.
+# The document fonts are DesignForge's (Inter, JetBrains Mono; SIL OFL 1.1, see each folder's
+# OFL.txt there): DocForge keeps no copy (CF-DEC-005).
+FONTS_DIRECTORY = Path(str(asset_dir("fonts")))
+# (family, file under FONTS_DIRECTORY, weight, style).
 DOCUMENT_FONTS = (
     (DOCUMENT_TEXT_FAMILY, "inter/Inter-Regular.ttf", 400, "normal"),
     (DOCUMENT_TEXT_FAMILY, "inter/Inter-SemiBold.ttf", 600, "normal"),
@@ -247,7 +237,10 @@ def ensure_fontconfig() -> None:
     conf = Path(tempfile.gettempdir()) / f"docforge-fonts-{os.getuid() if hasattr(os, 'getuid') else 0}.conf"
     text = (
         '<?xml version="1.0"?>\n<!DOCTYPE fontconfig SYSTEM "fonts.dtd">\n<fontconfig>'
-        f"{include}<dir>{FONTS_DIRECTORY}</dir></fontconfig>\n"
+        f"{include}<dir>{FONTS_DIRECTORY}</dir>"
+        # The folder also holds subset web fonts (WOFF2); documents must use the full TTFs.
+        f"<selectfont><rejectfont><glob>{FONTS_DIRECTORY}/*/*.woff2</glob></rejectfont></selectfont>"
+        "</fontconfig>\n"
     )
     if not conf.is_file() or conf.read_text(encoding="utf-8") != text:
         conf.write_text(text, encoding="utf-8")

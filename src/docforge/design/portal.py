@@ -16,6 +16,8 @@ from typing import Any, Dict, List, Optional
 
 import yaml
 
+from coreforge.site import robots_txt
+
 SITES_FILE = Path(__file__).with_name("sites.yaml")
 SOCIAL = Path(__file__).with_name("social")
 IMAGE_SIZE = (1200, 630)
@@ -115,25 +117,6 @@ def licence_fact(repo: Path, label: str = "Licence") -> Optional[str]:
                 return f"{label}: CC BY-SA 4.0"
             return f"{label}: see {name}"
     return None
-
-
-def robots_txt(site_url: str) -> str:
-    """Allow every crawler and name the sitemap Quarto writes."""
-    return f"User-agent: *\nAllow: /\nSitemap: {site_url.rstrip('/')}/sitemap.xml\n"
-
-
-def llms_txt(title: str, summary: str, sections: List[tuple]) -> str:
-    """An ``llms.txt`` (llmstxt.org): a title, a one-line summary and linked sections.
-
-    ``sections`` is ``[(heading, [(text, url, note), ...]), ...]``.
-    """
-    parts = [f"# {title}\n\n> {summary.strip()}\n"]
-    for heading, links in sections:
-        if not links:
-            continue
-        lines = "\n".join(f"- [{text}]({url})" + (f": {note}" if note else "") for text, url, note in links)
-        parts.append(f"## {heading}\n\n{lines}\n")
-    return "\n".join(parts)
 
 
 def write_root_files(folder: Path, site_url: str, llms: str) -> List[Path]:

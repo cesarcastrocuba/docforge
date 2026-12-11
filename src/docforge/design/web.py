@@ -1,26 +1,24 @@
-"""The web look of the three DocForge sites, taken from ``handbookforge`` (HandbookForge).
+"""The web look of the three DocForge sites: DesignForge's Handbook theme and HandbookForge's chrome.
 
-DocForge does not keep a copy of the Handbook look. Each site stages the
-toolkit's own generators, exactly as the Handbook Hub does
-(``handbookforge.portal_quarto.stage_theme``): the Bootstrap defaults
-(``design.book_scss``), the token preamble, the book layout, the reading
-controls, the portal layout, the web fonts and the reading scripts. After
-Quarto renders, :func:`apply_chrome` writes the toolkit's site chrome into the
-pages: table scrollers, the enhanced sidebar, phone bars and the offline search
-index.
+DocForge does not keep a copy of the Handbook look. Each site stages DesignForge's
+generators (``designforge.design``), exactly as the Handbook Hub does: the
+Bootstrap defaults (``book_scss``), the token preamble, the book layout, the
+reading controls, the portal layout, the web fonts and the reading scripts.
+After Quarto renders, :func:`apply_chrome` writes HandbookForge's site chrome
+into the pages: table scrollers, the enhanced sidebar, phone bars and the
+offline search index.
 
 Only what the Handbook has no equivalent for stays in DocForge, in
 ``docforge.css``: the site switcher, the package colours, DocForge's caution
 callout and the DocForge-only components (sample and type cards).
 
-Toolkit modules this uses, so the shared web layer is known (plan decision 2):
-``design`` (``book_scss``, ``book_theme_css``, ``book_layout_css``,
+What this uses, so the shared web layer is known (plan decision 2):
+DesignForge ``design`` (``book_scss``, ``book_theme_css``, ``book_layout_css``,
 ``reading_css``, ``portal_layout_css``, ``font_assets``, ``font_licenses``,
 ``theme_transition_js``, ``page_transition_js``, ``table_scrollers_js``,
-``load_tokens``), ``site_chrome`` (``apply_book_site``, ``apply_portal_chrome``)
-and ``reading_site.mark_table_scrollers``, plus the packaged
-``render_data/html/search-palette.js``, ``reading-nav.js`` and
-``render_data/portal/metadata.html``.
+``load_tokens``) and its packaged ``html/search-palette.js`` and
+``reading-nav.js``; HandbookForge ``site_chrome`` (``apply_book_site``,
+``apply_portal_chrome``) and ``reading_site.mark_table_scrollers`` and its ``render_data/portal/metadata.html``.
 """
 
 from __future__ import annotations
@@ -32,7 +30,8 @@ from importlib.resources import files
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-from handbookforge import design as toolkit
+from designforge import design as toolkit
+from designforge.assets import asset_text
 from handbookforge import site_chrome
 from handbookforge.reading_site import mark_table_scrollers
 
@@ -46,26 +45,13 @@ TOOLKIT_STYLES = (
 # The reading scripts, in the order the Handbook Hub includes them.
 TOOLKIT_SCRIPTS = (
     ("handbook-table-scrollers", lambda: toolkit.table_scrollers_js()),
-    ("handbook-search-palette", lambda: _resource("render_data/html/search-palette.js")),
+    ("handbook-search-palette", lambda: asset_text("html/search-palette.js")),
     ("handbook-theme-transition", lambda: toolkit.theme_transition_js()),
     ("handbook-page-transition", lambda: toolkit.page_transition_js()),
-    ("handbook-reading-nav", lambda: _resource("render_data/html/reading-nav.js")),
+    ("handbook-reading-nav", lambda: asset_text("html/reading-nav.js")),
 )
 SCHEMES = ("light", "dark")
 EXTENSION = "html/docforge.css"
-
-
-def _resource(relative: str) -> str:
-    return files("handbookforge").joinpath(relative).read_text(encoding="utf-8")
-
-
-def toolkit_version() -> str:
-    try:
-        from importlib.metadata import version
-
-        return version("handbookforge")
-    except Exception:  # noqa: BLE001 - a source tree without metadata
-        return "unknown"
 
 
 def extension_css() -> str:
@@ -123,7 +109,7 @@ def theme_format(theme_dir: str, current: str) -> Dict[str, Any]:
     """
     canvas = toolkit.load_tokens()["color"]["canvas"]
     metadata = (
-        _resource("render_data/portal/metadata.html")
+        files("handbookforge").joinpath("render_data/portal/metadata.html").read_text(encoding="utf-8")
         .replace("{{light-canvas}}", canvas["light"])
         .replace("{{dark-canvas}}", canvas["dark"])
     )

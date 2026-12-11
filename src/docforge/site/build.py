@@ -1063,18 +1063,20 @@ def site_config(repo: Path, cases: List[Case]) -> str:
 
 def site_llms(repo: Path, cases: List[Case], site_url: str) -> str:
     """The example site's llms.txt: each case page, then each document page."""
-    from docforge.design.portal import llms_txt, sites
+    from coreforge.site import Link, llms_txt
+
+    from docforge.design.portal import sites
 
     entry = {}
     if (repo / "catalog-entry.json").is_file():
         entry = json.loads((repo / "catalog-entry.json").read_text(encoding="utf-8"))
     base = site_url.rstrip("/") + "/site"
-    sections = [("Cases", [(c.title, f"{base}/{c.slug}/index.html", c.summary) for c in cases])]
+    sections = [("Cases", [Link(c.title, f"{base}/{c.slug}/index.html", c.summary) for c in cases])]
     for case in cases:
         sections.append(
-            (case.title, [(d.title, f"{base}/{case.slug}/{d.slug}.html", d.doc_type) for d in case.documents])
+            (case.title, [Link(d.title, f"{base}/{case.slug}/{d.slug}.html", d.doc_type) for d in case.documents])
         )
-    sections.append(("Optional", [("DocForge", sites()["docforge"]["url"], "the tool and its document types")]))
+    sections.append(("Optional", [Link("DocForge", sites()["docforge"]["url"], "the tool and its document types")]))
     return llms_txt(entry.get("title", "Examples"), entry.get("summary", "Worked cases built with DocForge."), sections)
 
 

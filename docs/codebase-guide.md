@@ -35,7 +35,7 @@ Line counts are rounded and show where the weight of the code is.
 | `validate/` | 3,900 | `checker.py` (the gate), `deck.py`, `ats.py`, `evidence.py`, `lint.py`, `proposal.py`, `voice.py`, `language.py` |
 | `cli/` | 2,300 | One module per group of commands; `__init__.py` registers them in a fixed order |
 | `initiative/` | 2,100 | Initiatives: manifest, workflow, publish, versions |
-| `design/` | 1,900 | Design tokens, fonts, Office themes, web look and site chrome |
+| `design/` | 1,900 | Design tokens, Office themes and the web look; fonts and the Handbook theme come from DesignForge, contrast and `llms.txt` from CoreForge |
 | `site/` | 1,800 | `init-repo` and `site build/check/coverage` for example repositories |
 | `docsite/` | 1,400 | The DocForge site: `build.py`, `samples.py`, `links.py` |
 | `longdoc/` | 1,200 | Captions, numbering, cross-references, document control |

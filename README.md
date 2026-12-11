@@ -81,6 +81,7 @@ suite and how a release is made. `AGENTS.md` and `CLAUDE.md` hold the instructio
 ## Licence
 
 DocForge is MIT (see `LICENSE`), like the hub and the build files of the example
-repositories. The bundled Inter and JetBrains Mono fonts keep their SIL Open
-Font License (`OFL.txt` next to each), and cloud icon packs are never bundled:
+repositories. The Inter and JetBrains Mono fonts that documents embed come from
+DesignForge and keep their SIL Open Font License (`OFL.txt` next to each there),
+and cloud icon packs are never bundled:
 `docforge icons sync` downloads them under their vendors' terms.
