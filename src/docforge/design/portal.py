@@ -102,7 +102,8 @@ class Footer:
             links.append(f'<a href="{escape(data["docforge"]["url"])}">DocForge</a>')
         if current != "examples":
             links += [f'<a href="{escape(e["url"])}">{escape(example_label(e))}</a>' for e in data["examples"]]
-        return f"{escape(self.about)}<br>" + " · ".join(links)
+        # The bold first line is the forges' common footer lead (DesignForge DF-DEC-003).
+        return f'<strong class="footer-lead">{escape(self.about)}</strong><br>' + " · ".join(links)
 
 
 def licence_fact(repo: Path, label: str = "Licence") -> Optional[str]:

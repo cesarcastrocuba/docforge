@@ -49,6 +49,7 @@ def test_the_footer_links_the_other_sites_and_the_fonts():
     assert ">DocForge</a>" not in footer and "Hub" not in footer
     assert ">DocForge</a>" in _config("examples")["website"]["page-footer"]["center"]
     assert "Inter OFL" in footer and "Report an issue" in footer
+    assert footer.startswith('<strong class="footer-lead">')
 
 
 def test_the_links_to_docforge_come_from_sites_yaml():
