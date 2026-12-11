@@ -58,7 +58,7 @@ Each package page starts with its own version of these steps. See
 
 ## Tech stack
 
-Python 3.11+ with uv; python-docx, WeasyPrint and python-pptx for the formats; an
+Python 3.14+ with uv; python-docx, WeasyPrint and python-pptx for the formats; an
 own diagram layout engine; optional LibreOffice, Poppler and Tesseract; Quarto
 and GitHub Pages for the sites. Details: [Tech stack](docs/concepts/stack.md).
 
