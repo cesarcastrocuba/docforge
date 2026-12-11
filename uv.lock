@@ -176,8 +176,8 @@ wheels = [
 
 [[package]]
 name = "coreforge"
-version = "0.12.1"
-source = { git = "https://github.com/cesarcastrocuba/coreforge?rev=abc4600ef57a4b1514db5261de22c5851882282d#abc4600ef57a4b1514db5261de22c5851882282d" }
+version = "0.13.0"
+source = { git = "https://github.com/cesarcastrocuba/coreforge?rev=ad319ca53d597af2a6061866b35cdce5d8d57434#ad319ca53d597af2a6061866b35cdce5d8d57434" }
 
 [[package]]
 name = "coverage"
@@ -334,8 +334,8 @@ wheels = [
 
 [[package]]
 name = "designforge"
-version = "0.4.3"
-source = { git = "https://github.com/cesarcastrocuba/designforge?rev=34f8668dcd908e254d0ff8c628d46a74e2111c13#34f8668dcd908e254d0ff8c628d46a74e2111c13" }
+version = "0.5.0"
+source = { git = "https://github.com/cesarcastrocuba/designforge?rev=7505bc728612150aff81294f961d63687ad6f9a3#7505bc728612150aff81294f961d63687ad6f9a3" }
 dependencies = [
     { name = "coreforge" },
     { name = "jsonschema" },
@@ -405,8 +405,8 @@ xlsx = [
 
 [package.metadata]
 requires-dist = [
-    { name = "coreforge", git = "https://github.com/cesarcastrocuba/coreforge?rev=abc4600ef57a4b1514db5261de22c5851882282d" },
-    { name = "designforge", git = "https://github.com/cesarcastrocuba/designforge?rev=34f8668dcd908e254d0ff8c628d46a74e2111c13" },
+    { name = "coreforge", git = "https://github.com/cesarcastrocuba/coreforge?rev=ad319ca53d597af2a6061866b35cdce5d8d57434" },
+    { name = "designforge", git = "https://github.com/cesarcastrocuba/designforge?rev=7505bc728612150aff81294f961d63687ad6f9a3" },
     { name = "diagramforge", extras = ["docx", "pptx", "pdf"], git = "https://github.com/cesarcastrocuba/diagramforge.git?rev=0b2ab9bf2c87d4fdff8c37afe553ca6ebf0b2a85" },
     { name = "jinja2", specifier = ">=3.1.3" },
     { name = "jsonschema", specifier = ">=4.23" },
