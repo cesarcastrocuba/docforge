@@ -13,8 +13,8 @@ from pathlib import Path
 import pytest
 
 from docforge.api import diagram
-from docforge.diagrams.importers import DiagramImportError, import_file
-from docforge.diagrams.recognise import with_confidence
+from diagramforge.importers import DiagramImportError, import_file
+from diagramforge.recognise import with_confidence
 
 SOURCE = """type: c4-container
 title: "Invented bakery orders"

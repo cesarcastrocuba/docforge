@@ -511,7 +511,7 @@ def _protected_ranges(markdown: str) -> List[Tuple[int, int]]:
     ranges.extend(match.span() for match in _CHART_COMMENT.finditer(markdown))
     ranges.extend(match.span() for match in re.finditer(r"\{#[A-Za-z0-9_\-:]+\}", markdown))
     try:
-        from docforge.diagrams import find_diagram_blocks
+        from diagramforge import find_diagram_blocks
 
         ranges.extend((block.start, block.end) for block in find_diagram_blocks(markdown))
     except Exception:  # pragma: no cover - diagrams are optional for data-only drafts

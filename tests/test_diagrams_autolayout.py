@@ -8,7 +8,7 @@ import pytest
 from typer.testing import CliRunner
 
 from docforge.cli import app
-from docforge.diagrams import (
+from diagramforge import (
     DiagramError,
     auto_positions,
     build_scene,
@@ -20,7 +20,7 @@ from docforge.diagrams import (
     place_diagram,
     scene_to_svg,
 )
-from docforge.diagrams.autolayout import CROSSING_COST
+from diagramforge.autolayout import CROSSING_COST
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures" / "diagrams"
 runner = CliRunner()
@@ -136,7 +136,7 @@ def test_a_line_through_a_middle_element_gets_an_empty_cell():
 
 
 def test_the_repair_pass_removes_a_crossing_the_layered_placement_leaves():
-    from docforge.diagrams.autolayout import _Plan, _layered_positions
+    from diagramforge.autolayout import _Plan, _layered_positions
 
     # Phase 7 imports a Mermaid BiRel as one relation, so the c4.mmd sample no
     # longer leaves a crossing; this source states the case it needs.

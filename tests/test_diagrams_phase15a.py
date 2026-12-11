@@ -6,14 +6,14 @@ from pathlib import Path
 
 import pytest
 
-from docforge.diagrams import (
+from diagramforge import (
     DiagramError,
     build_scene,
     check_diagram_source,
     parse_diagram,
     scene_to_svg,
 )
-from docforge.diagrams.layout import (
+from diagramforge.layout import (
     PILL_TEXT_COLOR,
     frame_label_rect,
     line_dash,
@@ -25,9 +25,9 @@ from docforge.diagrams.layout import (
     scene_slide_font_size,
     segment_crosses_rect,
 )
-from docforge.diagrams.model import LineKind, diagram_to_yaml
-from docforge.diagrams.theme import line_tone_stroke
-from docforge.diagrams.validate import pill_problems
+from diagramforge.model import LineKind, diagram_to_yaml
+from diagramforge.theme import line_tone_stroke
+from diagramforge.validate import pill_problems
 
 FIXTURES = Path(__file__).parent / "fixtures" / "diagrams" / "phase15"
 REGION = (864.0, 356.4)
@@ -83,7 +83,7 @@ def test_r1_pills_touch_no_box_header_badge_pill_or_line(style: str):
     scene = build_scene(diagram, caption=False)
     assert scene.pills, "the mode must draw at least one pill"
     if style == "cloud":
-        from docforge.diagrams.cloud import cloud_element_obstacles
+        from diagramforge.cloud import cloud_element_obstacles
 
         boxes = [rect for box in scene.boxes for rect in cloud_element_obstacles(box)]
     else:
@@ -118,7 +118,7 @@ def test_r1_pills_touch_no_box_header_badge_pill_or_line(style: str):
 
 
 def test_r1_the_pill_uses_the_diagrams_smallest_text_size():
-    from docforge.diagrams.layout import frame_label_lines
+    from diagramforge.layout import frame_label_lines
 
     diagram = _fixture("r1-technology-pills.yaml")
     scene = build_scene(diagram, caption=False)
@@ -225,7 +225,7 @@ def test_r1_the_svg_draws_each_pill_once(style: str):
 def test_r1_powerpoint_draws_the_pill_as_a_rounded_rectangle_with_text():
     from pptx import Presentation
 
-    from docforge.diagrams.pptx import _emu, _origin, draw_scene_on_slide, fit_scale
+    from diagramforge.pptx import _emu, _origin, draw_scene_on_slide, fit_scale
 
     scene = build_scene(_fixture("r1-technology-pills.yaml"), caption=False)
     region = (0, 0, 12192000, 6858000)
@@ -253,7 +253,7 @@ def test_r1_powerpoint_draws_the_pill_as_a_rounded_rectangle_with_text():
 def test_r1_word_draws_the_pill_as_a_rounded_rectangle_with_text():
     import docx
 
-    from docforge.diagrams.docx import add_scene_paragraph
+    from diagramforge.docx import add_scene_paragraph
 
     scene = build_scene(_fixture("r1-technology-pills.yaml"), caption=False)
     document = docx.Document()
@@ -373,8 +373,8 @@ def test_r2_powerpoint_and_word_place_the_block_with_the_svg_geometry():
     import docx
     from pptx import Presentation
 
-    from docforge.diagrams.docx import add_scene_paragraph
-    from docforge.diagrams.pptx import _origin, draw_scene_on_slide, fit_scale
+    from diagramforge.docx import add_scene_paragraph
+    from diagramforge.pptx import _origin, draw_scene_on_slide, fit_scale
 
     scene = build_scene(_fixture("r2-key-right.yaml"), caption=False)
     region = (0, 0, 12192000, 6858000)
@@ -501,8 +501,8 @@ def test_r3_the_emitters_draw_a_dotted_kind():
     from pptx import Presentation
     from pptx.enum.dml import MSO_LINE
 
-    from docforge.diagrams.docx import add_scene_paragraph
-    from docforge.diagrams.pptx import draw_scene_on_slide
+    from diagramforge.docx import add_scene_paragraph
+    from diagramforge.pptx import draw_scene_on_slide
 
     diagram = _fixture("r3-four-line-kinds.yaml")
     scene = build_scene(diagram, caption=False)
@@ -537,8 +537,8 @@ def test_r3_the_pill_text_is_dark_on_a_white_fill():
 
 
 def test_r1_the_pill_text_reaches_the_alt_text_and_the_evidence():
-    from docforge.diagrams.model import diagram_visible_text
-    from docforge.diagrams.svg import scene_description
+    from diagramforge.model import diagram_visible_text
+    from diagramforge.svg import scene_description
 
     scene = build_scene(_fixture("r1-technology-overrides.yaml"), caption=False)
     description = scene_description(scene)

@@ -8,7 +8,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, List, Optional, Sequence, Set, Tuple
 
-from docforge.diagrams import find_diagram_blocks
+from diagramforge import find_diagram_blocks
 from docforge.validate.evidence import normalize_number
 
 ALLOWED_LAYOUTS = {

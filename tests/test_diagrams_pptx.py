@@ -13,9 +13,9 @@ from pptx.oxml.ns import qn
 from pptx.util import Pt
 from pypdf.generic import ContentStream
 
-from docforge.diagrams import build_scene, parse_diagram
-from docforge.diagrams.layout import line_label_center
-from docforge.diagrams.pptx import draw_scene_on_slide, fit_scale
+from diagramforge import build_scene, parse_diagram
+from diagramforge.layout import line_label_center
+from diagramforge.pptx import draw_scene_on_slide, fit_scale
 from docforge.ingest.extractors import compute_file_sha256
 from docforge.renderers.base import parse_draft_markdown
 from docforge.renderers.pptx_renderer import PptxRenderer, render_pdf_from_pptx

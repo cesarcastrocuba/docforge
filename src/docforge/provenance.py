@@ -16,7 +16,7 @@ from urllib.parse import unquote, urlsplit
 
 import pypdf
 
-from docforge.diagrams.model import find_diagram_blocks
+from diagramforge.model import find_diagram_blocks
 from docforge.data import data_files
 from docforge.design import resolve_brand_path
 from docforge.ingest.extractors import compute_file_sha256
@@ -253,7 +253,7 @@ def build_provenance_manifest(
 
     published_at_str = published_at or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
-    from docforge.diagrams.icons import icons_used
+    from diagramforge.icons import icons_used
 
     icon_records = [
         {
@@ -486,7 +486,7 @@ def verify_release(release_dir: Path, root: Optional[Path] = None) -> Verificati
             input_results.append(InputVerification(path=rel_path, status="ok"))
 
     # 1b. Compare the icon releases recorded in the manifest against the cache.
-    from docforge.diagrams.icons import resolve_icon
+    from diagramforge.icons import resolve_icon
 
     icon_results: List[InputVerification] = []
     for record in manifest.get("icons", []) or []:

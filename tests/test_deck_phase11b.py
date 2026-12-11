@@ -441,8 +441,8 @@ def test_phase11_deployment_diagram_fits_slide_without_orientation_at_1_5x_text(
     deck_project: Path,
 ) -> None:
     import re
-    from docforge.diagrams import build_scene, parse_diagram
-    from docforge.diagrams.pptx import draw_scene_on_slide, fit_scale, scene_min_font_size
+    from diagramforge import build_scene, parse_diagram
+    from diagramforge.pptx import draw_scene_on_slide, fit_scale, scene_min_font_size
     from docforge.profiles import get_profile
     from docforge.renderers.base import parse_draft_markdown
     from docforge.renderers.pptx_renderer import (
@@ -544,7 +544,7 @@ def test_phase11_deployment_diagram_fits_slide_without_orientation_at_1_5x_text(
 
 
 def test_slide_region_wraps_deployment_cloud_and_auto_c4_to_aspect_ratio() -> None:
-    from docforge.diagrams import build_scene, parse_diagram
+    from diagramforge import build_scene, parse_diagram
 
     wide_region = (864.0, 356.4)
     tall_region = (340.0, 720.0)
@@ -658,8 +658,8 @@ def test_deck_diagram_small_warning_names_size_slide_and_concrete_fix(
 
 def test_review1_slide_region_never_below_landscape_page_layout() -> None:
     import re
-    from docforge.diagrams import build_scene, check_diagram, find_diagram_blocks, parse_diagram
-    from docforge.diagrams.layout import scene_min_font_size
+    from diagramforge import build_scene, check_diagram, find_diagram_blocks, parse_diagram
+    from diagramforge.layout import scene_min_font_size
 
     region = (864.0, 356.0)
     fixtures_root = Path(__file__).resolve().parent / "fixtures"
@@ -805,8 +805,8 @@ def test_review1_lead_measured_with_brand_body_size_12(deck_project: Path) -> No
 
 
 def test_review1_place_region_rows_never_overlaps_blocks() -> None:
-    from docforge.diagrams import parse_diagram
-    from docforge.diagrams.deployment import _Block, _place_region_rows_by_element_links
+    from diagramforge import parse_diagram
+    from diagramforge.deployment import _Block, _place_region_rows_by_element_links
 
     def assert_no_block_overlap(blocks: list[_Block], offsets: list[tuple[int, int]]) -> None:
         rects = [
@@ -852,7 +852,7 @@ def test_review1_place_region_rows_never_overlaps_blocks() -> None:
 def test_review1_diagram_regions_keyed_by_id_or_line_with_fallback_and_error_handling(
     deck_project: Path,
 ) -> None:
-    from docforge.diagrams import find_diagram_blocks, parse_diagram
+    from diagramforge import find_diagram_blocks, parse_diagram
     from docforge.renderers.base import parse_draft_markdown
     from docforge.renderers.pptx_renderer import deck_diagram_regions
 

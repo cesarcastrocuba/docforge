@@ -15,8 +15,8 @@ import pypdf
 from typer.testing import CliRunner
 
 from docforge.cli import app
-from docforge.diagrams import PaperGeometry, build_scene, fit_diagram, parse_diagram
-from docforge.diagrams.page import MIN_PRINTED_FONT_PT
+from diagramforge import PaperGeometry, build_scene, fit_diagram, parse_diagram
+from diagramforge.page import MIN_PRINTED_FONT_PT
 from docforge.validate.checker import DocumentValidator
 
 from support import builtin_templates

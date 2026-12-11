@@ -143,7 +143,9 @@ def _local_links(text: str) -> str:
 def _guidance(docs: Path) -> Dict[str, Any]:
     """The vendor diagram advice and, per icon pack, the terms DocForge quotes."""
     diagrams = docs / "diagrams" / "index.md"
-    packs = Path(__file__).resolve().parents[1] / "diagrams" / "icons" / "packs"
+    import diagramforge.icons
+
+    packs = Path(diagramforge.icons.__file__).resolve().parent / "packs"
     terms = []
     for source in sorted(packs.glob("*/SOURCE.md")):
         text = source.read_text(encoding="utf-8")

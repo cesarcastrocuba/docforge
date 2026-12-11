@@ -8,7 +8,7 @@ from pathlib import Path
 import jinja2
 import pypdf
 
-from docforge.diagrams.page import page_geometry_for_template
+from diagramforge.page import page_geometry_for_template
 from docforge.design import document_brand
 from docforge.models.document import DocumentIR, RenderResult
 from docforge.profiles import profile_for
@@ -222,7 +222,7 @@ class PdfRenderer(BaseRenderer):
 
             from docforge.design import css_variables, css_overrides, font_face_css, handbook_components_css, paper_css
 
-            from docforge.diagrams.page import figure_height
+            from diagramforge.page import figure_height
 
             render_kwargs = {
                 "brand_css": font_face_css() + "\n" + css_variables() + "\n" + paper_css(),

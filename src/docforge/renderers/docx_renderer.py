@@ -28,10 +28,10 @@ from docx.oxml.ns import qn
 from docx.shared import Inches, Mm, Pt, RGBColor, Twips
 from lxml import html as lxml_html
 
-from docforge.diagrams import Diagram, build_scene, find_diagram_blocks, parse_diagram
-from docforge.diagrams.docx import EMU_PER_PT, DiagramIds, add_scene_paragraph
-from docforge.diagrams.model import diagram_caption
-from docforge.diagrams.page import (
+from diagramforge import Diagram, build_scene, find_diagram_blocks, parse_diagram
+from diagramforge.docx import EMU_PER_PT, DiagramIds, add_scene_paragraph
+from diagramforge.model import diagram_caption
+from diagramforge.page import (
     CAPTION_HEADROOM,
     LANDSCAPE_LEAD_HEADROOM,
     page_geometry_for_docx,

@@ -11,16 +11,16 @@ from pathlib import Path
 import pytest
 import yaml
 
-from docforge.diagrams import build_scene, parse_diagram, scene_to_svg
-from docforge.diagrams.docx import add_scene_paragraph
-from docforge.diagrams.icons import catalog
-from docforge.diagrams.icons.theme import (
+from diagramforge import build_scene, parse_diagram, scene_to_svg
+from diagramforge.docx import add_scene_paragraph
+from diagramforge.icons import catalog
+from diagramforge.icons.theme import (
     icon_url_id,
     resolve_diagram_icons,
     theme_match,
 )
-from docforge.diagrams.importers import import_d2
-from docforge.diagrams.layout import (
+from diagramforge.importers import import_d2
+from diagramforge.layout import (
     ICON_BOX_SIZE,
     ICON_ROW_EXTRA,
     box_text_center,
@@ -292,7 +292,7 @@ def _pptx_bytes(scene) -> bytes:
     from pptx import Presentation
     from pptx.util import Emu
 
-    from docforge.diagrams.pptx import draw_scene_on_slide
+    from diagramforge.pptx import draw_scene_on_slide
 
     presentation = Presentation()
     slide = presentation.slides.add_slide(presentation.slide_layouts[6])

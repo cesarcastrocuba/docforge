@@ -28,7 +28,7 @@ from docforge.design import (
     resolve_tokens,
     using_tokens,
 )
-from docforge.diagrams import build_scene, parse_diagram, scene_to_svg
+from diagramforge import build_scene, parse_diagram, scene_to_svg
 from docforge.models.document import DocumentFrontmatter, DocumentIR
 from docforge.profiles import get_profile
 from docforge.renderers.docx_renderer import DocxRenderer

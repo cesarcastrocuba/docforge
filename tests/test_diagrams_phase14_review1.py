@@ -16,14 +16,14 @@ import pytest
 from typer.testing import CliRunner
 
 from docforge.cli import app
-from docforge.diagrams import parse_diagram
-from docforge.diagrams.layout import (
+from diagramforge import parse_diagram
+from diagramforge.layout import (
     BORDER_SHADOW_DISTANCE,
     build_scene,
     line_hugs_box_border,
     line_points,
 )
-from docforge.diagrams.validate import check_diagram, check_diagram_source
+from diagramforge.validate import check_diagram, check_diagram_source
 from support import builtin_templates
 
 PHASE13 = Path(__file__).parent / "fixtures" / "diagrams" / "phase13"

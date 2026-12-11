@@ -46,7 +46,7 @@ Each one has a matching function in `docforge.api`: `icons_sync`, `icons_list`,
 ## Terms, cache and offline use
 
 The first `sync` of a pack prints the vendor terms from
-`src/docforge/diagrams/icons/packs/<pack>/SOURCE.md` and refuses without
+`diagramforge/icons/packs/<pack>/SOURCE.md` (in DiagramForge) and refuses without
 `--accept-terms`. Acceptance is remembered in the cache:
 
 ```bash

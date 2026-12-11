@@ -30,14 +30,14 @@ _ICON = re.compile(r"\bicon:\s*['\"]?([a-z0-9]+)/")
 
 
 def _diagram_types() -> List[str]:
-    from docforge.diagrams.extended5 import EXTENDED_TYPES
-    from docforge.diagrams.model import DIAGRAM_TYPES
+    from diagramforge.extended5 import EXTENDED_TYPES
+    from diagramforge.model import DIAGRAM_TYPES
 
     return [*DIAGRAM_TYPES, *sorted(EXTENDED_TYPES), "infra-model"]
 
 
 def _icon_packs() -> List[str]:
-    from docforge.diagrams.icons.catalog import available_packs
+    from diagramforge.icons.catalog import available_packs
 
     return [pack for pack in available_packs() if pack != "generic"]
 

@@ -41,7 +41,7 @@ from typing import (
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from docforge.diagrams import find_diagram_blocks
+from diagramforge import find_diagram_blocks
 from docforge.models.document import ValidationIssue
 from docforge.packs.architecture.adr_registry import get_known_adr_ids
 from docforge.packs.architecture.cover import CoverField, CoverMetaMixin

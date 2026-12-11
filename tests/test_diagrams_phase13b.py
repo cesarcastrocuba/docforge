@@ -9,7 +9,7 @@ import pytest
 from typer.testing import CliRunner
 
 from docforge.cli import app
-from docforge.diagrams import (
+from diagramforge import (
     auto_positions,
     build_scene,
     check_diagram,
@@ -19,14 +19,14 @@ from docforge.diagrams import (
     scene_min_font_size,
     scene_to_svg,
 )
-from docforge.diagrams.autolayout import placement_score
-from docforge.diagrams.cloud import CLOUD_ICON_GAP, _group_rect
-from docforge.diagrams.deployment import (
+from diagramforge.autolayout import placement_score
+from diagramforge.cloud import CLOUD_ICON_GAP, _group_rect
+from diagramforge.deployment import (
     translated_diagram,
     deployment_positions,
     node_element_ids,
 )
-from docforge.diagrams.layout import (
+from diagramforge.layout import (
     PARALLEL_SAME_LINE,
     boundary_element_ids,
     element_shape,
@@ -35,7 +35,7 @@ from docforge.diagrams.layout import (
     has_diagonal_segment,
     line_points,
 )
-from docforge.diagrams.model import element_block, find_diagram_blocks
+from diagramforge.model import element_block, find_diagram_blocks
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures" / "diagrams"
 PHASE13 = FIXTURES / "phase13"
@@ -91,7 +91,7 @@ def _content_font_size(scene) -> float:
 
 def _expected_box(element, cloud: bool):
     if cloud:
-        from docforge.diagrams.cloud import cloud_element_size
+        from diagramforge.cloud import cloud_element_size
 
         return cloud_element_size(element, compact=True)
     return element_size(element)
@@ -119,7 +119,7 @@ def _on_border(point, rect, tolerance: float = 1.0) -> bool:
 def _attachment_rects(box, cloud: bool):
     if not cloud:
         return [(box.x, box.y, box.w, box.h)]
-    from docforge.diagrams.cloud import _label_rect, _padded_icon_frame
+    from diagramforge.cloud import _label_rect, _padded_icon_frame
 
     rects = [_padded_icon_frame(box)]
     label = _label_rect(box)
@@ -238,7 +238,7 @@ def test_flow_lines_attach_to_the_drawn_boxes(path: Path):
 
 @pytest.mark.parametrize("path", [APPLICATION, INFRASTRUCTURE])
 def test_long_diagonals_are_routed_orthogonally_in_the_flow_fixtures(path: Path):
-    from docforge.diagrams import place_diagram
+    from diagramforge import place_diagram
 
     diagram = place_diagram(parse_diagram(fixture(path)))
     scene = build_scene(diagram, caption=False)
@@ -461,7 +461,7 @@ def test_flow_survives_serialisation():
 
 
 def test_a_frozen_layout_drops_the_arrangement():
-    from docforge.diagrams import place_diagram
+    from diagramforge import place_diagram
 
     placed = place_diagram(parse_diagram(fixture(APPLICATION)))
     text = diagram_to_yaml(placed, include_layout=False)

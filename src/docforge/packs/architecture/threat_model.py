@@ -15,7 +15,7 @@ import yaml
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from docforge.data import load_data
-from docforge.diagrams import DiagramError, find_diagram_blocks, parse_diagram
+from diagramforge import DiagramError, find_diagram_blocks, parse_diagram
 from docforge.models.document import ValidationIssue
 from docforge.packs.architecture.cover import CoverField, CoverMetaMixin
 

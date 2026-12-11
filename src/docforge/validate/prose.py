@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Iterator, List, Optional
 
-from docforge.diagrams.model import diagram_visible_text, find_diagram_blocks, strip_diagram_blocks
+from diagramforge.model import diagram_visible_text, find_diagram_blocks, strip_diagram_blocks
 
 _LINK = re.compile(r"\[([^\]]*)\]\([^)]*\)")
 _URL = re.compile(r"(?:https?://|www\.)\S+|\b[\w.+-]+@[\w.-]+\.[a-z]{2,}\b|\blinkedin\.com/\S+", re.IGNORECASE)

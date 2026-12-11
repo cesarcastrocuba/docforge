@@ -131,7 +131,7 @@ def test_html_has_a_table_of_contents_above_three_headings(deck, adr):
 
 
 def test_html_text_reaches_aa_in_both_themes(adr):
-    from docforge.diagrams.contrast import ratio
+    from diagramforge.contrast import ratio
 
     page = (adr / "draft.html").read_text()
     light = dict(re.findall(r"--(\w+): (#[0-9A-Fa-f]{6});", page.split("@media")[0]))

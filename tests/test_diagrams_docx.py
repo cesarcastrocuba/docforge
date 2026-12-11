@@ -15,8 +15,8 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH
 from typer.testing import CliRunner
 
 from docforge.cli import app
-from docforge.diagrams import build_scene, find_diagram_blocks, parse_diagram
-from docforge.diagrams.docx import EMU_PER_PT, add_scene_paragraph
+from diagramforge import build_scene, find_diagram_blocks, parse_diagram
+from diagramforge.docx import EMU_PER_PT, add_scene_paragraph
 
 from support import builtin_templates
 

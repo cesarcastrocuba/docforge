@@ -161,7 +161,7 @@ def diagram(
         recognise=recognise,
     )
     if result.context.get("report"):
-        from docforge.diagrams.report import format_table
+        from diagramforge.report import format_table
 
         for problem in result.problems:
             typer.echo(f"line {problem.line}: {problem.code}: {problem.message}", err=True)

@@ -51,7 +51,7 @@ flowchart TB
     api --> release["publish/, provenance.py, delivery.py<br/>releases and clean copies"]
     parse --> profiles[profiles/<br/>document-type profiles]
     parse --> packs[packs/<br/>pack registry and built-in packs]
-    render --> diagrams[diagrams/<br/>model, layout, drawing]
+    render --> diagrams[diagramforge<br/>model, layout, drawing]
     render --> design[design/<br/>tokens, fonts, Office themes]
 ```
 
@@ -61,8 +61,8 @@ flowchart TB
 | Draft model | `models/document.py`, `renderers/base.py`, `profiles/`, `packs/` | A draft is parsed into a `DocumentIR`: validated frontmatter, normalized Markdown and the resolved profile. |
 | Content expansion | `data.py`, `callouts.py`, `longdoc/`, `sources.py`, pack preprocessors | Data-bound tables and charts, callouts, captions and cross-references, citations, and the generated sections a pack adds. |
 | Renderers | `renderers/` | One renderer per format, registered by name; installed plugins can add more. |
-| Diagrams | `diagrams/` | Diagram YAML is parsed, laid out once into a `Scene`, then drawn as SVG, DrawingML (Word), PowerPoint shapes or exported formats. |
-| Checks | `validate/`, `longdoc/validator.py`, `diagrams/validate.py`, pack `checks.py` | `validate` blocks on errors; `lint` only warns. |
+| Diagrams | `diagramforge` (DiagramForge package) | Diagram YAML is parsed, laid out once into a `Scene`, then drawn as SVG, DrawingML (Word), PowerPoint shapes or exported formats. |
+| Checks | `validate/`, `longdoc/validator.py`, `diagramforge.validate`, pack `checks.py` | `validate` blocks on errors; `lint` only warns. |
 | Releases | `publish/manager.py`, `provenance.py`, `build_state.py`, `delivery.py`, `initiative/` | Immutable versions, manifests, freshness of built files, clean copies, and initiatives that version several documents together. |
 | Sites | `site/`, `docsite/`, `catalog/`, `design/` | Example repositories and their sites, the DocForge site, the catalog of example repositories, and the shared web look. |
 
@@ -129,31 +129,23 @@ folder by `packs._load_module`. See
 
 ## Diagrams
 
-The diagram package is the largest part of the code (about 40% of the lines).
-A fenced `diagram` block is parsed by `diagrams/model.py` into a typed model,
-laid out by `layout.py` and `autolayout.py` (with `routing.py` for orthogonal
-lines and `placement.py` for suggested positions) into a `Scene` of boxes,
-lines and decorations, and drawn by `svg.py`, `docx.py` and `pptx.py`. Types
-beyond C4 (deployment, sequence, swimlane, data flow, capability maps, context
-maps, layered views, value streams, class, ER, state machines, module
-dependencies, units) live in their own modules; `extended5.py` dispatches them
-without touching the C4 path. Imports from Mermaid, D2, PlantUML, draw.io, SVG
-and raster images, and exports to draw.io, Mermaid and PlantUML, sit beside the
-model. See [Diagrams](diagrams/index.md).
+Diagrams are their own product, [DiagramForge](https://github.com/cesarcastrocuba/diagramforge),
+which left DocForge with its Git history (owner decision of 2026-12-11, DiagramForge
+`DG-DEC-001`). DocForge installs a released DiagramForge (`pyproject.toml`) and imports the
+`diagramforge` package: a fenced `diagram` block is parsed by `diagramforge.model` into a typed
+model, laid out by `layout` and `autolayout` (with `routing` for orthogonal lines) into a `Scene`,
+and drawn by `svg`, `docx` and `pptx`; types beyond C4, imports and exports sit beside them. See
+[Diagrams](diagrams/index.md).
 
-The package is being prepared to become a standalone product (owner decision of
-2026-12-11: an internal boundary first, then its own repository). Two rules hold
-meanwhile, checked by `tests/test_diagrams_boundary.py`:
+DiagramForge imports no forge. It asks its host for the design tokens and for reproducible PDF
+properties, and DocForge answers through `docforge.design.diagram_host`, declared as the
+`diagramforge.host` entry point in `pyproject.toml`. DiagramForge finds it on first use, so a
+document's brand (`docforge.design.using_tokens`) reaches its diagrams.
+`diagramforge.compare` receives the render command from `api.diagram`.
 
-- **One door in.** No module of `diagrams/` imports from the rest of DocForge
-  except `diagrams/host.py`, which may reach only `docforge.design` (the active,
-  built-in and platform tokens) and `renderers/package_meta.py` (reproducible PDF
-  properties). Whatever a caller must give a standalone diagram package is that
-  file's list. `diagrams/compare.py` receives the render command from
-  `api.diagram` instead of importing the API.
-- **A known surface out.** The rest of DocForge imports from the package only the
-  names in the test's `PUBLIC_SURFACE`. A new name is added there in the same pull
-  request; a name no longer used is removed.
+The `docforge diagram` and `docforge icons` commands, the diagram checks inside `validate`, and the
+tests that go through DocForge's command line, API, renderers or validators stay here; the
+diagram engine's own tests live in DiagramForge.
 
 ## Delivery
 

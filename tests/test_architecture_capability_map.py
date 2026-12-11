@@ -11,7 +11,7 @@ import pytest
 from pydantic import ValidationError
 
 from docforge import api
-from docforge.diagrams import (
+from diagramforge import (
     build_capability_scene,
     build_scene,
     check_diagram_source,
@@ -20,7 +20,7 @@ from docforge.diagrams import (
     parse_diagram,
     scene_to_svg,
 )
-from docforge.diagrams.capability import CapabilityDiagram
+from diagramforge.capability import CapabilityDiagram
 from docforge.longdoc.validator import LongDocValidator
 from docforge.models.document import ValidationReport
 from docforge.packs import (
@@ -273,7 +273,7 @@ def test_diagram_type_parses_lays_out_and_serialises():
 def test_diagram_draws_native_powerpoint_shapes():
     from pptx import Presentation
 
-    from docforge.diagrams.pptx import draw_scene_on_slide
+    from diagramforge.pptx import draw_scene_on_slide
 
     source = (
         "type: capability-map\n"

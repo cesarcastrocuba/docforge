@@ -9,8 +9,8 @@ import pytest
 from pptx import Presentation
 from pptx.util import Pt
 
-from docforge.diagrams.docx import add_scene_paragraph
-from docforge.diagrams.layout import (
+from diagramforge.docx import add_scene_paragraph
+from diagramforge.layout import (
     LABEL_BOX_TOLERANCE,
     MIN_LABEL_WRAP_WIDTH,
     MIN_RELATION_LABEL_WIDTH,
@@ -33,12 +33,12 @@ from docforge.diagrams.layout import (
     place_line_labels,
     relation_label_overlaps,
 )
-from docforge.diagrams.routing import BOX_CLEARANCE, CORNER_ATTACH_MARGIN
-from docforge.diagrams.model import find_diagram_blocks, parse_diagram
-from docforge.diagrams.pptx import draw_scene_on_slide
-from docforge.diagrams.routing import line_defects, route_frame_lines
-from docforge.diagrams.svg import scene_to_svg
-from docforge.diagrams.validate import check_diagram_source, scene_label_problems
+from diagramforge.routing import BOX_CLEARANCE, CORNER_ATTACH_MARGIN
+from diagramforge.model import find_diagram_blocks, parse_diagram
+from diagramforge.pptx import draw_scene_on_slide
+from diagramforge.routing import line_defects, route_frame_lines
+from diagramforge.svg import scene_to_svg
+from diagramforge.validate import check_diagram_source, scene_label_problems
 
 FIXTURES = Path(__file__).parent / "fixtures" / "diagrams"
 PHASE10 = FIXTURES / "phase10"
@@ -188,7 +188,7 @@ def test_markers_are_numbered_in_relation_order_with_their_full_text_in_the_key(
     placed = place_line_labels(lines, [], boxes)
     assert [line.marker for line in placed] == [1, 2]
     scene = Scene(width=430, height=250, lines=placed, boxes=boxes)
-    from docforge.diagrams.legend import with_legend
+    from diagramforge.legend import with_legend
 
     scene = with_legend(scene, _Diagram)
     assert scene.key is not None
@@ -216,7 +216,7 @@ def test_the_key_under_the_figure_is_drawn_in_svg_docx_and_pptx():
         boxes,
     )
     scene = Scene(width=430, height=250, lines=lines, boxes=boxes)
-    from docforge.diagrams.legend import with_legend
+    from diagramforge.legend import with_legend
 
     scene = with_legend(scene, _Diagram)
     assert scene.key is not None
@@ -350,7 +350,7 @@ relations:
 
 def test_validate_writes_one_png_preview_per_diagram(tmp_path, monkeypatch):
     from docforge import api
-    from docforge.diagrams.preview import preview_tools
+    from diagramforge.preview import preview_tools
 
     missing = preview_tools()
     if missing is not None:
@@ -412,7 +412,7 @@ def _distance_to_corner(point, rect):
 
 def _segment_enters_rect(start, end, rect, tolerance=0.05):
     """Does the segment go inside the rectangle, beyond a small tolerance?"""
-    from docforge.diagrams.layout import segment_rect_interval
+    from diagramforge.layout import segment_rect_interval
 
     shrunk = (
         rect[0] + tolerance,
@@ -437,14 +437,14 @@ def test_a_deployment_header_wraps_inside_its_frame():
     header = next(
         item for item in scene.frames if item.id == "old"
     )
-    from docforge.diagrams.layout import frame_label_lines
+    from diagramforge.layout import frame_label_lines
 
     assert len(frame_label_lines(header)) >= 2
     assert frame_label_box_overlaps(scene.frames, scene.boxes) == []
 
 
 def test_a_header_wider_than_its_frame_is_reported_with_the_frame_id():
-    from docforge.diagrams.layout import frame_label_too_wide
+    from diagramforge.layout import frame_label_too_wide
 
     frame = SceneFrame(
         id="narrow", label="Header", x=10, y=10, w=2, h=40, label_position="top-left"
@@ -532,7 +532,7 @@ def test_a_label_slides_away_from_another_line_crossing():
                 continue
             points = line_points(other)
             for start, end in zip(points, points[1:]):
-                from docforge.diagrams.layout import segment_rect_interval
+                from diagramforge.layout import segment_rect_interval
 
                 shrunk = (rect[0] + 0.5, rect[1] + 0.5, rect[2] - 1.0, rect[3] - 1.0)
                 assert segment_rect_interval(start, end, shrunk) is None, (

@@ -8,7 +8,7 @@ import pytest
 from typer.testing import CliRunner
 
 from docforge.cli import app
-from docforge.diagrams import (
+from diagramforge import (
     DiagramImportError,
     build_scene,
     check_diagram_source,

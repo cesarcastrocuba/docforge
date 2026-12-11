@@ -14,7 +14,7 @@ from typer.testing import CliRunner
 
 from docforge.api import diagram
 from docforge.cli import app
-from docforge.diagrams import build_scene, parse_diagram
+from diagramforge import build_scene, parse_diagram
 
 ROOT = Path(__file__).resolve().parents[1]
 DIAGRAM_FIXTURES = ROOT / "tests" / "fixtures" / "diagrams"
@@ -131,7 +131,7 @@ def test_r5_every_drawio_key_is_a_style_drawio_draws():
     """The keys come from draw.io's sidebars: an Azure image or an AWS resource icon."""
     import re
 
-    from docforge.diagrams.icons.catalog import drawio_signature, load_index
+    from diagramforge.icons.catalog import drawio_signature, load_index
 
     pattern = re.compile(
         r"^(image=img/lib/azure2/[a-z_]+/[A-Za-z0-9_\-\.()]+\.svg"
@@ -148,7 +148,7 @@ def test_r5_every_drawio_key_is_a_style_drawio_draws():
 
 
 def test_r5_reverse_lookup_ignores_colours_and_label_settings():
-    from docforge.diagrams.icons.catalog import icon_for_drawio_shape
+    from diagramforge.icons.catalog import icon_for_drawio_shape
 
     style = (
         "sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#123456;"
@@ -178,8 +178,8 @@ def _model(diagram_object):
 
 
 def test_r9_export_then_import_gives_the_same_model(tmp_path: Path):
-    from docforge.diagrams.importers import import_file
-    from docforge.diagrams.placement import complete_grid
+    from diagramforge.importers import import_file
+    from diagramforge.placement import complete_grid
 
     res = diagram(HARBOUR, check=False, output=tmp_path, to="drawio")
     assert res.ok
@@ -215,7 +215,7 @@ def _foreign_checks(result):
 
 
 def test_r9_a_foreign_drawio_file_is_read_from_what_it_draws():
-    from docforge.diagrams.importers import import_file
+    from diagramforge.importers import import_file
 
     _foreign_checks(import_file(FOREIGN))
 
@@ -226,7 +226,7 @@ def test_r9_a_compressed_page_is_inflated(tmp_path: Path):
     import zlib
     from urllib.parse import quote
 
-    from docforge.diagrams.importers import import_file
+    from diagramforge.importers import import_file
 
     text = FOREIGN.read_text(encoding="utf-8")
     model = re.search(r"<mxGraphModel.*</mxGraphModel>", text, re.S).group(0)
@@ -247,7 +247,7 @@ def test_r9_cli_imports_a_drawio_file(tmp_path: Path):
 
 
 def test_r9_a_sequence_page_is_refused(tmp_path: Path):
-    from docforge.diagrams.importers import DiagramImportError, import_file
+    from diagramforge.importers import DiagramImportError, import_file
 
     page = tmp_path / "seq.drawio"
     page.write_text(
@@ -261,8 +261,8 @@ def test_r9_a_sequence_page_is_refused(tmp_path: Path):
 
 
 def test_r9_round_trip_of_a_container_diagram_with_a_boundary(tmp_path: Path):
-    from docforge.diagrams.importers import import_file
-    from docforge.diagrams.placement import complete_grid
+    from diagramforge.importers import import_file
+    from diagramforge.placement import complete_grid
 
     source = tmp_path / "bakery.yaml"
     source.write_text(
@@ -294,7 +294,7 @@ PLANTUML = Path(__file__).parent / "fixtures" / "exchange" / "plantuml"
 
 
 def test_r10_c4_plantuml_becomes_a_container_diagram():
-    from docforge.diagrams.importers import import_file
+    from diagramforge.importers import import_file
 
     result = import_file(PLANTUML / "bakery-c4.puml")
     d = result.diagram
@@ -314,7 +314,7 @@ def test_r10_c4_plantuml_becomes_a_container_diagram():
 
 
 def test_r10_plantuml_sequence_keeps_aliases_replies_and_fragments():
-    from docforge.diagrams.importers import import_file
+    from diagramforge.importers import import_file
 
     result = import_file(PLANTUML / "bakery-sequence.puml")
     d = result.diagram
@@ -332,7 +332,7 @@ def test_r10_plantuml_sequence_keeps_aliases_replies_and_fragments():
 
 
 def test_r10_c4_plantuml_deployment_nodes(tmp_path: Path):
-    from docforge.diagrams.importers import import_file
+    from diagramforge.importers import import_file
 
     source = tmp_path / "ovens.puml"
     source.write_text(
@@ -359,7 +359,7 @@ def test_r10_c4_plantuml_deployment_nodes(tmp_path: Path):
     ],
 )
 def test_r10_other_plantuml_diagrams_are_refused(tmp_path: Path, text, kind):
-    from docforge.diagrams.importers import DiagramImportError, import_file
+    from diagramforge.importers import DiagramImportError, import_file
 
     source = tmp_path / "other.puml"
     source.write_text(text, encoding="utf-8")
@@ -378,7 +378,7 @@ def test_r10_cli_imports_plantuml_and_the_result_renders(tmp_path: Path):
 
 
 def test_mermaid_participant_without_an_alias_is_read():
-    from docforge.diagrams.importers import import_mermaid
+    from diagramforge.importers import import_mermaid
 
     d = import_mermaid("sequenceDiagram\nparticipant oven\nparticipant baker\noven->>baker: Ready\n").diagram
     assert [(p.id, p.label) for p in d.participants] == [("oven", "oven"), ("baker", "baker")]
@@ -390,7 +390,7 @@ FOREIGN_SVG = EXCHANGE_FIXTURES / "bakery-foreign.svg"
 @pytest.mark.parametrize("to", ["svg", "png"])
 def test_r13_an_exported_image_gives_its_yaml_back_unchanged(tmp_path: Path, to: str):
     if to == "png":
-        from docforge.diagrams.preview import preview_tools
+        from diagramforge.preview import preview_tools
 
         if preview_tools() is not None:
             pytest.skip("PNG export tools are missing")
@@ -405,7 +405,7 @@ def test_r13_an_exported_image_gives_its_yaml_back_unchanged(tmp_path: Path, to:
 
 
 def test_r13_no_source_leaves_only_the_metadata_out(tmp_path: Path):
-    from docforge.diagrams.embed import strip_svg_source
+    from diagramforge.embed import strip_svg_source
 
     assert diagram(HARBOUR, check=False, output=tmp_path / "with").ok
     assert diagram(HARBOUR, check=False, output=tmp_path / "without", no_source=True).ok
@@ -417,7 +417,7 @@ def test_r13_no_source_leaves_only_the_metadata_out(tmp_path: Path):
 
 
 def test_r13_png_source_survives_in_an_itxt_chunk():
-    from docforge.diagrams.embed import PNG_SIGNATURE, _chunk, embed_png, read_source
+    from diagramforge.embed import PNG_SIGNATURE, _chunk, embed_png, read_source
 
     png = PNG_SIGNATURE + _chunk(b"IHDR", b"\x00" * 13) + _chunk(b"IEND", b"")
     text = "type: c4-context\ntitle: Ünïcode bakery ✓\n"
@@ -431,8 +431,8 @@ def test_r13_png_source_survives_in_an_itxt_chunk():
 
 
 def test_r13_a_docforge_svg_without_source_comes_back_approximately(tmp_path: Path):
-    from docforge.diagrams.importers import import_file
-    from docforge.diagrams.placement import complete_grid
+    from diagramforge.importers import import_file
+    from diagramforge.placement import complete_grid
 
     assert diagram(HARBOUR, check=False, output=tmp_path, no_source=True).ok
     result = import_file(tmp_path / "harbour-deployment.svg")
@@ -450,7 +450,7 @@ def test_r13_a_docforge_svg_without_source_comes_back_approximately(tmp_path: Pa
 
 
 def test_r13_a_foreign_svg_is_read_from_its_shapes():
-    from docforge.diagrams.importers import import_file
+    from diagramforge.importers import import_file
 
     result = import_file(FOREIGN_SVG)
     d = result.diagram
@@ -476,8 +476,8 @@ def test_r13_drawio_svg_and_png_exports_are_read_through_r9(tmp_path: Path):
     from html import escape as html_escape
     from urllib.parse import quote
 
-    from docforge.diagrams.embed import PNG_SIGNATURE, _chunk
-    from docforge.diagrams.importers import import_file
+    from diagramforge.embed import PNG_SIGNATURE, _chunk
+    from diagramforge.importers import import_file
 
     mxfile = FOREIGN.read_text(encoding="utf-8")
     svg = tmp_path / "bakery.svg"
@@ -500,7 +500,7 @@ def test_r13_drawio_svg_and_png_exports_are_read_through_r9(tmp_path: Path):
 def test_r13_a_vector_pdf_comes_back_approximately(tmp_path: Path):
     import shutil
 
-    from docforge.diagrams.importers import import_file
+    from diagramforge.importers import import_file
 
     if not (shutil.which("pdftocairo") and shutil.which("pdftotext")):
         pytest.skip("poppler is missing")
@@ -514,8 +514,8 @@ def test_r13_a_vector_pdf_comes_back_approximately(tmp_path: Path):
 
 
 def test_r13_a_raster_image_without_source_stops_with_the_ways_forward(tmp_path: Path):
-    from docforge.diagrams.importers import DiagramImportError, import_file
-    from docforge.diagrams.embed import PNG_SIGNATURE, _chunk
+    from diagramforge.importers import DiagramImportError, import_file
+    from diagramforge.embed import PNG_SIGNATURE, _chunk
 
     png = tmp_path / "whiteboard.png"
     png.write_bytes(PNG_SIGNATURE + _chunk(b"IHDR", b"\x00" * 13) + _chunk(b"IEND", b""))
@@ -529,7 +529,7 @@ def test_r13_a_raster_image_without_source_stops_with_the_ways_forward(tmp_path:
 
 
 def test_r13_compare_writes_the_redraw_beside_the_original(tmp_path: Path):
-    from docforge.diagrams.preview import preview_tools
+    from diagramforge.preview import preview_tools
 
     if preview_tools() is not None:
         pytest.skip("PNG export tools are missing")
