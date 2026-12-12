@@ -540,7 +540,7 @@ def _size(size: int) -> str:
 
 
 def read_url(repo: Path, document: Document) -> str:
-    """The document's Markdown on the repository's read branch (sites.yaml ``read_branch``), or ""."""
+    """The document's Markdown on the repository's read branch (the registry's ``read_branch``), or ""."""
     entry = {}
     if (repo / "catalog-entry.json").is_file():
         entry = json.loads((repo / "catalog-entry.json").read_text(encoding="utf-8"))
@@ -1004,7 +1004,7 @@ def _pack_of_family(family: str) -> str:
 
 
 def _listed_site(repo: Path, entry: dict) -> dict:
-    """This repository's entry in sites.yaml: by folder name, else the first site of its package."""
+    """This repository's entry in the registry's sites: by folder name, else the first site of its package."""
     from docforge.design.portal import example_sites
 
     known = {e["name"]: e for e in example_sites()}
@@ -1222,7 +1222,7 @@ def cases_index(repo: Path, cases: List[Case], release_url: Optional[str]) -> di
 
     A book's toolkit reads this file (HandbookForge ``xref lock``) to link each worked example to
     its case, so the book never copies the site's addresses by hand. The sections come from each
-    ``case.md``'s ``source.section``; the addresses from the site's URL in ``sites.yaml``.
+    ``case.md``'s ``source.section``; the addresses from the site's URL in the registry.
     """
     from docforge.site.template import docforge_version
 

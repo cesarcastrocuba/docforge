@@ -3063,25 +3063,25 @@
         "pack": "aws",
         "title": "AWS icon pack",
         "source": "https://aws.amazon.com/architecture/icons/",
-        "terms": "> Customers and partners may use the AWS Architecture Icons to create\n> architecture diagrams and to put them in whitepapers, presentations, data\n> sheets and posters.\n\nThe icons are AWS copyright. AWS asks that they not be modified; DocForge keeps\nthe file byte-for-byte, draws it at its aspect ratio and puts the indexed\nproduct title next to it. The AWS terms do not grant an explicit permission to\nredistribute the icons inside a tool, which is why DocForge ships none."
+        "terms": "> Customers and partners may use the AWS Architecture Icons to create\n> architecture diagrams and to put them in whitepapers, presentations, data\n> sheets and posters.\n\nThe icons are AWS copyright. AWS asks that they not be modified; DiagramForge keeps\nthe file byte-for-byte, draws it at its aspect ratio and puts the indexed\nproduct title next to it. The AWS terms do not grant an explicit permission to\nredistribute the icons inside a tool, which is why DiagramForge ships none."
       },
       {
         "pack": "azure",
         "title": "Azure icon pack",
         "source": "https://learn.microsoft.com/en-us/azure/architecture/icons/",
-        "terms": "> Microsoft permits the use of these icons in architectural diagrams, training\n> materials, or documentation. You can copy, distribute, and display the icons\n> only for the permitted use unless granted explicit permission by Microsoft.\n\nMicrosoft also asks that the icons not be cropped, flipped, rotated, distorted\nor otherwise changed, and that the product name appears near the icon.\nDocForge keeps the file byte-for-byte, draws it at its aspect ratio and puts the\nindexed product title next to it."
+        "terms": "> Microsoft permits the use of these icons in architectural diagrams, training\n> materials, or documentation. You can copy, distribute, and display the icons\n> only for the permitted use unless granted explicit permission by Microsoft.\n\nMicrosoft also asks that the icons not be cropped, flipped, rotated, distorted\nor otherwise changed, and that the product name appears near the icon.\nDiagramForge keeps the file byte-for-byte, draws it at its aspect ratio and puts the\nindexed product title next to it."
       },
       {
         "pack": "gcp",
         "title": "Google Cloud icon pack",
         "source": "https://cloud.google.com/icons",
-        "terms": "> Google Cloud icons are offered for use in architecture diagrams.\n\nA licence for the artwork was not confirmed on Google's own pages. DocForge\ntherefore ships none, keeps each file byte-for-byte, draws it at its aspect\nratio and puts the indexed product title next to it."
+        "terms": "> Google Cloud icons are offered for use in architecture diagrams.\n\nA licence for the artwork was not confirmed on Google's own pages. DiagramForge\ntherefore ships none, keeps each file byte-for-byte, draws it at its aspect\nratio and puts the indexed product title next to it."
       },
       {
         "pack": "k8s",
         "title": "Kubernetes icon pack",
         "source": "https://github.com/kubernetes/community/tree/main/icons",
-        "terms": "> The Kubernetes Icons Set is licensed under a choice of either Apache-2.0 or\n> CC-BY-4.0 (Creative Commons Attribution 4.0 International). The Kubernetes\n> logo is a registered trademark of The Linux Foundation, and use of it as a\n> trademark is subject to The Linux Foundation's Trademark Usage Guidelines.\n\nDocForge uses the unlabeled drawings so the product name is drawn once, by\nDocForge, next to the icon."
+        "terms": "> The Kubernetes Icons Set is licensed under a choice of either Apache-2.0 or\n> CC-BY-4.0 (Creative Commons Attribution 4.0 International). The Kubernetes\n> logo is a registered trademark of The Linux Foundation, and use of it as a\n> trademark is subject to The Linux Foundation's Trademark Usage Guidelines.\n\nDiagramForge uses the unlabeled drawings so the product name is drawn once, by\nDiagramForge, next to the icon."
       }
     ]
   }

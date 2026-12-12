@@ -9,16 +9,17 @@ navbar, and every footer links the other sites.
 | Site | Address | Repository | What it shows |
 | --- | --- | --- | --- |
 | DocForge | <https://cesarcastrocuba.github.io/docforge/> | [`docforge`](https://github.com/cesarcastrocuba/docforge) | The core, the packages, every document type (Architecture by phase), diagrams, the tech stack, guides, the command reference, one sample per type, and the Examples page that lists the example sites |
-| Solutions Architecture Examples | <https://cesarcastrocuba.github.io/docforge-solutions-architecture/> | [`docforge-solutions-architecture`](https://github.com/cesarcastrocuba/docforge-solutions-architecture) | Worked solution architecture cases: overview, cases, the standards each document follows, sources and downloads |
-| Software Architecture Examples | <https://cesarcastrocuba.github.io/docforge-software-architecture/> | [`docforge-software-architecture`](https://github.com/cesarcastrocuba/docforge-software-architecture) | Worked software architecture cases, from the *Software Architecture* handbook |
-| Enterprise Architecture Examples | <https://cesarcastrocuba.github.io/docforge-enterprise-architecture/> | [`docforge-enterprise-architecture`](https://github.com/cesarcastrocuba/docforge-enterprise-architecture) | Worked enterprise architecture cases, from the *Enterprise Architecture* handbook |
+| Solutions architecture cases | <https://cesarcastrocuba.github.io/docforge-solutions-architecture/> | [`docforge-solutions-architecture`](https://github.com/cesarcastrocuba/docforge-solutions-architecture) | Worked solution architecture cases: overview, cases, the standards each document follows, sources and downloads |
+| Software architecture cases | <https://cesarcastrocuba.github.io/docforge-software-architecture/> | [`docforge-software-architecture`](https://github.com/cesarcastrocuba/docforge-software-architecture) | Worked software architecture cases, from the *Software Architecture* handbook |
+| Enterprise architecture cases | <https://cesarcastrocuba.github.io/docforge-enterprise-architecture/> | [`docforge-enterprise-architecture`](https://github.com/cesarcastrocuba/docforge-enterprise-architecture) | Worked enterprise architecture cases, from the *Enterprise Architecture* handbook |
 
 An example site holds the documents of one package. The footer names it after
 that package, or by its own title when several sites share a package, as the
 three architecture sites do. A repository finds its own entry by its folder name. Other packages, such as
 Career, get their own example site when there are worked cases for them.
 
-The sites' addresses are in `src/docforge/design/sites.yaml`; the navbar,
+The sites' titles and addresses come from CoreForge's repository registry (the copy that ships
+with the pinned CoreForge, `coreforge.repos.packaged_registry()`); the navbar,
 sidebar and footer come from `docforge.design.portal`, so the sites cannot drift
 apart. Each package's display name and colour are in its `pack.yaml` (`site.title`,
 `site.colour`).
@@ -31,7 +32,7 @@ writes, for each site:
 
 | What | Where it comes from |
 | --- | --- |
-| `site-url` and a canonical URL on every page | The site's address in `src/docforge/design/sites.yaml` |
+| `site-url` and a canonical URL on every page | The site's address in CoreForge's registry |
 | `sitemap.xml` | Written by Quarto from `site-url`, one entry per page |
 | `robots.txt` | Allows every crawler and names the sitemap |
 | `llms.txt` | A summary and linked list for language models: packages, types and guides on the DocForge site; cases and documents on an example site |
@@ -78,7 +79,8 @@ An entry without a release, or one that lists a document type this DocForge
 does not know, is refused, so the site never links to unreleased work.
 `docforge catalog check` validates the whole catalog against the JSON Schema in
 `docforge.catalog.catalog`. A new example site also needs its entry in
-`src/docforge/design/sites.yaml`, so the footers link it. When its release publishes the cases as
+CoreForge's registry (`sdlc/repos.json`, kind `cases`, with `pack` and `companion_of`), so the footers
+link it once DocForge pins that CoreForge release. When its release publishes the cases as
 Markdown on a branch (`read` in the DocForge example repositories), the entry's
 `read_branch` names it, and each document page's Download menu then opens with
 "Read on GitHub".

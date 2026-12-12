@@ -21,7 +21,7 @@ Resolution is per document, in this order:
 1. Frontmatter `brand: path/to/tokens.json` (relative to the project root, or the
    draft's directory outside a project; absolute paths are also accepted).
 2. Project `resources/brand/tokens.json`.
-3. Packaged `src/docforge/design/tokens.json`.
+3. The packaged key palette, DiagramForge's `tokens/builtin.json` (`docforge.design.BUILTIN_TOKENS`), with the Handbook look applied.
 
 An explicitly selected missing or invalid file fails; it does not silently fall
 back. Brand changes, deletion and later creation of the optional project brand

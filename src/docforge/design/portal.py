@@ -18,7 +18,6 @@ import yaml
 from coreforge.site import robots_txt
 from designforge import sitechrome as site_chrome
 
-SITES_FILE = Path(__file__).with_name("sites.yaml")
 SOCIAL = Path(__file__).with_name("social")
 IMAGE_SIZE = (1200, 630)
 SITE_KEYS = ("docforge", "examples")
@@ -30,8 +29,27 @@ FONT_LINKS = (
 
 @lru_cache(maxsize=1)
 def sites() -> Dict[str, Any]:
-    """The sites from ``sites.yaml``: DocForge and the example sites."""
-    return yaml.safe_load(SITES_FILE.read_text(encoding="utf-8"))
+    """DocForge's site and the example (case) sites, from CoreForge's packaged registry.
+
+    The registry lists every repository once (``coreforge.repos.packaged_registry``); a case site
+    carries its ``pack`` and ``read_branch`` there, so DocForge keeps no list of addresses.
+    """
+    from coreforge.repos import packaged_registry
+
+    registry = packaged_registry()
+
+    def entry(name: str) -> Dict[str, str]:
+        repo = registry.get(name)
+        found = {"name": repo.name, "title": repo.title, "url": str(repo.site),
+                 "repository": registry.repository(repo.name)}
+        for key in ("pack", "read_branch"):
+            value = getattr(repo, key)
+            if value:
+                found[key] = value
+        return found
+
+    examples = [entry(repo.name) for repo in registry.repos if repo.kind == "cases" and repo.active and repo.site]
+    return {"docforge": entry("docforge"), "examples": examples}
 
 
 def example_sites(pack: Optional[str] = None) -> List[Dict[str, str]]:

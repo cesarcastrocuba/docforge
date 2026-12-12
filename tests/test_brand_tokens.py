@@ -18,6 +18,7 @@ from typer.testing import CliRunner
 
 from docforge.cli import app
 from docforge.design import (
+    BUILTIN_TOKENS,
     DIRECTORY,
     TokenError,
     Tokens,
@@ -292,7 +293,7 @@ def test_brand_check_and_init_codes(project):
     assert result.exit_code == 1 and "minimum" in result.output
     assert runner.invoke(app, ["brand", "init"]).exit_code == 0
     target = project / "resources/brand/tokens.json"
-    assert target.read_bytes() == (DIRECTORY / "tokens.json").read_bytes()
+    assert target.read_bytes() == BUILTIN_TOKENS.read_bytes()
     assert runner.invoke(app, ["brand", "init"]).exit_code == 1
 
 
