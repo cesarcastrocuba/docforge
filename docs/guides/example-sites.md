@@ -74,6 +74,28 @@ Markdown on a branch (`read` in the DocForge example repositories), the entry's
 `read_branch` names it, and each document page's Download menu then opens with
 "Read on GitHub".
 
+### The cases index, for the books
+
+`docforge site build` also writes `site/cases-index.json`, published on the site
+and attached to every release beside `catalog-entry.json`. It lists each case
+with its page on the site and the sections of its source book that the case
+develops, taken from the `source.section` of the case's `case.md` (one section,
+several separated by commas, or a YAML list):
+
+```json
+{"schema": "docforge.cases-index/1", "title": "…", "site_url": "https://…/",
+ "release_url": "https://…/releases/download/v1.0.4/", "docforge": "0.6.0",
+ "cases": [{"slug": "annual-sale", "title": "The annual sale", "summary": "…",
+            "url": "https://…/site/annual-sale/index.html",
+            "source": {"title": "…", "url": "…", "sections": ["19.6"]}}]}
+```
+
+A book links its worked examples to their cases from this file: HandbookForge's
+`handbookforge xref lock` reads the latest release's copy for each case site the
+hub's book registry names as the book's companion. Keep `source.section` to the
+numbers of the book's current edition; moving a case to another section is a
+change of this file that the book's next lock picks up.
+
 The DocForge site lists, on each type page, the released documents of that
 type. It reads them from `src/docforge/docsite/worked-examples.json`, an offline
 copy refreshed from the catalog:

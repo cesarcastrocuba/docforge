@@ -1191,6 +1191,59 @@ def _catalog(repo: Path, cases: List[Case], downloads: List[Download], release_u
     # Beside the pages, and among the release's files for `docforge catalog add`.
     (repo / SITE / "catalog-entry.json").write_text(text, encoding="utf-8")
     (repo / SITE / DOWNLOADS / "catalog-entry.json").write_text(text, encoding="utf-8")
+    index = json.dumps(cases_index(repo, cases, release_url), indent=2) + "\n"
+    (repo / SITE / CASES_INDEX).write_text(index, encoding="utf-8")
+    (repo / SITE / DOWNLOADS / CASES_INDEX).write_text(index, encoding="utf-8")
+
+
+CASES_INDEX = "cases-index.json"
+CASES_INDEX_SCHEMA = "docforge.cases-index/1"
+
+
+def case_sections(source: dict) -> List[str]:
+    """The source sections a case declares: ``"A.1"``, ``"18.1.4, 18.2.3"`` or a YAML list."""
+    section = (source or {}).get("section")
+    if section is None:
+        return []
+    items = section if isinstance(section, list) else re.split(r"[,;]", str(section))
+    return [str(item).strip() for item in items if str(item).strip()]
+
+
+def cases_index(repo: Path, cases: List[Case], release_url: Optional[str]) -> dict:
+    """Which case develops which section of its source book, and the page that shows it.
+
+    A book's toolkit reads this file (HandbookForge ``xref lock``) to link each worked example to
+    its case, so the book never copies the site's addresses by hand. The sections come from each
+    ``case.md``'s ``source.section``; the addresses from the site's URL in ``sites.yaml``.
+    """
+    from docforge.site.template import docforge_version
+
+    entry = {}
+    if (repo / "catalog-entry.json").is_file():
+        entry = json.loads((repo / "catalog-entry.json").read_text(encoding="utf-8"))
+    site_url = site_url_of(repo)
+    base = site_url.rstrip("/") + "/" if site_url else ""
+    return {
+        "schema": CASES_INDEX_SCHEMA,
+        "title": entry.get("title", "Examples"),
+        "site_url": site_url,
+        "release_url": release_url or "",
+        "docforge": docforge_version(),
+        "cases": [
+            {
+                "slug": case.slug,
+                "title": case.title,
+                "summary": case.summary,
+                "url": f"{base}{SITE}/{case.slug}/index.html",
+                "source": {
+                    "title": str((case.source or {}).get("title", "")),
+                    "url": str((case.source or {}).get("url", "")),
+                    "sections": case_sections(case.source),
+                },
+            }
+            for case in cases
+        ],
+    }
 
 
 def site_build(

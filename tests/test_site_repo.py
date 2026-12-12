@@ -352,3 +352,20 @@ def test_the_download_labels_say_what_each_file_is():
 
     assert FORMAT_LABELS["source"] == "DocForge source (draft.md)"
     assert ZIP_LABELS == {"md": "Markdown with figures (zip)", "qmd": "Quarto project (zip)"}
+
+
+def test_the_cases_index_maps_each_case_to_its_source_sections(built):
+    from docforge.site.build import CASES_INDEX_SCHEMA, case_sections
+
+    repo, _ = built
+    index = json.loads((repo / "site" / "cases-index.json").read_text(encoding="utf-8"))
+    # The same file is a release asset, so a book's toolkit can read the latest one.
+    assert (repo / "site" / "downloads" / "cases-index.json").read_text(encoding="utf-8") == json.dumps(index, indent=2) + "\n"
+    assert index["schema"] == CASES_INDEX_SCHEMA and index["release_url"] == RELEASE
+    case = index["cases"][0]
+    assert case["slug"] == "bakery" and case["title"] == "Bakery orders"
+    assert case["url"].endswith("site/bakery/index.html")
+    assert case["source"] == {"title": "Invented bakery book", "url": "https://example.org/bakery-book", "sections": ["2"]}
+    assert case_sections({"section": "18.1.4, 18.2.3; 18.2.4"}) == ["18.1.4", "18.2.3", "18.2.4"]
+    assert case_sections({"section": ["A.1", 12]}) == ["A.1", "12"]
+    assert case_sections({}) == []
