@@ -17,7 +17,8 @@ from typing import Any, ClassVar, Dict, List, Mapping, Optional, Sequence, Tuple
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from docforge.data import number as format_number, percent as format_percent
+from docforge.data import number as format_number
+from docforge.data import percent as format_percent
 from docforge.packs.architecture.cover import CoverField, CoverMetaMixin
 
 INVENTORY_MARKER = "<!-- migration-inventory -->"

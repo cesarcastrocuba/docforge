@@ -6,18 +6,18 @@ import shutil
 from pathlib import Path
 
 import pytest
+from initiative_support import (
+    SLUG,
+    ensure_built_members,
+    initiative_from_members,
+    make_initiative,
+)
 
 from docforge.initiative import (
     build_initiative,
     load_initiative,
     status_initiative,
     validate_initiative,
-)
-from initiative_support import (
-    SLUG,
-    ensure_built_members,
-    initiative_from_members,
-    make_initiative,
 )
 
 

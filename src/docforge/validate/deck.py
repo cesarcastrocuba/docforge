@@ -10,6 +10,8 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import pypdf
+from diagramforge import DiagramError, build_scene, parse_diagram
+from diagramforge.pptx import MIN_DIAGRAM_FONT_PT, fit_scale, scene_min_font_size
 from pptx import Presentation
 from pptx.enum.shapes import PP_PLACEHOLDER
 from pptx.oxml.ns import qn
@@ -33,8 +35,6 @@ from docforge.deck import (
     timeline_card_lines,
     variant_artifact_path,
 )
-from diagramforge import DiagramError, build_scene, parse_diagram
-from diagramforge.pptx import MIN_DIAGRAM_FONT_PT, fit_scale, scene_min_font_size
 from docforge.models.document import DocumentIR, ValidationIssue, ValidationReport
 from docforge.profiles import DocumentProfile, profile_for
 from docforge.renderers.base import is_spanish
@@ -735,7 +735,7 @@ class DeckValidator:
     def _check_placeholders(self, ir: DocumentIR, report: ValidationReport) -> None:
         # Check frontmatter and body
         full_text = ir.markdown_content
-        for key, val in ir.raw_frontmatter.items():
+        for val in ir.raw_frontmatter.values():
             if isinstance(val, str):
                 full_text += f"\n{val}"
 

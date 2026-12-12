@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import logging
 import os
-from pathlib import Path
 import sys
+from pathlib import Path
 from typing import Optional
 
 try:
@@ -15,8 +15,6 @@ except ImportError:
         from mcp.server.fastmcp import FastMCP as MCPServer
     except ImportError:
         MCPServer = None
-
-from mcp.types import CallToolResult
 
 from docforge import api
 from docforge.api import Problem, Result
@@ -34,6 +32,7 @@ from docforge.mcp.tools import (
     to_call_tool_result,
 )
 from docforge.project import find_project_root
+from mcp.types import CallToolResult
 
 
 def create_mcp_server(

@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pytest
 from PIL import Image
+from support import builtin_templates
 from typer.testing import CliRunner
 
 from docforge.cli import app
@@ -20,8 +21,6 @@ from docforge.publish.manager import ReleaseManager
 from docforge.renderers.base import parse_draft_markdown
 from docforge.renderers.docx_renderer import DocxRenderer
 from docforge.renderers.pptx_renderer import PptxRenderer
-
-from support import builtin_templates
 
 runner = CliRunner()
 REPO_ROOT = Path(__file__).resolve().parent.parent

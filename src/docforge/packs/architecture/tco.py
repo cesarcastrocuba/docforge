@@ -15,7 +15,8 @@ from typing import Any, ClassVar, Dict, List, Mapping, Optional, Sequence, Tuple
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from docforge.data import money as format_money, percent as format_percent
+from docforge.data import money as format_money
+from docforge.data import percent as format_percent
 from docforge.packs.architecture.cover import CoverField, CoverMetaMixin
 
 TCO_MARKER = "<!-- tco-summary -->"

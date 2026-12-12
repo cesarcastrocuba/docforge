@@ -1,11 +1,12 @@
 """Records which sources each compiled artifact was built from, in <output_dir>/.build.json."""
 
 from __future__ import annotations
+
 import json
 import os
-from urllib.parse import unquote, urlsplit
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional
+from urllib.parse import unquote, urlsplit
 
 from docforge.ingest.extractors import compute_file_sha256
 
@@ -36,6 +37,7 @@ def _template_reference(template_path: Path, root: Optional[Path]) -> str:
 def _input_hashes(draft_file: Path, root: Path) -> Dict[str, Optional[str]]:
     """Snapshot local render inputs without changing or fetching any resource."""
     from lxml import html
+
     from docforge.profiles import resolve_base_docx, resolve_base_pptx
     from docforge.renderers.base import markdown_to_html, parse_draft_markdown
 

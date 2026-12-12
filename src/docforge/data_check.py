@@ -13,6 +13,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+
 def known_columns(doc_type: str, root: Optional[Path] = None) -> Optional[frozenset]:
     """The names the type's data checks read, or None for a type without a contract.
 
@@ -30,7 +31,14 @@ def known_columns(doc_type: str, root: Optional[Path] = None) -> Optional[frozen
 
 def check(draft: Path, root: Optional[Path]) -> Dict[str, Any]:
     """The mapping of every declared data file and the problems found in it."""
-    from docforge.data import DataError, data_mapping, declaration_lines, load_file, resolve_path, split_sheet
+    from docforge.data import (
+        DataError,
+        data_mapping,
+        declaration_lines,
+        load_file,
+        resolve_path,
+        split_sheet,
+    )
     from docforge.renderers.base import parse_draft_markdown
 
     ir = parse_draft_markdown(draft, root=root)

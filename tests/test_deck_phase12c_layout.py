@@ -5,11 +5,13 @@ from __future__ import annotations
 import shutil
 from pathlib import Path
 
+import pypdf
 import pytest
+from diagramforge import build_scene, find_diagram_blocks, parse_diagram
 from pptx import Presentation
 from pptx.util import Emu, Pt
+from support import builtin_templates
 from typer.testing import CliRunner
-import pypdf
 
 from docforge import api
 from docforge.cli import app
@@ -21,14 +23,14 @@ from docforge.deck import (
     plain_text,
     prepare_variant_slides,
 )
-from diagramforge import build_scene, find_diagram_blocks, parse_diagram
 from docforge.profiles import profile_for
 from docforge.renderers.base import parse_draft_markdown
 from docforge.renderers.deck_condensed import MIN_BODY_PT, plan_sheet
 from docforge.renderers.pptx_renderer import (
+    _CONDENSED_MIN_DIAGRAM,
     FontResolver,
     _condensed_diagram_required,
-    _CONDENSED_MIN_DIAGRAM,
+    _condensed_table_layout,
     condensed_panel_measure,
     condensed_panel_regions,
     condensed_sheet_geometry,
@@ -40,10 +42,8 @@ from docforge.renderers.pptx_renderer import (
     open_base_presentation,
     region_size_pt,
     split_content_lead,
-    _condensed_table_layout,
 )
 from docforge.sources import deck_markdown
-from support import builtin_templates
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 FIXTURE = REPO_ROOT / "tests" / "fixtures" / "decks" / "phase12c" / "layout" / "draft.md"

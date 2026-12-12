@@ -35,8 +35,8 @@ from typing import Any, ClassVar, Dict, Optional, Sequence, Tuple
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from docforge.packs.architecture.cover import CoverField, CoverMetaMixin
 from docforge.packs.architecture import tabular as t
+from docforge.packs.architecture.cover import CoverField, CoverMetaMixin
 
 AREAS = ("processes", "organisation", "locations", "information", "suppliers", "management-system")
 AREA_LABELS = {

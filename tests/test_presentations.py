@@ -499,8 +499,9 @@ def test_missing_font_warns_once_and_falls_back_to_estimation(presentation_proje
 
 
 def test_potx_template_is_accepted(presentation_project: Path):
-    from docforge.renderers.pptx_renderer import _PRESENTATION_TYPE, _TEMPLATE_TYPE
     import zipfile
+
+    from docforge.renderers.pptx_renderer import _PRESENTATION_TYPE, _TEMPLATE_TYPE
 
     base = presentation_project / "templates" / "presentation" / "base.pptx"
     with zipfile.ZipFile(base) as source, zipfile.ZipFile(presentation_project / "brand.potx", "w") as target:

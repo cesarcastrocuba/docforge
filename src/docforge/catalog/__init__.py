@@ -5,6 +5,11 @@ Each released example repository publishes a ``catalog-entry.json``;
 repository, and the DocForge site's Examples page is written from that file.
 """
 
-from docforge.catalog.catalog import CatalogError, add_entry, check_catalog, load_catalog
+from docforge.catalog.catalog import (
+    CatalogError,
+    add_entry,
+    check_catalog,
+    load_catalog,
+)
 
 __all__ = ["CatalogError", "add_entry", "check_catalog", "load_catalog"]

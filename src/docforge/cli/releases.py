@@ -9,7 +9,6 @@ import typer
 from rich.markup import escape
 from rich.table import Table
 
-
 from docforge.cli.common import call_api, console, fail, print_issues
 
 

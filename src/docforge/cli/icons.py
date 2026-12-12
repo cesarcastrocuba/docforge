@@ -11,7 +11,6 @@ from rich.table import Table
 
 from docforge.cli.common import call_api, console
 
-
 icons_app = typer.Typer(
     help="List, inspect and sync the optional cloud icon packs (never committed)."
 )

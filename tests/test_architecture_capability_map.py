@@ -2,15 +2,11 @@
 
 from __future__ import annotations
 
-import shutil
-
 import csv
+import shutil
 from pathlib import Path
 
 import pytest
-from pydantic import ValidationError
-
-from docforge import api
 from diagramforge import (
     build_capability_scene,
     build_scene,
@@ -21,6 +17,9 @@ from diagramforge import (
     scene_to_svg,
 )
 from diagramforge.capability import CapabilityDiagram
+from pydantic import ValidationError
+
+from docforge import api
 from docforge.longdoc.validator import LongDocValidator
 from docforge.models.document import ValidationReport
 from docforge.packs import (
@@ -271,9 +270,8 @@ def test_diagram_type_parses_lays_out_and_serialises():
 
 
 def test_diagram_draws_native_powerpoint_shapes():
-    from pptx import Presentation
-
     from diagramforge.pptx import draw_scene_on_slide
+    from pptx import Presentation
 
     source = (
         "type: capability-map\n"
@@ -346,7 +344,7 @@ def test_heat_levels_meet_wcag_contrast():
 
 
 def test_heat_tokens_are_a_sequential_blue_scale():
-    from docforge.design import relative_luminance, current_tokens
+    from docforge.design import current_tokens, relative_luminance
 
     styles = current_tokens().diagram["capability"]
     luminances = [relative_luminance(styles[f"heat{level}"]["fill"]) for level in range(1, 6)]

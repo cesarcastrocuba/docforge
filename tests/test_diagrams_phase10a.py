@@ -6,9 +6,6 @@ from pathlib import Path
 
 import docx
 import pytest
-from pptx import Presentation
-from pptx.util import Pt
-
 from diagramforge.docx import add_scene_paragraph
 from diagramforge.layout import (
     LABEL_BOX_TOLERANCE,
@@ -33,12 +30,18 @@ from diagramforge.layout import (
     place_line_labels,
     relation_label_overlaps,
 )
-from diagramforge.routing import BOX_CLEARANCE, CORNER_ATTACH_MARGIN
 from diagramforge.model import find_diagram_blocks, parse_diagram
 from diagramforge.pptx import draw_scene_on_slide
-from diagramforge.routing import line_defects, route_frame_lines
+from diagramforge.routing import (
+    BOX_CLEARANCE,
+    CORNER_ATTACH_MARGIN,
+    line_defects,
+    route_frame_lines,
+)
 from diagramforge.svg import scene_to_svg
 from diagramforge.validate import check_diagram_source, scene_label_problems
+from pptx import Presentation
+from pptx.util import Pt
 
 FIXTURES = Path(__file__).parent / "fixtures" / "diagrams"
 PHASE10 = FIXTURES / "phase10"
@@ -259,7 +262,7 @@ def test_a_defective_line_is_re_routed_on_orthogonal_tracks():
     assert routed, "the fixture must exercise the router"
     for line in routed:
         points = line_points(line)
-        for start, end in zip(points, points[1:]):
+        for start, end in zip(points, points[1:], strict=False):
             assert abs(start[0] - end[0]) < 0.01 or abs(start[1] - end[1]) < 0.01
 
 
@@ -349,8 +352,9 @@ relations:
 
 
 def test_validate_writes_one_png_preview_per_diagram(tmp_path, monkeypatch):
-    from docforge import api
     from diagramforge.preview import preview_tools
+
+    from docforge import api
 
     missing = preview_tools()
     if missing is not None:
@@ -470,7 +474,7 @@ def test_routed_lines_keep_eight_points_from_foreign_boxes():
                 box.w + 2 * BOX_CLEARANCE,
                 box.h + 2 * BOX_CLEARANCE,
             )
-            for start, end in zip(points, points[1:]):
+            for start, end in zip(points, points[1:], strict=False):
                 assert not _segment_enters_rect(
                     start, end, padded
                 ), f"{line.source}->{line.target} runs into {box.id}"
@@ -531,7 +535,7 @@ def test_a_label_slides_away_from_another_line_crossing():
             if {other.source, other.target} == {line.source, line.target}:
                 continue
             points = line_points(other)
-            for start, end in zip(points, points[1:]):
+            for start, end in zip(points, points[1:], strict=False):
                 from diagramforge.layout import segment_rect_interval
 
                 shrunk = (rect[0] + 0.5, rect[1] + 0.5, rect[2] - 1.0, rect[3] - 1.0)

@@ -48,7 +48,12 @@ _VOLATILE_INFO_KEYS = {"/CreationDate", "/ModDate", "/DocChecksum"}
 
 def _pdf_content_digest(path: Path) -> str:
     from pypdf import PdfReader
-    from pypdf.generic import ArrayObject, DictionaryObject, IndirectObject, StreamObject
+    from pypdf.generic import (
+        ArrayObject,
+        DictionaryObject,
+        IndirectObject,
+        StreamObject,
+    )
 
     reader = PdfReader(str(path))
     done: dict = {}

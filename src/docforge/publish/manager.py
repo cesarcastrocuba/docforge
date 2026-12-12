@@ -1,6 +1,7 @@
 """Publishing manager: handles immutable versioned releases (v1, v2...) with manifest metadata."""
 
 from __future__ import annotations
+
 import json
 import re
 import shutil

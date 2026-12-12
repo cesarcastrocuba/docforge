@@ -13,16 +13,8 @@ from pathlib import Path
 from typing import Sequence, Tuple
 
 import docx
-import pytest
 import pypdf
-from docx.enum.section import WD_ORIENT
-from lxml import etree, html as lxml_html
-from pptx import Presentation
-from pptx.oxml.ns import qn
-from pptx.util import Pt
-from typer.testing import CliRunner
-
-from docforge.cli import app
+import pytest
 from diagramforge import (
     PaperGeometry,
     build_scene,
@@ -39,26 +31,34 @@ from diagramforge import (
     scene_to_svg,
 )
 from diagramforge.docx import EMU_PER_PT, add_scene_paragraph
-from diagramforge.page import CAPTION_HEADROOM
 from diagramforge.layout import (
     BOX_SHAPES,
+    CAN_CAP_RY,
     CELL_H,
     CELL_W,
-    CAN_CAP_RY,
     PERSON_HEAD_DIAMETER,
     BoxOutline,
     Scene,
     SceneBox,
     SceneFrame,
-    frame_label_box_overlaps,
     clip_to_outline,
+    frame_label_box_overlaps,
     frame_label_rect,
     segment_between,
 )
+from diagramforge.page import CAPTION_HEADROOM
 from diagramforge.pptx import draw_scene_on_slide
-from docforge.renderers.base import markdown_to_html
-
+from docx.enum.section import WD_ORIENT
+from lxml import etree
+from lxml import html as lxml_html
+from pptx import Presentation
+from pptx.oxml.ns import qn
+from pptx.util import Pt
 from support import builtin_templates
+from typer.testing import CliRunner
+
+from docforge.cli import app
+from docforge.renderers.base import markdown_to_html
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 TEMPLATES = builtin_templates()

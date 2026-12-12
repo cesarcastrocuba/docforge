@@ -29,11 +29,11 @@ dependencies = [
     # Shared web utilities (llms.txt, robots.txt) and WCAG contrast (CF-DEC-005). Same URL
     # spelling as DesignForge's own pin (no ".git"), or pip sees two different requirements.
     # CoreForge tag v0.8.0 at 0ea76526b67eb123cc4478b9249100c157ebcb29.
-    "coreforge @ git+https://github.com/cesarcastrocuba/coreforge@8b214ad934825db1078a58d678fffb3252b50990", # v0.13.1
+    "coreforge @ git+https://github.com/cesarcastrocuba/coreforge@52c4c12f45785e020cd92630713301ff663550a9", # v0.14.0
     # The Handbook look and site chrome: tokens, stylesheets, scripts, fonts, header, sidebar
     # and bars (CF-DEC-005, DF-DEC-002), reused, never copied.
     # DesignForge tag v0.4.1 at cdae3d0b947494f027c8ebcd860365548dbcf1a9 (common footer, DF-DEC-003).
-    "designforge @ git+https://github.com/cesarcastrocuba/designforge@7505bc728612150aff81294f961d63687ad6f9a3", # v0.5.0
+    "designforge @ git+https://github.com/cesarcastrocuba/designforge@47f850368700ab21314d8474408181e775e76c1c", # v0.6.0
     # Diagrams: DiagramForge, which left DocForge with its history (DG-DEC-001).
     # DiagramForge tag v0.2.0 at 1cbc147766254a0700a958f50db1794a3c73bf20.
     "diagramforge[docx,pptx,pdf] @ git+https://github.com/cesarcastrocuba/diagramforge.git@1cbc147766254a0700a958f50db1794a3c73bf20", # v0.2.0
@@ -74,3 +74,8 @@ packages = ["src/docforge"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
+
+[tool.ruff.lint.per-file-ignores]
+# Typer declares options as call defaults (typer.Option(...)); that is its API, not a shared default.
+"src/docforge/cli/*.py" = ["B008"]
+"src/docforge/packs/*/commands.py" = ["B008"]

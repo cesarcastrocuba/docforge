@@ -12,11 +12,11 @@ from typer.testing import CliRunner
 
 openpyxl = pytest.importorskip("openpyxl")
 
+from test_architecture_tco import COSTS_HEADER, make_project, run_check  # noqa: E402
+
 from docforge import api  # noqa: E402
 from docforge.cli import app  # noqa: E402
 from docforge.data import DataError, load_data  # noqa: E402
-
-from test_architecture_tco import COSTS_HEADER, make_project, run_check  # noqa: E402
 
 ROWS = [
     ["baseline", "Infrastructure", "Invented servers", 1, 1200, "capex"],

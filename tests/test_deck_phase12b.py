@@ -9,6 +9,7 @@ import pytest
 from pptx import Presentation
 from pptx.enum.shapes import MSO_SHAPE
 from pptx.util import Inches, Pt
+from support import builtin_templates
 
 from docforge.deck import DeckSyntaxError, parse_deck_slides
 from docforge.renderers.base import DraftError, parse_draft_markdown
@@ -21,9 +22,12 @@ from docforge.renderers.deck_ribbon import (
     ribbon_overflow,
     section_ribbon_width,
 )
-from docforge.renderers.pptx_renderer import FontResolver, PptxRenderer, section_heading_region
+from docforge.renderers.pptx_renderer import (
+    FontResolver,
+    PptxRenderer,
+    section_heading_region,
+)
 from docforge.validate.checker import DocumentValidator
-from support import builtin_templates
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 FIXTURE = REPO_ROOT / "tests" / "fixtures" / "decks" / "phase12-ribbon" / "draft.md"
@@ -298,7 +302,7 @@ def test_draw_returns_the_height_it_measured():
     shapes = [shape for shape in slide.shapes if shape.name.startswith("Step ribbon ")]
     assert [shape.height for shape in shapes] == [used] * len(STEPS)
     assert [shape.left for shape in shapes] == sorted(shape.left for shape in shapes)
-    assert all(a.left + a.width <= b.left for a, b in zip(shapes, shapes[1:]))
+    assert all(a.left + a.width <= b.left for a, b in zip(shapes, shapes[1:], strict=False))
 
 
 # ---------------------------------------------------------------------------

@@ -8,15 +8,15 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-from pypdf import PdfReader
-
-from docforge.initiative import InitiativeError, publish_initiative
-from docforge.ingest.extractors import compute_file_sha256
 from initiative_support import (
     SLUG,
     ensure_built_members,
     initiative_from_members,
 )
+from pypdf import PdfReader
+
+from docforge.ingest.extractors import compute_file_sha256
+from docforge.initiative import InitiativeError, publish_initiative
 
 
 @pytest.fixture(scope="session")

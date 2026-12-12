@@ -21,7 +21,14 @@ from typing import Any, Callable, Dict, List, Optional, Tuple, Type, Union
 
 import yaml
 from jinja2 import Environment, StrictUndefined
-from pydantic import BaseModel, ConfigDict, Field, ValidationError, create_model, field_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    ValidationError,
+    create_model,
+    field_validator,
+)
 
 from docforge.models.document import DocumentFrontmatter
 

@@ -23,9 +23,15 @@ from docforge.ingest.profile import FRONTMATTER_PATTERN
 from docforge.models.document import DocumentIR, ValidationIssue, ValidationReport
 from docforge.profiles import profile_for
 from docforge.renderers.base import is_spanish
-from docforge.validate.prose import Line, clauses, clean_inline, find_offer, iter_lines, words
 from docforge.validate.dictionary import common_words
-
+from docforge.validate.prose import (
+    Line,
+    clauses,
+    clean_inline,
+    find_offer,
+    iter_lines,
+    words,
+)
 
 
 def profile_path(root: Optional[Path] = None) -> Path:
@@ -150,7 +156,7 @@ def profile_sections(text: str) -> Tuple[str, str]:
     parts = re.split(r"^##\s+(.+?)\s*$", body, flags=re.MULTILINE)
     evidence: List[str] = []
     limits: List[str] = []
-    for heading, content in zip(parts[1::2], parts[2::2]):
+    for heading, content in zip(parts[1::2], parts[2::2], strict=False):
         name = heading.casefold()
         if name.startswith(UNCONFIRMED_SECTIONS):
             continue

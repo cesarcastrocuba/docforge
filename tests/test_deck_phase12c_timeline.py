@@ -8,17 +8,17 @@ from pathlib import Path
 import pytest
 from pptx import Presentation
 from pptx.util import Emu, Pt
+from support import builtin_templates
 from typer.testing import CliRunner
 
+from docforge.cli import app
 from docforge.deck import (
     DeckSyntaxError,
     parse_deck_slides,
     timeline_bar_segments,
     timeline_card_lines,
 )
-from docforge.cli import app
 from docforge.renderers.deck_condensed import MIN_BODY_PT
-from support import builtin_templates
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 FIXTURE = REPO_ROOT / "tests" / "fixtures" / "decks" / "phase12c" / "timeline" / "draft.md"
@@ -145,7 +145,7 @@ def test_shared_boundary_week_splits_at_its_midpoint():
         (8.5, 10.5),
         (10.5, 13.0),
     ]
-    for previous, following in zip(segments, segments[1:]):
+    for previous, following in zip(segments, segments[1:], strict=False):
         assert previous.right <= following.left
 
 
@@ -235,7 +235,7 @@ def test_full_timeline_draws_segments_and_an_open_bar(built: Path):
             f"Timeline bar 3 segment {position}" for position in (2, 3, 4)
         )
     ]
-    for previous, following in zip(segments, segments[1:]):
+    for previous, following in zip(segments, segments[1:], strict=False):
         assert previous.left + previous.width <= following.left
     assert [shape.text_frame.text for shape in segments] == [
         "Dev",

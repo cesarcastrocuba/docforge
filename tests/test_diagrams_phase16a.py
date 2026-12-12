@@ -7,9 +7,6 @@ from pathlib import Path
 
 import pytest
 import yaml
-from typer.testing import CliRunner
-
-from docforge.cli import app
 from diagramforge.deployment import DeploymentDiagram
 from diagramforge.layout import build_scene
 from diagramforge.model import DiagramError, element_span, parse_diagram
@@ -18,9 +15,12 @@ from diagramforge.placement import (
     suggest_positions,
     suggested_source,
 )
-from diagramforge.svg import scene_to_svg
 from diagramforge.routing import line_crossing_pairs
+from diagramforge.svg import scene_to_svg
 from diagramforge.validate import check_diagram_source
+from typer.testing import CliRunner
+
+from docforge.cli import app
 
 FIXTURES = Path(__file__).parent / "fixtures" / "diagrams"
 PHASE16 = FIXTURES / "phase16"

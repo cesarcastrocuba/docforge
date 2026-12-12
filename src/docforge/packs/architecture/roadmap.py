@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any, ClassVar, Dict, List, Mapping, Optional, Sequence, Tuple
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
+
 from docforge.packs.architecture.cover import CoverField, CoverMetaMixin
 
 ROADMAP_MARKER = "<!-- roadmap-plan -->"

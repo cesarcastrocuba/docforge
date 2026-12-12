@@ -6,9 +6,6 @@ import math
 from pathlib import Path
 
 import pytest
-from typer.testing import CliRunner
-
-from docforge.cli import app
 from diagramforge import (
     auto_positions,
     build_scene,
@@ -22,9 +19,9 @@ from diagramforge import (
 from diagramforge.autolayout import placement_score
 from diagramforge.cloud import CLOUD_ICON_GAP, _group_rect
 from diagramforge.deployment import (
-    translated_diagram,
     deployment_positions,
     node_element_ids,
+    translated_diagram,
 )
 from diagramforge.layout import (
     PARALLEL_SAME_LINE,
@@ -36,6 +33,9 @@ from diagramforge.layout import (
     line_points,
 )
 from diagramforge.model import element_block, find_diagram_blocks
+from typer.testing import CliRunner
+
+from docforge.cli import app
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures" / "diagrams"
 PHASE13 = FIXTURES / "phase13"
@@ -504,7 +504,7 @@ def _shared_corridor(first, second, same_line: float = PARALLEL_SAME_LINE) -> fl
 
     def segments(line):
         points = line_points(line)
-        return list(zip(points, points[1:]))
+        return list(zip(points, points[1:], strict=False))
 
     for a1, a2 in segments(first):
         for b1, b2 in segments(second):

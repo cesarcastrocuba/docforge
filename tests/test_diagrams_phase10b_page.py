@@ -10,16 +10,15 @@ import shutil
 from pathlib import Path
 
 import docx
-import pytest
 import pypdf
+import pytest
+from diagramforge import PaperGeometry, build_scene, fit_diagram, parse_diagram
+from diagramforge.page import MIN_PRINTED_FONT_PT
+from support import builtin_templates
 from typer.testing import CliRunner
 
 from docforge.cli import app
-from diagramforge import PaperGeometry, build_scene, fit_diagram, parse_diagram
-from diagramforge.page import MIN_PRINTED_FONT_PT
 from docforge.validate.checker import DocumentValidator
-
-from support import builtin_templates
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures" / "diagrams"
 PHASE10 = FIXTURES / "phase10"

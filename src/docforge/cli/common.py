@@ -81,6 +81,7 @@ def print_profile_drift(drift: Optional[ProfileDrift]) -> None:
 def call_api(command: str, json_output: bool, **kwargs):
     """Run the shared operation, rendering exactly one envelope in JSON mode."""
     import json
+
     from docforge import api
 
     try:
@@ -91,14 +92,14 @@ def call_api(command: str, json_output: bool, **kwargs):
                 console.print(
                     f"[red bold]Cannot publish:[/red bold] {escape(error.message)}"
                 )
-                raise typer.Exit(code=1)
+                raise typer.Exit(code=1) from None
             if (
                 command == "diagram"
                 and kwargs.get("draft") == "import"
                 and error.code != "file_not_found"
             ):
                 typer.echo(f"Error: {error.message}", err=True)
-                raise typer.Exit(code=1)
+                raise typer.Exit(code=1) from None
             fail(error.message)
         result = api.Result(
             command=command.replace("_", "-"),

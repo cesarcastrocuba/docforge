@@ -5,7 +5,6 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-
 from diagramforge import (
     DiagramError,
     build_scene,
@@ -113,7 +112,7 @@ def test_r1_pills_touch_no_box_header_badge_pill_or_line(style: str):
             points = line_points(line)
             assert not any(
                 segment_crosses_rect(start, end, rect)
-                for start, end in zip(points, points[1:])
+                for start, end in zip(points, points[1:], strict=False)
             ), (pill.source, pill.target, line.source, line.target)
 
 
@@ -223,9 +222,8 @@ def test_r1_the_svg_draws_each_pill_once(style: str):
 
 
 def test_r1_powerpoint_draws_the_pill_as_a_rounded_rectangle_with_text():
-    from pptx import Presentation
-
     from diagramforge.pptx import _emu, _origin, draw_scene_on_slide, fit_scale
+    from pptx import Presentation
 
     scene = build_scene(_fixture("r1-technology-pills.yaml"), caption=False)
     region = (0, 0, 12192000, 6858000)
@@ -252,7 +250,6 @@ def test_r1_powerpoint_draws_the_pill_as_a_rounded_rectangle_with_text():
 
 def test_r1_word_draws_the_pill_as_a_rounded_rectangle_with_text():
     import docx
-
     from diagramforge.docx import add_scene_paragraph
 
     scene = build_scene(_fixture("r1-technology-pills.yaml"), caption=False)
@@ -281,7 +278,7 @@ def test_r1_word_draws_the_pill_as_a_rounded_rectangle_with_text():
                     )
                 )
     assert len(offsets) == len(scene.pills)
-    for offset, pill in zip(offsets, scene.pills):
+    for offset, pill in zip(offsets, scene.pills, strict=False):
         assert abs(offset[2] - round(pill.w * 12700)) <= 1
         assert abs(offset[3] - round(pill.h * 12700)) <= 1
     # Word normalises the canvas to 0,0; the pills keep their relative places.
@@ -371,10 +368,9 @@ def test_r2_the_key_block_survives_a_yaml_round_trip():
 
 def test_r2_powerpoint_and_word_place_the_block_with_the_svg_geometry():
     import docx
-    from pptx import Presentation
-
     from diagramforge.docx import add_scene_paragraph
     from diagramforge.pptx import _origin, draw_scene_on_slide, fit_scale
+    from pptx import Presentation
 
     scene = build_scene(_fixture("r2-key-right.yaml"), caption=False)
     region = (0, 0, 12192000, 6858000)
@@ -498,11 +494,10 @@ def test_r3_a_kind_cannot_say_dashed_and_a_different_dash():
 
 
 def test_r3_the_emitters_draw_a_dotted_kind():
-    from pptx import Presentation
-    from pptx.enum.dml import MSO_LINE
-
     from diagramforge.docx import add_scene_paragraph
     from diagramforge.pptx import draw_scene_on_slide
+    from pptx import Presentation
+    from pptx.enum.dml import MSO_LINE
 
     diagram = _fixture("r3-four-line-kinds.yaml")
     scene = build_scene(diagram, caption=False)

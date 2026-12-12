@@ -12,6 +12,7 @@ from docforge import api
 from docforge.cli import app
 from docforge.packs import clear_cache
 
+
 def _png() -> bytes:
     import io
 

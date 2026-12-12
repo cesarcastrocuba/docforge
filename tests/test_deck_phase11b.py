@@ -8,13 +8,13 @@ from pathlib import Path
 import pytest
 from pptx import Presentation
 from pptx.util import Inches
+from support import builtin_templates
 from typer.testing import CliRunner
 
 from docforge.cli import app
 from docforge.ingest.engine import ingest_domain
 from docforge.ingest.extractors import extract_to_markdown
 from docforge.validate.checker import DocumentValidator
-from support import builtin_templates
 
 runner = CliRunner()
 
@@ -441,8 +441,10 @@ def test_phase11_deployment_diagram_fits_slide_without_orientation_at_1_5x_text(
     deck_project: Path,
 ) -> None:
     import re
+
     from diagramforge import build_scene, parse_diagram
     from diagramforge.pptx import draw_scene_on_slide, fit_scale, scene_min_font_size
+
     from docforge.profiles import get_profile
     from docforge.renderers.base import parse_draft_markdown
     from docforge.renderers.pptx_renderer import (
@@ -658,7 +660,13 @@ def test_deck_diagram_small_warning_names_size_slide_and_concrete_fix(
 
 def test_review1_slide_region_never_below_landscape_page_layout() -> None:
     import re
-    from diagramforge import build_scene, check_diagram, find_diagram_blocks, parse_diagram
+
+    from diagramforge import (
+        build_scene,
+        check_diagram,
+        find_diagram_blocks,
+        parse_diagram,
+    )
     from diagramforge.layout import scene_min_font_size
 
     region = (864.0, 356.0)
@@ -730,6 +738,7 @@ def test_review1_slide_region_never_below_landscape_page_layout() -> None:
 
 def test_review1_lead_measured_with_brand_body_size_12(deck_project: Path) -> None:
     import json
+
     from docforge.renderers.base import parse_draft_markdown
     from docforge.renderers.pptx_renderer import PptxRenderer
 
@@ -811,7 +820,7 @@ def test_review1_place_region_rows_never_overlaps_blocks() -> None:
     def assert_no_block_overlap(blocks: list[_Block], offsets: list[tuple[int, int]]) -> None:
         rects = [
             (r, c, max(1, b.height), max(1, b.width))
-            for b, (r, c) in zip(blocks, offsets)
+            for b, (r, c) in zip(blocks, offsets, strict=False)
         ]
         for i in range(len(rects)):
             r1, c1, h1, w1 = rects[i]
@@ -853,6 +862,7 @@ def test_review1_diagram_regions_keyed_by_id_or_line_with_fallback_and_error_han
     deck_project: Path,
 ) -> None:
     from diagramforge import find_diagram_blocks, parse_diagram
+
     from docforge.renderers.base import parse_draft_markdown
     from docforge.renderers.pptx_renderer import deck_diagram_regions
 
@@ -928,11 +938,15 @@ def test_review1_split_content_lead_uses_deck_parser_and_validator_opens_base_on
     deck_project: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     import inspect
+
     import docforge.validate.deck as validate_deck_mod
     from docforge.deck import parse_deck_slides
     from docforge.models.document import ValidationReport
     from docforge.renderers.base import parse_draft_markdown
-    from docforge.renderers.pptx_renderer import open_base_presentation, split_content_lead
+    from docforge.renderers.pptx_renderer import (
+        open_base_presentation,
+        split_content_lead,
+    )
 
     # split_content_lead imports regexes/table check from deck.py rather than compiling its own
     src = inspect.getsource(split_content_lead)
@@ -1001,8 +1015,10 @@ def test_review1_pptx_extractor_preserves_bullet_levels_and_escapes_headings_and
 ) -> None:
     import base64
     import io
+
     from pptx.chart.data import CategoryChartData
     from pptx.enum.chart import XL_CHART_TYPE
+
     from docforge.deck import parse_deck_slides
 
     prs = Presentation()

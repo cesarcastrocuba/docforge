@@ -5,9 +5,6 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from typer.testing import CliRunner
-
-from docforge.cli import app
 from diagramforge import (
     DiagramError,
     build_scene,
@@ -16,6 +13,7 @@ from diagramforge import (
     parse_diagram,
     scene_to_svg,
 )
+from diagramforge.cloud import _label_rect, _padded_icon_frame
 from diagramforge.deployment import node_element_ids
 from diagramforge.layout import (
     CELL_H,
@@ -45,8 +43,10 @@ from diagramforge.model import diagram_to_yaml, element_block
 from diagramforge.pptx import _shift_text_below_icon
 from diagramforge.routing import frame_crossings
 from diagramforge.svg import scene_description
-from diagramforge.cloud import _label_rect, _padded_icon_frame
 from diagramforge.theme import line_tone_stroke
+from typer.testing import CliRunner
+
+from docforge.cli import app
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures" / "diagrams"
 PHASE13 = FIXTURES / "phase13"
@@ -106,7 +106,7 @@ def _border_shadow_violations(scene):
     violations = []
     for line in scene.lines:
         points = line_points(line)
-        for start, end in zip(points, points[1:]):
+        for start, end in zip(points, points[1:], strict=False):
             for frame in scene.frames:
                 if abs(start[1] - end[1]) < 0.01:
                     y = start[1]
@@ -540,7 +540,7 @@ def test_no_segment_passes_through_a_text_label(path: Path):
     )
     for line in scene.lines:
         points = line_points(line)
-        for start, end in zip(points, points[1:]):
+        for start, end in zip(points, points[1:], strict=False):
             for rect in labels:
                 assert not _segment_through(start, end, rect), (
                     f"{line.source} -> {line.target} strikes a label at {rect}"
@@ -590,7 +590,7 @@ def test_line_kind_key_matches_the_drawn_lines_and_sits_below_the_frames():
     # Entries keep their measured text width, so one label never reaches the
     # next sample.
     items = scene.legend.items
-    for first, second in zip(items, items[1:]):
+    for first, second in zip(items, items[1:], strict=False):
         if first.line is None or second.line is None:
             continue
         assert second.line.x1 >= first.text_x + first.text_w + LEGEND_ENTRY_GAP - 0.01

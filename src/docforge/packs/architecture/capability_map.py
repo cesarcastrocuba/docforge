@@ -17,11 +17,11 @@ from pathlib import Path
 from typing import Any, ClassVar, Dict, List, Literal, Optional, Sequence, Tuple
 
 import yaml
+from diagramforge.capability import CapabilityDiagram
+from diagramforge.model import DiagramError, find_diagram_blocks, parse_diagram
 from pydantic import BaseModel, ConfigDict, Field
 
 from docforge.data import load_data, number
-from diagramforge.capability import CapabilityDiagram
-from diagramforge.model import DiagramError, find_diagram_blocks, parse_diagram
 from docforge.models.document import ValidationIssue
 from docforge.packs.architecture.cover import CoverField, CoverMetaMixin
 

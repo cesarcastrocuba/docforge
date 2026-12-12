@@ -1,6 +1,7 @@
 """Fictional, deterministic brand review artifacts for every output format."""
 
 from __future__ import annotations
+
 from html import escape
 from pathlib import Path
 
@@ -8,8 +9,9 @@ from . import Tokens, css_variables, using_tokens
 
 
 def create_preview(tokens: Tokens, output: Path | str) -> list[Path]:
-    from weasyprint import HTML
     from diagramforge import build_scene, parse_diagram, scene_to_svg
+    from weasyprint import HTML
+
     from docforge.models.document import DocumentFrontmatter, DocumentIR
     from docforge.profiles import deck_types, get_profile
     from docforge.renderers.docx_renderer import DocxRenderer

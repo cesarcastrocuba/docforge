@@ -4,6 +4,7 @@ The body comes from the same Markdown-to-HTML conversion as the PDF, walked with
 """
 
 from __future__ import annotations
+
 import io
 import re
 import shutil
@@ -18,6 +19,15 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 import pypdf
+from diagramforge import Diagram, build_scene, find_diagram_blocks, parse_diagram
+from diagramforge.docx import EMU_PER_PT, DiagramIds, add_scene_paragraph
+from diagramforge.model import diagram_caption
+from diagramforge.page import (
+    CAPTION_HEADROOM,
+    LANDSCAPE_LEAD_HEADROOM,
+    page_geometry_for_docx,
+    resolve_orientation,
+)
 from docx import Document
 from docx.enum.section import WD_SECTION
 from docx.enum.table import WD_TABLE_ALIGNMENT
@@ -28,19 +38,12 @@ from docx.oxml.ns import qn
 from docx.shared import Inches, Mm, Pt, RGBColor, Twips
 from lxml import html as lxml_html
 
-from diagramforge import Diagram, build_scene, find_diagram_blocks, parse_diagram
-from diagramforge.docx import EMU_PER_PT, DiagramIds, add_scene_paragraph
-from diagramforge.model import diagram_caption
-from diagramforge.page import (
-    CAPTION_HEADROOM,
-    LANDSCAPE_LEAD_HEADROOM,
-    page_geometry_for_docx,
-    resolve_orientation,
-)
-from docforge.design import document_brand, current_tokens, docx_values
+from docforge.design import current_tokens, document_brand, docx_values
 from docforge.models.document import DocumentIR, RenderResult
 from docforge.profiles import DocumentProfile, profile_for
 from docforge.renderers.base import (
+    LANDSCAPE_BLOCK_CLASS,
+    LANDSCAPE_LEAD_WORDS,
     BaseRenderer,
     closing_text,
     document_author,
@@ -50,10 +53,11 @@ from docforge.renderers.base import (
     language_tag,
     markdown_to_html,
     zip_entry_datetime,
-    LANDSCAPE_BLOCK_CLASS,
-    LANDSCAPE_LEAD_WORDS,
 )
-from docforge.renderers.package_meta import clean_core_properties, finalize_office_package
+from docforge.renderers.package_meta import (
+    clean_core_properties,
+    finalize_office_package,
+)
 from docforge.sources import document_markdown
 
 FONT = docx_values()["body_font"]
@@ -255,12 +259,16 @@ def _save_deterministic(doc, output_path: Path, date: datetime) -> None:
     """Save the document with fixed ZIP timestamps and stable entry ordering."""
     buffer = io.BytesIO()
     doc.save(buffer)
+    from designforge.docx import embed_fonts_in_docx
+
     from docforge.design import current_tokens
-    from docforge.design.docx_fonts import embed_fonts, paint_page
+    from docforge.design.docx_page import paint_page
 
     tokens = current_tokens()
     typ = tokens.type
-    data = embed_fonts(buffer.getvalue(), (typ.docx_text_family, typ.docx_display_family, typ.code_family))
+    # DocForge's own font-key salt keeps the keys of earlier Word files.
+    families = (typ.docx_text_family, typ.docx_display_family, typ.code_family)
+    data = embed_fonts_in_docx(buffer.getvalue(), families, salt="docforge")
     buffer = io.BytesIO(paint_page(data, tokens.color_value("paper")))
     zip_dt = zip_entry_datetime()
     with zipfile.ZipFile(buffer) as source, zipfile.ZipFile(output_path, "w") as target:
@@ -1183,8 +1191,8 @@ class DocxRenderer(BaseRenderer):
             date = draft_date(ir)
             self.toc_instruction = None
 
-            from docforge.project import find_project_root
             from docforge.profiles import resolve_base_docx
+            from docforge.project import find_project_root
 
             root = find_project_root(ir.source_file.parent) if ir.source_file else None
             base_docx_path = resolve_base_docx(profile.base_docx, root)
@@ -1198,8 +1206,8 @@ class DocxRenderer(BaseRenderer):
                 doc = Document()
                 self._set_up_page(doc, Inches(profile.docx.margin_inches))
 
-            from docforge.design.office import apply_docx_tokens
             from docforge.design import builtin_data
+            from docforge.design.office import apply_docx_tokens
             apply_docx_tokens(doc, current_tokens())
             if current_tokens().space.page_margin_mm != builtin_data()["space"]["page_margin_mm"]:
                 for section in doc.sections:
@@ -1229,7 +1237,10 @@ class DocxRenderer(BaseRenderer):
             draft_dir = ir.source_file.parent if ir.source_file else None
             md_content = document_markdown(ir, root)
             if has_glossary:
-                from docforge.longdoc.processor import inject_glossary_markdown, load_glossary_terms
+                from docforge.longdoc.processor import (
+                    inject_glossary_markdown,
+                    load_glossary_terms,
+                )
 
                 glossary_str = fm.glossary or profile.glossary
                 terms = load_glossary_terms(glossary_str, draft_dir, root)

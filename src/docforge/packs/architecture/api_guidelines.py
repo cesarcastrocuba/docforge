@@ -31,8 +31,8 @@ from typing import Any, ClassVar, Dict, List, Optional, Sequence, Tuple
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from docforge.packs.architecture.cover import CoverField, CoverMetaMixin
 from docforge.packs.architecture import tabular as t
+from docforge.packs.architecture.cover import CoverField, CoverMetaMixin
 
 LEVELS = ("MUST", "MUST NOT", "SHOULD", "SHOULD NOT", "MAY")
 LEVEL_ALIASES = {

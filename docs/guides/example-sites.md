@@ -40,8 +40,17 @@ writes, for each site:
 | Favicon | `src/docforge/design/social/favicon.svg` |
 
 The images and the favicon live in `src/docforge/design/social/` and are copied
-into each site's theme folder. Redraw them after a change of look with
-`uv run --with playwright python scripts/generate_social_images.py`.
+into each site's theme folder. The two cards are DesignForge's common social card
+(`designforge.social`, the same layout as the Handbook Hub's); redraw them after a change of look:
+
+```
+uv run --with pillow python -m designforge.social --title DocForge \
+  --line "Markdown in, checked Word, PDF" --line "and PowerPoint out." \
+  --url cesarcastrocuba.github.io/docforge --out src/docforge/design/social/og-docforge.png
+uv run --with pillow python -m designforge.social --title "DocForge examples" \
+  --line "Whole scenarios, from the problem" --line "to the documents that record it." \
+  --url cesarcastrocuba.github.io/docforge/examples.html --out src/docforge/design/social/og-examples.png
+```
 
 ## Catalog (R9)
 

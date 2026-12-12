@@ -10,9 +10,9 @@ from pathlib import Path
 from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Set, Tuple
 
 import yaml
+from diagramforge import find_diagram_blocks
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
 
-from diagramforge import find_diagram_blocks
 from docforge.models.document import DocumentIR, ValidationIssue, ValidationReport
 from docforge.profiles import profile_for
 from docforge.project import find_project_root

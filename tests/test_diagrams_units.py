@@ -4,9 +4,6 @@ from __future__ import annotations
 
 import docx
 import pytest
-
-from docforge.design import default_tokens
-
 from diagramforge import build_scene, parse_diagram
 from diagramforge.docx import add_scene_paragraph
 from diagramforge.model import DiagramError
@@ -17,6 +14,8 @@ from diagramforge.units import (
     square_columns,
 )
 from diagramforge.validate import check_diagram, check_diagram_source
+
+from docforge.design import default_tokens
 
 # ---------------------------------------------------------------------------
 # R11: the unit chart diagram

@@ -7,10 +7,10 @@ import shutil
 from pathlib import Path
 
 import pytest
+from initiative_support import ASSUMPTIONS, SLUG, ensure_built_members
 from typer.testing import CliRunner
 
 from docforge.cli import app
-from initiative_support import ASSUMPTIONS, SLUG, ensure_built_members
 
 runner = CliRunner()
 

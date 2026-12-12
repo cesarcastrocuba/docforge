@@ -15,7 +15,6 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Dict, List, Optional
 
-
 from docforge.site.build import front_matter
 
 REPO = Path(__file__).resolve().parents[3]

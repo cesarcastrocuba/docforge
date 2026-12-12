@@ -16,9 +16,16 @@ from docforge.packs import application_doc_types, application_layout
 from docforge.renderers.base import parse_draft_markdown
 from docforge.scaffold import ScaffoldError, validate_slug
 from docforge.synonyms import load_synonyms
-from docforge.validate.evidence import Facts, is_technical, name_candidates, profile_sections, fold, normalize_number
-from docforge.validate.prose import clauses, clean_inline, find_offer, iter_lines, words
+from docforge.validate.evidence import (
+    Facts,
+    fold,
+    is_technical,
+    name_candidates,
+    normalize_number,
+    profile_sections,
+)
 from docforge.validate.language import language_stopwords
+from docforge.validate.prose import clauses, clean_inline, find_offer, iter_lines, words
 
 VERSION = re.compile(r'v[1-9]\d*\Z')
 REQUIREMENT_SECTION = re.compile(r'requirements|qualifications|what you bring|skills|requisitos|cualificaciones|perfil|competencias', re.I)

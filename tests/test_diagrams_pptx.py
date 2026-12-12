@@ -8,20 +8,19 @@ from pathlib import Path
 
 import pypdf
 import pytest
+from diagramforge import build_scene, parse_diagram
+from diagramforge.layout import line_label_center
+from diagramforge.pptx import draw_scene_on_slide, fit_scale
 from pptx import Presentation
 from pptx.oxml.ns import qn
 from pptx.util import Pt
 from pypdf.generic import ContentStream
+from support import builtin_templates
 
-from diagramforge import build_scene, parse_diagram
-from diagramforge.layout import line_label_center
-from diagramforge.pptx import draw_scene_on_slide, fit_scale
 from docforge.ingest.extractors import compute_file_sha256
 from docforge.renderers.base import parse_draft_markdown
 from docforge.renderers.pptx_renderer import PptxRenderer, render_pdf_from_pptx
 from docforge.validate.checker import DocumentValidator
-
-from support import builtin_templates
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 TEMPLATES = builtin_templates()

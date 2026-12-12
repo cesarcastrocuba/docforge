@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
-from copy import deepcopy
 import re
+from copy import deepcopy
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, List, Optional, Sequence, Set, Tuple
 
 from diagramforge import find_diagram_blocks
+
 from docforge.validate.evidence import normalize_number
 
 ALLOWED_LAYOUTS = {

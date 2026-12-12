@@ -12,7 +12,13 @@ from docforge.models.document import DocumentIR, ValidationIssue, ValidationRepo
 from docforge.profiles import profile_for
 from docforge.validate.evidence import fold
 from docforge.validate.prose import Line, find_offer, iter_lines, sentences, words
-from docforge.validate.voice import count_dashes, load_rules, load_voice, rules_for, triad_pattern
+from docforge.validate.voice import (
+    count_dashes,
+    load_rules,
+    load_voice,
+    rules_for,
+    triad_pattern,
+)
 
 EXPERIENCE_SECTIONS = ("experience", "experiencia")
 SAMPLE_SIZE = 3

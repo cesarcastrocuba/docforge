@@ -10,11 +10,11 @@ from pathlib import Path
 from xml.etree import ElementTree
 
 import pytest
+from diagramforge import build_scene, parse_diagram
 from typer.testing import CliRunner
 
 from docforge.api import diagram
 from docforge.cli import app
-from diagramforge import build_scene, parse_diagram
 
 ROOT = Path(__file__).resolve().parents[1]
 DIAGRAM_FIXTURES = ROOT / "tests" / "fixtures" / "diagrams"
@@ -514,8 +514,8 @@ def test_r13_a_vector_pdf_comes_back_approximately(tmp_path: Path):
 
 
 def test_r13_a_raster_image_without_source_stops_with_the_ways_forward(tmp_path: Path):
-    from diagramforge.importers import DiagramImportError, import_file
     from diagramforge.embed import PNG_SIGNATURE, _chunk
+    from diagramforge.importers import DiagramImportError, import_file
 
     png = tmp_path / "whiteboard.png"
     png.write_bytes(PNG_SIGNATURE + _chunk(b"IHDR", b"\x00" * 13) + _chunk(b"IEND", b""))

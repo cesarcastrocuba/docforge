@@ -18,6 +18,7 @@ from docforge.initiative.models import (
     Issue,
     Member,
 )
+
 SCHEMA_DIR = Path(__file__).resolve().parent / "schemas"
 MANIFEST_NAME = "initiative.yaml"
 DEFAULT_ASSUMPTIONS = "assumptions.yaml"

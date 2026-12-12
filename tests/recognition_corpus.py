@@ -109,10 +109,11 @@ def noisy(png: Path, target: Path) -> Path:
 
 
 def run(limit=None):
-    from docforge.api import diagram
     from diagramforge.importers import import_file
     from diagramforge.model import parse_diagram
     from diagramforge.placement import complete_grid
+
+    from docforge.api import diagram
 
     rows = []
     for count, (path, group) in enumerate(corpus()):

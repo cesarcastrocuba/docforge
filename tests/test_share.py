@@ -14,6 +14,7 @@ from lxml import etree
 from pptx import Presentation
 from pypdf import PdfReader, PdfWriter
 from pypdf.annotations import Text
+from support import builtin_templates
 from typer.testing import CliRunner
 
 from docforge.cli import app
@@ -23,8 +24,6 @@ from docforge.renderers.base import parse_draft_markdown
 from docforge.renderers.package_meta import read_package, write_package
 from docforge.renderers.pdf_renderer import PdfRenderer
 from docforge.renderers.pptx_renderer import PptxRenderer
-
-from support import builtin_templates
 
 runner = CliRunner()
 DATE = datetime(2026, 3, 4)

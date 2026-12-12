@@ -5,9 +5,6 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from typer.testing import CliRunner
-
-from docforge.cli import app
 from diagramforge import (
     DiagramImportError,
     build_scene,
@@ -19,6 +16,9 @@ from diagramforge import (
     parse_diagram,
     scene_to_svg,
 )
+from typer.testing import CliRunner
+
+from docforge.cli import app
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures" / "diagrams" / "import"
 runner = CliRunner()

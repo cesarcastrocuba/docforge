@@ -1,19 +1,21 @@
 """Validation and quality gate checker for documents."""
 
 from __future__ import annotations
+
 import re
 import shutil
 import subprocess
 import tempfile
 from pathlib import Path
 from typing import Optional
-import pypdf
-from docx import Document
 
-from docforge.build_state import artifact_problems, clear_previews
-from docforge.data import DataError, expand_data
-from docforge.packs import PackError, apply_preprocessors
-from diagramforge import build_scene, check_diagram_source, find_diagram_blocks, parse_diagram
+import pypdf
+from diagramforge import (
+    build_scene,
+    check_diagram_source,
+    find_diagram_blocks,
+    parse_diagram,
+)
 from diagramforge.layout import (
     CELL_W,
     GAP_X,
@@ -27,12 +29,21 @@ from diagramforge.page import (
     page_geometry_for_template,
     resolve_orientation,
 )
+from docx import Document
+
+from docforge.build_state import artifact_problems, clear_previews
+from docforge.data import DataError, expand_data
 from docforge.models.document import (
     DocumentIR,
-    ValidationReport,
     ValidationIssue,
+    ValidationReport,
 )
-from docforge.packs import application_doc_types, pack_checks
+from docforge.packs import (
+    PackError,
+    application_doc_types,
+    apply_preprocessors,
+    pack_checks,
+)
 from docforge.profiles import profile_for
 from docforge.project import find_project_root
 from docforge.renderers.base import DraftError, parse_draft_markdown
@@ -40,6 +51,7 @@ from docforge.sources import CitationChecker
 from docforge.validate.ats import ATSValidator
 from docforge.validate.evidence import EvidenceChecker
 from docforge.validate.language import check_language
+
 
 def grid_width(columns: int) -> float:
     """The width of a grid with that many columns, margins included."""

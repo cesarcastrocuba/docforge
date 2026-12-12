@@ -2,15 +2,14 @@
 
 from __future__ import annotations
 
-
 import pytest
 from docx import Document
+from support import builtin_templates
 
 from docforge.packs import frontmatter_model
 from docforge.packs.architecture.fields import FIELDS
 from docforge.renderers.base import parse_draft_markdown
 from docforge.renderers.docx_renderer import DocxRenderer
-from support import builtin_templates
 
 TEMPLATES = builtin_templates()
 

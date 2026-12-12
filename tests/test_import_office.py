@@ -10,9 +10,9 @@ from docx.oxml import parse_xml
 from docx.shared import Inches
 from pptx import Presentation
 from pptx.util import Inches as PptInches
+from test_import_markdown import PNG, project  # noqa: F401  (fixture)
 
 from docforge import api
-from test_import_markdown import PNG, project  # noqa: F401  (fixture)
 
 W_NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
 

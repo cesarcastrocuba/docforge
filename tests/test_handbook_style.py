@@ -8,7 +8,13 @@ import yaml
 from designforge import design as toolkit
 
 from docforge.design.handbook import contrast_problems, handbook_tokens
-from docforge.design.web import TOOLKIT_STYLES, apply_chrome, chrome_page, theme_format, write_theme
+from docforge.design.web import (
+    TOOLKIT_STYLES,
+    apply_chrome,
+    chrome_page,
+    theme_format,
+    write_theme,
+)
 from docforge.site.template import QUARTO
 
 SRC = Path(__file__).resolve().parents[1] / "src" / "docforge"

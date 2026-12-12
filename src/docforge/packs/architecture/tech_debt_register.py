@@ -33,8 +33,8 @@ from typing import Any, ClassVar, Dict, List, Optional, Sequence, Tuple
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from docforge.packs.architecture.cover import CoverField, CoverMetaMixin
 from docforge.packs.architecture import tabular as t
+from docforge.packs.architecture.cover import CoverField, CoverMetaMixin
 
 TYPES = (
     "requirements",

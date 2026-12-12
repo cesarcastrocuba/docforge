@@ -5,7 +5,13 @@ from __future__ import annotations
 from typer.testing import CliRunner
 
 from docforge.cli import app
-from docforge.lock import installed_version, lock_problems, lock_text, pin_lock, read_lock
+from docforge.lock import (
+    installed_version,
+    lock_problems,
+    lock_text,
+    pin_lock,
+    read_lock,
+)
 
 SOURCE = "git+https://example.org/docforge"
 SHA = "1b13cf321a15efd18ae80182e4185727611d3b33"

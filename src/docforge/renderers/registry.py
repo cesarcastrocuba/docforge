@@ -11,7 +11,11 @@ from docforge.renderers.base import BaseRenderer
 from docforge.renderers.docx_renderer import DocxRenderer
 from docforge.renderers.pdf_renderer import PdfRenderer
 from docforge.renderers.pptx_renderer import PptxRenderer
-from docforge.renderers.text_exports import HtmlRenderer, MarkdownRenderer, QuartoRenderer
+from docforge.renderers.text_exports import (
+    HtmlRenderer,
+    MarkdownRenderer,
+    QuartoRenderer,
+)
 from docforge.renderers.txt_renderer import TxtRenderer
 
 RENDERER_GROUP = "docforge.renderers"

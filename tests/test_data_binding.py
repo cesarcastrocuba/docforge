@@ -8,8 +8,9 @@ from pathlib import Path
 import pytest
 import yaml
 from docx import Document
-from pypdf import PdfReader
 from pptx import Presentation
+from pypdf import PdfReader
+from support import builtin_templates
 from typer.testing import CliRunner
 
 from docforge.build_state import artifact_problems
@@ -19,8 +20,6 @@ from docforge.renderers.base import markdown_to_html, parse_draft_markdown
 from docforge.renderers.pptx_renderer import PptxRenderer
 from docforge.renderers.txt_renderer import TxtRenderer
 from docforge.validate.checker import DocumentValidator
-
-from support import builtin_templates
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 TEMPLATES = builtin_templates()

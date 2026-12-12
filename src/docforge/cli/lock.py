@@ -39,5 +39,5 @@ def lock_pin(
         path = pin_lock(repo, tag, sha=sha)
     except LockError as error:
         console.print(f"[red]{escape(str(error))}[/red]")
-        raise typer.Exit(code=1)
+        raise typer.Exit(code=1) from None
     console.print(f"[green]Pinned {escape(str(path))} to {escape(tag)}.[/green]")
