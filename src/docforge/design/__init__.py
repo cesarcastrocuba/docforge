@@ -13,10 +13,13 @@ from typing import Literal
 from coreforge.contrast import contrast_ratio
 from coreforge.contrast import relative_luminance as relative_luminance  # re-exported
 from designforge.assets import asset_dir
+from diagramforge.host import packaged_tokens_path
 from jsonschema import Draft202012Validator
 from pydantic import BaseModel, ConfigDict
 
 DIRECTORY = Path(__file__).resolve().parent
+# The key palette has one copy, in DiagramForge (the document token model both forges read).
+BUILTIN_TOKENS = packaged_tokens_path("builtin.json")
 
 
 class TokenError(ValueError):
@@ -126,7 +129,7 @@ def validate_data(data: dict) -> Tokens:
 @lru_cache(maxsize=1)
 def builtin_data() -> dict:
     """The key palette: templates and renderers hard-code these values, and a brand replaces them."""
-    return json.loads((DIRECTORY / "tokens.json").read_text(encoding="utf-8"))
+    return json.loads(BUILTIN_TOKENS.read_text(encoding="utf-8"))
 
 
 # DocForge role -> Handbook Hub role. Every document takes the platform style

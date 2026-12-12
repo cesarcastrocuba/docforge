@@ -52,14 +52,14 @@ def test_no_site_switcher_and_example_sites_link_docforge_on_the_right():
 
 def test_the_footer_links_the_other_sites_and_the_fonts():
     footer = _config("docforge")["website"]["page-footer"]["center"]
-    assert ">Solutions Architecture Examples</a>" in footer and ">Enterprise Architecture Examples</a>" in footer
+    assert ">Solutions architecture cases</a>" in footer and ">Enterprise architecture cases</a>" in footer
     assert ">DocForge</a>" not in footer and "Hub" not in footer
     assert ">DocForge</a>" in _config("examples")["website"]["page-footer"]["center"]
     assert "Inter OFL" in footer and "Report an issue" in footer
     assert footer.startswith('<strong class="footer-lead">')
 
 
-def test_the_links_to_docforge_come_from_sites_yaml():
+def test_the_links_to_docforge_come_from_the_registry():
     url = sites()["docforge"]["url"].rstrip("/")
     platform = "https://cesarcastrocuba.github.io/forge-platform/"
     assert [item["href"] for item in site_links("docforge")] == [platform]
