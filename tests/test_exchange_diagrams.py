@@ -522,7 +522,7 @@ def test_r13_a_raster_image_without_source_stops_with_the_ways_forward(tmp_path:
     with pytest.raises(DiagramImportError) as error:
         import_file(png)
     message = str(error.value)
-    assert "![...](whiteboard.png)" in message and "diagram compare" in message
+    assert "![...](whiteboard.png)" in message and "diagramforge compare" in message
     (tmp_path / "photo.jpg").write_bytes(b"\xff\xd8\xff")
     with pytest.raises(DiagramImportError, match="raster"):
         import_file(tmp_path / "photo.jpg")

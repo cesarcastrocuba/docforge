@@ -232,7 +232,7 @@ def test_a_known_icon_without_a_synced_pack_is_a_warning(demo):
     assert len(warnings) == 1
     assert warnings[0].severity == "warning"
     assert "icon pack demo is not installed" in warnings[0].message
-    assert "docforge icons sync demo" in warnings[0].message
+    assert "diagramforge icons sync demo" in warnings[0].message
     assert resolve_icon("demo/alpha") is None
 
 
@@ -396,13 +396,15 @@ def test_resolution_reads_the_intrinsic_aspect_ratio_and_keeps_the_bytes(demo):
 
 
 def test_cache_root_prefers_the_documented_variables(tmp_path, monkeypatch):
+    monkeypatch.delenv("DIAGRAMFORGE_ICON_DIR", raising=False)
+    monkeypatch.setenv("HOME", str(tmp_path / "home"))
     monkeypatch.setenv("DOCFORGE_ICON_DIR", str(tmp_path / "explicit"))
     assert cache_root() == tmp_path / "explicit"
     monkeypatch.delenv("DOCFORGE_ICON_DIR")
     monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "xdg"))
-    assert cache_root() == tmp_path / "xdg" / "docforge" / "icons"
+    assert cache_root() == tmp_path / "xdg" / "diagramforge" / "icons"
     monkeypatch.delenv("XDG_CACHE_HOME")
-    assert cache_root().as_posix().endswith("/.cache/docforge/icons")
+    assert cache_root().as_posix().endswith("/.cache/diagramforge/icons")
 
 
 # 4. CLI envelopes
