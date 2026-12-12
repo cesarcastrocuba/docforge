@@ -251,6 +251,7 @@ jobs:
     uses: {workflow}@{ref} # v{version}
     with:
       tag: ${{{{ inputs.tag || github.ref_name }}}}
+      quarto-version: "1.11.9" # the stack's Quarto, seen by coreforge stack-check
 """
 
 CASES_README = """# Cases
