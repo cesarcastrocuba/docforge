@@ -20,7 +20,7 @@
       "doc_type": "generic",
       "fixture": "generic",
       "formats": {
-        "docx": "c911ec81f37e1ff87ba02f4d97b1f1a391048f74f3fe8e9e7544ac2da7f5b891",
+        "docx": "7745d19940ae2c2088bcb3f940a092c2c5837b93c79b9f0d4854f45e9aeed042",
         "pdf": "9f243b924ac1d3f4d3df450c4b45171fbc0745986fd71810f53de10266d483a8"
       }
     },
@@ -36,7 +36,7 @@
       "doc_type": "proposal",
       "fixture": "proposal-modern",
       "formats": {
-        "docx": "5b106aac153abced2f1d16390f793a652198cd3a403ae7d3361eb76ef5aa4d4b",
+        "docx": "b2e103aa6407f091291b1b975c99e7a93fbe271d9228e3777fdda560e708fcd8",
         "pdf": "25fb0ea704dc66d8d454883c6e90ad3d872749423cc7496bab7c8c4121b0cf2c"
       }
     },
@@ -44,7 +44,7 @@
       "doc_type": "proposal",
       "fixture": "proposal-two-column",
       "formats": {
-        "docx": "fe2e0a6f06e47053d3b2b0bdd5ad26ef50982c0c57541659b50b31de2088263a",
+        "docx": "6c8593634eb3c0b7a60e53025b732eaf5bee8584bb3dc877ebe24a7ebc79e12f",
         "pdf": "e16bc6db310a40c58a11c2bf5e6b6178b2c9a1f4cc43bc2961a9e07576f135b3"
       }
     }
