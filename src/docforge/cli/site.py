@@ -78,7 +78,7 @@ def site_read_edition(
         pages = write_edition(repo.resolve(), output.resolve(), tag, site_url() if site is None else site)
     except ReadEditionError as error:
         console.print(f"[red]{escape(str(error))}[/red]")
-        raise typer.Exit(code=1)
+        raise typer.Exit(code=1) from None
     console.print(f"[green]{pages} documents written to {escape(str(output))}.[/green]")
 
 
