@@ -646,7 +646,7 @@ def build_risk_summary(
     kind_totals = [0, 0, 0]
     for kind in KINDS:
         counts = _counts(items, lambda item, wanted=kind: item.kind == wanted)
-        kind_totals = [left + right for left, right in zip(kind_totals, counts)]
+        kind_totals = [left + right for left, right in zip(kind_totals, counts, strict=False)]
         kind_rows.append(
             [
                 _label(KIND_LABELS, kind, language),
@@ -674,7 +674,7 @@ def build_risk_summary(
                 else band_for(item.score, scale) is None
             ),
         )
-        band_totals = [left + right for left, right in zip(band_totals, counts)]
+        band_totals = [left + right for left, right in zip(band_totals, counts, strict=False)]
         band_rows.append(
             [
                 _band_label(None if band == NOT_SCORED else band, language),

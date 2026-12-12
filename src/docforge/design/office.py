@@ -1,6 +1,7 @@
 """Apply a resolved brand to in-memory Office templates without rewriting bases."""
 
 from lxml import etree
+
 from . import Tokens, builtin_data
 
 A = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
@@ -87,6 +88,7 @@ def apply_pptx_tokens(prs, tokens: Tokens) -> None:
 def apply_docx_tokens(doc, tokens: Tokens) -> None:
     """Rebrand existing styles and header/footer runs; preserve base geometry."""
     from docx.shared import RGBColor
+
     from . import color_replacements
 
     replacements = color_replacements(tokens)

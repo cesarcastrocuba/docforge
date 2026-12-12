@@ -8,12 +8,6 @@ from pathlib import Path
 import docx
 import pypdf
 import pytest
-from pptx import Presentation
-from pptx.oxml.ns import qn
-from pptx.util import Pt
-from typer.testing import CliRunner
-
-from docforge.cli import app
 from diagramforge import (
     build_scene,
     check_diagram_source,
@@ -41,10 +35,15 @@ from diagramforge.layout import (
 )
 from diagramforge.model import diagram_caption
 from diagramforge.pptx import draw_scene_on_slide
+from pptx import Presentation
+from pptx.oxml.ns import qn
+from pptx.util import Pt
+from support import builtin_templates
+from typer.testing import CliRunner
+
+from docforge.cli import app
 from docforge.renderers.base import markdown_to_html
 from docforge.validate.checker import DocumentValidator
-
-from support import builtin_templates
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 TEMPLATES = builtin_templates()

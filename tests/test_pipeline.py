@@ -1,16 +1,16 @@
 """Unit and integration tests for DocForge."""
 
 from pathlib import Path
-from docforge.renderers.base import parse_draft_markdown
+
+from docx import Document
+from support import builtin_templates
+
 from docforge.ingest.extractors import compute_file_sha256, extract_to_markdown
+from docforge.publish.manager import ReleaseManager
+from docforge.renderers.base import parse_draft_markdown
 from docforge.renderers.docx_renderer import DocxRenderer
 from docforge.renderers.pdf_renderer import PdfRenderer
 from docforge.validate.checker import DocumentValidator
-from docforge.publish.manager import ReleaseManager
-
-from support import builtin_templates
-from docx import Document
-
 
 
 def test_compute_sha256(tmp_path: Path):

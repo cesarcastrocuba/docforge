@@ -12,7 +12,14 @@ from pydantic import ValidationError
 from docforge import api
 from docforge.longdoc.validator import LongDocValidator
 from docforge.models.document import ValidationReport
-from docforge.packs import clear_cache, doc_types, frontmatter_model, pack_checks, pack_fields, pack_for
+from docforge.packs import (
+    clear_cache,
+    doc_types,
+    frontmatter_model,
+    pack_checks,
+    pack_fields,
+    pack_for,
+)
 from docforge.packs.architecture.tech_debt_register import (
     TechDebtRegisterFields,
     build_items,

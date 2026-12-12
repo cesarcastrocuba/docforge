@@ -13,13 +13,6 @@ from typing import Sequence
 
 import docx
 import pytest
-from lxml import etree
-from pptx import Presentation
-from pptx.oxml.ns import qn
-from pptx.util import Pt
-from typer.testing import CliRunner
-
-from docforge.cli import app
 from diagramforge import (
     build_scene,
     check_diagram_source,
@@ -41,8 +34,14 @@ from diagramforge.layout import (
 )
 from diagramforge.pptx import draw_scene_on_slide
 from diagramforge.swimlane import swimlane_columns
-
+from lxml import etree
+from pptx import Presentation
+from pptx.oxml.ns import qn
+from pptx.util import Pt
 from support import builtin_templates
+from typer.testing import CliRunner
+
+from docforge.cli import app
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 TEMPLATES = builtin_templates()
@@ -238,7 +237,7 @@ def test_a_same_lane_flow_is_straight_and_enters_the_left_edge():
 
 def _segments(line):
     points = [(line.x1, line.y1), *line.points, (line.x2, line.y2)]
-    return list(zip(points, points[1:]))
+    return list(zip(points, points[1:], strict=False))
 
 
 def _collinear_overlap(first, second) -> float:

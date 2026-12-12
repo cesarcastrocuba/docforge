@@ -8,7 +8,13 @@ from pathlib import Path
 import yaml
 
 from docforge.design.handbook import CALLOUT_KINDS, pack_colour_css
-from docforge.design.portal import Footer, licence_fact, quarto_config, site_links, sites
+from docforge.design.portal import (
+    Footer,
+    licence_fact,
+    quarto_config,
+    site_links,
+    sites,
+)
 from docforge.packs import load_packs
 
 DOCS = Path(__file__).resolve().parents[1] / "docs"

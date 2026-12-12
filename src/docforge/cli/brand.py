@@ -1,14 +1,14 @@
 """Project brand initialization, validation and review artifacts."""
 
+import shutil
 from pathlib import Path
 from typing import Optional
-import shutil
 
 import typer
 
+from docforge.cli.common import console, fail, project_root
 from docforge.design import DIRECTORY, TokenError, load_tokens, resolve_tokens
 from docforge.design.preview import create_preview
-from docforge.cli.common import console, fail, project_root
 
 brand_app = typer.Typer(help="Validate, initialize and preview design tokens.")
 

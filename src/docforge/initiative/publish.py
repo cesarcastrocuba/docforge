@@ -91,9 +91,9 @@ def _set_annex_widths(path: Path) -> None:
             table._tbl.tblPr.append(layout)
         layout.set(qn("w:type"), "fixed")
         for row in table.rows:
-            for cell, width in zip(row.cells, widths):
+            for cell, width in zip(row.cells, widths, strict=False):
                 cell.width = width
-        for column, width in zip(table.columns, widths):
+        for column, width in zip(table.columns, widths, strict=False):
             column.width = width
         changed = True
     if not changed:

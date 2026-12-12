@@ -15,8 +15,8 @@ from typing import Any, Dict, List, Optional
 from urllib.parse import unquote, urlsplit
 
 import pypdf
-
 from diagramforge.model import find_diagram_blocks
+
 from docforge.data import data_files
 from docforge.design import resolve_brand_path
 from docforge.ingest.extractors import compute_file_sha256
@@ -414,7 +414,7 @@ def compare_pdf_content(pdf1: Path, pdf2: Path) -> bool:
         r2 = pypdf.PdfReader(str(pdf2))
         if len(r1.pages) != len(r2.pages):
             return False
-        for page1, page2 in zip(r1.pages, r2.pages):
+        for page1, page2 in zip(r1.pages, r2.pages, strict=False):
             t1 = (page1.extract_text() or "").strip()
             t2 = (page2.extract_text() or "").strip()
             if t1 != t2:

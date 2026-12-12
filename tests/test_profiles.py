@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 import yaml
+from support import copy_builtin_templates
 from typer.testing import CliRunner
 
 from docforge.cli import app
@@ -20,7 +21,6 @@ from docforge.renderers.registry import RendererRegistry
 from docforge.validate.checker import DocumentValidator
 from docforge.validate.language import check_language
 from docforge.validate.lint import StyleLinter
-from support import copy_builtin_templates
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 runner = CliRunner()

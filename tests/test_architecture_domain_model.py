@@ -7,16 +7,24 @@ from pathlib import Path
 
 import pytest
 import yaml
-from pydantic import ValidationError
-
-from docforge import api
+from diagramforge.context_map import relationship_label, validate_context_map_data
 from diagramforge.layout import build_scene
 from diagramforge.model import DiagramError, diagram_to_yaml, parse_diagram
 from diagramforge.svg import scene_to_svg
 from diagramforge.validate import check_diagram
+from pydantic import ValidationError
+
+from docforge import api
 from docforge.longdoc.validator import LongDocValidator
 from docforge.models.document import ValidationReport
-from docforge.packs import clear_cache, doc_types, frontmatter_model, pack_checks, pack_fields, pack_for
+from docforge.packs import (
+    clear_cache,
+    doc_types,
+    frontmatter_model,
+    pack_checks,
+    pack_fields,
+    pack_for,
+)
 from docforge.packs.architecture.domain_model import (
     DomainModelFields,
     build_context_canvases,
@@ -27,7 +35,6 @@ from docforge.packs.architecture.domain_model import (
     expand_domain_model,
     normalize_pattern,
 )
-from diagramforge.context_map import relationship_label, validate_context_map_data
 from docforge.renderers.base import parse_draft_markdown
 from docforge.scaffold import create_document_scaffold
 

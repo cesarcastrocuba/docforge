@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Set, Tuple
 
 from diagramforge import find_diagram_blocks
+
 from docforge.longdoc.processor import (
     CROSSREF_PATTERN,
     EXPLICIT_ID_PATTERN,
@@ -342,7 +343,7 @@ class LongDocValidator:
             actual_order = sorted(declared_order, key=lambda sid: found_sections[sid]["line"])
             if declared_order != actual_order:
                 # Find the first misplaced section
-                for decl_id, act_id in zip(declared_order, actual_order):
+                for decl_id, act_id in zip(declared_order, actual_order, strict=False):
                     if decl_id != act_id:
                         self._add_issue(
                             report,

@@ -13,9 +13,6 @@ import shutil
 from pathlib import Path
 
 import pytest
-from typer.testing import CliRunner
-
-from docforge.cli import app
 from diagramforge import parse_diagram
 from diagramforge.layout import (
     BORDER_SHADOW_DISTANCE,
@@ -25,6 +22,9 @@ from diagramforge.layout import (
 )
 from diagramforge.validate import check_diagram, check_diagram_source
 from support import builtin_templates
+from typer.testing import CliRunner
+
+from docforge.cli import app
 
 PHASE13 = Path(__file__).parent / "fixtures" / "diagrams" / "phase13"
 PHASE14 = Path(__file__).parent / "fixtures" / "diagrams" / "phase14"

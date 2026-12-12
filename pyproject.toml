@@ -74,3 +74,8 @@ packages = ["src/docforge"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
+
+[tool.ruff.lint.per-file-ignores]
+# Typer declares options as call defaults (typer.Option(...)); that is its API, not a shared default.
+"src/docforge/cli/*.py" = ["B008"]
+"src/docforge/packs/*/commands.py" = ["B008"]

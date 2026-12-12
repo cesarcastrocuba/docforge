@@ -10,19 +10,18 @@ from pathlib import Path
 import pytest
 import yaml
 from docx import Document
+from support import builtin_templates
 from typer.testing import CliRunner
 
 from docforge.cli import app
 from docforge.functions import match_requirements
+from docforge.models.document import ValidationReport
 from docforge.publish.manager import ReleaseManager
 from docforge.renderers.base import parse_draft_markdown
 from docforge.renderers.docx_renderer import DocxRenderer
 from docforge.validate.ats import ATSValidator
 from docforge.validate.checker import DocumentValidator
 from docforge.validate.language import check_language
-from docforge.models.document import ValidationReport
-
-from support import builtin_templates
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 TEMPLATES = builtin_templates()

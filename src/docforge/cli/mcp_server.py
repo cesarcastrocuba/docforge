@@ -29,7 +29,7 @@ def mcp(
             "Install it with: pip install 'docforge[mcp]'",
             err=True,
         )
-        raise typer.Exit(code=2)
+        raise typer.Exit(code=2) from None
 
     from docforge.mcp import run_mcp_server
 

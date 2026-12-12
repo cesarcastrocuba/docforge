@@ -23,7 +23,8 @@ from typing import Any, ClassVar, Dict, List, Mapping, Optional, Sequence, Tuple
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from docforge.data import money as format_money, number as format_number
+from docforge.data import money as format_money
+from docforge.data import number as format_number
 from docforge.packs.architecture.cover import CoverField, CoverMetaMixin
 from docforge.packs.architecture.tco import ISO_4217_CODES
 

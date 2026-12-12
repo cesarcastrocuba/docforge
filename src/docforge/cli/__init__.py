@@ -10,21 +10,29 @@ from __future__ import annotations
 
 import typer
 
-from docforge.cli.applications import match, prep, track  # noqa: F401 - registers the commands
+from docforge.cli.applications import (  # noqa: F401 - registers the commands
+    match,
+    prep,
+    track,
+)
 from docforge.cli.authoring import import_document, new, voice
 from docforge.cli.brand import brand_app
-from docforge.cli.common import app
-from docforge.cli.documents import ats_check, build, diagram, lint, validate
-from docforge.cli.environment import convert, doctor, ingest  # noqa: F401 - registers the commands
 from docforge.cli.catalog import catalog_app
-from docforge.cli.lock import lock_app
+from docforge.cli.common import app
+from docforge.cli.data import data_app
+from docforge.cli.documents import ats_check, build, diagram, lint, validate
+from docforge.cli.environment import (  # noqa: F401 - registers the commands
+    convert,
+    doctor,
+    ingest,
+)
 from docforge.cli.icons import icons_app
 from docforge.cli.initiative import initiative_app
+from docforge.cli.lock import lock_app
 from docforge.cli.mcp_server import mcp
 from docforge.cli.packs import register as register_pack_commands
 from docforge.cli.releases import diff_versions, publish, release, status, verify
 from docforge.cli.share import share
-from docforge.cli.data import data_app
 from docforge.cli.site import init_repo, site_app
 from docforge.cli.sources import sources_app
 from docforge.packs import pack_commands

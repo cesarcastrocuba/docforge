@@ -4,28 +4,27 @@ from __future__ import annotations
 
 import base64
 import json
+import re
 import shutil
 import subprocess
 import tempfile
 import time
-import re
 from pathlib import Path
 
 import docx
 import pypdf
 import pytest
+from docx import Document
+from pypdf import PdfReader
+from support import builtin_templates
 from typer.testing import CliRunner
 
 from docforge.cli import app
 from docforge.publish.manager import ReleaseManager
 from docforge.renderers.base import final_output_stem, parse_draft_markdown
-from docx import Document
-from pypdf import PdfReader
-from docforge.renderers.pdf_renderer import PdfRenderer
 from docforge.renderers.docx_renderer import DocxRenderer
+from docforge.renderers.pdf_renderer import PdfRenderer
 from docforge.validate.checker import DocumentValidator
-
-from support import builtin_templates
 
 runner = CliRunner()
 TEMPLATES_DIR = builtin_templates()

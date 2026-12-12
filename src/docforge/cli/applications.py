@@ -7,7 +7,6 @@ from typing import Optional
 import typer
 from rich.markup import escape
 
-
 from docforge.cli.common import call_api, console
 
 

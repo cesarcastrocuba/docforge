@@ -11,6 +11,7 @@ from pptx import Presentation
 from pptx.dml.color import RGBColor
 from pptx.enum.text import MSO_AUTO_SIZE
 from pptx.util import Inches, Pt
+from support import builtin_templates
 
 from docforge.deck import DeckSyntaxError, parse_deck_slides
 from docforge.design import current_tokens
@@ -27,7 +28,6 @@ from docforge.renderers.pptx_renderer import (
     measured_lines,
 )
 from docforge.validate.deck import _font_size, _title_shape
-from support import builtin_templates
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 FIXTURE = REPO_ROOT / "tests" / "fixtures" / "decks" / "phase11" / "draft.md"

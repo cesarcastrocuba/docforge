@@ -9,10 +9,6 @@ import typer
 from rich.markup import escape
 from rich.table import Table
 
-from docforge.ingest.engine import ingest_domain
-from docforge.ingest.extractors import ExtractorRegistry, extract_to_markdown
-from docforge.ingest.profile import detect_profile_drift
-
 from docforge.cli.common import (
     call_api,
     console,
@@ -20,6 +16,9 @@ from docforge.cli.common import (
     print_profile_drift,
     project_root,
 )
+from docforge.ingest.engine import ingest_domain
+from docforge.ingest.extractors import ExtractorRegistry, extract_to_markdown
+from docforge.ingest.profile import detect_profile_drift
 
 
 def doctor(

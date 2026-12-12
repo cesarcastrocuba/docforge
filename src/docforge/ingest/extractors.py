@@ -200,7 +200,7 @@ def _extract_structured_from_pdf(
         cells = r1 + r2
         if sum(len(cell[3]) for cell in cells) / len(cells) > _MAX_TABLE_CELL_CHARS:
             return False
-        return all(abs(e1[1] - e2[1]) <= tol for e1, e2 in zip(r1, r2))
+        return all(abs(e1[1] - e2[1]) <= tol for e1, e2 in zip(r1, r2, strict=False))
 
     blocks: List[str] = []
 

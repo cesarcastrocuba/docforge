@@ -5,13 +5,15 @@ Only fictitious test fixtures are used. Evidence remains under brand-preview/.
 """
 
 from __future__ import annotations
+
 import argparse
 import json
-from pathlib import Path
 import subprocess
+from pathlib import Path
 
-from PIL import Image, ImageChops, ImageStat
 import pypdf
+from PIL import Image, ImageChops, ImageStat
+
 from docforge.renderers.base import parse_draft_markdown
 from docforge.renderers.pdf_renderer import PdfRenderer
 

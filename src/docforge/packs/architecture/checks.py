@@ -11,35 +11,35 @@ import yaml
 
 from docforge.models.document import ValidationIssue
 from docforge.packs.architecture.adr_registry import get_known_adr_ids
+from docforge.packs.architecture.api_guidelines import check_api_guidelines
+from docforge.packs.architecture.app_portfolio import check_app_portfolio
+from docforge.packs.architecture.arch_contract import check_arch_contract
 from docforge.packs.architecture.arch_review import check_arch_review
+from docforge.packs.architecture.arch_vision import check_arch_vision
+from docforge.packs.architecture.bcdr import check_bcdr
+from docforge.packs.architecture.business_case import check_business_case
 from docforge.packs.architecture.capability_map import check_capability_map
+from docforge.packs.architecture.data_architecture import check_data_architecture
+from docforge.packs.architecture.domain_model import check_domain_model
+from docforge.packs.architecture.gap_analysis import check_gap_analysis
 from docforge.packs.architecture.interface_spec import check_interface_spec
+from docforge.packs.architecture.lld import check_lld
+from docforge.packs.architecture.migration_plan import check_migration_plan
+from docforge.packs.architecture.operating_model import check_operating_model
+from docforge.packs.architecture.postmortem import check_postmortem
 from docforge.packs.architecture.principles import check_principles
+from docforge.packs.architecture.quality_scenarios import check_quality_scenarios
+from docforge.packs.architecture.readiness import check_readiness
+from docforge.packs.architecture.reference_arch import check_reference_arch
 from docforge.packs.architecture.rfc import check_rfc
-from docforge.packs.architecture.tech_eval import check_tech_eval
-from docforge.packs.architecture.threat_model import check_threat_model
+from docforge.packs.architecture.risk_register import check_risk_register
 from docforge.packs.architecture.roadmap import check_roadmap
 from docforge.packs.architecture.tco import check_tco
-from docforge.packs.architecture.lld import check_lld
-from docforge.packs.architecture.readiness import check_readiness
-from docforge.packs.architecture.arch_vision import check_arch_vision
-from docforge.packs.architecture.arch_contract import check_arch_contract
-from docforge.packs.architecture.migration_plan import check_migration_plan
-from docforge.packs.architecture.bcdr import check_bcdr
-from docforge.packs.architecture.app_portfolio import check_app_portfolio
-from docforge.packs.architecture.data_architecture import check_data_architecture
-from docforge.packs.architecture.postmortem import check_postmortem
-from docforge.packs.architecture.reference_arch import check_reference_arch
-from docforge.packs.architecture.risk_register import check_risk_register
-from docforge.packs.architecture.domain_model import check_domain_model
-from docforge.packs.architecture.quality_scenarios import check_quality_scenarios
-from docforge.packs.architecture.gap_analysis import check_gap_analysis
-from docforge.packs.architecture.value_stream import check_value_stream
 from docforge.packs.architecture.tech_debt_register import check_tech_debt_register
+from docforge.packs.architecture.tech_eval import check_tech_eval
 from docforge.packs.architecture.tech_standards import check_tech_standards
-from docforge.packs.architecture.business_case import check_business_case
-from docforge.packs.architecture.api_guidelines import check_api_guidelines
-from docforge.packs.architecture.operating_model import check_operating_model
+from docforge.packs.architecture.threat_model import check_threat_model
+from docforge.packs.architecture.value_stream import check_value_stream
 
 
 def _extract_section_content(markdown: str, section_pattern: str) -> Optional[str]:

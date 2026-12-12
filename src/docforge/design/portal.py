@@ -15,7 +15,6 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 import yaml
-
 from coreforge.site import robots_txt
 from designforge import sitechrome as site_chrome
 

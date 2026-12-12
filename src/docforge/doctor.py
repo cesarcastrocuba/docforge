@@ -1,6 +1,7 @@
 """Environment diagnostic checker for DocForge dependencies."""
 
 from __future__ import annotations
+
 import importlib
 import importlib.util
 import shutil

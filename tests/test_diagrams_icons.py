@@ -11,9 +11,6 @@ from types import SimpleNamespace
 
 import pytest
 import yaml
-from typer.testing import CliRunner
-
-from docforge.cli import app
 from diagramforge import (
     check_diagram_source,
     diagram_to_yaml,
@@ -23,6 +20,7 @@ from diagramforge.icons import (
     IconTermsError,
     available_packs,
     cache_root,
+    catalog,
     clear_caches,
     icon_problems,
     icons_used,
@@ -31,7 +29,9 @@ from diagramforge.icons import (
     resolve_icon,
     sync_pack,
 )
-from diagramforge.icons import catalog
+from typer.testing import CliRunner
+
+from docforge.cli import app
 from docforge.provenance import verify_release, write_release_manifest
 from docforge.renderers.base import parse_draft_markdown
 

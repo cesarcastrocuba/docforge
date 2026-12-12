@@ -2,14 +2,13 @@
 
 from __future__ import annotations
 
-from pathlib import Path
 import threading
-
-from mcp.types import CallToolResult, TextContent
+from pathlib import Path
 
 from docforge.api import DocforgeError, Problem, Result
 from docforge.publish.manager import latest_release
 from docforge.renderers.base import parse_draft_markdown
+from mcp.types import CallToolResult, TextContent
 
 # Global lock to serialize document compilation and rendering operations.
 # Required because PDF and preview rendering temporarily mutate process environment
@@ -31,7 +30,7 @@ def resolve_safe_path(root: Path, path: str | Path) -> Path:
     try:
         target.relative_to(resolved_root)
     except ValueError:
-        raise PathOutsideRootError(f"Path escapes project root: {path}")
+        raise PathOutsideRootError(f"Path escapes project root: {path}") from None
     return target
 
 

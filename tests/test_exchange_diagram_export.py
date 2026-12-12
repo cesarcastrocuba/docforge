@@ -11,11 +11,11 @@ import shutil
 from pathlib import Path
 
 import pytest
-
-from docforge.api import diagram
 from diagramforge.importers import import_mermaid
 from diagramforge.mermaid_export import HEADER, diagram_to_mermaid, mermaid_dropped
 from diagramforge.model import parse_diagram
+
+from docforge.api import diagram
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = ROOT / "tests" / "fixtures" / "diagrams"

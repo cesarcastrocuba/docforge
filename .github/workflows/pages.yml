@@ -1,84 +1,46 @@
 name: Pages
 
-# Builds the DocForge site (docs, packages, document types, diagrams and
-# samples) and deploys it to GitHub Pages. GitHub-hosted runners only.
+# Builds the DocForge site (docs, packages, document types, diagrams and samples) and deploys it
+# to GitHub Pages through CoreForge's reusable-pages.yml, which then checks the deployed pages.
+# GitHub-hosted runners only.
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
 
-permissions:
-  contents: read
+permissions: {}
 
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  build:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Install system tools (PDF, Office, previews, fonts)
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            poppler-utils libpango-1.0-0 libpangocairo-1.0-0 libpangoft2-1.0-0 libcairo2 \
-            libgdk-pixbuf-2.0-0 shared-mime-info \
-            libreoffice-writer-nogui libreoffice-impress-nogui \
-            fonts-liberation fonts-dejavu-core \
-            hunspell-en-us hunspell-es
-
-      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
-        with:
-          version: "0.13.14"
-          enable-cache: false
-          python-version: "3.14"
-
-      - name: Install dependencies
-        run: uv sync --locked --extra dev
-
-      # Vendor icons are downloaded here after accepting their terms; they are never committed.
-      - name: Sync the cloud icon packs
-        run: for pack in azure aws gcp k8s; do uv run docforge icons sync "$pack" --accept-terms; done
-
-      - name: Build and validate the samples
-        run: uv run python -m docforge.docsite samples
-
-      - name: Write the site and check its links
-        run: |
-          uv run python -m docforge.docsite build
-          uv run python -m docforge.docsite check
-
-      - uses: quarto-dev/quarto-actions/setup@8a96df13519ee81fd526f2dfca5962811136661b # v2.2.0
-        with:
-          version: "1.11.9"
-
-      # uv run puts docforge on PATH for the post-render step (docforge site chrome).
-      - name: Render
-        run: uv run quarto render _docsite
-
-      - name: Check the HTML structure and search metadata
-        run: uv run docforge site audit _docsite/_site
-
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
-        with:
-          path: _docsite/_site
-
-  deploy:
-    needs: build
+  pages:
     permissions:
+      contents: read
       pages: write
       id-token: write
-    runs-on: ubuntu-24.04
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+    uses: cesarcastrocuba/coreforge/.github/workflows/reusable-pages.yml@COREFORGE_0_14_0 # v0.14.0
+    with:
+      timeout-minutes: 60
+      uv-version: "0.13.14"
+      quarto-version: "1.11.9"
+      apt-packages: >-
+        poppler-utils libpango-1.0-0 libpangocairo-1.0-0 libpangoft2-1.0-0 libcairo2
+        libgdk-pixbuf-2.0-0 shared-mime-info libreoffice-writer-nogui libreoffice-impress-nogui
+        fonts-liberation fonts-dejavu-core hunspell-en-us hunspell-es
+      # Vendor icons are downloaded after accepting their terms; they are never committed.
+      # `uv run` puts docforge on PATH for Quarto's post-render step (docforge site chrome).
+      build-command: |
+        uv sync --locked --extra dev
+        for pack in azure aws gcp k8s; do uv run docforge icons sync "$pack" --accept-terms; done
+        uv run python -m docforge.docsite samples
+        uv run python -m docforge.docsite build
+        uv run python -m docforge.docsite check
+        uv run quarto render _docsite
+        uv run docforge site audit _docsite/_site
+      site-dir: _docsite/_site
+      deploy: ${{ github.ref == 'refs/heads/main' }}
+      check-pages: examples.html
+      product: docforge

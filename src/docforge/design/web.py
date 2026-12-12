@@ -30,8 +30,8 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 from designforge import design as toolkit
-from designforge.assets import asset_text
 from designforge import sitechrome as site_chrome
+from designforge.assets import asset_text
 from designforge.sitechrome import mark_table_scrollers
 
 EXTENSION_CSS = Path(__file__).with_name("handbook") / "docforge.css"

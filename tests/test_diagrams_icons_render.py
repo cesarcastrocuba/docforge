@@ -10,7 +10,6 @@ from pathlib import Path
 
 import pytest
 import yaml
-
 from diagramforge import build_scene, parse_diagram, scene_to_svg
 from diagramforge.docx import add_scene_paragraph
 from diagramforge.icons import catalog
@@ -289,10 +288,9 @@ def _docx_bytes(scene) -> bytes:
 
 
 def _pptx_bytes(scene) -> bytes:
+    from diagramforge.pptx import draw_scene_on_slide
     from pptx import Presentation
     from pptx.util import Emu
-
-    from diagramforge.pptx import draw_scene_on_slide
 
     presentation = Presentation()
     slide = presentation.slides.add_slide(presentation.slide_layouts[6])

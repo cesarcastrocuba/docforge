@@ -11,14 +11,13 @@ from pathlib import Path
 import docx
 import pypdf
 import pytest
+from diagramforge import build_scene, find_diagram_blocks, parse_diagram
+from diagramforge.docx import EMU_PER_PT, add_scene_paragraph
 from docx.enum.text import WD_ALIGN_PARAGRAPH
+from support import builtin_templates
 from typer.testing import CliRunner
 
 from docforge.cli import app
-from diagramforge import build_scene, find_diagram_blocks, parse_diagram
-from diagramforge.docx import EMU_PER_PT, add_scene_paragraph
-
-from support import builtin_templates
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 TEMPLATES = builtin_templates()
@@ -232,7 +231,7 @@ def test_docpr_ids_are_unique_across_two_diagrams(project: Path):
     names = [node.get("name") for node in document.element.body.xpath(".//wp:docPr")]
     assert names == ["Diagram 1", "Diagram 2"]
 
-    for drawing, expected in zip(drawings, diagrams_of(fixture("two-diagrams.md"))):
+    for drawing, expected in zip(drawings, diagrams_of(fixture("two-diagrams.md")), strict=False):
         shapes = [
             shape
             for shape in drawing.xpath(".//*[local-name()='wpc']")[0].xpath("./*[local-name()='wsp']")

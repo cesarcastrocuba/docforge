@@ -1,6 +1,7 @@
 """Plain text export for application forms, using the shared Markdown parser."""
 
 from pathlib import Path
+
 from lxml import html
 
 from docforge.models.document import RenderResult

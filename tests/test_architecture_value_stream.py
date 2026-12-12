@@ -7,16 +7,23 @@ from pathlib import Path
 
 import pytest
 import yaml
-from pydantic import ValidationError
-
-from docforge import api
 from diagramforge.layout import build_scene
 from diagramforge.model import DiagramError, diagram_to_yaml, parse_diagram
 from diagramforge.svg import scene_to_svg
 from diagramforge.validate import check_diagram
+from pydantic import ValidationError
+
+from docforge import api
 from docforge.longdoc.validator import LongDocValidator
 from docforge.models.document import ValidationReport
-from docforge.packs import clear_cache, doc_types, frontmatter_model, pack_checks, pack_fields, pack_for
+from docforge.packs import (
+    clear_cache,
+    doc_types,
+    frontmatter_model,
+    pack_checks,
+    pack_fields,
+    pack_for,
+)
 from docforge.packs.architecture.value_stream import (
     ValueStreamFields,
     build_cross_map,

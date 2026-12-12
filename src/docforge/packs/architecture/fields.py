@@ -3,38 +3,39 @@
 from __future__ import annotations
 
 from typing import Any, ClassVar, List, Optional, Tuple, Union
+
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from docforge.packs.architecture.rfc import RfcFields
-from docforge.packs.architecture.tech_eval import TechEvalFields
-from docforge.packs.architecture.interface_spec import InterfaceSpecFields
-from docforge.packs.architecture.principles import PrinciplesFields
+from docforge.packs.architecture.api_guidelines import ApiGuidelinesFields
+from docforge.packs.architecture.app_portfolio import AppPortfolioFields
+from docforge.packs.architecture.arch_contract import ArchContractFields
 from docforge.packs.architecture.arch_review import ArchReviewFields
-from docforge.packs.architecture.threat_model import ThreatModelFields
+from docforge.packs.architecture.arch_vision import ArchVisionFields
+from docforge.packs.architecture.bcdr import BcdrFields
+from docforge.packs.architecture.business_case import BusinessCaseFields
 from docforge.packs.architecture.capability_map import CapabilityMapFields
+from docforge.packs.architecture.cover import CoverField, CoverMetaMixin, numbered
+from docforge.packs.architecture.data_architecture import DataArchitectureFields
+from docforge.packs.architecture.domain_model import DomainModelFields
+from docforge.packs.architecture.gap_analysis import GapAnalysisFields
+from docforge.packs.architecture.interface_spec import InterfaceSpecFields
+from docforge.packs.architecture.lld import LldFields
+from docforge.packs.architecture.migration_plan import MigrationPlanFields
+from docforge.packs.architecture.operating_model import OperatingModelFields
+from docforge.packs.architecture.postmortem import PostmortemFields
+from docforge.packs.architecture.principles import PrinciplesFields
+from docforge.packs.architecture.quality_scenarios import QualityScenariosFields
+from docforge.packs.architecture.readiness import ReadinessFields
+from docforge.packs.architecture.reference_arch import ReferenceArchFields
+from docforge.packs.architecture.rfc import RfcFields
+from docforge.packs.architecture.risk_register import RiskRegisterFields
 from docforge.packs.architecture.roadmap import RoadmapFields
 from docforge.packs.architecture.tco import TcoFields
-from docforge.packs.architecture.lld import LldFields
-from docforge.packs.architecture.readiness import ReadinessFields
-from docforge.packs.architecture.arch_vision import ArchVisionFields
-from docforge.packs.architecture.arch_contract import ArchContractFields
-from docforge.packs.architecture.migration_plan import MigrationPlanFields
-from docforge.packs.architecture.bcdr import BcdrFields
-from docforge.packs.architecture.app_portfolio import AppPortfolioFields
-from docforge.packs.architecture.data_architecture import DataArchitectureFields
-from docforge.packs.architecture.postmortem import PostmortemFields
-from docforge.packs.architecture.reference_arch import ReferenceArchFields
-from docforge.packs.architecture.risk_register import RiskRegisterFields
-from docforge.packs.architecture.domain_model import DomainModelFields
-from docforge.packs.architecture.quality_scenarios import QualityScenariosFields
-from docforge.packs.architecture.gap_analysis import GapAnalysisFields
-from docforge.packs.architecture.value_stream import ValueStreamFields
 from docforge.packs.architecture.tech_debt_register import TechDebtRegisterFields
+from docforge.packs.architecture.tech_eval import TechEvalFields
 from docforge.packs.architecture.tech_standards import TechStandardsFields
-from docforge.packs.architecture.business_case import BusinessCaseFields
-from docforge.packs.architecture.api_guidelines import ApiGuidelinesFields
-from docforge.packs.architecture.operating_model import OperatingModelFields
-from docforge.packs.architecture.cover import CoverField, CoverMetaMixin, numbered
+from docforge.packs.architecture.threat_model import ThreatModelFields
+from docforge.packs.architecture.value_stream import ValueStreamFields
 
 ADR_STATUSES = ("proposed", "accepted", "rejected", "deprecated", "superseded")
 

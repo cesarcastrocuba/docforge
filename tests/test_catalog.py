@@ -8,8 +8,8 @@ from pathlib import Path
 import pytest
 import yaml
 
-from docforge.catalog.page import examples_page
 from docforge.catalog.catalog import CatalogError, add_entry, check_catalog
+from docforge.catalog.page import examples_page
 from docforge.catalog.reference import build_reference, load_reference
 
 DOCS = Path(__file__).resolve().parents[1] / "docs"

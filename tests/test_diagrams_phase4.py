@@ -8,11 +8,6 @@ from typing import Sequence
 
 import docx
 import pytest
-from lxml import etree
-from pptx import Presentation
-from pptx.oxml.ns import qn
-from pptx.util import Pt
-
 from diagramforge import (
     DeploymentDiagram,
     build_scene,
@@ -35,6 +30,11 @@ from diagramforge.layout import (
 )
 from diagramforge.pptx import draw_scene_on_slide
 from diagramforge.sequence import SELF_LOOP_H, SELF_LOOP_W
+from lxml import etree
+from pptx import Presentation
+from pptx.oxml.ns import qn
+from pptx.util import Pt
+
 from docforge.validate.checker import DocumentValidator
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures" / "diagrams"
@@ -166,7 +166,7 @@ def assert_message_labels_clear(one_scene: Scene, fragments) -> None:
             assert rect[0] > x or rect[0] + rect[2] < x, "message label covers a lifeline"
         for tag in tags:
             assert not intersects(rect, tag), "message label covers a fragment tag"
-        for frame, fragment in zip(one_scene.frames, fragments):
+        for frame, fragment in zip(one_scene.frames, fragments, strict=False):
             rect_of_frame = (frame.x, frame.y, frame.w, frame.h)
             if fragment.first <= index <= fragment.last:
                 assert contains(rect_of_frame, rect), (
@@ -602,7 +602,7 @@ def test_sequence_lifelines_start_at_the_box_centres_and_messages_descend():
     one_scene = scene_of("sequence.yaml")
     boxes = one_scene.boxes[:4]
     lifelines = one_scene.lines[:4]
-    for box, lifeline in zip(boxes, lifelines):
+    for box, lifeline in zip(boxes, lifelines, strict=False):
         assert lifeline.x1 == box.x + box.w / 2
         assert lifeline.x2 == lifeline.x1
         assert lifeline.dashed and lifeline.arrow == "none"

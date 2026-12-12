@@ -3,15 +3,17 @@
 from __future__ import annotations
 
 import json
-from pathlib import Path
 import re
 import shutil
 import zipfile
+from pathlib import Path
 
+import pytest
+from diagramforge import build_scene, parse_diagram, scene_to_svg
 from docx import Document
 from jsonschema import Draft202012Validator
 from lxml import etree
-import pytest
+from support import builtin_templates
 from typer.testing import CliRunner
 
 from docforge.cli import app
@@ -28,14 +30,11 @@ from docforge.design import (
     resolve_tokens,
     using_tokens,
 )
-from diagramforge import build_scene, parse_diagram, scene_to_svg
 from docforge.models.document import DocumentFrontmatter, DocumentIR
 from docforge.profiles import get_profile
 from docforge.renderers.docx_renderer import DocxRenderer
 from docforge.renderers.pdf_renderer import PdfRenderer
 from docforge.renderers.pptx_renderer import PptxRenderer
-
-from support import builtin_templates
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILTIN_TEMPLATES = builtin_templates()

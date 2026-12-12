@@ -173,8 +173,8 @@ def discover(repo: Path) -> List[Case]:
 
 
 def _formats(document: Document) -> List[str]:
-    from docforge.renderers.base import parse_draft_markdown
     from docforge.project import find_project_root
+    from docforge.renderers.base import parse_draft_markdown
 
     draft = document.folder / "draft.md"
     ir = parse_draft_markdown(draft, root=find_project_root(document.folder))
@@ -241,9 +241,10 @@ REQUIRED_FIGURE_FORMATS = ("svg", "png", "pdf")
 
 def _diagram_files(document: Document, scratch: Path) -> List[Dict[str, Path]]:
     """Per drawn figure, its files by format (svg, png, pdf, mermaid, yaml…)."""
-    from docforge.api import diagram
     from diagramforge.exports import FORMATS
     from diagramforge.model import find_diagram_blocks
+
+    from docforge.api import diagram
 
     draft = document.folder / "draft.md"
     out = scratch / document.key
@@ -616,6 +617,7 @@ def _document_page(
         body = section_refs(body, draft.read_text(encoding="utf-8"))
         # Each drawn diagram shows as Preview | YAML tabs on the page (not in the downloads).
         from diagramforge.model import DiagramError
+
         from docforge.renderers.base import DraftError, parse_draft_markdown
         from docforge.renderers.text_exports import diagram_sources, site_figure_tabs
 
@@ -679,7 +681,11 @@ def _deck_body(repo: Path, case: Case, document: Document, body: str) -> str:
     does not match the slides, the page keeps the text of each slide.
     """
     from docforge.renderers.base import parse_draft_markdown
-    from docforge.renderers.text_exports import deck_slides, source_markdown, speaker_notes
+    from docforge.renderers.text_exports import (
+        deck_slides,
+        source_markdown,
+        speaker_notes,
+    )
 
     previews = sorted((document.folder / "previews").glob("draft_slide-*.png"))
     draft = document.folder / "draft.md"
@@ -693,7 +699,7 @@ def _deck_body(repo: Path, case: Case, document: Document, body: str) -> str:
     target = repo / SITE / case.slug / folder
     target.mkdir(parents=True, exist_ok=True)
     parts = []
-    for number, (slide, png) in enumerate(zip(slides, previews), 1):
+    for number, (slide, png) in enumerate(zip(slides, previews, strict=False), 1):
         shutil.copy2(png, target / f"slide-{number:02d}.png")
         title = re.sub(r"\[@[^\]]+\]", "", slide.title).strip()
         alt = _esc(f"Slide {number}: {title}" if title else f"Slide {number}")
@@ -913,7 +919,9 @@ def _home_page(repo: Path, cases: List[Case], everything: Optional[Download], re
             body=body, colour=cover_hue(index - 1),
             attrs=f' data-types="{escape(" ".join(types))}" data-phases="{escape("|".join(phases))}"',
         ))
-    from docforge.design.home import Cover, Path as Route, features, front_matter, hero as home_hero, paths
+    from docforge.design.home import Cover, features, front_matter, paths
+    from docforge.design.home import Path as Route
+    from docforge.design.home import hero as home_hero
 
     documents = sum(len(case.documents) for case in cases)
     types = len({d.doc_type for case in cases for d in case.documents})

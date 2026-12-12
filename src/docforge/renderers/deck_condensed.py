@@ -136,7 +136,7 @@ def _place(
         widths = _widths(row, rw, gap)
         columns: List[Tuple[List[Tuple[SlideData, PanelMeasure, int]], int]] = []
         required = 0
-        for column, width in zip(row, widths):
+        for column, width in zip(row, widths, strict=False):
             entries: List[Tuple[SlideData, PanelMeasure, int]] = []
             column_required = 0
             for member in column:
@@ -160,7 +160,7 @@ def _place(
 
     panels: List[PanelBox] = []
     cursor_y = ry
-    for columns, row_height in zip(measured, heights):
+    for columns, row_height in zip(measured, heights, strict=False):
         cursor_x = rx
         for entries, column_required in columns:
             width = entries[0][2] if entries else 0
@@ -175,7 +175,7 @@ def _place(
             if panel_heights:
                 panel_heights[-1] = stack_available - sum(panel_heights[:-1])
             panel_top = cursor_y
-            for (member, result, _width), panel_height in zip(entries, panel_heights):
+            for (member, result, _width), panel_height in zip(entries, panel_heights, strict=False):
                 heading = condensed_panel_heading(member)
                 content_top = panel_top + PANEL_PAD_EMU + result.heading_height
                 content_height = max(

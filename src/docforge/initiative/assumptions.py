@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from collections import Counter
 import html
+from collections import Counter
 
 from docforge.initiative.models import Initiative
 

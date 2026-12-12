@@ -1,6 +1,7 @@
 """Abstract base renderer and document parsing utilities."""
 
 from __future__ import annotations
+
 import difflib
 import html
 import os
@@ -10,10 +11,9 @@ from abc import ABC, abstractmethod
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import List, Optional
+
 import markdown
 import yaml
-from lxml import html as lxml_html
-from pydantic import ValidationError
 from diagramforge import (
     DiagramBlock,
     DiagramError,
@@ -29,8 +29,12 @@ from diagramforge.page import (
     PaperGeometry,
     resolve_orientation,
 )
-from docforge.data import DataError, expand_data as _expand_data
-from docforge.models.document import DocumentIR, DocumentFrontmatter, RenderResult
+from lxml import html as lxml_html
+from pydantic import ValidationError
+
+from docforge.data import DataError
+from docforge.data import expand_data as _expand_data
+from docforge.models.document import DocumentFrontmatter, DocumentIR, RenderResult
 from docforge.packs import PackError, frontmatter_field_names, frontmatter_model
 from docforge.profiles import DocumentProfile, ProfileError, get_profile
 
@@ -211,7 +215,7 @@ def markdown_to_html(
     pieces.append(text[cursor:])
 
     rendered = markdown.markdown("".join(pieces), extensions=MARKDOWN_EXTENSIONS)
-    for block, figure in zip(blocks, figures):
+    for block, figure in zip(blocks, figures, strict=False):
         token = f"@@DOCFORGE_DIAGRAM_{block.index}@@"
         rendered = rendered.replace(f"<p>{token}</p>", figure).replace(token, figure)
     return wrap_landscape_figures(rendered)

@@ -24,13 +24,14 @@ def init_repo(
     force: bool = typer.Option(False, "--force", help="Write into a folder that is not empty"),
 ):
     "Write a new example repository: cases, licences, Quarto site, CI and release workflows."
-    from docforge.site.template import TemplateError, init_repo as write
+    from docforge.site.template import TemplateError
+    from docforge.site.template import init_repo as write
 
     try:
         written = write(path, family=family, title=title, summary=summary, ref=ref, holder=holder, force=force)
     except TemplateError as error:
         console.print(f"[red]{escape(str(error))}[/red]")
-        raise typer.Exit(code=1)
+        raise typer.Exit(code=1) from None
     for item in written:
         console.print(f"  ✓ {escape(str(item))}")
     console.print(f"[green]Repository ready at {escape(str(path))}.[/green] Add cases under cases/.")
@@ -47,14 +48,15 @@ def site_build(
     ),
 ):
     "Build every document, then the downloads (manifest, checksums, zips) and the Quarto pages."
-    from docforge.site.build import SiteError, site_build as run
+    from docforge.site.build import SiteError
+    from docforge.site.build import site_build as run
 
     try:
         summary = run(repo, release_url=release_url, documents_only=documents_only,
                       log=lambda line: console.print(escape(line)))
     except SiteError as error:
         console.print(f"[red]{escape(str(error))}[/red]")
-        raise typer.Exit(code=1)
+        raise typer.Exit(code=1) from None
     console.print(
         "[green]" + ", ".join(f"{value} {name}" for name, value in summary.items()) + "[/green]"
     )

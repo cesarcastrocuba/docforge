@@ -13,6 +13,7 @@ import pytest
 from pptx import Presentation
 from pptx.dml.color import RGBColor
 from pptx.enum.shapes import MSO_SHAPE
+from support import builtin_templates
 from typer.testing import CliRunner
 
 from docforge import api
@@ -26,7 +27,6 @@ from docforge.ingest.extractors import compute_file_sha256
 from docforge.renderers.base import DraftError, parse_draft_markdown
 from docforge.renderers.pptx_renderer import PptxRenderer, placeholder_left_inset
 from docforge.validate.checker import DocumentValidator
-from support import builtin_templates
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 EXAMPLE_DIR = REPO_ROOT / "examples" / "presentation" / "architecture-deck"
@@ -714,7 +714,11 @@ def test_new_layouts_report_overflow(deck_project: Path, slug: str, body: str):
 def test_card_and_timeline_panels_fill_the_body_region_and_appendix_order(deck_project: Path):
     from pptx.util import Pt
 
-    from docforge.renderers.pptx_renderer import body_region, content_placeholders, find_layout
+    from docforge.renderers.pptx_renderer import (
+        body_region,
+        content_placeholders,
+        find_layout,
+    )
 
     # 1. Cards: one bullet or four, the grid fills the body region (R1)
     cards_short = (

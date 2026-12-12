@@ -1,14 +1,16 @@
 """PDF Renderer using WeasyPrint with Jinja2 HTML/CSS templates."""
 
 from __future__ import annotations
+
 import os
 import re
 from datetime import timezone
 from pathlib import Path
+
 import jinja2
 import pypdf
-
 from diagramforge.page import page_geometry_for_template
+
 from docforge.design import document_brand
 from docforge.models.document import DocumentIR, RenderResult
 from docforge.profiles import profile_for
@@ -154,7 +156,10 @@ class PdfRenderer(BaseRenderer):
 
             md_content = document_markdown(ir, root)
             if has_glossary:
-                from docforge.longdoc.processor import inject_glossary_markdown, load_glossary_terms
+                from docforge.longdoc.processor import (
+                    inject_glossary_markdown,
+                    load_glossary_terms,
+                )
 
                 glossary_str = ir.frontmatter.glossary or profile.glossary
                 terms = load_glossary_terms(glossary_str, draft_dir, root)
@@ -220,9 +225,15 @@ class PdfRenderer(BaseRenderer):
             )
             template = env.get_template(template_path.name)
 
-            from docforge.design import css_variables, css_overrides, font_face_css, handbook_components_css, paper_css
-
             from diagramforge.page import figure_height
+
+            from docforge.design import (
+                css_overrides,
+                css_variables,
+                font_face_css,
+                handbook_components_css,
+                paper_css,
+            )
 
             render_kwargs = {
                 "brand_css": font_face_css() + "\n" + css_variables() + "\n" + paper_css(),

@@ -31,8 +31,8 @@ from typing import Any, ClassVar, Dict, List, Optional, Sequence, Tuple
 import yaml
 from pydantic import BaseModel, ConfigDict, Field
 
-from docforge.packs.architecture.cover import CoverField, CoverMetaMixin
 from docforge.packs.architecture import tabular as t
+from docforge.packs.architecture.cover import CoverField, CoverMetaMixin
 
 DIAGRAM_MARKER = "<!-- value-stream-diagram -->"
 STAGES_MARKER = "<!-- value-stream-stages -->"

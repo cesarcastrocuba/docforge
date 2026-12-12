@@ -15,7 +15,6 @@ from typing import Iterable, List, Optional, Sequence, Tuple
 import yaml
 from designforge.sitechrome import icon
 
-
 # Covers differ by hue, so two cases or two repositories never look alike. Every hue keeps
 # white text at a contrast of at least 4.5:1 (tests/test_portal.py checks it).
 COVER_HUES = ("#1F5F8B", "#8A4B12", "#5B4A7A", "#2F6B3A", "#9B2C2C", "#0B5D5F", "#3D4F8F", "#7A3E65")

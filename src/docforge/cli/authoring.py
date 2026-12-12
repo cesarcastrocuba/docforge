@@ -7,14 +7,13 @@ from typing import List, Optional
 
 import typer
 
-from docforge.scaffold import ScaffoldError, create_application
-from docforge.validate.voice import VoiceError, write_voice
-
 from docforge.cli.common import (
     console,
     fail,
     project_root,
 )
+from docforge.scaffold import ScaffoldError, create_application
+from docforge.validate.voice import VoiceError, write_voice
 
 
 def new(

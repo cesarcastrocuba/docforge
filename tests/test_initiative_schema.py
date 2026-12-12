@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
+from initiative_support import ASSUMPTIONS, SLUG, make_initiative, make_members
 
 from docforge.initiative import (
     InitiativeError,
@@ -18,7 +19,6 @@ from docforge.initiative.versions import (
     set_frontmatter_version,
     status_rank,
 )
-from initiative_support import ASSUMPTIONS, SLUG, make_initiative, make_members
 
 
 @pytest.fixture

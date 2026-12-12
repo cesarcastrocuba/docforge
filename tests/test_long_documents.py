@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Tuple
 
 import pytest
+from docx import Document
 from typer.testing import CliRunner
 
 from docforge.cli import app
@@ -29,7 +30,6 @@ from docforge.profiles import get_profile
 from docforge.renderers.base import markdown_to_html, parse_draft_markdown
 from docforge.scaffold import create_document_scaffold
 from docforge.validate.checker import DocumentValidator
-from docx import Document
 
 runner = CliRunner()
 from support import builtin_templates  # noqa: E402

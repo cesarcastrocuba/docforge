@@ -7,20 +7,16 @@ raise :class:`DocforgeError`. No CLI or terminal renderer is imported here.
 
 from __future__ import annotations
 
-from contextlib import redirect_stdout
-from functools import wraps
 import hashlib
 import io
 import os
-from pathlib import Path
 import re
 import shutil
+from contextlib import redirect_stdout
+from functools import wraps
+from pathlib import Path
 from typing import Literal
 
-from pydantic import BaseModel, Field, PrivateAttr
-
-from docforge.build_state import artifact_problems, clear_previews, record_build
-from docforge.design import TokenError, resolve_tokens, using_tokens
 from diagramforge import (
     DiagramError,
     build_scene,
@@ -39,6 +35,10 @@ from diagramforge.page import (
     page_geometry_for_template,
     resolve_orientation,
 )
+from pydantic import BaseModel, Field, PrivateAttr
+
+from docforge.build_state import artifact_problems, clear_previews, record_build
+from docforge.design import TokenError, resolve_tokens, using_tokens
 from docforge.doctor import check_environment
 from docforge.functions import (
     check_slug,
@@ -48,8 +48,7 @@ from docforge.functions import (
     published_diff,
     track_application,
 )
-from docforge.models.document import ValidationReport
-from docforge.models.document import ValidationIssue
+from docforge.models.document import ValidationIssue, ValidationReport
 from docforge.packs import application_doc_types, pack_hook
 from docforge.profiles import resolve_base_pptx
 from docforge.project import find_project_root, require_project_root
@@ -66,7 +65,13 @@ from docforge.renderers.base import (
 from docforge.renderers.package_meta import set_app_pages
 from docforge.renderers.registry import RendererRegistry
 from docforge.scaffold import validate_slug
-from docforge.sources import CitationChecker, check_source_files, citation_usage, load_registry, load_registry_for_ir
+from docforge.sources import (
+    CitationChecker,
+    check_source_files,
+    citation_usage,
+    load_registry,
+    load_registry_for_ir,
+)
 from docforge.validate.ats import ATSValidator
 from docforge.validate.checker import DocumentValidator
 from docforge.validate.lint import StyleLinter
@@ -399,7 +404,7 @@ def _suggest_diagrams(path, root, text, is_yaml, blocks, write) -> Result:
     lines = [1] if is_yaml else [block.line for block in blocks]
     suggestions = []
     problems = []
-    for source, line in zip(sources, lines):
+    for source, line in zip(sources, lines, strict=False):
         try:
             new_source, placed = suggested_source(source)
         except DiagramError as error:
@@ -423,7 +428,7 @@ def _suggest_diagrams(path, root, text, is_yaml, blocks, write) -> Result:
             all_lines = text.splitlines(keepends=True)
             updated = text
             for block, item in sorted(
-                zip(blocks, suggestions), key=lambda pair: pair[0].start, reverse=True
+                zip(blocks, suggestions, strict=False), key=lambda pair: pair[0].start, reverse=True
             ):
                 if not item["placed"]:
                     continue
@@ -459,7 +464,7 @@ def _report_diagrams(path, root, sources, lines, found, deck_region, deck_region
 
     entries = []
     problems = []
-    for index, (source, line, issues) in enumerate(zip(sources, lines, found)):
+    for index, (source, line, issues) in enumerate(zip(sources, lines, found, strict=False)):
         if any(p.severity == "error" for p in issues):
             problems.extend(diagram_problem(p, path, root, line) for p in issues if p.severity == "error")
             continue
@@ -505,8 +510,9 @@ def diagram(
     compare_image=None,
     recognise=False,
 ) -> Result:
-    from docforge.deck import ALL_DECK_VARIANTS
     from diagramforge.exports import DEFAULT_WIDTH, FORMATS, export_suffix
+
+    from docforge.deck import ALL_DECK_VARIANTS
 
     if to not in FORMATS:
         raise DocforgeError(
@@ -695,7 +701,7 @@ def diagram(
     artifacts = []
     layouts = []
     for index, (source, line, name, issues) in enumerate(
-        zip(sources, lines, names, found), 1
+        zip(sources, lines, names, found, strict=False), 1
     ):
         problems.extend(diagram_problem(p, path, root, line) for p in issues)
         if any(p.severity == "error" for p in issues) and not print_layout:
@@ -966,7 +972,8 @@ def import_document(
     language: str | None = None,
 ) -> Result:
     """Turn an existing document into a DocForge draft folder (R7, R8, R12)."""
-    from docforge.importing import ImportError_, import_document as run_import
+    from docforge.importing import ImportError_
+    from docforge.importing import import_document as run_import
 
     root = require_project_root()
     try:

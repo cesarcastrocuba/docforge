@@ -7,8 +7,8 @@ import json
 import zipfile
 
 import docx
+from designforge.docx import embed_fonts_in_docx, font_key, obfuscate
 
-from docforge.design.handbook import handbook_tokens
 from docforge.design import (
     DOCUMENT_FONTS,
     FONTS_DIRECTORY,
@@ -20,7 +20,11 @@ from docforge.design import (
     load_tokens,
     standard_fonts,
 )
-from docforge.design.docx_fonts import embed_fonts, font_key, obfuscate
+from docforge.design.handbook import handbook_tokens
+
+
+def embed_fonts(data, families):
+    return embed_fonts_in_docx(data, families, salt="docforge")
 
 # The documents take the Handbook tokens from the pinned toolkit, as the web does.
 HANDBOOK = handbook_tokens()
@@ -85,7 +89,7 @@ def test_a_word_file_embeds_inter_with_fallbacks():
     assert 'w:name="Inter"' in table and 'w:val="Segoe UI"' in table
     assert "embedTrueTypeFonts" in settings and 'Extension="odttf"' in types
     regular = (FONTS_DIRECTORY / "inter" / "Inter-Regular.ttf").read_bytes()
-    assert obfuscate(part, font_key(regular)) == regular
+    assert obfuscate(part, font_key(regular, "docforge")) == regular
     docx.Document(io.BytesIO(data))
 
 
@@ -113,7 +117,7 @@ def test_cvs_and_letters_keep_white_paper():
 
 
 def test_a_word_page_is_painted_and_shown():
-    from docforge.design.docx_fonts import paint_page
+    from docforge.design.docx_page import paint_page
 
     buffer = io.BytesIO()
     docx.Document().save(buffer)

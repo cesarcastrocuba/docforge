@@ -10,14 +10,14 @@ from pathlib import Path
 import jsonschema
 import pytest
 import yaml
-from typer.testing import CliRunner
-
-from docforge.cli import app
-from diagramforge.infra import register_model_dir, reference_cells, _order_breaks
+from diagramforge.infra import _order_breaks, reference_cells, register_model_dir
 from diagramforge.layout import build_scene, scene_slide_font_size
 from diagramforge.model import parse_diagram
 from diagramforge.routing import line_crossing_pairs
 from diagramforge.validate import check_diagram_source
+from typer.testing import CliRunner
+
+from docforge.cli import app
 
 ROOT = Path(__file__).parent.parent
 FIXTURES = Path(__file__).parent / "fixtures" / "diagrams"
@@ -95,7 +95,7 @@ def test_a_bundle_never_runs_through_a_box():
     rect = _extent(wall, True)
     for line in scene.lines:
         points = [(line.x1, line.y1), *line.points, (line.x2, line.y2)]
-        assert not any(_crosses(p, q, rect) for p, q in zip(points, points[1:]))
+        assert not any(_crosses(p, q, rect) for p, q in zip(points, points[1:], strict=False))
 
 
 def test_bundle_false_keeps_a_line_out():

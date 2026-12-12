@@ -18,6 +18,7 @@ from docforge.packs import (
     pack_fields,
     pack_for,
 )
+from docforge.packs.architecture.adr_registry import next_adr_id
 from docforge.packs.architecture.checks import (
     build_adr_index_table,
     check_adr,
@@ -26,7 +27,6 @@ from docforge.packs.architecture.checks import (
 )
 from docforge.packs.architecture.fields import AdrFields, SadFields
 from docforge.renderers.base import parse_draft_markdown
-from docforge.packs.architecture.adr_registry import next_adr_id
 from docforge.scaffold import create_document_scaffold
 
 

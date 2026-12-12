@@ -34,8 +34,8 @@ from typing import Any, ClassVar, Dict, List, Optional, Sequence, Tuple
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from docforge.packs.architecture.cover import CoverField, CoverMetaMixin
 from docforge.packs.architecture import tabular as t
+from docforge.packs.architecture.cover import CoverField, CoverMetaMixin
 
 DOMAINS = ("business", "data", "application", "technology")
 DOMAIN_LABELS = {
@@ -195,7 +195,7 @@ def build_summary(rows: Sequence[Dict[str, Any]], language: str) -> str:
     totals = [0, 0, 0]
     for domain, members in _by_domain(rows).items():
         counts = [sum(1 for row in members if change(row) == kind) for kind in ("included", "eliminated", "new")]
-        totals = [a + b for a, b in zip(totals, counts)]
+        totals = [a + b for a, b in zip(totals, counts, strict=False)]
         body.append([_domain_label(domain, language)] + [str(count) for count in counts] + [str(counts[1] + counts[2])])
     body.append(
         [f"**{t.pick(language, 'Total', 'Total')}**"]

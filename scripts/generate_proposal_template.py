@@ -22,7 +22,7 @@ from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Inches, Mm, Pt, RGBColor
 
-from docforge.design import key_tokens, docx_values
+from docforge.design import docx_values, key_tokens
 
 _VALUES = docx_values(key_tokens())  # templates stay in the key palette
 

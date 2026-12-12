@@ -12,10 +12,10 @@ from pathlib import Path
 from typing import Any, ClassVar, Dict, List, Optional, Sequence, Tuple
 
 import yaml
+from diagramforge import DiagramError, find_diagram_blocks, parse_diagram
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from docforge.data import load_data
-from diagramforge import DiagramError, find_diagram_blocks, parse_diagram
 from docforge.models.document import ValidationIssue
 from docforge.packs.architecture.cover import CoverField, CoverMetaMixin
 

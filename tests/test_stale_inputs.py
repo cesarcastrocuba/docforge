@@ -7,15 +7,14 @@ from pathlib import Path
 import pytest
 import yaml
 from docx import Document
-from pptx import Presentation
-from typer.testing import CliRunner
 from PIL import Image
+from pptx import Presentation
+from support import builtin_templates
+from typer.testing import CliRunner
 
 from docforge.build_state import artifact_problems
 from docforge.cli import app
 from docforge.validate.checker import DocumentValidator
-
-from support import builtin_templates
 
 TEMPLATES = builtin_templates()
 runner = CliRunner()
@@ -119,8 +118,9 @@ def test_status_validate_publish_report_stale_inputs(project):
 
 
 def test_release_checks_inputs_after_both_builds(project, monkeypatch):
-    from docforge import api
     from test_functions import draft as application_draft
+
+    from docforge import api
 
     root, _ = project
     cv = application_draft(root)

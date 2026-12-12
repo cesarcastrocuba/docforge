@@ -9,6 +9,7 @@ import pytest
 from pptx import Presentation
 from pptx.dml.color import RGBColor
 from pptx.util import Emu
+from support import builtin_templates
 from typer.testing import CliRunner
 
 from docforge import api
@@ -40,7 +41,6 @@ from docforge.renderers.pptx_renderer import (
     open_base_presentation,
 )
 from docforge.sources import deck_markdown
-from support import builtin_templates
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 FIXTURE = REPO_ROOT / "tests" / "fixtures" / "decks" / "phase12" / "draft.md"

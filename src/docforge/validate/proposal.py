@@ -15,7 +15,6 @@ from docforge.proposals import parse_currency_amount
 from docforge.renderers.base import markdown_to_html
 from docforge.sources import document_markdown
 
-
 _TOTAL_LABEL = re.compile(r"^(?:sub\s*-?\s*total|total|importe\s+total|precio\s+total)\b", re.IGNORECASE)
 _CURRENCY_AMOUNT = re.compile(r"[€$£]\s*\d[\d.,]*|\b\d[\d.,]*\s*(?:€|\$|£|(?:EUR|USD|GBP)\b)")
 _EXPLICIT_TOTAL = re.compile(
@@ -184,13 +183,13 @@ class ProposalValidator:
             flags = [any(_is_total_label(cell) for cell in cells) for cells in body]
             columns = {
                 index
-                for cells, is_total in zip(body, flags) if is_total
+                for cells, is_total in zip(body, flags, strict=False) if is_total
                 for index, cell in enumerate(cells)
                 if parse_currency_amount(cell) is not None
             }
             for column in sorted(columns):
                 running, seen, unknown = 0.0, False, False
-                for cells, is_total in zip(body, flags):
+                for cells, is_total in zip(body, flags, strict=False):
                     text = cells[column] if column < len(cells) else ""
                     if not text:
                         continue

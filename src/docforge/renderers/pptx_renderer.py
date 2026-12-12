@@ -18,6 +18,8 @@ from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
 import pypdf
+from diagramforge import build_scene, parse_diagram
+from diagramforge.pptx import draw_scene_on_slide, fit_scale
 from lxml import etree
 from PIL import ImageFont
 from pptx import Presentation
@@ -53,10 +55,14 @@ from docforge.deck import (
     timeline_card_lines,
     variant_artifact_path,
 )
-from diagramforge import build_scene, parse_diagram
-from diagramforge.pptx import draw_scene_on_slide, fit_scale
-from docforge.renderers.deck_condensed import PANEL_PAD_EMU, PanelMeasure, plan_sheet
-from docforge.design import TokenError, current_tokens, document_brand, platform_data, resolve_tokens, using_tokens
+from docforge.design import (
+    TokenError,
+    current_tokens,
+    document_brand,
+    platform_data,
+    resolve_tokens,
+    using_tokens,
+)
 from docforge.models.document import DocumentIR, RenderResult
 from docforge.profiles import DocumentProfile, profile_for, resolve_base_pptx
 from docforge.project import find_project_root
@@ -69,7 +75,11 @@ from docforge.renderers.base import (
     language_tag,
     zip_entry_datetime,
 )
-from docforge.renderers.package_meta import clean_core_properties, finalize_office_package
+from docforge.renderers.deck_condensed import PANEL_PAD_EMU, PanelMeasure, plan_sheet
+from docforge.renderers.package_meta import (
+    clean_core_properties,
+    finalize_office_package,
+)
 from docforge.sources import deck_markdown
 
 _PRESENTATION_TYPE = b"application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"
@@ -4656,7 +4666,7 @@ class PptxRenderer(BaseRenderer):
         total_height = sum(row_heights) if row_heights else row_height * len(rows)
         shape = pptx_slide.shapes.add_table(len(rows), columns, left, top, width, total_height)
         if row_heights:
-            for table_row, row_h in zip(shape.table.rows, row_heights):
+            for table_row, row_h in zip(shape.table.rows, row_heights, strict=False):
                 table_row.height = Emu(int(row_h))
         shape.name = "Comparison table"
         tbl = shape.table
@@ -4905,7 +4915,7 @@ class PptxRenderer(BaseRenderer):
         total_height = sum(row_heights) if row_heights else row_height * len(rows)
         shape = pptx_slide.shapes.add_table(len(rows), columns, left, top, width, total_height)
         if row_heights:
-            for table_row, row_h in zip(shape.table.rows, row_heights):
+            for table_row, row_h in zip(shape.table.rows, row_heights, strict=False):
                 table_row.height = Emu(int(row_h))
 
         # Distribute column widths proportionally to content with min and max bounds

@@ -11,10 +11,10 @@ import shutil
 from pathlib import Path
 
 import pytest
-
-from docforge.api import diagram
 from diagramforge.importers import DiagramImportError, import_file
 from diagramforge.recognise import with_confidence
+
+from docforge.api import diagram
 
 SOURCE = """type: c4-container
 title: "Invented bakery orders"

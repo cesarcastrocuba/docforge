@@ -7,11 +7,6 @@ from pathlib import Path
 
 import docx
 import pytest
-from pptx import Presentation
-from pptx.util import Pt
-from typer.testing import CliRunner
-
-from docforge.cli import app
 from diagramforge import (
     build_scene,
     check_diagram_source,
@@ -31,10 +26,14 @@ from diagramforge.theme import (
     OUTLINE_RELATION,
     OUTLINE_STROKE_WIDTH,
 )
+from pptx import Presentation
+from pptx.util import Pt
+from support import builtin_templates
+from typer.testing import CliRunner
+
+from docforge.cli import app
 from docforge.models.document import DocumentFrontmatter
 from docforge.renderers.base import DraftError, markdown_to_html, parse_draft_markdown
-
-from support import builtin_templates
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 TEMPLATES = builtin_templates()

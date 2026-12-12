@@ -1,15 +1,21 @@
 """ATS regression fixtures are generated locally, without personal source data."""
 
-from pathlib import Path
 import shutil
 import subprocess
+from pathlib import Path
 
 import pypdf
 import pytest
 import yaml
 from docx import Document
 from docx.oxml import OxmlElement
-from pypdf.generic import BooleanObject, DecodedStreamObject, DictionaryObject, NameObject
+from pypdf.generic import (
+    BooleanObject,
+    DecodedStreamObject,
+    DictionaryObject,
+    NameObject,
+)
+from support import builtin_templates
 from typer.testing import CliRunner
 from weasyprint import HTML
 
@@ -17,8 +23,6 @@ from docforge.cli import app
 from docforge.validate import ats
 from docforge.validate.ats import ATSValidator, _ordered_coverage
 from docforge.validate.checker import DocumentValidator
-
-from support import builtin_templates
 
 TEMPLATES = builtin_templates()
 runner = CliRunner()

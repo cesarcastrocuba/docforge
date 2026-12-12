@@ -12,6 +12,7 @@ import pypdf
 import pytest
 from docx import Document
 from docx.oxml.ns import qn
+from support import builtin_templates
 from typer.testing import CliRunner
 
 from docforge import doctor as doctor_module
@@ -21,8 +22,6 @@ from docforge.renderers.base import DraftError, final_output_stem, parse_draft_m
 from docforge.renderers.docx_renderer import DocxRenderer
 from docforge.renderers.pdf_renderer import PdfRenderer
 from docforge.validate.checker import DocumentValidator
-
-from support import builtin_templates
 
 runner = CliRunner()
 TEMPLATES = builtin_templates()

@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 import re
-from pathlib import Path
 import shutil
+from pathlib import Path
 
 import anyio
 import pytest
@@ -14,6 +14,7 @@ from typer.testing import CliRunner
 pytest.importorskip("mcp")
 
 from mcp.client.client import Client
+
 from docforge.cli import app
 from docforge.mcp import create_mcp_server
 from docforge.publish.manager import ReleaseManager

@@ -7,12 +7,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Dict, List, Optional
 
-from docforge.models import IngestManifest, IngestedSource
 from docforge.ingest.extractors import (
     ExtractorRegistry,
     compute_file_sha256,
     extract_to_markdown,
 )
+from docforge.models import IngestedSource, IngestManifest
 
 
 def _utc_now_iso() -> str:

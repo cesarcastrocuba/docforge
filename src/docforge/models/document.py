@@ -1,8 +1,10 @@
 """DocForge core models and schemas."""
 
 from __future__ import annotations
+
 from pathlib import Path
 from typing import Any, Dict, List, Literal, Optional, Union
+
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 

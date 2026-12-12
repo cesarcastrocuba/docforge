@@ -5,35 +5,37 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, Optional
 
-from docforge.packs.architecture.tech_eval import expand_tech_eval_matrix
-from docforge.packs.architecture.interface_spec import expand_interface_operations
-from docforge.packs.architecture.principles import expand_principles
-from docforge.packs.architecture.arch_review import expand_arch_review_tables
-from docforge.packs.architecture.threat_model import expand_threat_model_tables
-from docforge.packs.architecture.capability_map import expand_capability_map
-from docforge.packs.architecture.roadmap import expand_roadmap_plan
-from docforge.packs.architecture.tco import expand_tco_summary
-from docforge.packs.architecture.lld import expand_lld_traceability
-from docforge.packs.architecture.readiness import expand_readiness_tables
-from docforge.packs.architecture.arch_vision import expand_vision_stakeholder_map
-from docforge.packs.architecture.arch_contract import expand_contract_signatures
-from docforge.packs.architecture.migration_plan import expand_migration_plan
-from docforge.packs.architecture.bcdr import expand_bcdr_tables
+from docforge.packs.architecture.api_guidelines import expand_api_guidelines
 from docforge.packs.architecture.app_portfolio import expand_portfolio_tables
-from docforge.packs.architecture.data_architecture import expand_data_architecture_tables
+from docforge.packs.architecture.arch_contract import expand_contract_signatures
+from docforge.packs.architecture.arch_review import expand_arch_review_tables
+from docforge.packs.architecture.arch_vision import expand_vision_stakeholder_map
+from docforge.packs.architecture.bcdr import expand_bcdr_tables
+from docforge.packs.architecture.business_case import expand_business_case
+from docforge.packs.architecture.capability_map import expand_capability_map
+from docforge.packs.architecture.data_architecture import (
+    expand_data_architecture_tables,
+)
+from docforge.packs.architecture.domain_model import expand_domain_model
+from docforge.packs.architecture.gap_analysis import expand_gap_analysis
+from docforge.packs.architecture.interface_spec import expand_interface_operations
+from docforge.packs.architecture.lld import expand_lld_traceability
+from docforge.packs.architecture.migration_plan import expand_migration_plan
+from docforge.packs.architecture.operating_model import expand_operating_model
 from docforge.packs.architecture.postmortem import expand_postmortem_tables
+from docforge.packs.architecture.principles import expand_principles
+from docforge.packs.architecture.quality_scenarios import expand_quality_scenarios
+from docforge.packs.architecture.readiness import expand_readiness_tables
 from docforge.packs.architecture.reference_arch import expand_reference_arch_tables
 from docforge.packs.architecture.risk_register import expand_risk_register_tables
-from docforge.packs.architecture.domain_model import expand_domain_model
-from docforge.packs.architecture.quality_scenarios import expand_quality_scenarios
-from docforge.packs.architecture.gap_analysis import expand_gap_analysis
-from docforge.packs.architecture.value_stream import expand_value_stream
-from docforge.packs.architecture.tech_debt_register import expand_tech_debt_register
-from docforge.packs.architecture.tech_standards import expand_tech_standards
-from docforge.packs.architecture.business_case import expand_business_case
-from docforge.packs.architecture.api_guidelines import expand_api_guidelines
-from docforge.packs.architecture.operating_model import expand_operating_model
+from docforge.packs.architecture.roadmap import expand_roadmap_plan
 from docforge.packs.architecture.standards import expand_standards
+from docforge.packs.architecture.tco import expand_tco_summary
+from docforge.packs.architecture.tech_debt_register import expand_tech_debt_register
+from docforge.packs.architecture.tech_eval import expand_tech_eval_matrix
+from docforge.packs.architecture.tech_standards import expand_tech_standards
+from docforge.packs.architecture.threat_model import expand_threat_model_tables
+from docforge.packs.architecture.value_stream import expand_value_stream
 
 ADR_INDEX_MARKER = "<!-- adr-index -->"
 

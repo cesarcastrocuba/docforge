@@ -6,9 +6,6 @@ from pathlib import Path
 
 import pytest
 import yaml
-from typer.testing import CliRunner
-
-from docforge.cli import app
 from diagramforge.infra import (
     expand_view,
     load_model,
@@ -19,6 +16,9 @@ from diagramforge.layout import build_scene
 from diagramforge.model import DiagramError, find_diagram_blocks, parse_diagram
 from diagramforge.svg import scene_to_svg
 from diagramforge.validate import check_diagram_source
+from typer.testing import CliRunner
+
+from docforge.cli import app
 
 PHASE17 = Path(__file__).parent / "fixtures" / "diagrams" / "phase17"
 MODEL = (PHASE17 / "riverside.yaml").read_text(encoding="utf-8")

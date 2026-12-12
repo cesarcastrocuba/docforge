@@ -20,8 +20,8 @@ from docforge.packs import (
     pack_for,
 )
 from docforge.packs.architecture.app_portfolio import (
-    AppPortfolioFields,
     Application,
+    AppPortfolioFields,
     applications_from_rows,
     build_portfolio_assessment,
     build_portfolio_catalog,

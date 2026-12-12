@@ -59,7 +59,7 @@ def catalog_add(
         )
     except CatalogError as error:
         console.print(f"[red]{escape(str(error))}[/red]")
-        raise typer.Exit(code=1)
+        raise typer.Exit(code=1) from None
     console.print(f"[green]Listed {escape(added['name'])} {escape(added['release']['version'])}.[/green]")
 
 
@@ -69,7 +69,12 @@ def catalog_reference(
     write: bool = typer.Option(False, "--write", help="Rewrite the packaged reference.json"),
 ):
     "Extract the type pages' text from DocForge's docs (maintainers; run in the DocForge repository)."
-    from docforge.catalog.reference import REFERENCE_FILE, build_reference, load_reference, write_reference
+    from docforge.catalog.reference import (
+        REFERENCE_FILE,
+        build_reference,
+        load_reference,
+        write_reference,
+    )
 
     if write:
         console.print(f"Wrote {escape(str(write_reference(docs)))}")

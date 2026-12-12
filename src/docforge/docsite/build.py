@@ -17,13 +17,26 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 import yaml
-
-from docforge.callouts import to_quarto
 from coreforge.site import Link, llms_txt
 
-from docforge.design.portal import Footer, example_sites, quarto_config, sites, type_page, write_root_files
+from docforge.callouts import to_quarto
+from docforge.design.portal import (
+    Footer,
+    example_sites,
+    quarto_config,
+    sites,
+    type_page,
+    write_root_files,
+)
 from docforge.docsite.links import LINK, rewrite
-from docforge.docsite.samples import CORE, EXAMPLES, REPO, Sample, load_match, load_samples
+from docforge.docsite.samples import (
+    CORE,
+    EXAMPLES,
+    REPO,
+    Sample,
+    load_match,
+    load_samples,
+)
 from docforge.renderers.text_exports import example_tabs
 
 DOCS = REPO / "docs"
@@ -466,7 +479,8 @@ def _shelf(samples: List[Sample]) -> list:
 
 def home_page(samples: List[Sample]) -> str:
     """The DocForge home on the Handbook Hub's pattern: hero and covers, paths, packages, features."""
-    from docforge.design.home import Path as Route, features, front_matter, hero, html, page, paths
+    from docforge.design.home import Path as Route
+    from docforge.design.home import features, front_matter, hero, html, page, paths
 
     packs = _packs()
     index = (DOCS / "index.md").read_text(encoding="utf-8")

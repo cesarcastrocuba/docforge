@@ -122,7 +122,7 @@ def test_html_is_one_self_contained_accessible_page(adr):
     # No tool traces.
     assert "docforge" not in page.lower() and "generator" not in page.lower()
     levels = [int(level) for level in re.findall(r"<h([1-6])", page)]
-    assert levels[0] == 1 and all(b - a <= 1 for a, b in zip(levels, levels[1:]))
+    assert levels[0] == 1 and all(b - a <= 1 for a, b in zip(levels, levels[1:], strict=False))
 
 
 def test_html_has_a_table_of_contents_above_three_headings(deck, adr):

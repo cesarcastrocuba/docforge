@@ -177,7 +177,7 @@ def _principles_section(markdown: str) -> Optional[List[str]]:
             start = index + 1
             break
     if start is None:
-        for index, line, parsed in headings:
+        for index, _line, parsed in headings:
             if re.search(r"principles|principios", _key(parsed[1])):
                 start = index + 1
                 break

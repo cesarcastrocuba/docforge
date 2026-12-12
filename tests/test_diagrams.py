@@ -8,10 +8,6 @@ from pathlib import Path
 import docx
 import pypdf
 import pytest
-from lxml import etree
-from typer.testing import CliRunner
-
-from docforge.cli import app
 from diagramforge import (
     DiagramError,
     build_scene,
@@ -30,11 +26,14 @@ from diagramforge.layout import (
     MARGIN,
     relation_label_lines,
 )
+from lxml import etree
+from support import builtin_templates
+from typer.testing import CliRunner
+
+from docforge.cli import app
 from docforge.renderers.base import DraftError, markdown_to_html
 from docforge.validate.checker import DocumentValidator
 from docforge.validate.prose import iter_lines
-
-from support import builtin_templates
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 TEMPLATES = builtin_templates()
