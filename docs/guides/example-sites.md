@@ -148,7 +148,7 @@ the Handbook theme and site chrome for every forge (`CF-DEC-005`,
 `DF-DEC-002`); HandbookForge uses the same release. Below, "the toolkit"
 means DesignForge.
 
-- **Theme.** `docforge site build` and the DocForge site build stage the toolkit's generators as the Handbook Hub does: the Bootstrap
+- **Theme.** `docforge site build` and the DocForge site build stage the look with DesignForge's `designforge.quarto` (since DocForge 0.8.0), the same staging the books and the Handbook Hub use: the Bootstrap
   defaults (`handbook-light.scss`, `handbook-dark.scss`), the token preamble,
   the book layout, the reading controls and the portal layout under
   `_theme/html/`, the Inter and Handbook Mono web fonts, and the reading scripts

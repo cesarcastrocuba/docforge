@@ -25,11 +25,24 @@ and OCR. `uv run docforge doctor` reports what this machine has.
 
 ## Diagrams
 
-DocForge draws diagrams with its own layout engine from YAML blocks in the
-draft. It needs no Graphviz, Java or browser. Output is SVG, PNG and PDF, and
-diagrams export to draw.io, Mermaid and PlantUML. Cloud icon packs (AWS, Azure,
-Google Cloud, Kubernetes) are downloaded with `docforge icons sync` after their
-terms are accepted and are never committed. See [Diagrams](../diagrams/index.md).
+DocForge draws diagrams from YAML blocks in the draft with
+[DiagramForge](https://github.com/cesarcastrocuba/diagramforge), the platform's
+diagram product, which it installs at a released commit. It needs no Graphviz,
+Java or browser. Output is SVG, PNG and PDF, and diagrams export to draw.io,
+Mermaid and PlantUML. Cloud icon packs (AWS, Azure, Google Cloud, Kubernetes)
+are downloaded with `docforge icons sync` (or `diagramforge icons sync`) after
+their terms are accepted and are never committed. See [Diagrams](../diagrams/index.md).
+
+## Shared forges
+
+DocForge pins each of these at a released commit in `pyproject.toml`; the exact
+releases are in the stack block of `CONTRIBUTING.md`.
+
+| Package | Used for |
+| --- | --- |
+| [CoreForge](https://github.com/cesarcastrocuba/coreforge) | Results, build info and checksums, site helpers and the deployed-site check, the repository registry (case-site titles and links), visual evidence for the brand parity check |
+| [DesignForge](https://github.com/cesarcastrocuba/designforge) | The handbook look layered over every document, Word fonts, the Quarto theme and site chrome of the DocForge site and case sites |
+| [DiagramForge](https://github.com/cesarcastrocuba/diagramforge) | Diagram model, layout and drawing, the document key palette (`tokens/builtin.json`) |
 
 ## Optional system tools
 
