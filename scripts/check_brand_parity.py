@@ -1,23 +1,66 @@
-"""Compare first-page pixels and page counts for every bundled HTML template.
+"""Compare first-page pixels and page counts for the bundled HTML templates that have a test fixture.
 
-Run --baseline before migrating templates; run without flags afterward.
-Only fictitious test fixtures are used. Evidence remains under brand-preview/.
+Run --baseline before changing templates or tokens; run without flags afterward. Only fictitious
+test fixtures are used (the curriculum and cover-letter applications, the generic and proposal
+drafts); a template without one is listed as skipped. Evidence remains under brand-preview/parity/.
+
+The pages are drawn and compared with CoreForge's visual evidence (``coreforge.evidence``,
+CF-DEC-010), the same steps HandbookForge uses: ``pdf_to_png`` draws page 1 and ``compare`` writes a
+side-by-side PNG of each template with ``compare.json`` (changed-pixel ratio) in
+``brand-preview/parity/compare/``. The pass rule stays this script's own: same page count, no
+channel off by more than 2 and a mean channel difference of at most 0.05. Needs
+``pip install "coreforge[evidence]"``, Playwright's Chromium and ``pdftoppm``.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
-import subprocess
+import shutil
 from pathlib import Path
 
 import pypdf
+from coreforge.evidence import compare, pdf_to_png
 from PIL import Image, ImageChops, ImageStat
 
 from docforge.renderers.base import parse_draft_markdown
 from docforge.renderers.pdf_renderer import PdfRenderer
 
 ROOT = Path(__file__).resolve().parents[1]
+PACKS = ROOT / "src" / "docforge" / "packs"
+
+
+def fixture_for(domain: str) -> Path:
+    if domain in ("curriculum", "cover_letter"):
+        return ROOT / "tests/fixtures/applications" / domain / "draft.md"
+    return ROOT / "tests/fixtures/diagrams" / f"{domain}.md"
+
+
+def render_first_page(template: Path, destination: Path) -> tuple[Path, int]:
+    """Render the template's fixture to PDF; return page 1 as ``<domain>-<theme>.png`` and the page count."""
+    domain, theme = template.parent.name, template.stem
+    ir = parse_draft_markdown(fixture_for(domain), root=ROOT)
+    ir.frontmatter.template = theme
+    target = destination / f"{domain}-{theme}.pdf"
+    rendered = PdfRenderer().render(ir, target, template.parents[1])
+    if not rendered.success:
+        raise RuntimeError(rendered.error_message)
+    (page,) = pdf_to_png(target, destination / "pages", dpi=96, first=1, last=1)
+    png = destination / f"{target.stem}.png"
+    shutil.move(page, png)
+    return png, len(pypdf.PdfReader(target).pages)
+
+
+def channel_diff(before: Path, after: Path) -> tuple[int, float]:
+    """The largest and the mean channel difference between two same-sized images."""
+    with Image.open(before) as old, Image.open(after) as new:
+        old, new = old.convert("RGB"), new.convert("RGB")
+        if old.size != new.size:
+            raise RuntimeError(f"{after.stem}: image dimensions changed")
+        diff = ImageChops.difference(old, new)
+        return max(upper for _, upper in diff.getextrema()), sum(
+            ImageStat.Stat(diff).mean
+        ) / 3
 
 
 def main():
@@ -25,58 +68,23 @@ def main():
     parser.add_argument("--baseline", action="store_true")
     args = parser.parse_args()
     evidence = ROOT / "brand-preview" / "parity"
-    destination = evidence / ("baseline" if args.baseline else "tokens")
+    baseline = evidence / "baseline"
+    destination = baseline if args.baseline else evidence / "tokens"
     destination.mkdir(parents=True, exist_ok=True)
-    rows = []
-    for template in sorted((ROOT / "templates").glob("*/*.html")):
-        domain, theme = template.parent.name, template.stem
-        fixture = (
-            ROOT / "tests/fixtures/applications" / domain / "draft.md"
-            if domain in ("curriculum", "cover_letter")
-            else ROOT / "tests/fixtures/diagrams" / f"{domain}.md"
-        )
-        ir = parse_draft_markdown(fixture, root=ROOT)
-        ir.frontmatter.template = theme
-        target = destination / f"{domain}-{theme}.pdf"
-        rendered = PdfRenderer().render(ir, target, ROOT / "templates")
-        if not rendered.success:
-            raise RuntimeError(rendered.error_message)
-        pages = len(pypdf.PdfReader(target).pages)
-        subprocess.run(
-            [
-                "pdftoppm",
-                "-f",
-                "1",
-                "-singlefile",
-                "-r",
-                "96",
-                "-png",
-                str(target),
-                str(target.with_suffix("")),
-            ],
-            check=True,
-            capture_output=True,
-        )
-        row = {"template": f"{domain}/{theme}", "pages": pages}
+    rows, skipped = [], []
+    for template in sorted(PACKS.glob("*/templates/*/*.html")):
+        if not fixture_for(template.parent.name).is_file():
+            skipped.append(f"{template.parent.name}/{template.stem}")
+            continue
+        png, pages = render_first_page(template, destination)
+        row = {"template": f"{template.parent.name}/{template.stem}", "pages": pages}
         if not args.baseline:
-            previous = evidence / "baseline" / target.name
-            row["baseline_pages"] = len(pypdf.PdfReader(previous).pages)
-            with (
-                Image.open(previous.with_suffix(".png")) as before,
-                Image.open(target.with_suffix(".png")) as after,
-            ):
-                before, after = before.convert("RGB"), after.convert("RGB")
-                if before.size != after.size:
-                    raise RuntimeError(f"{template}: image dimensions changed")
-                diff = ImageChops.difference(before, after)
-                row["max_channel_diff"] = max(
-                    upper for lower, upper in diff.getextrema()
-                )
-                row["mean_channel_diff"] = sum(ImageStat.Stat(diff).mean) / 3
-                row["changed_pixels"] = sum(
-                    1 for pixel in diff.getdata() if pixel != (0, 0, 0)
-                )
-                diff.save(target.with_name(target.stem + "-diff.png"))
+            row["baseline_pages"] = len(
+                pypdf.PdfReader(baseline / f"{png.stem}.pdf").pages
+            )
+            row["max_channel_diff"], row["mean_channel_diff"] = channel_diff(
+                baseline / png.name, png
+            )
             row["passed"] = (
                 pages == row["baseline_pages"]
                 and row["max_channel_diff"] <= 2
@@ -84,6 +92,19 @@ def main():
             )
         rows.append(row)
         print(json.dumps(row), flush=True)
+    if not rows:
+        raise SystemExit("no template has a test fixture")
+    if skipped:
+        print(f"skipped (no fixture): {', '.join(skipped)}", flush=True)
+    if not args.baseline:
+        # One side-by-side PNG per template and compare.json, as in HandbookForge's evidence.
+        report = compare(baseline, destination, evidence / "compare")
+        for row in rows:
+            result = report[row["template"].replace("/", "-") + ".png"]
+            row["changed_pixels"], row["changed_ratio"] = (
+                result["changed"],
+                result["ratio"],
+            )
     (evidence / ("baseline.json" if args.baseline else "results.json")).write_text(
         json.dumps(rows, indent=2) + "\n", encoding="utf-8"
     )
