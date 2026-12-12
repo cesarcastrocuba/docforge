@@ -29,27 +29,21 @@ from html import escape, unescape
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-from designforge import design as toolkit
+from designforge import quarto
 from designforge import sitechrome as site_chrome
-from designforge.assets import asset_text
 from designforge.sitechrome import mark_table_scrollers
 
 EXTENSION_CSS = Path(__file__).with_name("handbook") / "docforge.css"
-TOOLKIT_STYLES = (
-    ("html/design-tokens.css", toolkit.book_theme_css),
-    ("html/handbook.css", toolkit.book_layout_css),
-    ("html/reading.css", toolkit.reading_css),
-    ("html/portal.css", toolkit.portal_layout_css),
-)
-# The reading scripts, in the order the Handbook Hub includes them.
+# The stylesheets and reading scripts, in the order the Handbook Hub includes them.
+TOOLKIT_STYLES = ("design-tokens.css", "handbook.css", "reading.css", "portal.css")
 TOOLKIT_SCRIPTS = (
-    ("handbook-table-scrollers", lambda: toolkit.table_scrollers_js()),
-    ("handbook-search-palette", lambda: asset_text("html/search-palette.js")),
-    ("handbook-theme-transition", lambda: toolkit.theme_transition_js()),
-    ("handbook-page-transition", lambda: toolkit.page_transition_js()),
-    ("handbook-reading-nav", lambda: asset_text("html/reading-nav.js")),
+    "handbook-table-scrollers",
+    "handbook-search-palette",
+    "handbook-theme-transition",
+    "handbook-page-transition",
+    "handbook-reading-nav",
 )
-SCHEMES = ("light", "dark")
+SCHEMES = quarto.SCHEMES
 EXTENSION = "html/docforge.css"
 
 
@@ -85,14 +79,8 @@ def write_theme(project: Path, theme_dir: str) -> List[Path]:
             target.write_text(data, encoding="utf-8")
         written.append(target)
 
-    for relative, generate in TOOLKIT_STYLES:
-        write(relative, generate())
+    written.extend(quarto.write_theme(root, styles=TOOLKIT_STYLES))
     write(EXTENSION, extension_css())
-    for scheme in SCHEMES:
-        write(f"handbook-{scheme}.scss", toolkit.book_scss(scheme))
-    # design-tokens.css names the fonts as ../fonts/<family>/<file>.
-    for relative, data in {**toolkit.font_assets(), **toolkit.font_licenses()}.items():
-        write(f"fonts/{relative}", data)
     # DocForge's favicon and the social images (1200x630) the metadata names.
     for image in sorted(SOCIAL.iterdir()):
         if image.suffix in {".svg", ".png"}:
@@ -106,24 +94,13 @@ def theme_format(theme_dir: str, current: str) -> Dict[str, Any]:
     ``current`` (``docforge``, ``hub`` or ``examples``) marks the page with its
     site, so the switcher raises it. Paths are relative to the project root.
     """
-    canvas = toolkit.load_tokens()["color"]["canvas"]
-    metadata = (
-        asset_text("portal/metadata.html")
-        .replace("{{light-canvas}}", canvas["light"])
-        .replace("{{dark-canvas}}", canvas["dark"])
+    return quarto.html_format(
+        theme_dir,
+        styles=TOOLKIT_STYLES,
+        extra_css=[f"{theme_dir}/{EXTENSION}"],
+        scripts=TOOLKIT_SCRIPTS,
+        header=[f'<script>document.documentElement.dataset.dfSite = "{current}";</script>'],
     )
-    return {
-        "theme": {scheme: ["cosmo", f"{theme_dir}/handbook-{scheme}.scss"] for scheme in SCHEMES},
-        "css": [f"{theme_dir}/{relative}" for relative, _ in TOOLKIT_STYLES] + [f"{theme_dir}/{EXTENSION}"],
-        "respect-user-color-scheme": True,
-        "include-in-header": [
-            {"text": metadata},
-            {"text": f'<script>document.documentElement.dataset.dfSite = "{current}";</script>'},
-        ],
-        "include-after-body": [
-            {"text": f'<script id="{script_id}">{source()}</script>'} for script_id, source in TOOLKIT_SCRIPTS
-        ],
-    }
 
 
 def theme_resources(theme_dir: str) -> List[str]:

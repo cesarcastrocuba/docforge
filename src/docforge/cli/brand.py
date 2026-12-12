@@ -7,7 +7,7 @@ from typing import Optional
 import typer
 
 from docforge.cli.common import console, fail, project_root
-from docforge.design import DIRECTORY, TokenError, load_tokens, resolve_tokens
+from docforge.design import BUILTIN_TOKENS, TokenError, load_tokens, resolve_tokens
 from docforge.design.preview import create_preview
 
 brand_app = typer.Typer(help="Validate, initialize and preview design tokens.")
@@ -60,5 +60,5 @@ def init():
     if target.exists():
         fail(f"Refusing to overwrite {target}; edit the existing brand file.")
     target.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(DIRECTORY / "tokens.json", target)
+    shutil.copyfile(BUILTIN_TOKENS, target)
     console.print(f"Created {target}")

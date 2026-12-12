@@ -19,7 +19,7 @@ MADR, STRIDE and the others) are explained on each type's page instead.
 | Cover fields | Type-specific rows on the Word cover of a document | `packs/architecture/cover.py` |
 | Data file | A CSV, JSON, YAML or spreadsheet a draft names under `data:` for variables, tables and charts | `data.py` |
 | Deck | A presentation draft (`doc_type: presentation`) built to PPTX | `deck.py`, `packs/presentation/` |
-| Design tokens | The colours, type sizes, spacing and component styles every format reads | `design/tokens.json` |
+| Design tokens | The colours, type sizes, spacing and component styles every format reads | DiagramForge's `tokens/builtin.json` (the key palette) with the Handbook look from DesignForge; a project brand in `resources/brand/tokens.json` |
 | Diagram block | A fenced `diagram` block of YAML inside a draft | `diagrams/model.py` |
 | Diagram style | The look of a diagram: `classic`, `outline` or `cloud` | `diagrams/theme.py`, `diagrams/cloud.py` |
 | Doc type | The `doc_type` frontmatter value that selects a profile, such as `adr` or `sad` | `models/document.py` |

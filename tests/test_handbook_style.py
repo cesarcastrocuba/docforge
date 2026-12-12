@@ -6,6 +6,7 @@ from pathlib import Path
 
 import yaml
 from designforge import design as toolkit
+from designforge import quarto
 
 from docforge.design.handbook import contrast_problems, handbook_tokens
 from docforge.design.web import (
@@ -40,8 +41,8 @@ def test_the_tokens_are_the_toolkits_and_no_copy_is_kept():
 def test_the_theme_is_the_toolkits_generators_verbatim(tmp_path):
     written = write_theme(tmp_path, "_theme")
     theme = tmp_path / "_theme"
-    for relative, generate in TOOLKIT_STYLES:
-        assert (theme / relative).read_text(encoding="utf-8") == generate()
+    for name in TOOLKIT_STYLES:
+        assert (theme / "html" / name).read_text(encoding="utf-8") == quarto.STYLES[name]()
     for scheme in ("light", "dark"):
         assert (theme / f"handbook-{scheme}.scss").read_text(encoding="utf-8") == toolkit.book_scss(scheme)
     for relative in toolkit.font_assets():

@@ -44,9 +44,9 @@ def _input_hashes(draft_file: Path, root: Path) -> Dict[str, Optional[str]]:
     ir = parse_draft_markdown(draft_file, root=root)
     profile = ir.profile
     paths = {root / "profiles" / f"{profile.name}{suffix}" for suffix in (".yaml", ".yml")}
-    from docforge.design import DIRECTORY, resolve_brand_path
+    from docforge.design import BUILTIN_TOKENS, resolve_brand_path
     paths.add(root / "resources/brand/tokens.json")
-    paths.add(DIRECTORY / "tokens.json")
+    paths.add(BUILTIN_TOKENS)
     selected_brand = resolve_brand_path(ir.frontmatter, root, draft_file)
     if selected_brand is not None:
         paths.add(selected_brand.resolve())
