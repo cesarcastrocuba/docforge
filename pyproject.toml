@@ -29,14 +29,14 @@ dependencies = [
     # Shared web utilities (llms.txt, robots.txt) and WCAG contrast (CF-DEC-005). Same URL
     # spelling as DesignForge's own pin (no ".git"), or pip sees two different requirements.
     # CoreForge tag v0.8.0 at 0ea76526b67eb123cc4478b9249100c157ebcb29.
-    "coreforge @ git+https://github.com/cesarcastrocuba/coreforge@ad319ca53d597af2a6061866b35cdce5d8d57434", # v0.13.0
+    "coreforge @ git+https://github.com/cesarcastrocuba/coreforge@8b214ad934825db1078a58d678fffb3252b50990", # v0.13.1
     # The Handbook look and site chrome: tokens, stylesheets, scripts, fonts, header, sidebar
     # and bars (CF-DEC-005, DF-DEC-002), reused, never copied.
     # DesignForge tag v0.4.1 at cdae3d0b947494f027c8ebcd860365548dbcf1a9 (common footer, DF-DEC-003).
     "designforge @ git+https://github.com/cesarcastrocuba/designforge@7505bc728612150aff81294f961d63687ad6f9a3", # v0.5.0
     # Diagrams: DiagramForge, which left DocForge with its history (DG-DEC-001).
-    # DiagramForge tag v0.1.0 at 0b2ab9bf2c87d4fdff8c37afe553ca6ebf0b2a85.
-    "diagramforge[docx,pptx,pdf] @ git+https://github.com/cesarcastrocuba/diagramforge.git@0b2ab9bf2c87d4fdff8c37afe553ca6ebf0b2a85", # v0.1.0
+    # DiagramForge tag v0.2.0 at 1cbc147766254a0700a958f50db1794a3c73bf20.
+    "diagramforge[docx,pptx,pdf] @ git+https://github.com/cesarcastrocuba/diagramforge.git@1cbc147766254a0700a958f50db1794a3c73bf20", # v0.2.0
 ]
 
 [project.optional-dependencies]

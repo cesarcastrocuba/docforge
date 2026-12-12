@@ -1,5 +1,5 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = ">=3.14"
 
 [[package]]
@@ -176,8 +176,8 @@ wheels = [
 
 [[package]]
 name = "coreforge"
-version = "0.13.0"
-source = { git = "https://github.com/cesarcastrocuba/coreforge?rev=ad319ca53d597af2a6061866b35cdce5d8d57434#ad319ca53d597af2a6061866b35cdce5d8d57434" }
+version = "0.13.1"
+source = { git = "https://github.com/cesarcastrocuba/coreforge?rev=8b214ad934825db1078a58d678fffb3252b50990#8b214ad934825db1078a58d678fffb3252b50990" }
 
 [[package]]
 name = "coverage"
@@ -343,8 +343,8 @@ dependencies = [
 
 [[package]]
 name = "diagramforge"
-version = "0.1.0"
-source = { git = "https://github.com/cesarcastrocuba/diagramforge.git?rev=0b2ab9bf2c87d4fdff8c37afe553ca6ebf0b2a85#0b2ab9bf2c87d4fdff8c37afe553ca6ebf0b2a85" }
+version = "0.2.0"
+source = { git = "https://github.com/cesarcastrocuba/diagramforge.git?rev=1cbc147766254a0700a958f50db1794a3c73bf20#1cbc147766254a0700a958f50db1794a3c73bf20" }
 dependencies = [
     { name = "lxml" },
     { name = "pydantic" },
@@ -405,9 +405,9 @@ xlsx = [
 
 [package.metadata]
 requires-dist = [
-    { name = "coreforge", git = "https://github.com/cesarcastrocuba/coreforge?rev=ad319ca53d597af2a6061866b35cdce5d8d57434" },
+    { name = "coreforge", git = "https://github.com/cesarcastrocuba/coreforge?rev=8b214ad934825db1078a58d678fffb3252b50990" },
     { name = "designforge", git = "https://github.com/cesarcastrocuba/designforge?rev=7505bc728612150aff81294f961d63687ad6f9a3" },
-    { name = "diagramforge", extras = ["docx", "pptx", "pdf"], git = "https://github.com/cesarcastrocuba/diagramforge.git?rev=0b2ab9bf2c87d4fdff8c37afe553ca6ebf0b2a85" },
+    { name = "diagramforge", extras = ["docx", "pptx", "pdf"], git = "https://github.com/cesarcastrocuba/diagramforge.git?rev=1cbc147766254a0700a958f50db1794a3c73bf20" },
     { name = "jinja2", specifier = ">=3.1.3" },
     { name = "jsonschema", specifier = ">=4.23" },
     { name = "lxml", specifier = ">=5.0.0" },
