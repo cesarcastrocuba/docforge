@@ -29,7 +29,7 @@ def combine_pdfs(
     for bookmark, path in entries:
         start = len(writer.pages)
         writer.append(str(path), import_outline=False)
-        writer.add_outline_item(bookmark, start)
+        writer.add_outline_item(title=bookmark, page_number=start)
     if title is not None or author is not None or date is not None:
         metadata: dict[str, str] = {}
         if title is not None:

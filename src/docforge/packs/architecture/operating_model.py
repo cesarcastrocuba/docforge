@@ -248,7 +248,7 @@ def build_changes(rows: Sequence[Dict[str, Any]], language: str) -> str:
     moving.sort(key=lambda row: order.get(normalize_area(row.get("area")) or "", len(AREAS)))
     body = [
         [
-            _area_label(normalize_area(row.get("area")), language) if normalize_area(row.get("area")) else t.text(row.get("area")),
+            _area_label(normalize_area(row.get("area")) or "", language) if normalize_area(row.get("area")) else t.text(row.get("area")),
             f"**{t.text(row.get('name'))}**",
             t.text(row.get("current")) or t.pick(language, "(none)", "(no existe)"),
             t.text(row.get("target")),

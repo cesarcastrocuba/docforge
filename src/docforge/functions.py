@@ -137,7 +137,7 @@ def match_requirements(root: Path, slug: str) -> tuple[list[Requirement], bool]:
         group = ('covered' if _supports(normalized_cv, expanded_probes, line.text) else
                  'profile' if _supports(normalized_profile, expanded_probes, line.text) else 'absent')
         forbidden = forbidden or synonyms.limited(line.text, limits, supported_profile_text)
-        explanations = ()
+        explanations: tuple[str, ...] = ()
         if forbidden:
             group = 'absent'
         elif group == 'covered' and not _supports(cv, probes, line.text):

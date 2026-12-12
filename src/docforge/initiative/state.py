@@ -36,7 +36,7 @@ def member_hashes(
     ``changed_on`` is kept from the previous record unless the hash changed, so a
     later ``bump`` can tell when a member draft last moved.
     """
-    previous_members = previous.get("members") if isinstance(previous.get("members"), dict) else {}
+    previous_members: Any = previous.get("members") if isinstance(previous.get("members"), dict) else {}
     record: dict[str, dict[str, str]] = {}
     changed: list[str] = []
     for member in members:

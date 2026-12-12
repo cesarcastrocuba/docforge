@@ -128,7 +128,8 @@ def convert_markdown(source: Path, quarto: bool = False) -> Converted:
             info = opened.group(3).strip()
             if quarto and info.startswith("{"):
                 # An executable cell: kept as plain code, never run.
-                language = re.match(r"\{\s*([\w+-]*)", info).group(1) or "text"
+                cell = re.match(r"\{\s*([\w+-]*)", info)
+                language = (cell.group(1) if cell else "") or "text"
                 converted.notes.append(("import_unsupported", f"executable {language} cell kept as a code block"))
                 line = f"{opened.group(1)}{opened.group(2)}{language}"
             fence = opened.group(2)

@@ -245,7 +245,7 @@ def load_assumptions(
     """Read the optional register, returning only entries the schema accepted."""
     declared = raw.get("assumptions")
     configured = bool(declared)
-    path = directory / (declared if configured else DEFAULT_ASSUMPTIONS)
+    path = directory / (str(declared) if configured else DEFAULT_ASSUMPTIONS)
     if configured and not path.resolve().is_relative_to(directory.resolve()):
         return (
             [],

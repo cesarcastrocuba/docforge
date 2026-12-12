@@ -128,7 +128,7 @@ def _sorted_threats(rows: Sequence[Dict[str, str]]) -> List[Dict[str, str]]:
     return sorted(
         rows,
         key=lambda row: (
-            _LEVEL_RANK.get(risk_level(row.get("likelihood"), row.get("impact")), 3),
+            _LEVEL_RANK.get(risk_level(row.get("likelihood"), row.get("impact")) or "", 3),
             _text(row.get("id")),
         ),
     )

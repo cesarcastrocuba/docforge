@@ -44,7 +44,7 @@ def common_words(language: str) -> Iterator[Optional[Callable[[str], bool]]]:
                  for directory in DICTIONARY_DIRS for locale in LANGUAGES.get(code, ())
                  if (directory / f'{locale}.aff').is_file() and (directory / f'{locale}.dic').is_file()), None)
     library = _library() if pair else None
-    if library is None:
+    if library is None or pair is None:
         yield None
         return
     handle = library.Hunspell_create(os.fsencode(pair[0]), os.fsencode(pair[1]))

@@ -12,9 +12,11 @@ try:
     from mcp.server.mcpserver import MCPServer
 except ImportError:
     try:
-        from mcp.server.fastmcp import FastMCP as MCPServer
+        from mcp.server.fastmcp import (  # type: ignore[attr-defined,no-redef]
+            FastMCP as MCPServer,
+        )
     except ImportError:
-        MCPServer = None
+        MCPServer = None  # type: ignore[assignment,misc]
 
 from docforge import api
 from docforge.api import Problem, Result

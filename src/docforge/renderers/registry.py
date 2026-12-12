@@ -48,9 +48,9 @@ class RendererRegistry:
         for fmt in ("md", "qmd", "html"):
             renderer = self._renderers.get(fmt)
             if fmt in self._builtins and renderer is not None:
-                renderer.notes = notes
+                renderer.notes = notes  # type: ignore[attr-defined]  # the text exports
                 if fmt == "md":
-                    renderer.diagrams = diagrams
+                    renderer.diagrams = diagrams  # type: ignore[attr-defined]
 
     def register(self, renderer: BaseRenderer, builtin: bool = False) -> bool:
         fmt = str(getattr(renderer, "target_format", "")).lower().strip()

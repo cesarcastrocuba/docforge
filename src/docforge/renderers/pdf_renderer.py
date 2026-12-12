@@ -162,7 +162,7 @@ class PdfRenderer(BaseRenderer):
                 )
 
                 glossary_str = ir.frontmatter.glossary or profile.glossary
-                terms = load_glossary_terms(glossary_str, draft_dir, root)
+                terms = load_glossary_terms(glossary_str or "", draft_dir, root)
                 md_content = inject_glossary_markdown(
                     md_content,
                     terms,

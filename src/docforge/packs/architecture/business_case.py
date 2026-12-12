@@ -374,7 +374,8 @@ def check_business_case(ir: Any, root: Optional[Path], report: Any) -> None:
         if not shortlisted and not t.text(row.get("reason")):
             say.warning("bc_discard_unexplained", f"Option {identifier} is discarded without a reason")
         bias = t.text(row.get("optimism_bias"))
-        if bias and (t.decimal(bias) is None or t.decimal(bias) < 0):
+        bias_value = t.decimal(bias) if bias else None
+        if bias and (bias_value is None or bias_value < 0):
             say.error("bc_optimism_invalid", f"Option {identifier} has optimism_bias '{bias}'; use a percentage of zero or more")
 
     shortlist = [row for row in options if t.boolean(row.get("shortlisted"))]

@@ -73,7 +73,7 @@ def _text(value: str) -> str:
 
 def front_matter(title: str, description: str = "", aliases: Sequence[str] = ()) -> str:
     """A home's YAML header: full width, no title block, no sidebar, the Hub's home class."""
-    header = {"title": title}
+    header: dict[str, object] = {"title": title}
     if description:
         header["description"] = description
     if aliases:

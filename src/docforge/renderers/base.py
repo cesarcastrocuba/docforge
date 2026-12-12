@@ -10,7 +10,7 @@ import unicodedata
 from abc import ABC, abstractmethod
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import List, Optional
+from typing import Any, List, Optional
 
 import markdown
 import yaml
@@ -144,7 +144,7 @@ def landscape_lead_nodes(figure) -> list:
     The run is moved onto the landscape page with the figure: a heading that
     introduces a diagram must not stay alone at the bottom of the page before it.
     """
-    leads = []
+    leads: list = []
     previous = figure.getprevious()
     if previous is not None and previous.tag == "p" and _introduces_figure(previous):
         leads.insert(0, previous)
@@ -321,7 +321,7 @@ def parse_draft_markdown(
     except PackError as error:
         raise DraftError(f"Invalid frontmatter in {file_path}: {error}") from error
     try:
-        fm = frontmatter_type.model_validate(raw_fm)
+        fm: Any = frontmatter_type.model_validate(raw_fm)
     except ValidationError as e:
         raise DraftError(
             _describe_frontmatter_errors(

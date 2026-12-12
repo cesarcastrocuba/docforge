@@ -466,9 +466,9 @@ def check_tech_debt_register(ir: Any, root: Optional[Path], report: Any) -> None
             elif number is None or number < 0:
                 say.error(f"td_{field}_invalid", f"Debt item {identifier} has {field} '{raw}'; use a number of zero or more")
         for field in ("found", "target"):
-            raw = row.get(field)
-            if t.text(raw) and t.iso_date(raw) is None:
-                say.error("td_date_invalid", f"Debt item {identifier} has {field} '{t.text(raw)}'; use YYYY-MM-DD")
+            raw_date = row.get(field)
+            if t.text(raw_date) and t.iso_date(raw_date) is None:
+                say.error("td_date_invalid", f"Debt item {identifier} has {field} '{t.text(raw_date)}'; use YYYY-MM-DD")
         found, target = t.iso_date(row.get("found")), t.iso_date(row.get("target"))
         if found and target and target < found:
             say.error("td_date_order", f"Debt item {identifier} has a target date before the date it was found")

@@ -155,7 +155,7 @@ def _read_registry(path: Path, origin: str) -> Tuple[List[Source], Set[str], Lis
     if isinstance(data, list):
         raw_sources = data
     elif isinstance(data, dict):
-        raw_sources = data.get("sources")
+        raw_sources = data.get("sources")  # type: ignore[assignment]  # checked below
         raw_retired = data.get("retired", [])
         if not isinstance(raw_retired, list) or any(not isinstance(item, str) for item in raw_retired):
             issues.append(
@@ -533,7 +533,9 @@ def _deck_slide(slide: str, registry: SourceRegistry, language: str) -> str:
         outside.append(index)
     manual = next((index for index in outside if _SOURCE_LINE.match(lines[index])), None)
     if manual is not None:
-        current = _SOURCE_LINE.match(lines[manual]).group(1).strip()
+        match = _SOURCE_LINE.match(lines[manual])
+        assert match is not None  # selected by the same pattern above
+        current = match.group(1).strip()
         lines[manual] = f"{label}: {current}; {source_text}\n" if current else f"{label}: {source_text}\n"
     else:
         note = next((index for index in outside if _NOTE_LINE.match(lines[index])), None)
@@ -606,6 +608,8 @@ def _data_supports(ir: DocumentIR, root: Optional[Path], figures: Sequence[str])
     try:
         from docforge.data import load_data
     except Exception:
+        return False
+    if ir.source_file is None:
         return False
     try:
         data = load_data(ir.source_file, ir.frontmatter, root)

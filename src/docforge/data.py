@@ -849,11 +849,11 @@ def _expand_tables_and_charts(
 
         chart = _CHART_COMMENT.fullmatch(stripped)
         if chart:
-            rendered = _chart_markdown(
+            chart_text = _chart_markdown(
                 chart.group(1).lower(), _attributes(chart.group(2)), data, paths,
                 index + line_offset,
             )
-            output.append((rendered if rendered is not None else line.rstrip("\n")) + ("\n" if line.endswith("\n") else ""))
+            output.append((chart_text if chart_text is not None else line.rstrip("\n")) + ("\n" if line.endswith("\n") else ""))
             continue
         output.append(line)
     return "".join(output)

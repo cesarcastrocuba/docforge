@@ -633,8 +633,8 @@ def _add_runs(
     for match in INLINE_RE.finditer(text):
         if match.start() > position:
             pieces.append((text[position : match.start()], None, None))
-        style = next(name for name in ("bold", "italic", "code", "link") if match.group(name))
-        pieces.append((match.group(style), style, match.group("url")))
+        kind = next(name for name in ("bold", "italic", "code", "link") if match.group(name))
+        pieces.append((match.group(kind), kind, match.group("url")))
         position = match.end()
     if position < len(text):
         pieces.append((text[position:], None, None))
@@ -4500,7 +4500,7 @@ class PptxRenderer(BaseRenderer):
         gap_y = _CONDENSED_CARD_GAP_Y if compact else _CARD_GAP_Y
         heading_top_offset = _CONDENSED_CARD_HEADING_TOP if compact else _CARD_HEADING_TOP
         heading_gap = (
-            _condensed_card_heading_gap(body_pt) if compact else _CARD_HEADING_GAP
+            _condensed_card_heading_gap(body_pt) if compact and body_pt is not None else _CARD_HEADING_GAP
         )
         bottom_pad = _CONDENSED_CARD_BOTTOM_PAD if compact else _CARD_BOTTOM_PAD
 

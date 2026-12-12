@@ -146,7 +146,7 @@ def ingest_domain(
         and previous_manifest.domain == domain
         and previous_manifest.sources == updated_sources
     )
-    if unchanged:
+    if unchanged and previous_manifest is not None:
         return previous_manifest
 
     manifest = IngestManifest(

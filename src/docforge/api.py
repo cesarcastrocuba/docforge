@@ -12,10 +12,11 @@ import io
 import os
 import re
 import shutil
+from collections import Counter
 from contextlib import redirect_stdout
 from functools import wraps
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 
 from diagramforge import (
     DiagramError,
@@ -163,7 +164,7 @@ def validation_problems(report: ValidationReport, root: Path | None) -> list[Pro
         problems.append(
             Problem(
                 code=problem_code(issue.rule),
-                severity=issue.level,
+                severity=issue.level,  # type: ignore[arg-type]  # error, warning or info
                 message=issue.message,
                 file=relative_path(file, root),
                 line=details.get("line"),
@@ -317,13 +318,14 @@ def validate(target: Path | str, *, generate_previews: bool = True) -> Result:
 
     # R12: where the draft's imported parts came from.
     for record in read_provenance(draft.parent):
-        added = record.get("added_sections") or []
+        added: Any = record.get("added_sections") or []
+        sections: Any = record.get("sections") or []
         report.issues.append(ValidationIssue(
             level="info",
             rule="import_provenance",
             message=(
                 f"imported from {record.get('source')} ({record.get('format')}, "
-                f"{record.get('imported_on')}): {len(record.get('sections') or [])} section(s)"
+                f"{record.get('imported_on')}): {len(sections)} section(s)"
                 + (f"; added to fill: {', '.join(added)}" if added else "")
             ),
         ))
@@ -402,7 +404,7 @@ def _suggest_diagrams(path, root, text, is_yaml, blocks, write) -> Result:
 
     sources = [text] if is_yaml else [block.source for block in blocks]
     lines = [1] if is_yaml else [block.line for block in blocks]
-    suggestions = []
+    suggestions: list[dict[str, Any]] = []
     problems = []
     for source, line in zip(sources, lines, strict=False):
         try:
@@ -582,7 +584,7 @@ def diagram(
             artifacts=artifacts,
             problems=[
                 Problem(
-                    code=re.match(r"(import_[a-z_]+): ", n).group(1) if re.match(r"import_[a-z_]+: ", n) else "diagram_import_note",
+                    code=note_code.group(1) if (note_code := re.match(r"(import_[a-z_]+): ", n)) else "diagram_import_note",
                     severity="info",
                     message=re.sub(r"^import_[a-z_]+: ", "", n),
                 )
@@ -823,7 +825,7 @@ def diagram(
                     line=line,
                 )
             )
-    data = {"diagrams": diagrams}
+    data: dict[str, Any] = {"diagrams": diagrams}
     if print_layout:
         data["layouts"] = layouts
     return result(
@@ -1041,10 +1043,10 @@ def sources(target: Path | str | None = None, *, check: bool = False) -> Result:
     else:
         root = require_project_root()
         registry = load_registry(None, {}, root)
-        usage = {}
+        usage = Counter()
 
     report = ValidationReport(
-        target_path=draft or (root / "resources" / "sources.yaml"),
+        target_path=draft or (require_project_root() if root is None else root) / "resources" / "sources.yaml",
         is_valid=True,
         issues=[] if check and ir is not None else list(registry.issues),
     )
@@ -1160,7 +1162,7 @@ def verify(
 
     # Merge the manifest's rebuild verdict with the byte checksums. A checksum
     # failure wins because it is the more precise statement about the file.
-    artifacts: dict[str, object] = {item.name: item for item in verification.artifacts}
+    artifacts: dict[str, Any] = {item.name: item for item in verification.artifacts}
     for check in verification.checksums:
         current = artifacts.get(check.name)
         if current is None or check.status in ("different", "missing"):
@@ -1236,7 +1238,7 @@ def status() -> Result:
     root = require_project_root()
     drafts = sorted((root / "workspace").glob("*/*/draft.md"))
     history = load_applications(root) if drafts else {}
-    applications = {}
+    applications: dict[str, Any] = {}
     rows = []
     diagnostics = []
     problems = []
@@ -1364,7 +1366,7 @@ def publish(
     directory = ReleaseManager(base_dir=root).publish_release(
         draft_file=draft, domain=domain, notes=notes, force=force, share=share
     )
-    data = {"version": directory.name, "directory": relative_path(directory, root)}
+    data: dict[str, Any] = {"version": directory.name, "directory": relative_path(directory, root)}
     if share:
         data["share"] = [
             path.relative_to(directory).as_posix()
@@ -1522,7 +1524,7 @@ def release(slug: str, *, notes: str | None = None, force: bool = False) -> Resu
         )
     problems = []
     artifacts = []
-    failures = []
+    failures: list[Any] = []
     for draft in drafts:
         try:
             built = build(draft, ["docx", "pdf"])

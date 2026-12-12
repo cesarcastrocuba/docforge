@@ -470,7 +470,8 @@ class _DocxBuilder:
                 continue
             if fragment.fmt.href != link_href:
                 link, link_href = self._hyperlink(paragraph, fragment.fmt.href), fragment.fmt.href
-            link.append(run._r)
+            if link is not None:
+                link.append(run._r)
 
     # Blocks
 
@@ -1189,7 +1190,7 @@ class DocxRenderer(BaseRenderer):
             profile = profile_for(ir)
             styles = styles_for(profile, fm.template)
             date = draft_date(ir)
-            self.toc_instruction = None
+            self.toc_instruction: Any = None
 
             from docforge.profiles import resolve_base_docx
             from docforge.project import find_project_root
@@ -1243,7 +1244,7 @@ class DocxRenderer(BaseRenderer):
                 )
 
                 glossary_str = fm.glossary or profile.glossary
-                terms = load_glossary_terms(glossary_str, draft_dir, root)
+                terms = load_glossary_terms(glossary_str or "", draft_dir, root)
                 md_content = inject_glossary_markdown(
                     md_content, terms, is_spanish(fm), fm.annexes_from or profile.annexes_from
                 )
@@ -1501,7 +1502,7 @@ class DocxRenderer(BaseRenderer):
     def _add_proposal_cover_page(
         self, builder: _DocxBuilder, ir: DocumentIR, profile: DocumentProfile
     ) -> None:
-        fm = ir.frontmatter
+        fm: Any = ir.frontmatter  # a pack may add cover fields (client, reference, valid_until)
         styles = builder.styles
         is_es = is_spanish(fm)
 

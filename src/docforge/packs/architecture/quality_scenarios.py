@@ -187,7 +187,7 @@ def build_utility_tree(rows: Sequence[Dict[str, Any]], language: str) -> str:
         else ["Attribute", "Refinement", "ID", "Scenario", "Rating"]
     )
     body = []
-    previous = (None, None)
+    previous: tuple[str | None, str | None] = (None, None)
     for row in _tree_order(rows):
         attribute = _attribute_label(row, language)
         refinement = t.text(row.get("refinement"))

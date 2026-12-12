@@ -178,6 +178,6 @@ def check_rfc(ir: Any, root: Optional[Path], report: Any) -> None:
             level="warning",
             rule="rfc_keywords_lowercase",
             message=f"RFC requirement keywords in lowercase in detailed design (RFC 8174 requires uppercase MUST, SHOULD, MAY): lines {lines_str}",
-            line=matching_lines[0],
+            details={"line": matching_lines[0]},
         )
         report.issues.append(issue)

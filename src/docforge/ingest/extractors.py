@@ -760,7 +760,7 @@ class ExtractorRegistry:
     """Suffix-based extractor registry, with installed entry-point plugins."""
 
     def __init__(self, load_plugins: bool = True):
-        self._extractors = dict(BUILTIN_EXTRACTORS)
+        self._extractors: dict[str, Any] = dict(BUILTIN_EXTRACTORS)
         self._builtins = set(BUILTIN_EXTRACTORS)
         self.warnings: List[str] = []
         self.plugins: List[Dict[str, Any]] = []

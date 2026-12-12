@@ -296,7 +296,7 @@ def _consistency_issues(initiative: Initiative) -> list[Issue]:
     issues: list[Issue] = []
     package_status = status_rank(initiative.status)
     state = load_state(initiative.state_path)
-    recorded = state.get("members") if isinstance(state.get("members"), dict) else {}
+    recorded: Any = state.get("members") if isinstance(state.get("members"), dict) else {}
 
     for member in initiative.members:
         if member.ir is None:
@@ -346,10 +346,10 @@ def _consistency_issues(initiative: Initiative) -> list[Issue]:
         if assumption.status != "corrected":
             continue
         for reference in assumption.affects:
-            member, error = resolve_affects(initiative, reference)
-            if error is not None or member is None or not _has_record_prefix(member):
+            affected, error = resolve_affects(initiative, reference)
+            if error is not None or affected is None or not _has_record_prefix(affected):
                 continue
-            record = recorded.get(member.path)
+            record = recorded.get(affected.path)
             changed_on = record.get("changed_on") if isinstance(record, dict) else ""
             if not changed_on or str(changed_on) < assumption.date:
                 issues.append(
@@ -358,10 +358,10 @@ def _consistency_issues(initiative: Initiative) -> list[Issue]:
                         severity="warning",
                         message=(
                             f"{assumption.id} was corrected on {assumption.date} but "
-                            f"{member.path} has not changed since "
+                            f"{affected.path} has not changed since "
                             f"{changed_on or 'an unknown date'}."
                         ),
-                        file=member.path,
+                        file=affected.path,
                     )
                 )
     return issues
@@ -474,7 +474,7 @@ def bump_initiative(
 
     previous = load_state(initiative.state_path)
     _, changed_members = member_hashes(initiative.members, previous)
-    previous_assumptions = (
+    previous_assumptions: Any = (
         previous.get("assumptions")
         if isinstance(previous.get("assumptions"), dict)
         else {}

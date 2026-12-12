@@ -17,7 +17,7 @@ class PresentationFields(BaseModel):
     slides: Optional[int] = Field(None, description="Target number of slides")
     topic: Optional[str] = Field(None, description="Topic of the presentation")
     variants: List[VariantName] = Field(
-        default_factory=lambda: ["full"],
+        default_factory=lambda: list[VariantName](["full"]),
         description="Deck output variants to build ('full', 'share', 'condensed', 'condensed-share')",
     )
     steps: List[str] = Field(

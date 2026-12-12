@@ -110,7 +110,7 @@ def scan(repo: Path) -> Dict[str, Dict[str, Set[str]]]:
 def coverage(repo: Path) -> Coverage:
     repo = Path(repo)
     result = Coverage(found=scan(repo))
-    declared = {}
+    declared: dict = {}
     config = repo / "coverage.yaml"
     if config.is_file():
         declared = (yaml.safe_load(config.read_text(encoding="utf-8")) or {}).get("pending") or {}

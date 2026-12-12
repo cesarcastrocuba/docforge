@@ -234,7 +234,9 @@ def build_roadmap_plan(
     ]
 
     horizon_start, horizon_end = _horizon_range(horizon)
-    timeline_quarters = quarters_between(horizon_start, horizon_end) if horizon_end else []
+    timeline_quarters = (
+        quarters_between(horizon_start, horizon_end) if horizon_start and horizon_end else []
+    )
     timeline_headers = [
         "ID",
         *[_display_quarter(value) for value in timeline_quarters],

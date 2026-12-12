@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Optional
+from typing import NoReturn, Optional
 
 import typer
 from rich.console import Console
@@ -20,7 +20,7 @@ app = typer.Typer(
 )
 console = Console()
 
-def fail(message: str) -> None:
+def fail(message: str) -> NoReturn:
     """Print an error meant for the end user and stop without a traceback."""
     console.print(f"[red bold]Error:[/red bold] {escape(message)}")
     raise typer.Exit(code=1)

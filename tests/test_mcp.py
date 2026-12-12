@@ -231,6 +231,9 @@ def test_mcp_list_documents(tmp_path: Path):
             slugs = [d["slug"] for d in docs]
             assert "job-one" in slugs
             assert "job-two" in slugs
+            one = next(d for d in docs if d["slug"] == "job-one")
+            assert one["title"] == "Jane Doe" and one["doc_type"] == "curriculum"
+            assert one["latest_version"] is None
 
     anyio.run(run)
 

@@ -25,4 +25,4 @@ jobs:
       install: python -m pip install -e ".[dev]"
       ruff-select: E4,E7,E9,F,B,I
       ruff-paths: src tests scripts
-      mypy-paths: ""
+      mypy-paths: src/docforge

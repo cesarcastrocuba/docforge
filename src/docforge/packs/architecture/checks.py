@@ -214,7 +214,7 @@ def _section_by_id(markdown: str, section_id: str, titles: str) -> Optional[str]
 
 
 def _has_diagram(text: Optional[str], diagram_type: str) -> bool:
-    return bool(text) and re.search(rf"^type:\s*{re.escape(diagram_type)}\s*$", text, re.MULTILINE) is not None
+    return bool(text) and re.search(rf"^type:\s*{re.escape(diagram_type)}\s*$", text or "", re.MULTILINE) is not None
 
 
 # arc42 places the system context in section 3 and the level 1 white box in section 5.

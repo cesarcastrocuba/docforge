@@ -14,7 +14,7 @@ import posixpath
 import zipfile
 from datetime import datetime
 from pathlib import Path
-from typing import Dict, Iterable, Optional, Sequence, Tuple
+from typing import Any, Dict, Iterable, Optional, Sequence, Tuple
 
 from lxml import etree
 
@@ -211,7 +211,7 @@ def office_counts(files: Dict[str, bytes], kind: str) -> Dict[str, int]:
 
     slides = [name for name in files if name.startswith("ppt/slides/slide") and name.endswith(".xml")]
     notes = [name for name in files if name.startswith("ppt/notesSlides/notesSlide") and name.endswith(".xml")]
-    texts: list[str] = []
+    texts = []
     paragraphs = 0
     hidden = 0
     for name in slides:
@@ -503,7 +503,7 @@ def finalize_pdf(
 
     reader = PdfReader(str(path))
     writer = PdfWriter(clone_from=reader)
-    info = writer._info.get_object()
+    info: Any = writer._info.get_object()  # type: ignore[union-attr]  # PdfWriter always has an info dictionary
     existing_title = str(info.get("/Title") or "").strip()
     for key in ("/Creator", "/Producer"):
         if key in info:
@@ -550,7 +550,7 @@ def finalize_pdf(
 
     catalog = writer._root_object
     if "/Metadata" in catalog:
-        stream = catalog["/Metadata"].get_object()
+        stream: Any = catalog["/Metadata"].get_object()
         cleaned, changed = clean_xmp(stream.get_data(), application=application)
         if changed:
             if cleaned.strip():

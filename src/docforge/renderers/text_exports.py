@@ -20,7 +20,7 @@ import html as html_lib
 import re
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Callable, Dict, List, Optional, Tuple
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from docforge.models.document import DocumentIR, RenderResult
 from docforge.renderers.base import BaseRenderer, DraftError, markdown_to_html
@@ -520,10 +520,12 @@ def write_text_export(
     """
     if diagrams not in DIAGRAM_MODES:
         raise DraftError(f"--diagrams must be one of {', '.join(DIAGRAM_MODES)}")
-    mermaid = None
+    mermaid: Any = None
     if diagrams != "svg":
         try:
-            from diagramforge.mermaid_export import diagram_to_mermaid as mermaid
+            from diagramforge.mermaid_export import diagram_to_mermaid
+
+            mermaid = diagram_to_mermaid
         except ImportError as error:  # pragma: no cover - until the exporter lands
             raise DraftError("the Mermaid diagram export is not available") from error
     folder = output_path.parent / flavour
@@ -721,6 +723,8 @@ def _callout_screen_css() -> str:
     """Callout boxes for the HTML page, in the light scheme and in the dark one."""
     from docforge.design.handbook import callout_tokens
 
+    light: list[str]
+    dark: list[str]
     light, dark = [
         "blockquote.callout { color: var(--text); border-left-width: 4px; border-radius: 4px; padding: .6rem 1rem; }",
         "blockquote.callout > p.callout-title { font-weight: 700; margin: 0 0 .25rem; }",

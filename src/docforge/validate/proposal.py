@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from datetime import datetime
 from pathlib import Path
-from typing import List, Optional
+from typing import Any, List, Optional
 from urllib.parse import unquote, urlparse
 
 from lxml import html as lxml_html
@@ -51,7 +51,7 @@ class ProposalValidator:
         self._check_financial_coherence(ir, root, report)
 
     def _check_required_fields_and_dates(self, ir: DocumentIR, report: ValidationReport) -> None:
-        fm = ir.frontmatter
+        fm: Any = ir.frontmatter
         profile = getattr(ir, "profile", None)
         required = profile.required_frontmatter if profile else self.REQUIRED_FIELDS
 
@@ -173,12 +173,12 @@ class ProposalValidator:
         if not body_html.strip():
             return
 
-        root = lxml_html.fragment_fromstring(body_html, create_parent="div")
+        html_root = lxml_html.fragment_fromstring(body_html, create_parent="div")
         table_totals: List[float] = []
 
         # 1. Check table totals. Each total, subtotal included, closes the amounts above it,
         # so "Subtotal, VAT, Total" adds up as it reads.
-        for table in root.xpath(".//table"):
+        for table in html_root.xpath(".//table"):
             body = [[c.text_content().strip() for c in row.xpath("./th|./td")] for row in table.xpath(".//tr")[1:]]
             flags = [any(_is_total_label(cell) for cell in cells) for cells in body]
             columns = {
@@ -224,7 +224,7 @@ class ProposalValidator:
                     running, seen, unknown = amount, True, False
 
         # 2. Check text totals against table totals
-        text_paragraphs = [p.text_content() for p in root.xpath(".//p|.//li|.//blockquote")]
+        text_paragraphs = [p.text_content() for p in html_root.xpath(".//p|.//li|.//blockquote")]
         full_text = "\n".join(text_paragraphs)
         sentences = re.split(r"(?<!\d)\.(?:\s+|$)|[\n\r]+", full_text)
 
@@ -238,7 +238,7 @@ class ProposalValidator:
                 matches = _CURRENCY_AMOUNT.findall(s_clean)
                 if not matches and _EXPLICIT_TOTAL.search(s_clean):
                     matches = re.findall(r"\d[\d.,]*", s_clean)
-                extracted = [parse_currency_amount(m) for m in matches if parse_currency_amount(m) is not None]
+                extracted = [amount for m in matches if (amount := parse_currency_amount(m)) is not None]
 
                 if extracted and table_totals:
                     for amt in extracted:
