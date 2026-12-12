@@ -7,19 +7,32 @@ from contextlib import contextmanager
 from contextvars import ContextVar
 from copy import deepcopy
 from functools import lru_cache, wraps
+from importlib.util import find_spec
 from pathlib import Path
 from typing import Literal
 
 from coreforge.contrast import contrast_ratio
 from coreforge.contrast import relative_luminance as relative_luminance  # re-exported
 from designforge.assets import asset_dir
-from diagramforge.host import packaged_tokens_path
 from jsonschema import Draft202012Validator
 from pydantic import BaseModel, ConfigDict
 
 DIRECTORY = Path(__file__).resolve().parent
+
+
 # The key palette has one copy, in DiagramForge (the document token model both forges read).
-BUILTIN_TOKENS = packaged_tokens_path("builtin.json")
+# Located through the import system without importing the package: importing `diagramforge`
+# loads its layout, which asks this host for tokens while this module is still initialising.
+# Same file as `diagramforge.host.packaged_tokens_path("builtin.json")`
+# (tests/test_design_import.py).
+def _diagramforge_dir() -> Path:
+    spec = find_spec("diagramforge")
+    if spec is None or not spec.submodule_search_locations:
+        raise ModuleNotFoundError("diagramforge is not installed")
+    return Path(next(iter(spec.submodule_search_locations)))
+
+
+BUILTIN_TOKENS = _diagramforge_dir() / "tokens" / "builtin.json"
 
 
 class TokenError(ValueError):
