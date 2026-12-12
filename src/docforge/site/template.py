@@ -183,8 +183,12 @@ cases/**/previews/
 cases/**/.build.json
 """
 
-INSTALL_STEPS = """      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
+INSTALL_STEPS = """      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+        with:
+          version: "0.13.14"
       - name: System tools
         run: |
           sudo apt-get update
@@ -194,6 +198,8 @@ INSTALL_STEPS = """      - uses: actions/checkout@v4
           source=$(sed -n 's/^source = //p' docforge.lock)
           ref=$(sed -n 's/^ref = //p' docforge.lock)
           uv tool install "docforge @ ${source}@${ref}"
+      - name: Icon packs (vendor terms accepted by the repository owner)
+        run: for pack in azure aws gcp k8s; do docforge icons sync "$pack" --accept-terms; done
 """
 
 CI = """name: CI
@@ -208,82 +214,44 @@ permissions:
 
 jobs:
   documents:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
 {install}      - name: Every document type, diagram type, style and icon pack has an example
         run: docforge site coverage .
       - name: Build and validate every document
         run: docforge site build . --documents-only
+      - name: The GitHub edition can be written
+        run: docforge site read-edition . "$RUNNER_TEMP/read"
 """.format(install=INSTALL_STEPS)
 
+# The release itself is DocForge's reusable workflow, pinned by the same DocForge commit as
+# docforge.lock; `docforge lock pin` moves both.
 RELEASE = """name: Release
 
+# Runs when a tag vX.Y.Z is pushed, or by hand (workflow_dispatch from main). By hand, a tag that
+# does not exist yet is created on the dispatched commit of main; an existing tag is built as it is.
 on:
   push:
     tags: ["v*"]
   workflow_dispatch:
     inputs:
       tag:
-        description: Release tag to build and finish, such as v1.0.1
+        description: Release tag to create or finish, such as v1.0.5
         required: true
 
-permissions:
-  contents: write
-  pages: write
-  id-token: write
+permissions: {{}}
 
 jobs:
   release:
-    runs-on: ubuntu-latest
-    timeout-minutes: 90
-    env:
-      TAG: ${{{{ inputs.tag || github.ref_name }}}}
-    steps:
-{install}      - uses: quarto-dev/quarto-actions/setup@v2
-      - name: Build documents, downloads and pages
-        run: |
-          base="https://github.com/${{{{ github.repository }}}}/releases/download/${{TAG}}/"
-          docforge site build . --release-url "$base"
-          docforge site check .
-      - name: Render the site
-        run: |
-          quarto render
-          docforge site audit _site
-      - name: Attach the downloads to the release
-        env:
-          GH_TOKEN: ${{{{ github.token }}}}
-        # One upload per file, retried with a pause: hundreds of uploads in one
-        # burst hit GitHub's secondary rate limit. The release stays a draft
-        # until every file is attached, and a rerun only uploads what is missing.
-        run: |
-          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --verify-tag --generate-notes --draft
-          have=$(gh release view "$TAG" --json assets -q '.assets[].name')
-          upload() {{
-            for try in 1 2 3 4 5; do
-              gh release upload "$TAG" "$1" --clobber && return 0
-              sleep $((try * 30))
-            done
-            return 1
-          }}
-          for file in site/downloads/*; do
-            grep -qxF "$(basename "$file")" <<<"$have" && continue
-            upload "$file"
-            sleep 1
-          done
-          gh release edit "$TAG" --draft=false --latest
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: _site
-      - uses: actions/deploy-pages@v4
-""".format(
-    # A manual run builds the tag it is given, not the branch it runs from.
-    install=INSTALL_STEPS.replace(
-        "      - uses: actions/checkout@v4\n",
-        "      - uses: actions/checkout@v4\n        with:\n          ref: ${{ inputs.tag || github.ref }}\n",
-        1,
-    )
-)
+    permissions:
+      contents: write # tag, release assets and the read branch
+      pages: write # deploy the site
+      id-token: write # deploy-pages proves the run's identity
+    uses: {workflow}@{ref} # v{version}
+    with:
+      tag: ${{{{ inputs.tag || github.ref_name }}}}
+"""
 
 CASES_README = """# Cases
 
@@ -314,6 +282,13 @@ cases show. List the ones a later batch will cover under `pending:` in `coverage
 """
 
 
+def release_workflow(source: str = DEFAULT_SOURCE) -> str:
+    """``owner/docforge/.github/workflows/reusable-cases-release.yml`` for a DocForge git source."""
+    match = re.search(r"github\.com/([^/]+/[^/@]+?)(?:\.git)?/?$", source)
+    repository = match.group(1) if match else "cesarcastrocuba/docforge"
+    return f"{repository}/.github/workflows/reusable-cases-release.yml"
+
+
 def _files(title: str, summary: str, family: str, version: str, source: str, ref: str, holder: str, attribution: str, year: int):
     slug = _slug(title)
     return {
@@ -340,7 +315,7 @@ def _files(title: str, summary: str, family: str, version: str, source: str, ref
         ".gitignore": GITIGNORE,
         "cases/README.md": CASES_README,
         ".github/workflows/ci.yml": CI,
-        ".github/workflows/release.yml": RELEASE,
+        ".github/workflows/release.yml": RELEASE.format(workflow=release_workflow(source), ref=ref, version=version),
     }
 
 

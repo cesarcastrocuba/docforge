@@ -60,6 +60,26 @@ def site_build(
     )
 
 
+@site_app.command("read-edition")
+def site_read_edition(
+    repo: Path = typer.Argument(Path("."), help="Example repository, after docforge site build"),
+    output: Path = typer.Argument(..., help="New folder for the edition (the read branch's content)"),
+    tag: str = typer.Option("", "--tag", help="Release tag the edition belongs to"),
+    site: Optional[str] = typer.Option(
+        None, "--site", help="Website with the downloads; default from GITHUB_REPOSITORY"
+    ),
+):
+    "Write the GitHub edition: each document as Markdown with its diagrams, a README per case."
+    from docforge.site.read_edition import ReadEditionError, site_url, write_edition
+
+    try:
+        pages = write_edition(repo.resolve(), output.resolve(), tag, site_url() if site is None else site)
+    except ReadEditionError as error:
+        console.print(f"[red]{escape(str(error))}[/red]")
+        raise typer.Exit(code=1)
+    console.print(f"[green]{pages} documents written to {escape(str(output))}.[/green]")
+
+
 @site_app.command("check")
 def site_check(
     repo: Path = typer.Argument(Path("."), help="Example repository"),

@@ -1,0 +1,153 @@
+name: reusable-cases-release
+
+# The release of a DocForge example repository (case site), called by its release workflow pinned
+# by a DocForge release commit (the template of `docforge init-repo` writes the caller). It builds
+# every document, the downloads and the pages with the DocForge of the repository's docforge.lock,
+# attaches the downloads to the GitHub release of the tag, publishes the GitHub edition on the
+# orphan `read` branch (`docforge site read-edition`) and deploys the site to Pages.
+#
+# A tag that does not exist yet is created on the commit of the default branch the run started
+# from, so the owner can release by hand without pushing a tag; an existing tag is built as it is.
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: Release tag to create or finish, such as v1.0.5.
+        type: string
+        required: true
+      icon-packs:
+        description: Space-separated vendor icon packs to download (their terms accepted by the repository owner).
+        type: string
+        default: azure aws gcp k8s
+      quarto-version:
+        description: Quarto version that renders the site.
+        type: string
+        default: "1.11.9"
+      uv-version:
+        description: uv version that installs DocForge.
+        type: string
+        default: "0.13.14"
+
+permissions: {}
+
+jobs:
+  release:
+    name: Build and release
+    permissions:
+      contents: write # tag, release assets and the read branch
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      TAG: ${{ inputs.tag }}
+    steps:
+      - name: Create the tag on the default branch when it does not exist
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::tag must be vX.Y.Z, got $TAG"; exit 1; }
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" >/dev/null 2>&1; then
+            echo "Tag $TAG exists; building it as it is."
+            exit 0
+          fi
+          main="refs/heads/$DEFAULT_BRANCH"
+          [ "$GITHUB_REF" = "$main" ] || { echo "::error::start from $main to create a new tag, not $GITHUB_REF"; exit 1; }
+          gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$TAG" -f sha="$GITHUB_SHA" >/dev/null
+          echo "Created $TAG on $GITHUB_SHA."
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: refs/tags/${{ inputs.tag }}
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+        with:
+          version: ${{ inputs.uv-version }}
+          enable-cache: false
+      - name: System tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends poppler-utils libreoffice-impress fonts-dejavu fonts-liberation
+      - name: DocForge from docforge.lock
+        run: |
+          source=$(sed -n 's/^source = //p' docforge.lock)
+          ref=$(sed -n 's/^ref = //p' docforge.lock)
+          uv tool install "docforge @ ${source}@${ref}"
+      - name: Icon packs (vendor terms accepted by the repository owner)
+        env:
+          PACKS: ${{ inputs.icon-packs }}
+        run: |
+          read -r -a packs <<< "$PACKS"
+          for pack in "${packs[@]}"; do docforge icons sync "$pack" --accept-terms; done
+      - uses: quarto-dev/quarto-actions/setup@8a96df13519ee81fd526f2dfca5962811136661b # v2.2.0
+        with:
+          version: ${{ inputs.quarto-version }}
+      - name: Build documents, downloads and pages
+        run: |
+          base="https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/"
+          docforge site build . --release-url "$base"
+          docforge site check .
+      - name: Write the GitHub edition
+        # Every document as Markdown with its diagrams, from the exports the build just made.
+        run: docforge site read-edition . "$RUNNER_TEMP/read" --tag "$TAG"
+      - name: Render the site
+        run: |
+          quarto render
+          docforge site audit _site
+      - name: Attach the downloads to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        # One upload per file, retried with a pause: hundreds of uploads in one
+        # burst hit GitHub's secondary rate limit. The release stays a draft
+        # until every file is attached, and a rerun only uploads what is missing.
+        run: |
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --verify-tag --generate-notes --draft
+          have=$(gh release view "$TAG" --json assets -q '.assets[].name')
+          upload() {
+            for try in 1 2 3 4 5; do
+              gh release upload "$TAG" "$1" --clobber && return 0
+              sleep $((try * 30))
+            done
+            return 1
+          }
+          for file in site/downloads/*; do
+            grep -qxF "$(basename "$file")" <<<"$have" && continue
+            upload "$file"
+            sleep 1
+          done
+          gh release edit "$TAG" --draft=false --latest
+      - name: Publish the GitHub edition on the read branch
+        # Replaces the orphan `read` branch with this release's edition. Nothing is
+        # committed to the default branch.
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/read"
+          git init -q -b read
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "GitHub edition of $TAG"
+          git push --force -q "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" read
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: _site
+
+  # A job of its own: the Pages artifact is only listed once the job that
+  # uploaded it has finished. Deploying in the same job failed with "No
+  # artifacts named github-pages were found".
+  deploy:
+    name: Deploy to Pages
+    permissions:
+      pages: write
+      id-token: write
+    needs: release
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy the site artifact
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

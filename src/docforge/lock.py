@@ -108,4 +108,25 @@ def pin_lock(repo: Path, tag: str, source: Optional[str] = None, sha: Optional[s
     if not _SHA.match(sha):
         raise LockError(f"'{sha}' is not a full commit SHA")
     path.write_text(lock_text(tag[1:], source, sha, tag), encoding="utf-8")
+    pin_release_workflow(repo, sha, tag)
+    return path
+
+
+_RELEASE_USES = re.compile(r"(uses:\s*[\w.-]+/[\w.-]+/\.github/workflows/reusable-cases-release\.yml@)\S+(?:[ \t]+#[^\n]*)?")
+
+
+def pin_release_workflow(repo: Path, sha: str, tag: str) -> Optional[Path]:
+    """Point the release workflow's call of DocForge's reusable release at ``sha`` (``# tag``).
+
+    The example repository's release runs DocForge's ``reusable-cases-release.yml`` pinned by the
+    same commit as ``docforge.lock``; a repository without that call is left alone.
+    """
+    path = Path(repo) / ".github" / "workflows" / "release.yml"
+    if not path.is_file():
+        return None
+    text = path.read_text(encoding="utf-8")
+    updated = _RELEASE_USES.sub(lambda match: f"{match.group(1)}{sha} # {tag}", text)
+    if updated == text:
+        return None
+    path.write_text(updated, encoding="utf-8")
     return path
