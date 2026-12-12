@@ -444,6 +444,17 @@ List the document types, diagram types, styles and icon packs the examples show;
 | --- | --- |
 | `repo` | optional argument |
 
+### `docforge site read-edition`
+
+Write the GitHub edition: each document as Markdown with its diagrams, a README per case.
+
+| Argument or option | Meaning |
+| --- | --- |
+| `repo` | optional argument |
+| `output` | required argument |
+| `--tag` | Release tag the edition belongs to |
+| `--site` | Website with the downloads; default from GITHUB_REPOSITORY |
+
 ## `docforge catalog`
 
 Check and update the catalog of example repositories (the DocForge site's Examples page).

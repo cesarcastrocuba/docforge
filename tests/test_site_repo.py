@@ -59,24 +59,68 @@ def test_init_repo_writes_the_template(tmp_path):
     assert "MIT License" in (tmp_path / "r" / "LICENSE-CODE").read_text()
 
 
-def test_release_workflow_uploads_one_by_one_and_publishes_when_complete(tmp_path):
-    # A release of ~470 downloads hit GitHub's secondary rate limit in one
-    # `gh release create` and was left a draft without two files.
-    init_repo(tmp_path / "r")
+def test_release_workflow_calls_docforge_reusable_release_at_the_lock_commit(tmp_path):
+    sha = "a" * 40
+    init_repo(tmp_path / "r", ref=sha)
     text = (tmp_path / "r" / ".github" / "workflows" / "release.yml").read_text()
     workflow = yaml.safe_load(text)
-    steps = workflow["jobs"]["release"]["steps"]
-    assert steps[0]["with"]["ref"] == "${{ inputs.tag || github.ref }}"
-    assert workflow["jobs"]["release"]["env"]["TAG"] == "${{ inputs.tag || github.ref_name }}"
+    job = workflow["jobs"]["release"]
+    assert job["uses"] == f"cesarcastrocuba/docforge/.github/workflows/reusable-cases-release.yml@{sha}"
+    assert job["with"]["tag"] == "${{ inputs.tag || github.ref_name }}"
+    assert job["permissions"] == {"contents": "write", "pages": "write", "id-token": "write"}
     assert "tag" in workflow[True]["workflow_dispatch"]["inputs"]
+    ci = yaml.safe_load((tmp_path / "r" / ".github" / "workflows" / "ci.yml").read_text())
+    steps = ci["jobs"]["documents"]["steps"]
+    assert steps[0]["with"] == {"persist-credentials": False}
+    assert steps[-1]["run"] == 'docforge site read-edition . "$RUNNER_TEMP/read"'
+
+
+def test_reusable_release_uploads_one_by_one_and_publishes_when_complete():
+    # A release of ~470 downloads hit GitHub's secondary rate limit in one
+    # `gh release create` and was left a draft without two files.
+    path = Path(__file__).resolve().parents[1] / ".github" / "workflows" / "reusable-cases-release.yml"
+    text = path.read_text()
+    workflow = yaml.safe_load(text)
+    steps = workflow["jobs"]["release"]["steps"]
     attach = next(step for step in steps if step.get("name") == "Attach the downloads to the release")
     assert "--draft" in attach["run"]
     assert 'gh release upload "$TAG" "$1" --clobber' in attach["run"]
     assert attach["run"].rstrip().endswith('gh release edit "$TAG" --draft=false --latest')
     assert "site/downloads/*" not in attach["run"].split("gh release create")[1].splitlines()[0]
     assert "releases/download/${TAG}/" in text
-    ci = yaml.safe_load((tmp_path / "r" / ".github" / "workflows" / "ci.yml").read_text())
-    assert "with" not in ci["jobs"]["documents"]["steps"][0]
+    assert any(step.get("run", "").startswith("docforge site read-edition") for step in steps)
+    assert workflow["jobs"]["deploy"]["needs"] == "release"
+
+
+def test_lock_pin_moves_the_release_workflow_too(tmp_path):
+    from docforge.lock import pin_lock, read_lock
+
+    repo = tmp_path / "r"
+    init_repo(repo, ref="b" * 40)
+    sha = "c" * 40
+    pin_lock(repo, "v9.8.7", sha=sha)
+    assert read_lock(repo / "docforge.lock")["ref"] == sha
+    text = (repo / ".github" / "workflows" / "release.yml").read_text()
+    assert f"reusable-cases-release.yml@{sha} # v9.8.7\n" in text
+    assert "b" * 40 not in text
+
+
+def test_read_edition_writes_documents_and_readmes(built, tmp_path):
+    from docforge.site.read_edition import ReadEditionError, site_url, write_edition
+
+    repo, _ = built
+    output = tmp_path / "read"
+    pages = write_edition(repo, output, "v1.0.0", "https://example.org/")
+    assert pages == 2
+    assert (output / "README.md").read_text().count("v1.0.0") == 1
+    case_readmes = list((output / "cases").glob("*/README.md"))
+    assert len(case_readmes) == 1 and "## Documents" in case_readmes[0].read_text()
+    drafts = sorted(output.rglob("draft.md"))
+    assert len(drafts) == 2 and all(d.read_text().startswith("# ") for d in drafts)
+    with pytest.raises(ReadEditionError):
+        write_edition(repo, output)
+    assert site_url("Owner/name") == "https://owner.github.io/name/"
+    assert site_url("") == ""
 
 
 def test_init_repo_refuses_a_folder_that_is_not_empty(tmp_path):

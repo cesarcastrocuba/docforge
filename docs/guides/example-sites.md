@@ -187,3 +187,31 @@ the ref is a branch, the version is not exact, or the installed DocForge is not
 the pinned one. Upgrading is a reviewed pull request:
 `docforge lock pin --tag vX.Y.Z` resolves the tag's commit and rewrites the
 lock; the repository is then rebuilt and released.
+
+## Releasing an example repository
+
+The release workflow of an example repository is a short caller of DocForge's
+`.github/workflows/reusable-cases-release.yml`, pinned by the same commit as
+`docforge.lock` (`docforge init-repo` writes it, and `docforge lock pin` moves
+the lock and the call together):
+
+```yaml
+jobs:
+  release:
+    permissions:
+      contents: write # tag, release assets and the read branch
+      pages: write # deploy the site
+      id-token: write # deploy-pages proves the run's identity
+    uses: cesarcastrocuba/docforge/.github/workflows/reusable-cases-release.yml@<full commit SHA> # vX.Y.Z
+    with:
+      tag: ${{ inputs.tag || github.ref_name }}
+```
+
+A pushed tag `vX.Y.Z`, or a run started by hand from `main` with a new tag, then
+builds every document, the downloads and the pages, attaches the downloads to the
+release one by one, publishes the GitHub edition on the orphan `read` branch and
+deploys the site. The GitHub edition is `docforge site read-edition . OUTPUT
+--tag vX.Y.Z`: each document as Markdown with its diagrams at its own path, so
+the links between documents work on github.com, and a README per case and for
+the repository. The CI workflow writes it too, so a case that cannot be read on
+GitHub fails before the release.
