@@ -38,9 +38,10 @@ def test_no_site_switcher_and_example_sites_link_docforge_on_the_right():
         assert navbar["right"][0]["icon"] == "briefcase"
         assert "source-link" in navbar["right"][-1]["text"]
         assert any(f'dfSite = "{current}"' in item["text"] for item in config["format"]["html"]["include-in-header"])
-    assert [item["text"] for item in _config("docforge")["website"]["navbar"]["right"][:-1]] == ["Cases"]
+    assert [item["text"] for item in _config("docforge")["website"]["navbar"]["right"][:-1]] == [
+        "Cases", "Forge Platform"]
     assert [item["text"] for item in _config("examples")["website"]["navbar"]["right"][:-1]] == [
-        "Cases", "More examples", "DocForge"]
+        "Cases", "More examples", "DocForge", "Forge Platform"]
 
 
 def test_the_footer_links_the_other_sites_and_the_fonts():
@@ -54,8 +55,10 @@ def test_the_footer_links_the_other_sites_and_the_fonts():
 
 def test_the_links_to_docforge_come_from_sites_yaml():
     url = sites()["docforge"]["url"].rstrip("/")
-    assert site_links("docforge") == []
-    assert [item["href"] for item in site_links("examples")] == [f"{url}/examples.html", f"{url}/"]
+    platform = "https://cesarcastrocuba.github.io/forge-platform/"
+    assert [item["href"] for item in site_links("docforge")] == [platform]
+    assert [item["href"] for item in site_links("examples")] == [
+        f"{url}/examples.html", f"{url}/", platform]
 
 
 def test_each_example_repository_finds_its_own_site(tmp_path):
