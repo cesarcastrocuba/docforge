@@ -95,15 +95,19 @@ table {border-collapse:collapse;} td {padding:3px 10px;border:1px solid var(--df
                 + source
                 + "```\n"
             )
-            ir = DocumentIR(
-                frontmatter=DocumentFrontmatter(
-                    title="Fictional brand preview",
-                    doc_type=domain,
-                    language="en",
-                    brand=str(brand.resolve()),
-                ),
-                markdown_content=content,
-                profile=get_profile(domain),
+            ir = DocumentIR.model_validate(
+                {
+                    "frontmatter": DocumentFrontmatter.model_validate(
+                        {
+                            "title": "Fictional brand preview",
+                            "doc_type": domain,
+                            "language": "en",
+                            "brand": str(brand.resolve()),
+                        }
+                    ),
+                    "markdown_content": content,
+                    "profile": get_profile(domain),
+                }
             )
             result = renderer.render(ir, output / f"sample.{extension}", output)
             if not result.success:

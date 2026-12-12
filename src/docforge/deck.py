@@ -1775,13 +1775,13 @@ def _parse_slide(
                     for phase in slide.timeline_phases
                     if not phase.open_ended and phase.end is not None
                 ]
-                last = slide.timeline_phases[-1]
+                final_phase = slide.timeline_phases[-1]
                 slide.timeline_axis = TimelineAxis(
                     unit=first.unit or "W",
                     display_unit=first.display_unit or "W",
                     start=min(p.start or 1 for p in slide.timeline_phases),
-                    end=max(closed) if closed else (last.start or 1),
-                    open_ended=last.open_ended,
+                    end=max(closed) if closed else (final_phase.start or 1),
+                    open_ended=final_phase.open_ended,
                 )
 
     if slide.layout == "comparison" and slide.table_count == 0 and not slide.syntax_errors:

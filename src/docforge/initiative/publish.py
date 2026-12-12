@@ -82,7 +82,7 @@ def _set_annex_widths(path: Path) -> None:
         if len(table.columns) != len(COLUMN_WIDTHS):
             continue
         section = document.sections[0]
-        available = section.page_width - section.left_margin - section.right_margin
+        available = (section.page_width or 0) - (section.left_margin or 0) - (section.right_margin or 0)
         widths = [int(available * percentage / 100) for percentage in COLUMN_WIDTHS]
         table.autofit = False
         layout = table._tbl.tblPr.find(qn("w:tblLayout"))
@@ -210,11 +210,12 @@ def _publish_members(
         try:
             release_dir = manager.publish_release(draft, notes=notes)
         except DuplicateReleaseError:
-            release_dir = latest_release(
+            latest = latest_release(
                 initiative.root, domain, draft.resolve().parent.name
             )
-            if release_dir is None:
+            if latest is None:
                 raise
+            release_dir = latest
         files = [
             path
             for path in sorted(release_dir.iterdir())

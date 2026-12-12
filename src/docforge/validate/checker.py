@@ -167,7 +167,9 @@ class DocumentValidator:
         for problem in artifact_problems(
             draft_path, output_dir, root=root, formats=profile.default_formats
         ):
-            report.issues.append(ValidationIssue(level="error", **problem))
+            report.issues.append(
+                ValidationIssue(level="error", rule=problem["rule"], message=problem["message"])
+            )
 
         if "pdf" in profile.default_formats and pdf_path.exists():
             self._validate_pdf(

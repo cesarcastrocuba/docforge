@@ -976,9 +976,9 @@ def build_site(out: Path, log=print) -> Dict[str, int]:
 
     pages[out / "examples.qmd"] = examples_page(load_catalog(REPO / CATALOG))
     for sample in samples:
-        page = sample_page(sample, out)
-        if page:
-            pages[out / "samples" / sample.path / "index.qmd"] = page
+        sample_qmd = sample_page(sample, out)
+        if sample_qmd:
+            pages[out / "samples" / sample.path / "index.qmd"] = sample_qmd
     pages[out / "types" / "index.qmd"] = types_index()
     for folder in SECTION_INTROS:
         pages[out / folder / "index.qmd"] = section_index(folder)

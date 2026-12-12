@@ -38,7 +38,7 @@ def _problem(issue: Issue) -> Problem:
 
     return Problem(
         code=issue.code,
-        severity=issue.severity,
+        severity=issue.severity,  # type: ignore[arg-type]  # error, warning or info
         message=issue.message,
         file=issue.file,
         line=issue.line,
@@ -282,8 +282,9 @@ def _run_members(
                 continue
             for fmt in entry.get("formats", []):
                 artifact = member.draft.parent / f"{member.draft.stem}.{fmt}"
-                if artifact.is_file():
-                    artifacts.append(_relative(artifact, root))
+                relative = _relative(artifact, root)
+                if artifact.is_file() and relative:
+                    artifacts.append(relative)
     data = {
         "slug": slug,
         "version": report.initiative.version,

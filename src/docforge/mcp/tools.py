@@ -171,16 +171,17 @@ def list_documents_data(root: Path) -> list[dict]:
 
         try:
             ir = parse_draft_markdown(draft_path, root=root)
-            doc_type = ir.frontmatter.get("doc_type") or doc_type
-            title = ir.frontmatter.get("title")
-            target_company = ir.frontmatter.get("target_company")
-            target_role = ir.frontmatter.get("target_role")
+            doc_type = ir.raw_frontmatter.get("doc_type") or doc_type
+            title = ir.raw_frontmatter.get("title")
+            target_company = ir.raw_frontmatter.get("target_company")
+            target_role = ir.raw_frontmatter.get("target_role")
         except Exception:
             pass
 
         latest = None
         try:
-            latest = latest_release(root, slug, domain=doc_type)
+            release = latest_release(root, domain or doc_type, slug)
+            latest = release.name if release else None
         except Exception:
             pass
 

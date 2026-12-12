@@ -91,7 +91,8 @@ class DocumentIR(BaseModel):
     body_line_offset: int = Field(
         default=0, exclude=True, description="Draft lines before the first markdown_content line"
     )
-    profile: Optional[Any] = Field(default=None, exclude=True, description="Resolved document profile")
+    # Always set by parse_draft_markdown; typed Any so callers need no None checks.
+    profile: Any = Field(default=None, exclude=True, description="Resolved document profile")
 
 
 class IngestedSource(BaseModel):

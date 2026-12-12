@@ -143,6 +143,8 @@ def create_application(
     for doc_type, path in documents:
         try:
             template = scaffold_path(doc_type, root)
+            if template is None:
+                raise ValueError(f"no scaffold for '{doc_type}'")
             content = render_scaffold(template, **_values(contact, company, role, language))
             model = frontmatter_model(doc_type, root)
         except (PackError, OSError, ValueError) as error:

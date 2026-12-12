@@ -333,7 +333,7 @@ def standard_fonts(tokens: Tokens) -> Tokens:
         for name in STANDARD_FONT_KEYS
         if getattr(tokens.type, name) == platform[name]
     }
-    changes = {"type": tokens.type.model_copy(update=update)}
+    changes: dict[str, object] = {"type": tokens.type.model_copy(update=update)}
     # Standard documents keep white paper too, unless a brand chose its own.
     if tokens.color_value("paper") == platform_data()["color"]["paper"]["print"]:
         color = dict(tokens.color)
@@ -515,7 +515,7 @@ def color_replacements(tokens: Tokens | None = None) -> dict[str, str]:
     tokens = tokens or current_tokens()
     # Equal default values can serve different roles; use the first semantic
     # role here. Explicit surfaces such as table headers use their named role.
-    result = {}
+    result: dict = {}
     for role, values in builtin_data()["color"].items():
         result.setdefault(values["print"].upper(), tokens.color_value(role))
     return result

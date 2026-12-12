@@ -55,6 +55,10 @@ dev = [
     "pytest-cov>=5.0.0",
     "mcp>=1.0.0",
     "openpyxl>=3.1.0",
+    "types-PyYAML",
+    "types-jsonschema",
+    "types-openpyxl",
+    "types-Markdown",
 ]
 
 [project.scripts]
@@ -79,3 +83,13 @@ pythonpath = ["src"]
 # Typer declares options as call defaults (typer.Option(...)); that is its API, not a shared default.
 "src/docforge/cli/*.py" = ["B008"]
 "src/docforge/packs/*/commands.py" = ["B008"]
+
+[tool.mypy]
+# CI runs `mypy src/docforge` (CoreForge code tier, enforced); the package is found from src/.
+mypy_path = "src"
+explicit_package_bases = true
+
+[[tool.mypy.overrides]]
+# No type information is published for these.
+module = ["lxml", "lxml.*", "weasyprint", "weasyprint.*"]
+ignore_missing_imports = true

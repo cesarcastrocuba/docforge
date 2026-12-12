@@ -8,6 +8,8 @@ follows, so the order stays stable when a new domain is installed.
 
 from __future__ import annotations
 
+from typing import Any
+
 import typer
 
 from docforge.cli.applications import (  # noqa: F401 - registers the commands
@@ -40,7 +42,7 @@ from docforge.project import find_project_root
 
 # Core commands, in the order users meet them. A pack command is inserted after
 # the command it names in ``after``; the callbacks come from the case module.
-CORE_COMMANDS = [
+CORE_COMMANDS: list[tuple[str, Any]] = [
     ("doctor", doctor),
     ("convert", convert),
     ("new", new),

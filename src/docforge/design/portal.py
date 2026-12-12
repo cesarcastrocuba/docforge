@@ -204,7 +204,7 @@ def quarto_config(
         }
     )
     html.update(extra_format or {})
-    config = {
+    config: dict[str, Any] = {
         "project": {
             "type": "website",
             "output-dir": "_site",

@@ -258,7 +258,7 @@ def build_interface_operations_table(
             "The contract declares no operations.",
         )
     else:
-        rows = _asyncapi_rows(data)
+        rows = _asyncapi_rows(data)  # type: ignore[assignment]  # three columns, as its headers
         headers = (
             ["Canal", "Operación", "Mensaje"]
             if spanish

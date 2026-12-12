@@ -141,7 +141,7 @@ def discover(repo: Path) -> List[Case]:
             if any(part in OUTPUT_FOLDERS for part in relative.parts) or not relative.parts:
                 continue
             fm, _ = front_matter(draft.read_text(encoding="utf-8"))
-            site_meta = {}
+            site_meta: dict = {}
             if (draft.parent / "site.yaml").is_file():
                 site_meta = yaml.safe_load((draft.parent / "site.yaml").read_text(encoding="utf-8")) or {}
             doc_type = site_meta.get("type") or fm.get("doc_type", "generic")
@@ -325,9 +325,9 @@ def write_downloads(repo: Path, cases: List[Case], version: str) -> List[Downloa
             source = Download("", case.slug, document.slug, "document", "source", FORMAT_LABELS["source"])
             document.downloads.append(add(folder / "draft.md", f"{key}--source.md", source))
             case_entries[f"{inside}/draft.md"] = folder / "draft.md"
-            for extra in sorted(folder.iterdir()):
-                if extra.is_dir() and extra.name == "data":
-                    case_entries.update(_tree(extra, f"{inside}/data"))
+            for child in sorted(folder.iterdir()):
+                if child.is_dir() and child.name == "data":
+                    case_entries.update(_tree(child, f"{inside}/data"))
             for number, files in enumerate(_diagram_files(document, scratch), 1):
                 for fmt, path in files.items():
                     suffix = ".yaml" if fmt == "yaml" else SUFFIXES[fmt]
@@ -924,7 +924,7 @@ def _home_page(repo: Path, cases: List[Case], everything: Optional[Download], re
     from docforge.design.home import hero as home_hero
 
     documents = sum(len(case.documents) for case in cases)
-    types = len({d.doc_type for case in cases for d in case.documents})
+    type_count = len({d.doc_type for case in cases for d in case.documents})
     covers = [
         Cover(f"Case {index}", case.title, f"{len(case.documents)} documents", cover_hue(index - 1))
         for index, case in enumerate(cases[:3], 1)
@@ -937,7 +937,7 @@ def _home_page(repo: Path, cases: List[Case], everything: Optional[Download], re
         lede=entry.get("summary", ""),
         actions=[("Read the first case", f"{base}{cases[0].slug}/index.html" if cases else "#cases"),
                  ("By document type", f"{base}types.html")],
-        facts=[(str(len(cases)), "cases"), (str(documents), "documents"), (str(types), "document types")],
+        facts=[(str(len(cases)), "cases"), (str(documents), "documents"), (str(type_count), "document types")],
         covers=covers,
     )
     routes = paths([

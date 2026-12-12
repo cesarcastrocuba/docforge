@@ -175,7 +175,7 @@ class DeckValidator:
             self._base_resolver = FontResolver(self._base_prs, which=shutil.which)
         except Exception as error:  # noqa: BLE001 - reported as a deck_template error
             self._base_prs = None
-            self._base_resolver = None
+            self._base_resolver = None  # type: ignore[assignment]  # checked before use
             self._base_template_error = str(error)
 
         self._check_placeholders(ir, report)
@@ -818,7 +818,7 @@ class DeckValidator:
             ).primary
             try:
                 scene = build_scene(
-                    parse_diagram(slide.diagram_source),
+                    parse_diagram(slide.diagram_source or ""),
                     caption=False,
                     style=diagram_style,
                     icon_theme=icon_theme,
@@ -1495,5 +1495,5 @@ class DeckValidator:
             self._add(report, "warning", "deck_previews", f"Slide previews could not be generated: {error}")
             return
         report.preview_images.extend(
-            img.resolve().as_posix() for img in sorted(previews_dir.glob(f"{prefix}-*.png"))
+            img.resolve() for img in sorted(previews_dir.glob(f"{prefix}-*.png"))
         )
