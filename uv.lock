@@ -176,8 +176,8 @@ wheels = [
 
 [[package]]
 name = "coreforge"
-version = "0.16.0"
-source = { git = "https://github.com/cesarcastrocuba/coreforge?rev=238e7335f987f2ce4cca51dc91d64519113f0fd1#238e7335f987f2ce4cca51dc91d64519113f0fd1" }
+version = "0.17.0"
+source = { git = "https://github.com/cesarcastrocuba/coreforge?rev=5e2e9eb5bff8bde6c41e4be800eb147a74e58ea1#5e2e9eb5bff8bde6c41e4be800eb147a74e58ea1" }
 
 [[package]]
 name = "coverage"
@@ -409,7 +409,7 @@ xlsx = [
 
 [package.metadata]
 requires-dist = [
-    { name = "coreforge", git = "https://github.com/cesarcastrocuba/coreforge?rev=238e7335f987f2ce4cca51dc91d64519113f0fd1" },
+    { name = "coreforge", git = "https://github.com/cesarcastrocuba/coreforge?rev=5e2e9eb5bff8bde6c41e4be800eb147a74e58ea1" },
     { name = "designforge", git = "https://github.com/cesarcastrocuba/designforge?rev=f9650df35606319ae52d21376ff0eb40d42a4d82" },
     { name = "diagramforge", extras = ["docx", "pptx", "pdf"], git = "https://github.com/cesarcastrocuba/diagramforge.git?rev=541d1335ee472627130f1762e4f5c5586d8989c7" },
     { name = "jinja2", specifier = ">=3.1.3" },
