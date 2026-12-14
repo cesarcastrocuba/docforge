@@ -42,8 +42,17 @@ jobs:
       - name: Check the environment
         run: uv run docforge doctor
 
-      - name: Run tests
-        run: uv run pytest -q
+      - name: Run tests with coverage
+        # Coverage is measured here, where the system tools are installed, rather than in the code
+        # tier's "Coverage" job (PLAT-DEC-007): the full suite runs once.
+        run: uv run pytest -q --cov=src/docforge --cov-branch --cov-report=term:skip-covered --cov-report=json:coverage.json
+
+      - name: Coverage against the registry's floor (coreforge coverage)
+        run: |
+          status=0
+          uv run coreforge coverage coverage.json --repo docforge --json > coverage-result.json || status=$?
+          uv run coreforge ci-report coverage-result.json || true
+          exit "$status"
 
   sensitive-data:
     runs-on: ubuntu-24.04
