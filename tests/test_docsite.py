@@ -141,14 +141,11 @@ def test_the_old_samples_and_gallery_urls_redirect():
     assert "aliases:\n  - ../samples.html\n" in types_index()
 
 
-def test_diagram_types_open_with_a_thumbnail_per_kind(site):
-    types = (site / "diagrams" / "types.md").read_text(encoding="utf-8")
-    assert "aliases:\n- gallery.html\n" in types
-    grid = types.split('<div class="df-grid">', 1)[1].split("</div>\n```", 1)[0]
-    for anchor in ("c4-context", "context-maps", "layered-views", "value-streams", "class-diagrams",
-                   "entity-relationship-diagrams", "state-machines", "module-dependencies", "aws", "kubernetes"):
-        assert f'href="types.html#{anchor}"' in grid, anchor
-    assert 'href="types.html#the-41-view-model"' not in grid
+def test_the_moved_diagram_pages_redirect_to_the_diagrams_page(site):
+    index = (site / "diagrams" / "index.md").read_text(encoding="utf-8")
+    for old in ("types.html", "gallery.html", "embedding-and-layout.html", "icons.html"):
+        assert f"- {old}\n" in index, old
+    assert not (site / "diagrams" / "types.md").exists()
 
 
 def test_every_link_resolves_and_a_broken_one_is_reported(site):
@@ -167,17 +164,11 @@ def test_the_site_writes_robots_and_an_llms_guide(site):
     assert guide.startswith("# DocForge\n") and "## Packages" in guide and "/packs/architecture/types/adr.html" in guide
 
 
-def test_diagram_pages_draw_each_example_beside_its_yaml(site):
-    types = (site / "diagrams" / "types.md").read_text(encoding="utf-8")
-    assert "::: {.panel-tabset .df-example}\n\n###### Preview\n\n![](types-diagram-1.svg)" in types
-    assert ".df-split" not in types
-    assert (site / "diagrams" / "types-diagram-1.svg").read_text(encoding="utf-8").startswith("<svg")
-    for heading in ("## C4 context", "## C4 container", "## C4 component", "## Deployment", "## Sequence",
-                    "## The 4+1 view model", "## Swimlanes", "## Data flow", "## Capability maps", "## Context maps", "## Layered views", "## Value streams",
-                    "## Class diagrams", "## Entity-relationship diagrams", "## State machines", "## Module dependencies",
-                    "## Unit charts", "## Cloud styles", "### AWS", "### Azure", "### Google Cloud", "### Kubernetes"):
-        assert heading in types
-    assert types.count("::: {.panel-tabset .df-example}") == 21
+def test_the_diagrams_page_draws_its_example_beside_its_yaml(site):
+    index = (site / "diagrams" / "index.md").read_text(encoding="utf-8")
+    assert "::: {.panel-tabset .df-example}\n\n###### Preview\n\n![](index-diagram-1.svg)" in index
+    assert (site / "diagrams" / "index-diagram-1.svg").read_text(encoding="utf-8").startswith("<svg")
+    assert "https://cesarcastrocuba.github.io/diagramforge/types.html" in index
 
 
 def test_diagram_docs_log_no_unrendered_examples(tmp_path):
@@ -191,7 +182,8 @@ def test_diagram_docs_log_no_unrendered_examples(tmp_path):
 
 def test_the_architecture_overview_shows_every_diagram_kind(site):
     package = (site / "packs" / "architecture" / "index.md").read_text(encoding="utf-8")
-    assert "## Diagrams" in package and "diagrams/types.html#context-maps" in package
+    assert "## Diagrams" in package and "diagramforge/types.html" in package
+    assert "`context-map`" in package and "../../diagrams/index.md" in package
     assert "gallery.html" not in package
 
 

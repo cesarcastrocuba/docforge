@@ -538,43 +538,20 @@ def types_index() -> str:
     return "\n".join(parts)
 
 
-DIAGRAM_TILES: List[Tuple[str, str, str]] = []
-_HEADING = re.compile(r"^(#{2,3}) (.+?)\s*$", re.M)
-_DRAWN = re.compile(r"!\[\]\(([\w.-]+-diagram-\d+\.svg)\)")
+DIAGRAMFORGE_SITE = "https://cesarcastrocuba.github.io/diagramforge/"
+# The diagram guide lives on DiagramForge's site; these DocForge pages were copies of it.
+MOVED_DIAGRAM_PAGES = ("types.html", "gallery.html", "embedding-and-layout.html", "icons.html")
 
 
-def heading_id(title: str) -> str:
-    """The id Pandoc gives a heading: lower case, punctuation dropped, spaces as hyphens."""
-    text = re.sub(r"[^\w\s-]", "", title.lower().replace("`", ""))
-    return re.sub(r"\s+", "-", text.strip())
+def diagram_kinds_paragraph() -> str:
+    """The diagram kinds an architecture document can draw, read from the installed DiagramForge."""
+    from diagramforge.model import DIAGRAM_TYPE_NAMES
 
-
-def diagram_tiles(text: str) -> List[Tuple[str, str, str]]:
-    """(title, anchor, svg) for each section of the drawn Diagram types page that draws an example.
-
-    The first drawing under a heading is its thumbnail; a section with none (such as the 4+1
-    view model) has no tile.
-    """
-    tiles = []
-    marks = list(_HEADING.finditer(text))
-    for index, mark in enumerate(marks):
-        end = marks[index + 1].start() if index + 1 < len(marks) else len(text)
-        drawn = _DRAWN.search(text, mark.end(), end)
-        if drawn:
-            title = mark.group(2).strip()
-            tiles.append((title, heading_id(title), drawn.group(1)))
-    return tiles
-
-
-def diagram_grid(tiles: List[Tuple[str, str, str]], up: str = "", page: str = "types.html") -> str:
-    """The diagram kinds as thumbnail tiles; each opens its section of the Diagram types page."""
-    cards = "".join(
-        f'<a class="df-tile" href="{up}{page}#{escape(anchor)}">'
-        f'<div class="df-thumb"><img src="{up}{escape(svg)}" alt="" loading="lazy"></div>'
-        f'<div class="df-name">{escape(title)}</div></a>'
-        for title, anchor, svg in tiles
-    )
-    return f'<div class="df-grid">{cards}</div>'
+    kinds = ", ".join(f"`{name}`" for name in DIAGRAM_TYPE_NAMES)
+    return (f"Architecture documents draw {len(DIAGRAM_TYPE_NAMES)} kinds of diagram from a few lines of YAML: "
+            f"{kinds}, plus cloud styles for AWS, Azure, Google Cloud and Kubernetes. Each kind, drawn beside "
+            f"its YAML, is on DiagramForge's [Diagram types]({DIAGRAMFORGE_SITE}types.html) page; how DocForge "
+            "places a diagram in a document is in [Diagrams](../../diagrams/index.md).\n")
 
 
 # --------------------------------------------------------------------------- generated facts on docs pages
@@ -601,10 +578,8 @@ def package_extras(pack, samples: List[Sample]) -> Tuple[str, str]:
     parts = []
     if not phased:
         parts += ["\n## Document types\n", _html(_phase_grid(pack, reference, 2))]
-    if pack.site and pack.site.diagrams and DIAGRAM_TILES:
-        parts += [f"\n## Diagrams\n\nArchitecture documents draw {len(DIAGRAM_TILES)} kinds of diagram from a few lines "
-                  "of YAML. Each opens on [Diagram types](../../diagrams/types.md) with its YAML.\n",
-                  _html(diagram_grid(DIAGRAM_TILES, "../../diagrams/"))]
+    if pack.site and pack.site.diagrams:
+        parts += ["\n## Diagrams\n\n" + diagram_kinds_paragraph()]
     commands = commands_of(pack)
     if commands:
         rows = "\n".join(f"| `docforge {name}` | {doc} |" for name, doc in commands)
@@ -798,8 +773,7 @@ def _sidebar(samples: Optional[List[Sample]] = None) -> List[Any]:
     # Reference: everything that is not a package, grouped as the navbar's Reference menu.
     reference: List[Any] = [
         {"section": "Document types", "contents": ["types/index.qmd", "concepts/document-types.md"]},
-        {"section": "Diagrams", "contents": [p for p in ["diagrams/index.md", "diagrams/types.md",
-                                                       "diagrams/embedding-and-layout.md", "diagrams/icons.md"] if have(p)]},
+        {"section": "Diagrams", "contents": [p for p in ["diagrams/index.md"] if have(p)]},
         _examples_section(samples or []),
         {"section": "Guides", "contents": ["guides/index.qmd", *_pages("guides")]},
         {"section": "Automation", "contents": ["automation/index.qmd", *_pages("automation")]},
@@ -926,9 +900,7 @@ def build_site(out: Path, log=print) -> Dict[str, int]:
     write_theme(out, "_theme")
     pages: Dict[Path, str] = {}
     by_pack = {p.name: p for p in _packs()}
-    DIAGRAM_TILES.clear()
-    # Diagram types first: its drawings are the thumbnails other pages show.
-    sources = sorted(DOCS.rglob("*.md"), key=lambda p: (p.relative_to(DOCS).as_posix() != "diagrams/types.md", p))
+    sources = sorted(DOCS.rglob("*.md"))
     for source in sources:
         relative = source.relative_to(DOCS).as_posix()
         target = published(relative)
@@ -941,11 +913,9 @@ def build_site(out: Path, log=print) -> Dict[str, int]:
             text = draw_examples(text, out / target, log)
         before = after = ""
         extra: Dict[str, Any] = {}
-        if relative == "diagrams/types.md":
-            DIAGRAM_TILES.extend(diagram_tiles(text))
-            before = _html(diagram_grid(DIAGRAM_TILES))
-            # The former diagram gallery: its drawings and their YAML are on this page now.
-            extra["aliases"] = ["gallery.html"]
+        if relative == "diagrams/index.md":
+            # The diagram guide moved to DiagramForge's site; its old DocForge URLs land here.
+            extra["aliases"] = list(MOVED_DIAGRAM_PAGES)
         if relative == "concepts/core.md":
             core = [s for s in samples if s.package == CORE]
             if core:
