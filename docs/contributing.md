@@ -6,7 +6,7 @@ How changes to DocForge are checked before they reach `main`: the CI jobs, the s
 
 `.github/workflows/ci.yml` runs on every pull request and on pushes to `main`:
 
-- **tests**: installs LibreOffice, Poppler, Tesseract (Spanish and English) and the fonts, then runs `docforge doctor` and `uv run pytest -q`.
+- **tests**: installs LibreOffice, Poppler, Tesseract (Spanish and English) and the fonts, then runs `docforge doctor` and `uv run pytest -q` with coverage (line and branch, `src/docforge`), and checks it with `coreforge coverage` against DocForge's floor in the CoreForge registry (`coverage.floor`, forge-platform `PLAT-DEC-007`). Below the floor the job fails; with no floor it only reports the figure.
 - **sensitive-data**: scans the files a pull request changes for national identifiers.
 
 Two more workflows call the shared SDLC baseline from [CoreForge](https://github.com/cesarcastrocuba/coreforge/blob/main/sdlc/README.md), pinned by commit, and both are blocking (`enforce: true`):
