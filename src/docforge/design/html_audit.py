@@ -71,11 +71,15 @@ def audit_page(text: str, name: str = "", canonical: bool = True) -> List[str]:
             add("no og:title")
 
     main = _content(tree)
-    headings = _visible_headings(main)
+    # DesignForge's full-width hero (DF-DEC-005) carries the page title above Quarto's columns.
+    hero = tree.xpath('//section[contains(concat(" ", @class, " "), " site-hero ")]')
+    outside = hero and not hero[0].xpath('ancestor::*[@id="quarto-document-content"]')
+    headings = (_visible_headings(hero[0]) if outside else []) + _visible_headings(main)
     ones = [h for h in headings if h.tag == "h1"]
     if len(ones) != 1:
         add(f"{len(ones)} h1 headings (one, the page title)")
-    elif not ones[0].xpath('ancestor::*[@id="title-block-header"] | self::*[contains(@class, "title")]'):
+    elif not ones[0].xpath('ancestor::*[@id="title-block-header"] | self::*[contains(@class, "title")]'
+                           ' | ancestor::section[contains(concat(" ", @class, " "), " site-hero ")]'):
         add("the h1 is not the page title")
     previous = 1
     for heading in headings:

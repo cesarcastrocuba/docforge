@@ -91,14 +91,7 @@ def hero(*, eyebrow: str, title: str, accent: str, lede: str, actions: Sequence[
         for index, (text, href) in enumerate(actions)
     )
     facts_html = "".join(f"<li><b>{_text(value)}</b>{_text(label)}</li>" for value, label in facts)
-    shelf = "".join(
-        f'<div class="shelf-book shelf-{index}"><div class="cover"'
-        + _cover_style(cover.colour)
-        + f'><span class="cover-kicker">{_text(cover.kicker)}</span>'
-        f'<span class="cover-title">{_text(cover.title)}</span>'
-        f'<span class="cover-foot">{_text(cover.foot)}</span></div></div>'
-        for index, cover in enumerate(list(covers)[:3])
-    )
+    shelf = _shelf(covers)
     return (
         '<section class="home-hero" aria-labelledby="home-title"><div class="hero-copy">'
         f'<p class="hero-eyebrow">{_text(eyebrow)}</p>'
@@ -141,6 +134,77 @@ def features(title: str, items: Sequence[Tuple[str, str, str]]) -> str:
     )
     return (f'<h2 class="home-features-title">{_text(title)}</h2>'
             f'<ul class="feature-grid feature-band home-features" aria-label="{_text(title)}">{cells}</ul>')
+
+
+def _shelf(covers: Sequence[Cover]) -> str:
+    return "".join(
+        f'<div class="shelf-book shelf-{index}"><div class="cover"'
+        + _cover_style(cover.colour)
+        + f'><span class="cover-kicker">{_text(cover.kicker)}</span>'
+        f'<span class="cover-title">{_text(cover.title)}</span>'
+        f'<span class="cover-foot">{_text(cover.foot)}</span></div></div>'
+        for index, cover in enumerate(list(covers)[:3])
+    )
+
+
+def site_hero(*, pill: str, title: str, accent: str, lede: str, actions: Sequence[Tuple[str, str]],
+              facts: Sequence[Tuple[str, str]], covers: Sequence[Cover]) -> str:
+    """DesignForge's shared home hero (``site-hero``, ``DF-DEC-005``): copy on the band, covers right.
+
+    The DocForge site uses it; the case sites keep :func:`hero`, whose look stays as published.
+    """
+    buttons = "".join(
+        f'<a class="site-btn{"" if index == 0 else " site-btn-ghost"}" href="{_text(href)}">{_text(text)}</a>'
+        for index, (text, href) in enumerate(actions)
+    )
+    meta = "".join(f"<div><dt>{_text(label)}</dt><dd>{_text(value)}</dd></div>" for value, label in facts)
+    return (
+        '<section class="site-hero site-hero-home" aria-labelledby="home-title">'
+        '<div class="site-hero-in site-hero-split"><div class="site-hero-text">'
+        f'<span class="site-pill">{_text(pill)}</span>'
+        f'<h1 id="home-title">{_text(title)} <span>{_text(accent)}</span></h1>'
+        f"<p>{_text(lede)}</p>"
+        f'<p class="site-actions">{buttons}</p>'
+        f'<dl class="site-hero-meta" aria-label="At a glance">{meta}</dl></div>'
+        f'<div class="hero-shelf" aria-hidden="true">{_shelf(covers)}</div></div></section>'
+    )
+
+
+@dataclass
+class Door:
+    """One door under the shared hero: who it is for, a title, a sentence and the link's words."""
+
+    href: str
+    who: str
+    title: str
+    text: str
+    action: str
+    icon: str
+
+
+def doors(items: Sequence[Door], label: str = "Choose a path") -> str:
+    """DesignForge's door cards under the hero; the middle one of an odd row is the dark card."""
+    middle = len(items) // 2 if len(items) % 2 else -1
+    cards = "".join(
+        f'<a class="site-card site-door{" site-card-dark" if index == middle else ""}" href="{_text(item.href)}">'
+        f'<span class="site-icon" aria-hidden="true">{icon(item.icon)}</span>'
+        f'<span class="site-card-who">{_text(item.who)}</span><h2>{_text(item.title)}</h2>'
+        f"<p>{_text(item.text)}</p>"
+        f'<span class="site-card-foot">{_text(item.action)}<span aria-hidden="true">→</span></span></a>'
+        for index, item in enumerate(items)
+    )
+    return f'<nav class="site-doors" aria-label="{_text(label)}">{cards}</nav>'
+
+
+def feature_cards(eyebrow: str, title: str, items: Sequence[Tuple[str, str, str]]) -> str:
+    """DesignForge's feature cards: ``(icon, title, text)`` per feature, under an eyebrow and a heading."""
+    cells = "".join(
+        f'<li class="site-card"><span class="site-icon" aria-hidden="true">{icon(name)}</span>'
+        f"<h3>{_text(heading)}</h3><p>{_text(text)}</p></li>"
+        for name, heading, text in items
+    )
+    return (f'<p class="site-eyebrow">{_text(eyebrow)}</p><h2>{_text(title)}</h2>'
+            f'<ul class="site-cards home-features" aria-label="{_text(title)}">{cells}</ul>')
 
 
 def html(block: str) -> str:

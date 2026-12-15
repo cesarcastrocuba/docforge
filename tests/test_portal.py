@@ -216,3 +216,40 @@ def test_a_case_hero_page_keeps_one_h1():
     once = _one_title(html)
     assert once.count("<h1") == 1 and "<nav>crumbs</nav>" in once and 'class="df-case-title"' in once
     assert _one_title('<header id="title-block-header"><h1 class="title">T</h1></header>').count("<h1") == 1
+
+
+def test_docforge_site_uses_the_shared_hero_and_the_case_sites_keep_theirs():
+    """DF-DEC-005 on the DocForge site only: guide pages get the shared hero; case sites do not."""
+    from docforge.design import web
+
+    page = (
+        '<script>document.documentElement.dataset.dfSite = "{site}";</script>'
+        '<a class="navbar-brand" href="./index.html">DocForge</a>'
+        '<div id="quarto-content" class="page-columns"><main class="content" id="quarto-document-content">'
+        '<header id="title-block-header" class="quarto-title-block default">'
+        '<div class="quarto-title"><h1 class="title">Getting started</h1></div>'
+        '<div><div class="description"><p>Install it and build a first document.</p></div></div></header>\n'
+        "<p>Install it and build a first document.</p>\n<p>More.</p></main></div>"
+    )
+    docforge = web._site_hero(page.format(site="docforge"))
+    assert 'class="site-hero"' in docforge
+    assert '<a href="./index.html">Home</a>' in docforge
+    assert docforge.count("Install it and build a first document.") == 1  # the hero's lead only
+    assert web._site_hero(page.format(site="examples")) == page.format(site="examples")
+    sample = page.format(site="docforge") + '<section class="df-doc-head">'
+    assert web._site_hero(sample) == sample
+    assert "components.css" in str(web.theme_format("_theme", "docforge"))
+    assert "components.css" not in str(web.theme_format("_theme", "examples"))
+
+
+def test_docforge_home_draws_doors_and_feature_cards():
+    from docforge.design.home import Door, doors, feature_cards
+
+    row = doors([Door("a.html", "Authors", "Write", "Text.", "Go", "pencil"),
+                 Door("b.html", "Teams", "Pick", "Text.", "Go", "layout"),
+                 Door("c.html", "Readers", "Read", "Text.", "Go", "chapter")])
+    assert row.count('class="site-card site-door') == 3
+    assert row.count("site-card-dark") == 1
+    assert row.count("<h2>") == 3  # titles right under the page h1
+    cards = feature_cards("One core", "What it does", [("check", "Checked", "Text.")])
+    assert '<ul class="site-cards home-features"' in cards and "<h3>Checked</h3>" in cards
