@@ -29,7 +29,7 @@ dependencies = [
     # Shared web utilities (llms.txt, robots.txt) and WCAG contrast (CF-DEC-005). Same URL
     # spelling as DesignForge's own pin (no ".git"), or pip sees two different requirements.
     # CoreForge tag v0.8.0 at 0ea76526b67eb123cc4478b9249100c157ebcb29.
-    "coreforge @ git+https://github.com/cesarcastrocuba/coreforge@10604bbf295c7299272dc404cc921aa9fd148cc6", # v0.18.0
+    "coreforge @ git+https://github.com/cesarcastrocuba/coreforge@c4ab4f01ca9819c9e5212117caf9191abb1bcae2", # v0.19.0
     # The Handbook look and site chrome: tokens, stylesheets, scripts, fonts, header, sidebar
     # and bars (CF-DEC-005, DF-DEC-002), reused, never copied.
     # DesignForge tag v0.4.1 at cdae3d0b947494f027c8ebcd860365548dbcf1a9 (common footer, DF-DEC-003).
