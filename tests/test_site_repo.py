@@ -413,3 +413,14 @@ def test_the_cases_index_maps_each_case_to_its_source_sections(built):
     assert case_sections({"section": "18.1.4, 18.2.3; 18.2.4"}) == ["18.1.4", "18.2.3", "18.2.4"]
     assert case_sections({"section": ["A.1", 12]}) == ["A.1", "12"]
     assert case_sections({}) == []
+
+
+def test_the_site_lists_what_dates_each_page(built):
+    repo, _ = built
+    sources = json.loads((repo / "_lastmod.json").read_text(encoding="utf-8"))
+    assert sources["site/bakery/index.html"] == ["cases/bakery"]
+    assert sources["site/bakery/design.html"] == ["cases/bakery/design"]
+    assert sources["index.html"] == ["README.md", "cases/bakery"]
+    for page in sources:
+        assert (repo / page.replace(".html", ".qmd")).is_file()
+    assert "_lastmod.json" in (repo / ".gitignore").read_text(encoding="utf-8")

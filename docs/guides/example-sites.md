@@ -162,6 +162,17 @@ means DesignForge.
   `docforge` must therefore be on `PATH` when Quarto renders: `uv run quarto
   render` in this repository, or the `uv tool install` the example workflows
   use.
+- **Search metadata.** The same step completes what Quarto leaves out of
+  `<head>` and the sitemap, with CoreForge's `coreforge.site` as the Handbook
+  Hub portal does: `og:url`, `og:type` and JSON-LD on every page (`WebSite` on
+  the home page, a `BreadcrumbList` elsewhere), and a sitemap `lastmod` that is
+  the date of the last commit that changed the page's sources rather than the
+  render time. The site build lists those sources in `_lastmod.json` (a case
+  page: its case folder; a document page: its document folder; the home,
+  overview and type pages: every case and the README; a DocForge docs page:
+  its file under `docs/`); a page not listed gets no `lastmod`. Title,
+  description, canonical link, Open Graph image and Twitter Card come from
+  `_quarto.yml`.
 - **DocForge's layer.** `src/docforge/design/handbook/docforge.css` holds only
   what the Handbook has no equivalent for: the caution callout, the package colours, slides and principles on a page, and the DocForge components.
   The documents (Word, PDF, PowerPoint) read the same tokens from the toolkit.

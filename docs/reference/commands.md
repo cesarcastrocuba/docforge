@@ -422,7 +422,7 @@ Check every download against the manifest and every download link on the pages.
 
 ### `docforge site chrome`
 
-Write the Handbook site chrome (sidebar, phone bars, table scrollers, search index) into rendered pages.
+Write the Handbook site chrome (sidebar, phone bars, table scrollers, search index) and the search metadata Quarto leaves out (og:url, og:type, JSON-LD, sitemap dates) into rendered pages.
 
 | Argument or option | Meaning |
 | --- | --- |

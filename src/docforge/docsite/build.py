@@ -11,6 +11,7 @@ from the packs, the reference data or the sample manifest.
 from __future__ import annotations
 
 import json
+import os
 import re
 from html import escape
 from pathlib import Path
@@ -28,6 +29,7 @@ from docforge.design.portal import (
     type_page,
     write_root_files,
 )
+from docforge.design.seo import write_lastmod_sources
 from docforge.docsite.links import LINK, rewrite
 from docforge.docsite.samples import (
     CORE,
@@ -899,6 +901,8 @@ def build_site(out: Path, log=print) -> Dict[str, int]:
         raise FileNotFoundError("samples without built files: " + ", ".join(missing))
     write_theme(out, "_theme")
     pages: Dict[Path, str] = {}
+    # The files each mirrored docs page comes from, for its sitemap date (docforge.design.seo).
+    dated: Dict[str, List[str]] = {}
     by_pack = {p.name: p for p in _packs()}
     sources = sorted(DOCS.rglob("*.md"))
     for source in sources:
@@ -907,6 +911,7 @@ def build_site(out: Path, log=print) -> Dict[str, int]:
         if target is None or target == "index.qmd":
             continue
         text = rewrite(source.read_text(encoding="utf-8"), relative, published)
+        dated[Path(target).with_suffix(".html").as_posix()] = [os.path.relpath(source, out)]
         # GitHub alerts (> [!KIND]) read as callouts on GitHub; on the site they are Quarto callouts.
         text = mermaid_blocks(label_frontmatter(to_quarto(text)))
         if relative.startswith("diagrams/"):
@@ -954,6 +959,7 @@ def build_site(out: Path, log=print) -> Dict[str, int]:
         pages[out / folder / "index.qmd"] = section_index(folder)
     pages[out / "_quarto.yml"] = site_config([s for s in samples if (out / "samples" / s.path / "index.qmd") in pages])
     write_root_files(out, sites()["docforge"]["url"], docsite_llms(samples))
+    write_lastmod_sources(out, dated)
     for path, text in pages.items():
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")

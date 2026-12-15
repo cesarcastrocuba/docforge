@@ -151,7 +151,8 @@ def site_chrome(
         None, help="Rendered site folder (default: the one Quarto names to a post-render command)"
     ),
 ):
-    "Write the Handbook site chrome (sidebar, phone bars, table scrollers, search index) into rendered pages."
+    "Write the Handbook site chrome (sidebar, phone bars, table scrollers, search index) and the search metadata Quarto leaves out (og:url, og:type, JSON-LD, sitemap dates) into rendered pages."
+    from docforge.design.seo import apply_seo
     from docforge.design.web import apply_chrome, post_render_dir
 
     target = folder or post_render_dir()
@@ -163,3 +164,5 @@ def site_chrome(
         raise typer.Exit(code=1)
     changed = apply_chrome(target)
     console.print(f"Site chrome written into {changed} pages of {escape(str(target))}.")
+    tagged = apply_seo(target)
+    console.print(f"Search metadata written into {tagged} pages of {escape(str(target))}.")
