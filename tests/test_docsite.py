@@ -7,7 +7,7 @@ import json
 import pytest
 import yaml
 
-from docforge.docsite.build import all_types, build_site, check_site, type_path
+from docforge.docsite.build import DOCS, all_types, build_site, check_site, type_path
 from docforge.docsite.links import github_url, rewrite
 from docforge.docsite.samples import discover
 from docforge.packs import load_packs
@@ -414,3 +414,12 @@ def test_every_sample_page_is_in_the_reference_examples_section(site):
     hrefs = [page["href"] for group in examples["contents"][1:] for page in group["contents"]]
     pages = sorted(p.relative_to(site).as_posix() for p in (site / "samples").rglob("index.qmd"))
     assert sorted(hrefs) == pages
+
+
+def test_mirrored_docs_pages_are_dated_by_their_source(site):
+    sources = json.loads((site / "_lastmod.json").read_text(encoding="utf-8"))
+    (core,) = sources["concepts/core.html"]
+    assert (site / core).resolve() == (DOCS / "concepts" / "core.md").resolve()
+    for page, paths in sources.items():
+        assert all((site / path).is_file() for path in paths), page
+    assert "index.html" not in sources

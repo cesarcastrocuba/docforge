@@ -172,6 +172,7 @@ _site/
 .quarto/
 robots.txt
 llms.txt
+_lastmod.json
 cases/**/*.docx
 cases/**/*.pdf
 cases/**/*.pptx

@@ -29,6 +29,8 @@ from typing import Dict, List, Optional
 
 import yaml
 
+from docforge.design.seo import write_lastmod_sources
+
 SITE = "site"
 DOWNLOADS = "downloads"
 MANIFEST = "downloads.json"
@@ -1163,12 +1165,36 @@ def write_pages(repo: Path, cases: List[Case], downloads: List[Download], releas
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")
         written.append(path)
+    written.append(write_lastmod_sources(repo, lastmod_sources(repo, cases)))
     from docforge.design.web import write_theme
 
     # R11: the site takes the Handbook Hub's look from the pinned tokens.
     written.extend(write_theme(repo, "site/_theme"))
     _catalog(repo, cases, downloads, release_url)
     return written
+
+
+def lastmod_sources(repo: Path, cases: List[Case]) -> Dict[str, List[str]]:
+    """The tracked files each page comes from, so its sitemap date is that of its content.
+
+    A document page comes from the document's folder, a case page from the case's folder, and
+    the pages that list every case (home, overview, by type) from ``cases/`` and the README.
+    """
+
+    def relative(path: Path) -> str:
+        return path.resolve().relative_to(repo.resolve()).as_posix()
+
+    everything = [relative(case.folder) for case in cases] + ["README.md"]
+    sources: Dict[str, List[str]] = {
+        "index.html": everything,
+        f"{SITE}/overview.html": everything,
+        f"{SITE}/types.html": everything,
+    }
+    for case in cases:
+        sources[f"{SITE}/{case.slug}/index.html"] = [relative(case.folder)]
+        for document in case.documents:
+            sources[f"{SITE}/{case.slug}/{document.slug}.html"] = [relative(document.folder)]
+    return sources
 
 
 def _catalog(repo: Path, cases: List[Case], downloads: List[Download], release_url: Optional[str]) -> None:
