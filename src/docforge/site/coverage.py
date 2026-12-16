@@ -10,14 +10,20 @@ that a later batch of cases will cover::
 
 A missing item fails the check unless it is pending; a pending item that is
 already covered fails too, so the list never goes stale.
+
+A repository whose ``catalog-entry.json`` names a family is held to that family
+only: the document types of its packs, the generic diagram types and those of
+DiagramForge's pack of the same name (``PLAT-DEC-009``). Cloud styles and icon
+packs draw deployment diagrams, so they are expected only where those are.
 """
 
 from __future__ import annotations
 
+import json
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Dict, List, Set
+from typing import Dict, List, Optional, Set
 
 import yaml
 
@@ -29,11 +35,19 @@ _FENCE = re.compile(r"^```diagram[^\n]*\n(.*?)^```", re.MULTILINE | re.DOTALL)
 _ICON = re.compile(r"\bicon:\s*['\"]?([a-z0-9]+)/")
 
 
-def _diagram_types() -> List[str]:
+def _diagram_types(family: Optional[str] = None) -> List[str]:
     from diagramforge.extended5 import EXTENDED_TYPES
     from diagramforge.model import DIAGRAM_TYPES
+    from diagramforge.packs import PACKS
 
-    return [*DIAGRAM_TYPES, *sorted(EXTENDED_TYPES), "infra-model"]
+    every = [*DIAGRAM_TYPES, *sorted(EXTENDED_TYPES)]
+    packs = {pack.name: pack.types for pack in PACKS}
+    if family is None or family not in packs:
+        return [*every, "infra-model"]
+    wanted = {*packs.get("generic", ()), *packs[family]}
+    kinds = [kind for kind in every if kind in wanted]
+    # An infrastructure model is drawn as deployment views.
+    return [*kinds, "infra-model"] if "deployment" in kinds else kinds
 
 
 def _icon_packs() -> List[str]:
@@ -42,12 +56,39 @@ def _icon_packs() -> List[str]:
     return [pack for pack in available_packs() if pack != "generic"]
 
 
-def expected() -> Dict[str, List[str]]:
+def family_of_repo(repo: Path) -> Optional[str]:
+    """The family the repository's ``catalog-entry.json`` names, or None."""
+    entry = Path(repo) / "catalog-entry.json"
+    if not entry.is_file():
+        return None
+    try:
+        family = json.loads(entry.read_text(encoding="utf-8")).get("family")
+    except (ValueError, AttributeError):
+        return None
+    return str(family) if family else None
+
+
+def _document_types(family: Optional[str]) -> List[str]:
+    from docforge.packs import load_packs
+
+    if family is None:
+        return type_order()
+    order: List[str] = []
+    for pack in sorted(load_packs(), key=lambda pack: pack.name):
+        if pack.family is not None and pack.family.id == family:
+            order.extend(item for item in pack.site_order if item not in order)
+    return order or type_order()
+
+
+def expected(family: Optional[str] = None) -> Dict[str, List[str]]:
+    """What an example repository should show; ``family`` narrows it to that family."""
+    diagrams = _diagram_types(family)
+    deployment = family is None or "deployment" in diagrams
     return {
-        "document_types": type_order(),
-        "diagram_types": _diagram_types(),
-        "styles": list(STYLES),
-        "icon_packs": _icon_packs(),
+        "document_types": _document_types(family),
+        "diagram_types": diagrams,
+        "styles": list(STYLES) if deployment else [style for style in STYLES if style != "cloud"],
+        "icon_packs": _icon_packs() if deployment else [],
     }
 
 
@@ -57,6 +98,7 @@ class Coverage:
     missing: Dict[str, List[str]] = field(default_factory=dict)
     pending: Dict[str, List[str]] = field(default_factory=dict)
     stale: Dict[str, List[str]] = field(default_factory=dict)  # pending but covered
+    family: Optional[str] = None  # the catalog-entry family the repository is held to
 
     @property
     def ok(self) -> bool:
@@ -109,12 +151,12 @@ def scan(repo: Path) -> Dict[str, Dict[str, Set[str]]]:
 
 def coverage(repo: Path) -> Coverage:
     repo = Path(repo)
-    result = Coverage(found=scan(repo))
+    result = Coverage(found=scan(repo), family=family_of_repo(repo))
     declared: dict = {}
     config = repo / "coverage.yaml"
     if config.is_file():
         declared = (yaml.safe_load(config.read_text(encoding="utf-8")) or {}).get("pending") or {}
-    for group, items in expected().items():
+    for group, items in expected(result.family).items():
         have = result.found.get(group, {})
         pending = [str(item) for item in declared.get(group) or []]
         result.pending[group] = [item for item in pending if item not in have]
@@ -125,7 +167,7 @@ def coverage(repo: Path) -> Coverage:
 
 def report(result: Coverage) -> str:
     lines = []
-    for group, items in expected().items():
+    for group, items in expected(result.family).items():
         have = result.found.get(group, {})
         lines.append(f"{group.replace('_', ' ').capitalize()}: {sum(1 for i in items if i in have)} of {len(items)}")
         for item in items:

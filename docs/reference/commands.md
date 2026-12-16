@@ -438,7 +438,7 @@ Remove the generated site/ folder.
 
 ### `docforge site coverage`
 
-List the document types, diagram types, styles and icon packs the examples show; fail on a gap.
+List the document types, diagram types, styles and icon packs the examples of the repository's family show; fail on a gap.
 
 | Argument or option | Meaning |
 | --- | --- |

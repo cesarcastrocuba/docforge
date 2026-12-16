@@ -123,7 +123,7 @@ def site_audit(
 
 @site_app.command("coverage")
 def site_coverage(repo: Path = typer.Argument(Path("."), help="Example repository")):
-    "List the document types, diagram types, styles and icon packs the examples show; fail on a gap."
+    "List the document types, diagram types, styles and icon packs the examples of the repository's family show; fail on a gap."
     from docforge.site.coverage import coverage, report
 
     result = coverage(repo)
