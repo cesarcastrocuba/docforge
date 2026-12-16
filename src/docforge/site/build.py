@@ -454,13 +454,43 @@ def section_refs(body: str, draft: str) -> str:
     return "".join(parts)
 
 
+_GITHUB_BLOB = re.compile(r"^https://github\.com/([^/]+)/([^/]+)/blob/[^/]+/(.+?)\.(?:qmd|md)$")
+_GITHUB_REPO = re.compile(r"^https://github\.com/([^/]+)/([^/]+)(?:/(?:blob|tree)/.*)?$")
+
+
+def source_web_url(source: dict, page: bool = True) -> str:
+    """Where a case's source is read: the book's web page rather than its Markdown on GitHub.
+
+    ``source.site_url`` (for example a section's anchor) wins. A GitHub link to a book chapter,
+    ``github.com/<owner>/<repo>/blob/<ref>/<path>.qmd``, becomes that chapter on the book's GitHub
+    Pages site, ``<owner>.github.io/<repo>/<path>.html``, which is how the books publish; with
+    ``page=False``, the book's home. Any other link is kept.
+    """
+    if not source:
+        return ""
+    if source.get("site_url"):
+        site = str(source["site_url"])
+        if page:
+            return site
+    url = str(source.get("url") or "")
+    match = _GITHUB_BLOB.match(url)
+    if match and page:
+        owner, repo, path = match.groups()
+        return f"https://{owner}.github.io/{repo}/{path}.html"
+    match = _GITHUB_REPO.match(url)
+    if match:
+        owner, repo = match.groups()
+        return f"https://{owner}.github.io/{repo}/"
+    return url
+
+
 def _source_line(source: dict, section=None) -> str:
     """'Derived from <title>, section A.1.' with a link, or nothing."""
     if not source or not source.get("title"):
         return ""
     title = f"*{source['title']}*"
-    if source.get("url"):
-        title = f"[{title}]({source['url']})"
+    if source_web_url(source):
+        title = f"[{title}]({source_web_url(source)})"
     section = section or source.get("section")
     return f"Derived from {title}" + (f", section {section}." if section else ".")
 
@@ -649,8 +679,8 @@ def _document_page(
     derived = ""
     if source.get("title"):
         name = _esc(source["title"])
-        if source.get("url"):
-            name = f'<a href="{_esc(source["url"])}"><i>{name}</i></a>'
+        if source_web_url(source):
+            name = f'<a href="{_esc(source_web_url(source))}"><i>{name}</i></a>'
         derived = f"Derived from {name}" + (f", section {_esc(section)}." if section else ".")
     card = (
         f'<section class="df-doc-head" style="--type: {colour}">'
@@ -755,8 +785,8 @@ def _case_page(case: Case, release_url: Optional[str], repo: Optional[Path] = No
     derived = ""
     if source.get("title"):
         name = _esc(source["title"])
-        if source.get("url"):
-            name = f'<a href="{_esc(source["url"])}"><i>{name}</i></a>'
+        if source_web_url(source):
+            name = f'<a href="{_esc(source_web_url(source))}"><i>{name}</i></a>'
         derived = f'<p class="df-case-source">Derived from {name}' + (f", section {_esc(source['section'])}" if source.get("section") else "") + ".</p>"
     from docforge.design.home import cover_hue
 
@@ -870,12 +900,8 @@ def _sources_section(repo: Path, cases: List[Case]) -> str:
         if title not in order:
             order.append(title)
             sections[title] = []
-        url = source.get("url") or ""
-        if "/blob/" in url:
-            # Cases cite different files of one book: link the book at that release.
-            base, _, rest = url.partition("/blob/")
-            url = f"{base}/tree/{rest.split('/')[0]}"
-        urls.setdefault(title, url)
+        # Cases cite different chapters of one book: link the book's web home.
+        urls.setdefault(title, source_web_url(source, page=False))
         section = source.get("section")
         if section and str(section) not in sections[title]:
             sections[title].append(str(section))
@@ -921,9 +947,14 @@ def _home_page(repo: Path, cases: List[Case], everything: Optional[Download], re
             body=body, colour=cover_hue(index - 1),
             attrs=f' data-types="{escape(" ".join(types))}" data-phases="{escape("|".join(phases))}"',
         ))
-    from docforge.design.home import Cover, features, front_matter, paths
-    from docforge.design.home import Path as Route
-    from docforge.design.home import hero as home_hero
+    from docforge.design.home import (
+        Cover,
+        Door,
+        doors,
+        feature_cards,
+        front_matter,
+        site_hero,
+    )
 
     documents = sum(len(case.documents) for case in cases)
     type_count = len({d.doc_type for case in cases for d in case.documents})
@@ -932,8 +963,10 @@ def _home_page(repo: Path, cases: List[Case], everything: Optional[Download], re
         for index, case in enumerate(cases[:3], 1)
     ]
     title = entry.get("title", "Examples")
-    top = home_hero(
-        eyebrow="Worked cases · built with DocForge",
+    # DesignForge's shared full-width hero and doors (DF-DEC-005), as on the books' web home and
+    # the DocForge site; the case pages and documents keep the look they were published with.
+    top = site_hero(
+        pill="Worked cases · built with DocForge",
         title=title,
         accent="",
         lede=entry.get("summary", ""),
@@ -942,10 +975,13 @@ def _home_page(repo: Path, cases: List[Case], everything: Optional[Download], re
         facts=[(str(len(cases)), "cases"), (str(documents), "documents"), (str(type_count), "document types")],
         covers=covers,
     )
-    routes = paths([
-        Route(f"{base}overview.html", "Start here", "What the cases are and how to read one", "list"),
-        Route("#cases", "Read a case", "The brief, then every document as a web page", "read"),
-        Route("#download", "Download", "Word, PDF, PowerPoint and sources of every case", "download"),
+    routes = doors([
+        Door(f"{base}overview.html", "New readers", "Start here",
+             "What the cases are and how to read one.", "Read the overview", "door"),
+        Door("#cases", "Architects", "Read a case",
+             "The brief, then every document as a web page.", "Browse the cases", "chapter"),
+        Door("#download", "Teams", "Download",
+             "Word, PDF, PowerPoint and the sources of every case.", "Get the files", "download"),
     ])
     hero = top + routes
     # The README's opening is the Overview page; the home goes straight to the cases.
@@ -989,7 +1025,7 @@ def _home_page(repo: Path, cases: List[Case], everything: Optional[Download], re
             parts.append(section)
     if everything:
         parts.append("## Download {#download}\n\n" + _buttons([everything], 0, release_url, base))
-    parts.append("```{=html}\n" + features("What every case gives", [
+    parts.append("```{=html}\n" + feature_cards("Every case", "What every case gives", [
         ("chapter", "A full brief", "The client, the problem, the requirements and what is asked of the architect."),
         ("editions", "Readable documents", "Every document is a web page here; Word, PDF and PowerPoint are downloads."),
         ("check", "Standards followed", "Each document follows the standard of its DocForge type and is validated."),
