@@ -21,7 +21,7 @@ family:
 site:
   title: Security
   colour: "#9B2C2C"
-  # The package overview shows the diagram types of DiagramForge's security pack.
+  # The pack overview shows the diagram types of DiagramForge's security pack.
   diagrams: true
   # Grouped like the functions of the NIST Cybersecurity Framework 2.0 that each type serves;
   # docs/packs/security/index.md says the same and a test keeps the two in step.

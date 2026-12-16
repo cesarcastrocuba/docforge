@@ -1,4 +1,4 @@
-# Generic package (`generic`)
+# Generic pack (`generic`)
 
 Any document that needs the house style and nothing else: notes, guides,
 reports and letters. It is also the fallback when a draft names no known type.

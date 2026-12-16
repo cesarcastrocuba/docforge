@@ -1,27 +1,27 @@
 # Example sites
 
 DocForge has two kinds of site, built with Quarto from the same template: the
-DocForge site itself, and one example site per package that has worked cases.
+DocForge site itself, and one example site per pack that has worked cases.
 The DocForge site lists the example sites on its Examples page; each example
 site links back with **DocForge** and **More examples** on the right of its
 navbar, and every footer links the other sites.
 
 | Site | Address | Repository | What it shows |
 | --- | --- | --- | --- |
-| DocForge | <https://cesarcastrocuba.github.io/docforge/> | [`docforge`](https://github.com/cesarcastrocuba/docforge) | The core, the packages, every document type (Architecture by phase), diagrams, the tech stack, guides, the command reference, one sample per type, and the Examples page that lists the example sites |
+| DocForge | <https://cesarcastrocuba.github.io/docforge/> | [`docforge`](https://github.com/cesarcastrocuba/docforge) | The core, the packs, every document type (Architecture by phase), diagrams, the tech stack, guides, the command reference, one sample per type, and the Examples page that lists the example sites |
 | Solutions architecture cases | <https://cesarcastrocuba.github.io/docforge-solutions-architecture/> | [`docforge-solutions-architecture`](https://github.com/cesarcastrocuba/docforge-solutions-architecture) | Worked solution architecture cases: overview, cases, the standards each document follows, sources and downloads |
 | Software architecture cases | <https://cesarcastrocuba.github.io/docforge-software-architecture/> | [`docforge-software-architecture`](https://github.com/cesarcastrocuba/docforge-software-architecture) | Worked software architecture cases, from the *Software Architecture* handbook |
 | Enterprise architecture cases | <https://cesarcastrocuba.github.io/docforge-enterprise-architecture/> | [`docforge-enterprise-architecture`](https://github.com/cesarcastrocuba/docforge-enterprise-architecture) | Worked enterprise architecture cases, from the *Enterprise Architecture* handbook |
 
-An example site holds the documents of one package. The footer names it after
-that package, or by its own title when several sites share a package, as the
-three architecture sites do. A repository finds its own entry by its folder name. Other packages, such as
+An example site holds the documents of one pack. The footer names it after
+that pack, or by its own title when several sites share a pack, as the
+three architecture sites do. A repository finds its own entry by its folder name. Other packs, such as
 Career, get their own example site when there are worked cases for them.
 
 The sites' titles and addresses come from CoreForge's repository registry (the copy that ships
 with the pinned CoreForge, `coreforge.repos.packaged_registry()`); the navbar,
 sidebar and footer come from `docforge.design.portal`, so the sites cannot drift
-apart. Each package's display name and colour are in its `pack.yaml` (`site.title`,
+apart. Each pack's display name and colour are in its `pack.yaml` (`site.title`,
 `site.colour`).
 
 ## Search engines and link previews
@@ -35,7 +35,7 @@ writes, for each site:
 | `site-url` and a canonical URL on every page | The site's address in CoreForge's registry |
 | `sitemap.xml` | Written by Quarto from `site-url`, one entry per page |
 | `robots.txt` | Allows every crawler and names the sitemap |
-| `llms.txt` | A summary and linked list for language models: packages, types and guides on the DocForge site; cases and documents on an example site |
+| `llms.txt` | A summary and linked list for language models: packs, types and guides on the DocForge site; cases and documents on an example site |
 | Page description | The site's description by default; on the DocForge site, each page's first paragraph |
 | Open Graph and Twitter card | Title, description and a 1200×630 image per site, with its alternative text |
 | Favicon | `src/docforge/design/social/favicon.svg` |
@@ -57,7 +57,7 @@ uv run --with pillow python -m designforge.social --title "DocForge examples" \
 
 `catalog/catalog.json` in the DocForge repository lists every **released**
 example repository; the DocForge site's [Examples](https://cesarcastrocuba.github.io/docforge/examples.html) page is
-written from it, one section per package.
+written from it, one section per pack.
 
 ```json
 {"schema_version": 1, "updated": "2026-12-07", "repositories": [ ... ]}
@@ -135,7 +135,7 @@ uv run docforge site audit _docsite/_site    # one h1 per page, headings in orde
 
 It mirrors `docs/` (without `docs/specs/`), adds the home page, the document
 types index, the Examples page and a page per sample, and puts generated facts
-on each package and type page: templates, commands, samples and worked
+on each pack and type page: templates, commands, samples and worked
 examples. A link to a file outside `docs/` becomes its GitHub address.
 `.github/workflows/pages.yml` builds and deploys it on GitHub-hosted runners.
 
@@ -174,7 +174,7 @@ means DesignForge.
   description, canonical link, Open Graph image and Twitter Card come from
   `_quarto.yml`.
 - **DocForge's layer.** `src/docforge/design/handbook/docforge.css` holds only
-  what the Handbook has no equivalent for: the caution callout, the package colours, slides and principles on a page, and the DocForge components.
+  what the Handbook has no equivalent for: the caution callout, the pack colours, slides and principles on a page, and the DocForge components.
   The documents (Word, PDF, PowerPoint) read the same tokens from the toolkit.
 
 Upgrading the look is a reviewed pull request that moves the pin to a newer

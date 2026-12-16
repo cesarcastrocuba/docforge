@@ -4,7 +4,7 @@ A document type is a profile: a YAML file that says what a document of that kind
 must contain, how it looks and which checks it runs. A draft picks its type with
 `doc_type` in its frontmatter; without one it is `generic`.
 
-DocForge ships 43 types in six packages. A project can add its own types or
+DocForge ships 43 types in six packs. A project can add its own types or
 change a built-in one without touching the code.
 
 ## What a profile decides
@@ -22,11 +22,11 @@ change a built-in one without touching the code.
 
 Each type has its own page with these facts read from its profile: its sections,
 its standards, its checks and its commands. The Document types
-page of the Reference menu lists them all by package.
+page of the Reference menu lists them all by pack.
 
 ## The built-in types
 
-| Package | Types | What they cover |
+| Pack | Types | What they cover |
 | --- | --- | --- |
 | [Architecture](../packs/architecture/index.md) | 30 | The documents of an architecture practice, from the vision of an initiative to the postmortem of an incident, each following the public standard its profession uses |
 | [Security](../packs/security/index.md) | 8 | The documents of a security practice, from the threat model and the control matrix to the detection, the playbook, the exercise and the incident report |

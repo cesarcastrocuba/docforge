@@ -1,7 +1,7 @@
 # Architecture
 
 How DocForge is put together, as the code in `src/docforge/` implements it: the
-layers, how a draft becomes a release, where packages plug in and what runs in
+layers, how a draft becomes a release, where packs plug in and what runs in
 CI. This page is for people who change DocForge; to use it, start with
 [Getting started](getting-started.md).
 
@@ -37,7 +37,7 @@ present; the code finds them with `shutil.which` (`soffice`, `pdftoppm`,
 
 ## Layers
 
-The code is layered so that the core never names a package, and every entry
+The code is layered so that the core never names a pack, and every entry
 point goes through the same silent API.
 
 ```mermaid
@@ -124,7 +124,7 @@ sequenceDiagram
 `plugins.py` loads renderers only from installed entry points. A project
 pack's own modules (`hooks.py`, `checks.py` and the like) are loaded from its
 folder by `packs._load_module`. See
-[Write your own package](packs/authoring.md), [Pack API](packs/pack-api.md) and
+[Write your own pack](packs/authoring.md), [Pack API](packs/pack-api.md) and
 [Plugins](packs/plugins.md).
 
 ## Diagrams

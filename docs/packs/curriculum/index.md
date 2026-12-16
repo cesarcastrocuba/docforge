@@ -1,4 +1,4 @@
-# Career package (`curriculum`)
+# Career pack (`curriculum`)
 
 For one person applying to one job offer. You keep your career record once;
 for each offer DocForge helps you write a CV and a cover letter that say only

@@ -22,7 +22,7 @@ All commands discover the project root by walking up from the current directory,
 
 ## Code Layout
 
-- The CLI is the package `src/docforge/cli/`. `common.py` holds the Typer app, the console and the shared helpers. Each command lives in the module for its area (`environment`, `authoring`, `documents`, `releases`, `applications`) and is registered in `cli/__init__.py`, which fixes the order shown by `docforge --help`. Pack commands name the core command they follow, so that order stays stable.
+- The CLI is the pack `src/docforge/cli/`. `common.py` holds the Typer app, the console and the shared helpers. Each command lives in the module for its area (`environment`, `authoring`, `documents`, `releases`, `applications`) and is registered in `cli/__init__.py`, which fixes the order shown by `docforge --help`. Pack commands name the core command they follow, so that order stays stable.
 - Domain knowledge lives in `src/docforge/packs/<name>/`: document types, frontmatter fields, profiles, templates, scaffolds and optional commands and checks. The core stays generic; see `docs/concepts/packages.md` and `docs/packs/authoring.md`.
 - A name that starts with `_` is private to its module. When another module needs it, give it a public name in the module that owns it, or move it to a shared module such as `renderers/base.py`. Tests may still exercise a module's private helpers directly.
 
@@ -191,7 +191,7 @@ A profile declares:
 - `docx.styles` and `docx.themes`: the DOCX block styles and named themes. The
   bundled themes are `modern`, `executive`, and `two-column` (for proposals).
 - `docx.base_docx` (or `base_docx`): optional path to a custom base `.docx` template
-  (within the package or relative to project root). `DocxRenderer` opens this file
+  (within the pack or relative to project root). `DocxRenderer` opens this file
   and preserves its page setup, logos, headers, and footers.
 - `base_pptx`: optional path to a base PowerPoint template for presentations.
 - `default_formats`: list of formats compiled by default (`[docx, pdf]` or `[pptx, pdf]`).

@@ -117,9 +117,9 @@ def test_the_examples_page_names_each_site_by_its_package(tmp_path):
     assert '<a class="cover-link"' in page and 'class="df-cover"' not in page
     # The package link sits inside the card, not beside the section title.
     card = page.split('class="book df-card', 1)[1].split("</article>", 1)[0]
-    assert 'href="packs/architecture/index.html">What the Architecture package does</a>' in card
+    assert 'href="packs/architecture/index.html">What the Architecture pack does</a>' in card
     assert "Loans" in card and 'href="https://example.github.io/library/"' in card
-    assert "Career" in page.split("## Other packages", 1)[1]
+    assert "Career" in page.split("## Other packs", 1)[1]
 
 
 def test_an_empty_catalog_says_nothing_is_released():

@@ -27,16 +27,16 @@ MADR, STRIDE and the others) are explained on each type's page instead.
 | Draft | `draft.md` in `workspace/<type>/<slug>/`: Markdown with YAML frontmatter | `renderers/base.parse_draft_markdown` |
 | Evidence check | The Career check that a CV or letter only states facts found in the profile | `validate/evidence.py` |
 | Example repository | A repository of worked cases built with DocForge and published as a site | `site/`, `docforge init-repo` |
-| Family | Where a package's types sit on the hub and in example repositories, such as `architecture` | `packs.FamilySpec` |
+| Family | Where a pack's types sit on the hub and in example repositories, such as `architecture` | `packs.FamilySpec` |
 | Frontmatter | The YAML block at the top of a draft | `models/document.DocumentFrontmatter` |
 | Icon pack | Vendor icons (AWS, Azure, Google Cloud, Kubernetes) downloaded with `icons sync` and never committed | `diagrams/icons/` |
 | Ingest | Turning raw PDFs, Word files and notes into normalized Markdown with a SHA-256 manifest | `ingest/` |
 | Initiative | A set of documents versioned and published together | `initiative/` |
 | Lock | `docforge.lock`: the exact DocForge an example repository builds with | `lock.py` |
 | Marker | An HTML comment such as `<!-- risk-register -->` that a pack replaces with generated content | `packs/architecture/tabular.py` |
-| Package (pack) | The unit of domain knowledge: types, profiles, templates, scaffolds, checks, commands | `packs/` |
-| Pack API | The version of the contract between the core and a package (`pack_api: 1`) | `packs/__init__.py`, [Pack API](packs/pack-api.md) |
-| Phase | A step of a package's method on the site, such as the architecture lifecycle | `pack.yaml` `site.phases` |
+| Pack | The unit of domain knowledge: types, profiles, templates, scaffolds, checks, commands | `packs/` |
+| Pack API | The version of the contract between the core and a pack (`pack_api: 1`) | `packs/__init__.py`, [Pack API](packs/pack-api.md) |
+| Phase | A step of a pack's method on the site, such as the architecture lifecycle | `pack.yaml` `site.phases` |
 | Placeholder | `[TODO]`, `[INSERT]`, `TBD`, `XXXX` or `{{...}}` left in a draft; blocks `validate` | `validate/checker.py` |
 | Preprocessor | A pack function that rewrites a draft's Markdown after data binding | `packs/architecture/preprocess.py` |
 | Problem | One error, warning or note in a `Result`, with a code, severity and file | `api.Problem` |

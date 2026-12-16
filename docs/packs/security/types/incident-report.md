@@ -4,7 +4,7 @@ A security incident report records one incident for management, auditors and reg
 happened, its impact, the timeline, how it was detected and handled, its root cause, the
 notifications the law asked for and whether they met their deadlines, and the corrective
 actions. It is the formal record; the blameless learning review of an outage is the
-architecture package's [`postmortem`](../../architecture/types/postmortem.md).
+architecture pack's [`postmortem`](../../architecture/types/postmortem.md).
 
 ## Standards
 

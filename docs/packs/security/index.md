@@ -1,6 +1,6 @@
-# Security package (`security`)
+# Security pack (`security`)
 
-The `security` package writes the documents of a security practice, from the controls an
+The `security` pack writes the documents of a security practice, from the controls an
 organisation applies to the report of an incident: eight document types, each following the
 public standard its profession uses (ISO/IEC 27001 for the Statement of Applicability, OWASP ASVS
 for application requirements, STRIDE for threat models, the ADS framework and MITRE ATT&CK for
@@ -8,14 +8,14 @@ detections, NIST SP 800-61 for incident response, HSEEP for exercises, NIS2 and 
 incident notifications, ISO/IEC 29147 and RFC 9116 for vulnerability disclosure). DocForge
 checks every draft against its type before it builds Word, PDF or a site page.
 
-The package builds on the architecture package's table, data and standards helpers, and its
+The pack builds on the architecture pack's table, data and standards helpers, and its
 diagrams come from DiagramForge's pack of the same name: `attack-tree`, `coverage-matrix` and
 `incident-timeline` (see DiagramForge's
 [Security pack](https://cesarcastrocuba.github.io/diagramforge/pack-security.html)). A threat
 model still draws its data flow with the `dataflow` diagram of DiagramForge's generic pack.
 
 Documents that serve security but belong to the whole architecture practice stay in the
-[architecture package](../architecture/index.md): the risk register, the business continuity
+[architecture pack](../architecture/index.md): the risk register, the business continuity
 and disaster recovery plan, the readiness review, the architecture review and the blameless
 postmortem.
 
@@ -55,7 +55,7 @@ serves. Any type can be written at any time, and DocForge does not tie a type to
 
 : Data and markers of the security types {#tbl-security-markers}
 
-`<!-- standards -->` works as in the architecture package: it becomes one sentence that names
+`<!-- standards -->` works as in the architecture pack: it becomes one sentence that names
 the type's standards and says that following them is alignment, not a certification.
 
 ## Depth review
