@@ -1,0 +1,61 @@
+pack_api: 1
+name: security
+version: 1.0.0
+description: Threat models, control matrices, security requirements, detections, incident response playbooks and reports, exercises and disclosure policies
+doc_types:
+  - threat-model
+  - control-matrix
+  - security-requirements
+  - detection-spec
+  - ir-playbook
+  - exercise-plan
+  - incident-report
+  - disclosure-policy
+default_doc_type: threat-model
+resources: resources/security
+family:
+  id: security
+  title: Security
+  repositories: true
+  new_command: true
+site:
+  title: Security
+  colour: "#9B2C2C"
+  # The package overview shows the diagram types of DiagramForge's security pack.
+  diagrams: true
+  # Grouped like the functions of the NIST Cybersecurity Framework 2.0 that each type serves;
+  # docs/packs/security/index.md says the same and a test keeps the two in step.
+  phases:
+    - title: Govern
+      summary: The controls the organisation applies and how it receives reports of vulnerabilities.
+      types: [control-matrix, disclosure-policy]
+    - title: Identify and protect
+      summary: What can go wrong in one system and the security requirements it must meet.
+      types: [threat-model, security-requirements]
+    - title: Detect
+      summary: How an attack is noticed, one detection at a time.
+      types: [detection-spec]
+    - title: Respond and recover
+      summary: Who does what during an incident, and the report and notifications that follow it.
+      types: [ir-playbook, incident-report]
+    - title: Exercise and improve
+      summary: How the response is rehearsed before a real incident tests it.
+      types: [exercise-plan]
+  roles:
+    control-matrix: Security architect or GRC lead
+    disclosure-policy: Product security team (PSIRT)
+    threat-model: Security architect
+    security-requirements: Security architect
+    detection-spec: Detection engineer
+    ir-playbook: Incident response lead
+    incident-report: Incident manager
+    exercise-plan: Incident response lead
+  order:
+    - control-matrix
+    - security-requirements
+    - threat-model
+    - detection-spec
+    - ir-playbook
+    - exercise-plan
+    - incident-report
+    - disclosure-policy

@@ -1,0 +1,5 @@
+regime,recipient,sent,reference
+nis2-early-warning,National CSIRT,2026-10-14T18:30Z,EW-2026-1182
+nis2-notification,National CSIRT,2026-10-16T20:00Z,IN-2026-1182
+nis2-final,National CSIRT,2026-11-12T10:00Z,FR-2026-1182
+gdpr-authority,Data protection authority,2026-10-17T11:55Z,DPA-2026-447

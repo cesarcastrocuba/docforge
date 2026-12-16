@@ -1,0 +1,191 @@
+required_frontmatter:
+  - title
+  - scope
+letter: false
+signature: false
+recipient: false
+cover_page: true
+table_of_contents: true
+toc_depth: 3
+list_of_figures: true
+list_of_tables: true
+caption_numbering: chapter
+section_numbering: true
+display_title:
+  es: "Matriz de Controles"
+  en: "Control Matrix"
+file_label:
+  es: "CONTROLES"
+  en: "CONTROLS"
+default_template: modern
+sections_check: true
+section_order: loose
+checks:
+  ats: false
+  evidence: false
+  lint: false
+  language: false
+  proposal: false
+  deck: false
+sections:
+  - id: scope_and_context
+    title: {es: "Alcance y Contexto", en: "Scope and Context"}
+    required: true
+    hint: {es: "El alcance del sistema de gestión y lo que protegen los controles.", en: "The scope of the management system and what the controls protect."}
+  - id: method
+    title: {es: "Método", en: "Method"}
+    required: true
+    hint: {es: "Cómo se eligieron los controles a partir de la evaluación de riesgos y quién los aprobó.", en: "How controls were selected from the risk assessment and who approved them."}
+  - id: statement_of_applicability
+    title: {es: "Declaración de Aplicabilidad", en: "Statement of Applicability"}
+    required: true
+    hint: {es: "Cada control, aplicable o no, generado desde data.controls.", en: "Every control, applicable or not, generated from data.controls."}
+  - id: exclusions
+    title: {es: "Exclusiones", en: "Exclusions"}
+    required: true
+    hint: {es: "Los controles excluidos y por qué se excluye cada uno.", en: "The excluded controls and why each one is excluded."}
+  - id: implementation_status
+    title: {es: "Estado de Implantación", en: "Implementation Status"}
+    required: true
+    hint: {es: "Hasta dónde están implantados los controles, por tema.", en: "How far the controls are implemented, by theme."}
+  - id: gaps_and_treatment
+    title: {es: "Brechas y Tratamiento", en: "Gaps and Treatment"}
+    required: true
+    hint: {es: "Los controles aún no implantados, el plan y el responsable.", en: "The controls not yet implemented, the plan and the owner."}
+  - id: approval
+    title: {es: "Aprobación", en: "Approval"}
+    required: false
+    hint: {es: "Quién aprobó la matriz y cuándo se revisa.", en: "Who approved the matrix and when it is reviewed."}
+contact_keys:
+  - location
+  - phone
+  - email
+  - linkedin
+  - github
+ats_contact_keys:
+  - location
+  - phone
+  - email
+  - linkedin
+  - github
+required_contacts: []
+docx:
+  margin_inches: 0.75
+  styles:
+    title:
+      size: 26.0
+      bold: true
+      color: "#1A365D"
+      before: 0
+      after: 4.0
+    subtitle:
+      size: 13.0
+      bold: true
+      color: "#2B6CB0"
+      before: 0
+      after: 6.0
+    contact:
+      size: 9.0
+      color: "#4A5568"
+      before: 0
+      after: 8.0
+    h1:
+      size: 15.0
+      bold: true
+      color: "#1A365D"
+      before: 12.0
+      after: 4.0
+      keep_with_next: true
+      word_style: "Heading 1"
+    h2:
+      size: 12.0
+      bold: true
+      color: "#1A365D"
+      before: 10.0
+      after: 3.0
+      keep_with_next: true
+      word_style: "Heading 2"
+    h3:
+      size: 11.0
+      bold: true
+      color: "#1A202C"
+      before: 8.0
+      after: 2.0
+      keep_with_next: true
+      word_style: "Heading 3"
+    h4:
+      size: 10.0
+      bold: true
+      color: "#1A202C"
+      before: 6.0
+      after: 2.0
+      keep_with_next: true
+      word_style: "Heading 4"
+    h5:
+      size: 9.5
+      bold: true
+      color: "#2D3748"
+      before: 4.0
+      after: 2.0
+      keep_with_next: true
+      word_style: "Heading 5"
+    h6:
+      size: 9.0
+      bold: true
+      color: "#2D3748"
+      before: 4.0
+      after: 2.0
+      keep_with_next: true
+      word_style: "Heading 6"
+    body:
+      size: 10.0
+      color: "#2D3748"
+      before: 0
+      after: 4.0
+      line_spacing: 1.15
+    list_item:
+      size: 10.0
+      color: "#2D3748"
+      before: 0
+      after: 2.0
+      line_spacing: 1.15
+    table_header:
+      size: 8.0
+      bold: true
+      color: "#1A365D"
+      before: 2.0
+      after: 2.0
+    table_cell:
+      size: 8.0
+      color: "#2D3748"
+      before: 1.0
+      after: 1.0
+    recipient:
+      size: 10.0
+      color: "#4A5568"
+      before: 0
+      after: 2.0
+    recipient_role:
+      size: 10.0
+      bold: true
+      color: "#1A365D"
+      before: 0
+      after: 6.0
+    closing:
+      size: 10.0
+      color: "#2D3748"
+      before: 12.0
+      after: 24.0
+    signature:
+      size: 10.0
+      bold: true
+      color: "#1A365D"
+      before: 0
+      after: 0
+  themes:
+    modern: {}
+standards:
+  - name: "ISO/IEC 27001:2022 (clause 6.1.3 and Annex A)"
+    url: "https://www.iso.org/standard/27001"
+  - name: "NIST Cybersecurity Framework 2.0"
+    url: "https://www.nist.gov/cyberframework"

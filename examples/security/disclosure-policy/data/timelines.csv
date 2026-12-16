@@ -1,0 +1,5 @@
+stage,target_days,note
+acknowledge,3,A person replies; not an automatic message
+triage,10,We tell you whether we can reproduce it and how severe we think it is
+fix,90,For most issues; we agree a different date with you when a fix needs longer
+disclose,90,We publish an advisory with the fix and credit you if you wish

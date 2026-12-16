@@ -94,7 +94,7 @@ The order is a recommendation; `validate` checks that the required sections are 
 ### The context map
 
 `<!-- context-map -->` becomes a `context-map` diagram (see
-DiagramForge's [Context maps](https://cesarcastrocuba.github.io/diagramforge/types.html#context-maps)) with the id
+DiagramForge's [Context maps](https://cesarcastrocuba.github.io/diagramforge/pack-architecture.html#context-maps)) with the id
 `fig-context-map`. Each context is a box coloured by its subdomain type; each
 relationship is a line from the upstream to the downstream context, labelled with
 the pattern on each side, such as `U: OHS, PL / D: ACL`. Partnership, shared

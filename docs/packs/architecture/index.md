@@ -1,9 +1,10 @@
 # Architecture package (`architecture`)
 
 The `architecture` package writes the documents of an architecture practice, from the vision
-of an initiative to the postmortem of an incident: thirty-one document types, each following
+of an initiative to the postmortem of an incident: thirty document types, each following
 the public standard its profession uses (MADR for decisions, arc42 for system documentation,
-TOGAF for enterprise work, STRIDE for threat models, ISO 22301 for continuity, and others).
+TOGAF for enterprise work, ISO 22301 for continuity, and others). Threat models and the other
+security documents are in the [security package](../security/index.md).
 DocForge checks every draft against its type before it builds Word, PDF or a site page.
 
 ## How to run it
@@ -23,7 +24,7 @@ can be written at any time, and DocForge does not tie a type to a role: anyone c
 type. Each phase has its own page with its types, their standards and their samples.
 
 - **Define**: where the organization is going, what it already has and the rules every decision follows (`arch-vision`, `operating-model`, `reference-arch`, `principles`, `tech-standards`, `api-guidelines`, `capability-map`, `value-stream`, `app-portfolio`).
-- **Design**: how one solution is built and why, at the level a team can implement and secure (`sad`, `adr`, `domain-model`, `quality-scenarios`, `lld`, `interface-spec`, `data-architecture`, `threat-model`).
+- **Design**: how one solution is built and why, at the level a team can implement and secure (`sad`, `adr`, `domain-model`, `quality-scenarios`, `lld`, `interface-spec`, `data-architecture`).
 - **Decide**: proposals, comparisons and costs that settle an open choice (`rfc`, `tech-eval`, `tco`, `business-case`).
 - **Deliver**: how to get from today to the target, and the agreement that governs delivery (`gap-analysis`, `migration-plan`, `roadmap`, `arch-contract`).
 - **Validate**: whether the design is sound and the system is ready to run and to recover (`arch-review`, `readiness`, `bcdr`).
@@ -52,14 +53,13 @@ answer is missing. The warnings never block a build or a publish.
 
 | Rule | Type | What it asks for |
 | --- | --- | --- |
-| `depth_thin` | ADR, SAD, RFC, tech-eval, threat model, interface spec, readiness and other prose-led types | Enough text, in prose and hand-written tables, to explain why, for whom and with what evidence; code and diagram blocks are not counted |
+| `depth_thin` | ADR, SAD, RFC, tech-eval, interface spec, readiness and other prose-led types | Enough text, in prose and hand-written tables, to explain why, for whom and with what evidence; code and diagram blocks are not counted |
 | `depth_adr_options` | ADR | At least three considered options |
 | `depth_adr_drivers`, `depth_adr_pros_cons` | ADR | The drivers that rank the options, and pros and cons for each |
 | `depth_adr_consequences`, `depth_adr_confirmation` | ADR | A cost or downside among the consequences, and how compliance is checked |
 | `depth_sad_sections` | SAD | Each arc42 section with at least 60 words |
 | `depth_sad_scenarios`, `depth_sad_failure`, `depth_sad_risk_owner` | SAD | Quality scenarios with stimulus and response measure, a failure path in the runtime view, an owner per risk |
 | `depth_rfc_alternatives`, `depth_rfc_section` | RFC | Three alternatives, and sections on rollout, security and unresolved questions |
-| `depth_threat_*` | Threat model | Trust boundaries, residual risk, assumptions and out-of-scope |
 | `depth_interface_gap` | Interface spec | Errors, idempotency, timeouts and retries, versioning, rate limits, authentication |
 | `depth_readiness_*` | Readiness | A go/no-go rule and a rollback |
 

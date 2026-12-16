@@ -1,0 +1,200 @@
+required_frontmatter:
+  - title
+  - incident_id
+  - aware_at
+letter: false
+signature: false
+recipient: false
+cover_page: true
+table_of_contents: true
+toc_depth: 3
+list_of_figures: true
+list_of_tables: true
+caption_numbering: chapter
+section_numbering: true
+display_title:
+  es: "Informe de Incidente de Seguridad"
+  en: "Security Incident Report"
+file_label:
+  es: "INCIDENTE"
+  en: "INCIDENT"
+default_template: modern
+sections_check: true
+section_order: loose
+checks:
+  ats: false
+  evidence: false
+  lint: false
+  language: false
+  proposal: false
+  deck: false
+sections:
+  - id: summary
+    title: {es: "Resumen", en: "Summary"}
+    required: true
+    hint: {es: "Qué pasó, cuándo y en qué estado está el incidente, en un párrafo.", en: "What happened, when, and where the incident stands, in a paragraph."}
+  - id: impact
+    title: {es: "Impacto", en: "Impact"}
+    required: true
+    hint: {es: "A quién y a qué afectó: servicios, datos, clientes, dinero.", en: "Who and what was affected: services, data, customers, money."}
+  - id: timeline
+    title: {es: "Cronología", en: "Timeline"}
+    required: true
+    hint: {es: "El incidente en orden, generado desde data.timeline.", en: "The incident in order, generated from data.timeline."}
+  - id: detection_and_response
+    title: {es: "Detección y Respuesta", en: "Detection and Response"}
+    required: true
+    hint: {es: "Cómo se detectó, contuvo y erradicó.", en: "How it was detected, contained and eradicated."}
+  - id: root_cause
+    title: {es: "Causa Raíz", en: "Root Cause"}
+    required: true
+    hint: {es: "Por qué el incidente fue posible.", en: "Why the incident was possible."}
+  - id: notifications
+    title: {es: "Notificaciones", en: "Notifications"}
+    required: true
+    hint: {es: "Lo que exigía la ley y cuándo se hizo, generado desde data.notifications.", en: "What the law asked for and when it was done, generated from data.notifications."}
+  - id: corrective_actions
+    title: {es: "Acciones Correctivas", en: "Corrective Actions"}
+    required: true
+    hint: {es: "Qué cambia, quién es responsable y para cuándo.", en: "What changes, who owns it and by when."}
+  - id: lessons_learned
+    title: {es: "Lecciones Aprendidas", en: "Lessons Learned"}
+    required: false
+    hint: {es: "Qué fue bien, qué no y qué conserva el equipo.", en: "What went well, what did not, and what the team keeps."}
+contact_keys:
+  - location
+  - phone
+  - email
+  - linkedin
+  - github
+ats_contact_keys:
+  - location
+  - phone
+  - email
+  - linkedin
+  - github
+required_contacts: []
+docx:
+  margin_inches: 0.75
+  styles:
+    title:
+      size: 26.0
+      bold: true
+      color: "#1A365D"
+      before: 0
+      after: 4.0
+    subtitle:
+      size: 13.0
+      bold: true
+      color: "#2B6CB0"
+      before: 0
+      after: 6.0
+    contact:
+      size: 9.0
+      color: "#4A5568"
+      before: 0
+      after: 8.0
+    h1:
+      size: 15.0
+      bold: true
+      color: "#1A365D"
+      before: 12.0
+      after: 4.0
+      keep_with_next: true
+      word_style: "Heading 1"
+    h2:
+      size: 12.0
+      bold: true
+      color: "#1A365D"
+      before: 10.0
+      after: 3.0
+      keep_with_next: true
+      word_style: "Heading 2"
+    h3:
+      size: 11.0
+      bold: true
+      color: "#1A202C"
+      before: 8.0
+      after: 2.0
+      keep_with_next: true
+      word_style: "Heading 3"
+    h4:
+      size: 10.0
+      bold: true
+      color: "#1A202C"
+      before: 6.0
+      after: 2.0
+      keep_with_next: true
+      word_style: "Heading 4"
+    h5:
+      size: 9.5
+      bold: true
+      color: "#2D3748"
+      before: 4.0
+      after: 2.0
+      keep_with_next: true
+      word_style: "Heading 5"
+    h6:
+      size: 9.0
+      bold: true
+      color: "#2D3748"
+      before: 4.0
+      after: 2.0
+      keep_with_next: true
+      word_style: "Heading 6"
+    body:
+      size: 10.0
+      color: "#2D3748"
+      before: 0
+      after: 4.0
+      line_spacing: 1.15
+    list_item:
+      size: 10.0
+      color: "#2D3748"
+      before: 0
+      after: 2.0
+      line_spacing: 1.15
+    table_header:
+      size: 8.0
+      bold: true
+      color: "#1A365D"
+      before: 2.0
+      after: 2.0
+    table_cell:
+      size: 8.0
+      color: "#2D3748"
+      before: 1.0
+      after: 1.0
+    recipient:
+      size: 10.0
+      color: "#4A5568"
+      before: 0
+      after: 2.0
+    recipient_role:
+      size: 10.0
+      bold: true
+      color: "#1A365D"
+      before: 0
+      after: 6.0
+    closing:
+      size: 10.0
+      color: "#2D3748"
+      before: 12.0
+      after: 24.0
+    signature:
+      size: 10.0
+      bold: true
+      color: "#1A365D"
+      before: 0
+      after: 0
+  themes:
+    modern: {}
+standards:
+  - name: "NIST SP 800-61 Rev. 3"
+    url: "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+  - name: "NIS2 Directive (EU) 2022/2555 (Article 23)"
+    url: "https://eur-lex.europa.eu/eli/dir/2022/2555/oj"
+  - name: "GDPR (EU) 2016/679 (Articles 33–34)"
+    url: "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
+  - name: "Commission Implementing Regulation (EU) 2024/2690"
+    url: "https://eur-lex.europa.eu/eli/reg_impl/2024/2690/oj"

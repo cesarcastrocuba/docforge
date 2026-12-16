@@ -4,7 +4,7 @@ A document type is a profile: a YAML file that says what a document of that kind
 must contain, how it looks and which checks it runs. A draft picks its type with
 `doc_type` in its frontmatter; without one it is `generic`.
 
-DocForge ships 36 types in five packages. A project can add its own types or
+DocForge ships 43 types in six packages. A project can add its own types or
 change a built-in one without touching the code.
 
 ## What a profile decides
@@ -28,7 +28,8 @@ page of the Reference menu lists them all by package.
 
 | Package | Types | What they cover |
 | --- | --- | --- |
-| [Architecture](../packs/architecture/index.md) | 31 | The documents of an architecture practice, from the vision of an initiative to the postmortem of an incident, each following the public standard its profession uses |
+| [Architecture](../packs/architecture/index.md) | 30 | The documents of an architecture practice, from the vision of an initiative to the postmortem of an incident, each following the public standard its profession uses |
+| [Security](../packs/security/index.md) | 8 | The documents of a security practice, from the threat model and the control matrix to the detection, the playbook, the exercise and the incident report |
 | [Career](../packs/curriculum/index.md) | `curriculum`, `cover_letter` | A CV and a cover letter, checked for evidence, ATS reading order, style and language |
 | [Presentations](../packs/presentation/index.md) | `presentation` | Slides in PowerPoint and PDF, with layouts, speaker notes, variants and overflow checks |
 | [Business](../packs/proposal/index.md) | `proposal` | A commercial proposal with a cover, numbered sections and financial checks |
@@ -45,7 +46,6 @@ page of the Reference menu lists them all by package.
 | `tco` | FinOps cost categories, with NPV, ROI and payback |
 | `roadmap` | TOGAF ADM phases E and F, on a quarter timeline |
 | `arch-review` | SEI ATAM |
-| `threat-model` | STRIDE over a data-flow diagram, with OWASP risk levels |
 | `interface-spec` | ISO/IEC/IEEE 29148, with OpenAPI 3.1 or AsyncAPI 3.0, RFC 9457 and SemVer |
 | `principles` | The TOGAF architecture principle template |
 | `capability-map` | BIZBOK and TOGAF capability levels 1 to 3, with a heat map |
@@ -69,6 +69,19 @@ page of the Reference menu lists them all by package.
 | `business-case` | The HM Treasury Five Case Model |
 | `api-guidelines` | BCP 14 requirement levels, RFC 9457 problem details and the OpenAPI Specification |
 | `operating-model` | The Operating Model Canvas, with the operating model types of Ross, Weill and Robertson |
+
+## The security types and their standards
+
+| Type | Standard it follows |
+| --- | --- |
+| `threat-model` | STRIDE over a data-flow diagram, with OWASP risk levels |
+| `control-matrix` | The ISO/IEC 27001:2022 Statement of Applicability (6.1.3 d, Annex A), mapped to NIST CSF 2.0 |
+| `security-requirements` | OWASP ASVS 5.0.0 requirements at a target level |
+| `detection-spec` | The Alerting and Detection Strategy framework, with MITRE ATT&CK ids and a Sigma rule |
+| `ir-playbook` | NIST SP 800-61 Rev. 3 and ISO/IEC 27035-2:2023 |
+| `exercise-plan` | HSEEP 2020 objectives and MSEL, with NIST SP 800-84 |
+| `incident-report` | NIST SP 800-61 Rev. 3, with the NIS2 Article 23 and GDPR Articles 33–34 deadlines |
+| `disclosure-policy` | ISO/IEC 29147:2018 and 30111:2019, RFC 9116 `security.txt` and CRA Article 14 |
 
 Following a standard means using its structure and vocabulary; it is not a
 certification of conformance.

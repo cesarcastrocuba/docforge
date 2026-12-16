@@ -109,7 +109,7 @@ scale: products 1–2 are low, 3–4 are medium and 6–9 are high. With no
 `data.threats`, each marker becomes a short "no threats recorded" note instead of
 an empty table.
 
-The example is [`examples/architecture/threat-model/draft.md`](../../../../examples/architecture/threat-model/draft.md).
+The example is [`examples/security/threat-model/draft.md`](../../../../examples/security/threat-model/draft.md).
 
 ## Checks
 

@@ -1,0 +1,5 @@
+id,description,expected,result,date
+C-01,Replay of 60 failed sign-ins from one address against 40 accounts in five minutes,alert,pass,2026-11-12
+C-02,One customer who mistypes the password six times and then succeeds,no-alert,pass,2026-11-12
+C-03,Load test from the internal test range with 500 synthetic accounts,no-alert,pass,2026-11-12
+C-04,Slow spray of one attempt per account every 30 seconds from rotating addresses,alert,fail,2026-11-12

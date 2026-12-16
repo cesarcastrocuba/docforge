@@ -18,7 +18,7 @@ from docforge.packs import (
     pack_fields,
     pack_for,
 )
-from docforge.packs.architecture.threat_model import (
+from docforge.packs.security.threat_model import (
     ThreatModelFields,
     check_threat_model,
     risk_level,
@@ -104,7 +104,7 @@ def run_check(root: Path, rows: str, diagram: str | None = DFD) -> ValidationRep
 
 
 def test_pack_discovery_and_fields():
-    assert pack_for("threat-model").name == "architecture"
+    assert pack_for("threat-model").name == "security"
     assert "threat-model" in doc_types()
     assert pack_fields("threat-model") is ThreatModelFields
 
@@ -244,7 +244,7 @@ def test_threat_unmitigated_warns_only_for_high_risk_without_a_mitigation(tmp_pa
 
 
 def test_example_builds():
-    example = Path(__file__).resolve().parents[1] / "examples" / "architecture" / "threat-model"
+    example = Path(__file__).resolve().parents[1] / "examples" / "security" / "threat-model"
     assert (example / "draft.md").is_file()
     assert (example / "data" / "threats.csv").is_file()
     try:

@@ -13,7 +13,8 @@ the Career package.
 
 | Package | Code name | For | Types |
 | --- | --- | --- | --- |
-| [Architecture](packs/architecture/index.md) | `architecture` | Architects who hand documents to a review board, a delivery team or a client | 31: ADR, SAD, RFC, threat model, roadmap and more |
+| [Architecture](packs/architecture/index.md) | `architecture` | Architects who hand documents to a review board, a delivery team or a client | 30: ADR, SAD, RFC, roadmap, risk register and more |
+| [Security](packs/security/index.md) | `security` | Security architects, engineers and incident responders | 8: threat model, control matrix, detection spec, IR playbook, incident report and more |
 | [Career](packs/curriculum/index.md) | `curriculum` | One person applying to one job offer | CV, cover letter |
 | [Presentations](packs/presentation/index.md) | `presentation` | Anyone presenting to stakeholders | Slide deck |
 | [Business](packs/proposal/index.md) | `proposal` | Teams answering a client request | Proposal |

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "docforge"
-version = "0.8.0"
+version = "0.9.0"
 description = "Deterministic-first multi-agent document pipeline for Word and PDF creation"
 readme = "README.md"
 license = "MIT"
@@ -35,8 +35,8 @@ dependencies = [
     # DesignForge tag v0.4.1 at cdae3d0b947494f027c8ebcd860365548dbcf1a9 (common footer, DF-DEC-003).
     "designforge @ git+https://github.com/cesarcastrocuba/designforge@fcd258c73e901b9094e506ce07ebb5fefd077f4d", # v0.9.1
     # Diagrams: DiagramForge, which left DocForge with its history (DG-DEC-001).
-    # DiagramForge tag v0.3.0 at 541d1335ee472627130f1762e4f5c5586d8989c7.
-    "diagramforge[docx,pptx,pdf] @ git+https://github.com/cesarcastrocuba/diagramforge.git@541d1335ee472627130f1762e4f5c5586d8989c7", # v0.3.0
+    # DiagramForge tag v0.4.0 at c9d01d97ae41a38ffedd84b83c6781fb512fb6fd.
+    "diagramforge[docx,pptx,pdf] @ git+https://github.com/cesarcastrocuba/diagramforge.git@c9d01d97ae41a38ffedd84b83c6781fb512fb6fd", # v0.4.0
 ]
 
 [project.optional-dependencies]
