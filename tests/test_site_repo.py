@@ -432,3 +432,15 @@ def test_the_site_lists_what_dates_each_page(built):
     for page in sources:
         assert (repo / page.replace(".html", ".qmd")).is_file()
     assert "_lastmod.json" in (repo / ".gitignore").read_text(encoding="utf-8")
+
+
+def test_a_case_source_links_the_book_web_edition_not_github():
+    from docforge.site.build import source_web_url
+
+    blob = {"url": "https://github.com/o/handbook-x/blob/v1.0.0/manuscript/chapters/ch1-intro.qmd"}
+    assert source_web_url(blob) == "https://o.github.io/handbook-x/manuscript/chapters/ch1-intro.html"
+    assert source_web_url(blob, page=False) == "https://o.github.io/handbook-x/"
+    anchored = {**blob, "site_url": "https://o.github.io/handbook-x/manuscript/chapters/ch1-intro.html#sec-a"}
+    assert source_web_url(anchored).endswith("#sec-a")
+    assert source_web_url({"url": "https://example.com/report"}) == "https://example.com/report"
+    assert source_web_url({}) == ""

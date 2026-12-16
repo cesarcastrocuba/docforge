@@ -85,6 +85,15 @@ Markdown on a branch (`read` in the DocForge example repositories), the entry's
 `read_branch` names it, and each document page's Download menu then opens with
 "Read on GitHub".
 
+### Where a case's source link goes
+
+A case's `source.url` may point to the book's Markdown on GitHub
+(`github.com/<owner>/<repo>/blob/<ref>/<path>.qmd`). The site and the read
+branch link the reader to that chapter on the book's web edition instead,
+`<owner>.github.io/<repo>/<path>.html`, and the home's Sources list links the
+book's web home. To land on a section, give `source.site_url` with its anchor;
+it wins over the derived link.
+
 ### The cases index, for the books
 
 `docforge site build` also writes `site/cases-index.json`, published on the site

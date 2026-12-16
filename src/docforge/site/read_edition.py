@@ -118,7 +118,9 @@ def write_edition(repo: Path, output: Path, tag: str = "", site: str = "") -> in
         if source.get("url"):
             label = source.get("title", "Source")
             section = f", section {source['section']}" if source.get("section") else ""
-            lines += ["", f"Source: [{label}]({source['url']}){section}."]
+            from docforge.site.build import source_web_url
+
+            lines += ["", f"Source: [{label}]({source_web_url(source)}){section}."]
         (output / case.relative_to(repo)).mkdir(parents=True, exist_ok=True)
         (output / case.relative_to(repo) / "README.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
         cases.append((case.name, fields.get("title", case.name), fields.get("summary", "")))

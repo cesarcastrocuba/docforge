@@ -454,13 +454,43 @@ def section_refs(body: str, draft: str) -> str:
     return "".join(parts)
 
 
+_GITHUB_BLOB = re.compile(r"^https://github\.com/([^/]+)/([^/]+)/blob/[^/]+/(.+?)\.(?:qmd|md)$")
+_GITHUB_REPO = re.compile(r"^https://github\.com/([^/]+)/([^/]+)(?:/(?:blob|tree)/.*)?$")
+
+
+def source_web_url(source: dict, page: bool = True) -> str:
+    """Where a case's source is read: the book's web page rather than its Markdown on GitHub.
+
+    ``source.site_url`` (for example a section's anchor) wins. A GitHub link to a book chapter,
+    ``github.com/<owner>/<repo>/blob/<ref>/<path>.qmd``, becomes that chapter on the book's GitHub
+    Pages site, ``<owner>.github.io/<repo>/<path>.html``, which is how the books publish; with
+    ``page=False``, the book's home. Any other link is kept.
+    """
+    if not source:
+        return ""
+    if source.get("site_url"):
+        site = str(source["site_url"])
+        if page:
+            return site
+    url = str(source.get("url") or "")
+    match = _GITHUB_BLOB.match(url)
+    if match and page:
+        owner, repo, path = match.groups()
+        return f"https://{owner}.github.io/{repo}/{path}.html"
+    match = _GITHUB_REPO.match(url)
+    if match:
+        owner, repo = match.groups()
+        return f"https://{owner}.github.io/{repo}/"
+    return url
+
+
 def _source_line(source: dict, section=None) -> str:
     """'Derived from <title>, section A.1.' with a link, or nothing."""
     if not source or not source.get("title"):
         return ""
     title = f"*{source['title']}*"
-    if source.get("url"):
-        title = f"[{title}]({source['url']})"
+    if source_web_url(source):
+        title = f"[{title}]({source_web_url(source)})"
     section = section or source.get("section")
     return f"Derived from {title}" + (f", section {section}." if section else ".")
 
@@ -649,8 +679,8 @@ def _document_page(
     derived = ""
     if source.get("title"):
         name = _esc(source["title"])
-        if source.get("url"):
-            name = f'<a href="{_esc(source["url"])}"><i>{name}</i></a>'
+        if source_web_url(source):
+            name = f'<a href="{_esc(source_web_url(source))}"><i>{name}</i></a>'
         derived = f"Derived from {name}" + (f", section {_esc(section)}." if section else ".")
     card = (
         f'<section class="df-doc-head" style="--type: {colour}">'
@@ -755,8 +785,8 @@ def _case_page(case: Case, release_url: Optional[str], repo: Optional[Path] = No
     derived = ""
     if source.get("title"):
         name = _esc(source["title"])
-        if source.get("url"):
-            name = f'<a href="{_esc(source["url"])}"><i>{name}</i></a>'
+        if source_web_url(source):
+            name = f'<a href="{_esc(source_web_url(source))}"><i>{name}</i></a>'
         derived = f'<p class="df-case-source">Derived from {name}' + (f", section {_esc(source['section'])}" if source.get("section") else "") + ".</p>"
     from docforge.design.home import cover_hue
 
@@ -870,12 +900,8 @@ def _sources_section(repo: Path, cases: List[Case]) -> str:
         if title not in order:
             order.append(title)
             sections[title] = []
-        url = source.get("url") or ""
-        if "/blob/" in url:
-            # Cases cite different files of one book: link the book at that release.
-            base, _, rest = url.partition("/blob/")
-            url = f"{base}/tree/{rest.split('/')[0]}"
-        urls.setdefault(title, url)
+        # Cases cite different chapters of one book: link the book's web home.
+        urls.setdefault(title, source_web_url(source, page=False))
         section = source.get("section")
         if section and str(section) not in sections[title]:
             sections[title].append(str(section))
