@@ -135,3 +135,68 @@ def test_the_sites_are_docforge_and_the_examples():
 def test_docforge_keeps_the_catalog_and_it_checks():
     catalog = Path(__file__).resolve().parents[1] / "catalog" / "catalog.json"
     assert check_catalog(catalog, known_types=set(load_reference()["types"])) == []
+
+
+def _hub_catalog(*sites):
+    return {"schema_version": "1.4", "books": [], "case_sites": list(sites)}
+
+
+def _hub_site(slug, tag="v1.0.1"):
+    repository = f"https://github.com/example/{slug}"
+    return {
+        "slug": slug, "title": slug, "companion_of": "book", "status": "published",
+        "site_url": f"https://example.github.io/{slug}/", "repository": repository,
+        "latest_release": {"version": tag[1:], "tag": tag, "published_at": "2026-12-16",
+                           "url": f"{repository}/releases/tag/{tag}"},
+    }
+
+
+def _released_entry(name):
+    catalog = json.loads((Path(__file__).resolve().parents[1] / "catalog" / "catalog.json").read_text(encoding="utf-8"))
+    entry = dict(catalog["repositories"][0])
+    for key in ("repository", "site_url", "release"):
+        entry.pop(key, None)
+    entry["name"] = name
+    return entry
+
+
+def test_the_catalog_follows_the_hubs_published_case_sites(tmp_path):
+    from docforge.catalog.catalog import sync_from_hub
+
+    path = tmp_path / "catalog.json"
+    asked = []
+
+    def fetch(url):
+        asked.append(url)
+        return _released_entry("cases-one-examples")
+
+    lines = sync_from_hub(path, _hub_catalog(_hub_site("cases-one", "v2.0.0")), fetch=fetch, known_types=set(load_reference()["types"]))
+    assert asked == ["https://github.com/example/cases-one/releases/download/v2.0.0/catalog-entry.json"]
+    assert lines == ["cases-one: v2.0.0"]
+    catalog = json.loads(path.read_text(encoding="utf-8"))
+    (entry,) = catalog["repositories"]
+    assert entry["release"]["version"] == "v2.0.0" and entry["site_url"] == "https://example.github.io/cases-one/"
+    assert check_catalog(path, known_types=set(load_reference()["types"])) == []
+
+
+def test_an_unreadable_release_keeps_the_current_entry(tmp_path):
+    from docforge.catalog.catalog import sync_from_hub
+
+    path = tmp_path / "catalog.json"
+    known = set(load_reference()["types"])
+    sync_from_hub(path, _hub_catalog(_hub_site("cases-one")), fetch=lambda url: _released_entry("cases-one-examples"), known_types=known)
+
+    def broken(url):
+        raise OSError("offline")
+
+    lines = sync_from_hub(path, _hub_catalog(_hub_site("cases-one", "v1.0.2")), fetch=broken, known_types=known)
+    assert "kept the current entry" in lines[0]
+    assert json.loads(path.read_text(encoding="utf-8"))["repositories"][0]["release"]["version"] == "v1.0.1"
+
+
+def test_a_hub_without_case_sites_leaves_the_catalog_alone(tmp_path):
+    from docforge.catalog.catalog import sync_from_hub
+
+    path = tmp_path / "catalog.json"
+    assert sync_from_hub(path, {"schema_version": "1.3", "books": []}) == ["the hub lists no case site: the catalog is unchanged"]
+    assert not path.exists()

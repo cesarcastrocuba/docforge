@@ -124,6 +124,21 @@ copy refreshed from the catalog:
 uv run python -m docforge.docsite refresh-examples --catalog catalog/catalog.json
 ```
 
+The Handbook Hub's catalog is the one source of which case sites are published
+and at which release (hub `HUB-DEC-068`, catalog schema 1.4, `case_sites`). The
+DocForge site's Pages build, on every push and once a day, runs
+
+```bash
+uv run python -m docforge.docsite sync-hub
+```
+
+which rewrites `catalog/catalog.json` from the hub: one entry per listed case
+site, read from that release's `catalog-entry.json`, and then the worked-examples
+copy. A release that cannot be read keeps its current entry. So a new case-site
+release shows on the Examples page once the hub lists it, without a DocForge
+change; `docforge catalog add` stays for a local preview, and the committed
+catalog is the offline snapshot of the last sync.
+
 The type data comes from DocForge's documentation, extracted into the packaged
 `reference.json`. After changing a pack page, the README's vendor guidance or an
 icon pack's `SOURCE.md`, run `docforge catalog reference --write`; a test fails

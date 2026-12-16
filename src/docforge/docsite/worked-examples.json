@@ -77,6 +77,24 @@
       "site": "DocForge solutions architecture examples",
       "title": "Consolidate the claims service on Azure, choosing the option per workload",
       "url": "https://cesarcastrocuba.github.io/docforge-solutions-architecture/site/cloud-migration/adr-0001-azure-consolidation.html"
+    },
+    {
+      "case": "Security guardrails for the first cloud migration wave",
+      "site": "DocForge security architecture examples",
+      "title": "Secure the first migration wave with guardrails as a migration product",
+      "url": "https://cesarcastrocuba.github.io/docforge-security-architecture/site/cloud-wave-guardrails/adr-0001-guardrails-as-a-migration-product.html"
+    },
+    {
+      "case": "Security of the customer service assistant",
+      "site": "DocForge security architecture examples",
+      "title": "Let the customer assistant act only with the customer's delegated access and four narrow tools",
+      "url": "https://cesarcastrocuba.github.io/docforge-security-architecture/site/customer-assistant/adr-0001-constrained-agent-with-delegated-access.html"
+    },
+    {
+      "case": "Zero trust access for store and warehouse staff",
+      "site": "DocForge security architecture examples",
+      "title": "Enforce staff access in each site with an enclave gateway that caches central decisions",
+      "url": "https://cesarcastrocuba.github.io/docforge-security-architecture/site/store-zero-trust/adr-0001-enclave-gateway-per-site.html"
     }
   ],
   "api-guidelines": [
@@ -139,6 +157,12 @@
       "site": "DocForge solutions architecture examples",
       "title": "Architecture Review: Distributor Order Integration",
       "url": "https://cesarcastrocuba.github.io/docforge-solutions-architecture/site/erp-integration/arch-review.html"
+    },
+    {
+      "case": "Card data environment and payment page scripts",
+      "site": "DocForge security architecture examples",
+      "title": "Architecture Review: Cardholder Data Environment",
+      "url": "https://cesarcastrocuba.github.io/docforge-security-architecture/site/payment-page-cde/arch-review.html"
     }
   ],
   "arch-vision": [
@@ -167,6 +191,12 @@
       "site": "DocForge solutions architecture examples",
       "title": "Business Continuity and Disaster Recovery Plan: Tenant Records Platform",
       "url": "https://cesarcastrocuba.github.io/docforge-solutions-architecture/site/multi-region-saas/bcdr.html"
+    },
+    {
+      "case": "Cyber recovery vault for important business services",
+      "site": "DocForge security architecture examples",
+      "title": "Cyber Recovery Plan: The Minimum Viable Company",
+      "url": "https://cesarcastrocuba.github.io/docforge-security-architecture/site/cyber-recovery-vault/bcdr.html"
     }
   ],
   "business-case": [
@@ -181,6 +211,12 @@
       "site": "DocForge enterprise architecture examples",
       "title": "Business Case: Single Stock View",
       "url": "https://cesarcastrocuba.github.io/docforge-enterprise-architecture/site/stock-visibility/business-case.html"
+    },
+    {
+      "case": "Cyber recovery vault for important business services",
+      "site": "DocForge security architecture examples",
+      "title": "Business Case: Cyber Recovery Vault for the Minimum Viable Company",
+      "url": "https://cesarcastrocuba.github.io/docforge-security-architecture/site/cyber-recovery-vault/business-case.html"
     }
   ],
   "capability-map": [
@@ -195,6 +231,20 @@
       "site": "DocForge solutions architecture examples",
       "title": "Capability Map: Multi-Tenant Case Management",
       "url": "https://cesarcastrocuba.github.io/docforge-solutions-architecture/site/multi-tenant-saas/capability-map.html"
+    }
+  ],
+  "control-matrix": [
+    {
+      "case": "Day-1 security for the acquired chain",
+      "site": "DocForge security architecture examples",
+      "title": "Control Matrix: The Acquired Chain After Day 1",
+      "url": "https://cesarcastrocuba.github.io/docforge-security-architecture/site/acquired-chain-day-one/control-matrix.html"
+    },
+    {
+      "case": "Security guardrails for the first cloud migration wave",
+      "site": "DocForge security architecture examples",
+      "title": "Control Matrix: The Migration Unit at the First Cut-Over",
+      "url": "https://cesarcastrocuba.github.io/docforge-security-architecture/site/cloud-wave-guardrails/control-matrix.html"
     }
   ],
   "data-architecture": [
@@ -215,6 +265,12 @@
       "site": "DocForge solutions architecture examples",
       "title": "Data Architecture: Streaming Telemetry Platform",
       "url": "https://cesarcastrocuba.github.io/docforge-solutions-architecture/site/telemetry/data-architecture.html"
+    },
+    {
+      "case": "Security of the customer service assistant",
+      "site": "DocForge security architecture examples",
+      "title": "Data Architecture: Customer Service Assistant",
+      "url": "https://cesarcastrocuba.github.io/docforge-security-architecture/site/customer-assistant/data-architecture.html"
     }
   ],
   "domain-model": [
@@ -223,6 +279,14 @@
       "site": "DocForge software architecture examples",
       "title": "Domain Model: The Checkout",
       "url": "https://cesarcastrocuba.github.io/docforge-software-architecture/site/order-service/domain-model.html"
+    }
+  ],
+  "exercise-plan": [
+    {
+      "case": "Cyber recovery vault for important business services",
+      "site": "DocForge security architecture examples",
+      "title": "Exercise Plan: Recovering the Minimum Viable Company from the Vault",
+      "url": "https://cesarcastrocuba.github.io/docforge-security-architecture/site/cyber-recovery-vault/exercise-plan.html"
     }
   ],
   "gap-analysis": [
@@ -237,6 +301,12 @@
       "site": "DocForge enterprise architecture examples",
       "title": "Gap Analysis: Retiring the Legacy ERP",
       "url": "https://cesarcastrocuba.github.io/docforge-enterprise-architecture/site/erp-datacentre-exit/gap-analysis.html"
+    },
+    {
+      "case": "Day-1 security for the acquired chain",
+      "site": "DocForge security architecture examples",
+      "title": "Gap Analysis: Security of the Acquired Chain",
+      "url": "https://cesarcastrocuba.github.io/docforge-security-architecture/site/acquired-chain-day-one/gap-analysis.html"
     }
   ],
   "interface-spec": [
@@ -315,6 +385,12 @@
       "site": "DocForge solutions architecture examples",
       "title": "Migration Plan: Distributor Order Integration",
       "url": "https://cesarcastrocuba.github.io/docforge-solutions-architecture/site/erp-integration/migration-plan.html"
+    },
+    {
+      "case": "Zero trust access for store and warehouse staff",
+      "site": "DocForge security architecture examples",
+      "title": "Migration Plan: Zero Trust Access in Stores and Distribution Centres",
+      "url": "https://cesarcastrocuba.github.io/docforge-security-architecture/site/store-zero-trust/migration-plan.html"
     }
   ],
   "operating-model": [
@@ -459,6 +535,42 @@
       "site": "DocForge solutions architecture examples",
       "title": "Alerts in seconds, history on demand, from millions of devices",
       "url": "https://cesarcastrocuba.github.io/docforge-solutions-architecture/site/telemetry/deck.html"
+    },
+    {
+      "case": "Day-1 security for the acquired chain",
+      "site": "DocForge security architecture examples",
+      "title": "Protected from Day 1, connected step by step",
+      "url": "https://cesarcastrocuba.github.io/docforge-security-architecture/site/acquired-chain-day-one/deck.html"
+    },
+    {
+      "case": "Security guardrails for the first cloud migration wave",
+      "site": "DocForge security architecture examples",
+      "title": "Thirty-one applications moved, none exposed",
+      "url": "https://cesarcastrocuba.github.io/docforge-security-architecture/site/cloud-wave-guardrails/deck.html"
+    },
+    {
+      "case": "Security of the customer service assistant",
+      "site": "DocForge security architecture examples",
+      "title": "The assistant acts only for its customer; content is what failed",
+      "url": "https://cesarcastrocuba.github.io/docforge-security-architecture/site/customer-assistant/deck.html"
+    },
+    {
+      "case": "Cyber recovery vault for important business services",
+      "site": "DocForge security architecture examples",
+      "title": "Central systems back within a day, from the vault alone",
+      "url": "https://cesarcastrocuba.github.io/docforge-security-architecture/site/cyber-recovery-vault/deck.html"
+    },
+    {
+      "case": "Card data environment and payment page scripts",
+      "site": "DocForge security architecture examples",
+      "title": "Card data out of reach, scripts under control",
+      "url": "https://cesarcastrocuba.github.io/docforge-security-architecture/site/payment-page-cde/deck.html"
+    },
+    {
+      "case": "Zero trust access for store and warehouse staff",
+      "site": "DocForge security architecture examples",
+      "title": "Every store session named, every store still trading",
+      "url": "https://cesarcastrocuba.github.io/docforge-security-architecture/site/store-zero-trust/deck.html"
     }
   ],
   "principles": [
@@ -479,6 +591,12 @@
       "site": "DocForge solutions architecture examples",
       "title": "Architecture Principles: Multi-Tenant Case Management",
       "url": "https://cesarcastrocuba.github.io/docforge-solutions-architecture/site/multi-tenant-saas/principles.html"
+    },
+    {
+      "case": "Security guardrails for the first cloud migration wave",
+      "site": "DocForge security architecture examples",
+      "title": "Security Principles for Migrated Cloud Workloads",
+      "url": "https://cesarcastrocuba.github.io/docforge-security-architecture/site/cloud-wave-guardrails/principles.html"
     }
   ],
   "quality-scenarios": [
@@ -507,6 +625,12 @@
       "site": "DocForge solutions architecture examples",
       "title": "Production Readiness Review: Checkout Platform 1.0",
       "url": "https://cesarcastrocuba.github.io/docforge-solutions-architecture/site/checkout/readiness.html"
+    },
+    {
+      "case": "Security guardrails for the first cloud migration wave",
+      "site": "DocForge security architecture examples",
+      "title": "Readiness Review: The Migration Unit Before Wave 1",
+      "url": "https://cesarcastrocuba.github.io/docforge-security-architecture/site/cloud-wave-guardrails/readiness.html"
     }
   ],
   "reference-arch": [
@@ -527,6 +651,12 @@
       "site": "DocForge solutions architecture examples",
       "title": "Reference Architecture: Multi-Region Tenant Records Platform",
       "url": "https://cesarcastrocuba.github.io/docforge-solutions-architecture/site/multi-region-saas/reference-arch.html"
+    },
+    {
+      "case": "Zero trust access for store and warehouse staff",
+      "site": "DocForge security architecture examples",
+      "title": "Reference Architecture: Zero Trust Access in a Store or Distribution Centre",
+      "url": "https://cesarcastrocuba.github.io/docforge-security-architecture/site/store-zero-trust/reference-arch.html"
     }
   ],
   "rfc": [
@@ -593,6 +723,12 @@
       "site": "DocForge solutions architecture examples",
       "title": "Architecture Roadmap: Distributor Order Integration",
       "url": "https://cesarcastrocuba.github.io/docforge-solutions-architecture/site/erp-integration/roadmap.html"
+    },
+    {
+      "case": "Day-1 security for the acquired chain",
+      "site": "DocForge security architecture examples",
+      "title": "Security Roadmap: Integrating the Acquired Chain",
+      "url": "https://cesarcastrocuba.github.io/docforge-security-architecture/site/acquired-chain-day-one/roadmap.html"
     }
   ],
   "sad": [
@@ -613,6 +749,14 @@
       "site": "DocForge solutions architecture examples",
       "title": "Checkout Platform Architecture Document",
       "url": "https://cesarcastrocuba.github.io/docforge-solutions-architecture/site/checkout/sad.html"
+    }
+  ],
+  "security-requirements": [
+    {
+      "case": "Card data environment and payment page scripts",
+      "site": "DocForge security architecture examples",
+      "title": "Security Requirements: Payment Page",
+      "url": "https://cesarcastrocuba.github.io/docforge-security-architecture/site/payment-page-cde/security-requirements.html"
     }
   ],
   "tco": [
@@ -689,6 +833,18 @@
       "site": "DocForge solutions architecture examples",
       "title": "Threat Model: Checkout Platform",
       "url": "https://cesarcastrocuba.github.io/docforge-solutions-architecture/site/checkout/threat-model.html"
+    },
+    {
+      "case": "Security of the customer service assistant",
+      "site": "DocForge security architecture examples",
+      "title": "Threat Model: Customer Service Assistant",
+      "url": "https://cesarcastrocuba.github.io/docforge-security-architecture/site/customer-assistant/threat-model.html"
+    },
+    {
+      "case": "Card data environment and payment page scripts",
+      "site": "DocForge security architecture examples",
+      "title": "Threat Model: Payment Page",
+      "url": "https://cesarcastrocuba.github.io/docforge-security-architecture/site/payment-page-cde/threat-model.html"
     }
   ],
   "value-stream": [
