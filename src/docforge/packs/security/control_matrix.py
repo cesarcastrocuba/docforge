@@ -245,7 +245,7 @@ def check_control_matrix(ir: Any, root: Optional[Path], report: Any) -> None:
         if iso:
             match = ANNEX_A_ID.match(identifier)
             theme = THEMES.get(match.group(1)) if match else None
-            if theme is None or not 1 <= int(match.group(2)) <= theme[1]:
+            if match is None or theme is None or not 1 <= int(match.group(2)) <= theme[1]:
                 say.error(
                     "control_id_invalid",
                     f"'{identifier}' is not an ISO/IEC 27001:2022 Annex A control (A.5.1-A.5.37, A.6.1-A.6.8, "
