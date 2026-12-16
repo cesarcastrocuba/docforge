@@ -72,3 +72,27 @@ def test_pending_items_pass_and_stale_pending_items_fail(tmp_path):
 def test_the_template_ci_runs_the_coverage_check(tmp_path):
     init_repo(tmp_path / "r")
     assert "docforge site coverage ." in (tmp_path / "r" / ".github" / "workflows" / "ci.yml").read_text()
+
+
+def test_a_family_narrows_what_the_repository_must_show(tmp_path):
+    security = expected("security")
+    assert "incident-report" in security["document_types"]
+    assert "adr" not in security["document_types"]
+    assert {"attack-tree", "coverage-matrix", "incident-timeline", "dataflow"} <= set(security["diagram_types"])
+    assert "deployment" not in security["diagram_types"] and "infra-model" not in security["diagram_types"]
+    assert security["icon_packs"] == [] and "cloud" not in security["styles"]
+
+    architecture = expected("architecture")
+    assert "adr" in architecture["document_types"] and "incident-report" not in architecture["document_types"]
+    assert "attack-tree" not in architecture["diagram_types"]
+    assert {"deployment", "infra-model"} <= set(architecture["diagram_types"])
+    assert "cloud" in architecture["styles"]
+
+
+def test_the_catalog_entry_family_is_read(tmp_path):
+    repo = _repo(tmp_path)
+    (repo / "catalog-entry.json").write_text('{"family": "security"}', encoding="utf-8")
+    result = coverage(repo)
+    assert result.family == "security"
+    assert "sad" not in result.missing["document_types"]
+    assert "threat-model" in result.missing["document_types"]
