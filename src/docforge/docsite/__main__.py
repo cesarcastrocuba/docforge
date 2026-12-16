@@ -26,13 +26,13 @@ def main(argv=None) -> int:
     if args.command == "sync-hub":
         import json
 
-        from docforge.catalog.catalog import HUB_CATALOG_URL, _fetch_json, sync_from_hub
+        from docforge.catalog.catalog import HUB_CATALOG_URL, fetch_json, sync_from_hub
         from docforge.catalog.page import CATALOG
         from docforge.catalog.reference import load_reference
 
         source = args.hub or HUB_CATALOG_URL
         if source.startswith("https://"):
-            hub = _fetch_json(source)
+            hub = fetch_json(source)
         else:
             hub = json.loads(Path(source).read_text(encoding="utf-8"))
         known = set(load_reference()["types"])

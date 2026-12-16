@@ -200,7 +200,7 @@ def add_entry(
 HUB_CATALOG_URL = "https://raw.githubusercontent.com/cesarcastrocuba/handbooks-hub/main/catalog/catalog.json"
 
 
-def _fetch_json(url: str) -> Dict[str, Any]:
+def fetch_json(url: str) -> Dict[str, Any]:
     import urllib.request
 
     with urllib.request.urlopen(url, timeout=30) as response:  # noqa: S310 - fixed https URLs
@@ -211,7 +211,7 @@ def sync_from_hub(
     catalog_path: Path,
     hub: Dict[str, Any],
     *,
-    fetch=_fetch_json,
+    fetch=fetch_json,
     known_types: Optional[set] = None,
 ) -> List[str]:
     """Rewrite the catalog from the hub's published case sites (hub ``HUB-DEC-068``).
