@@ -480,17 +480,24 @@ def _shelf(samples: List[Sample]) -> list:
 
 
 def home_page(samples: List[Sample]) -> str:
-    """The DocForge home on the Handbook Hub's pattern: hero and covers, paths, packages, features."""
-    from docforge.design.home import Path as Route
-    from docforge.design.home import features, front_matter, hero, html, page, paths
+    """The DocForge home with DesignForge's shared components: hero and covers, doors, packages, features."""
+    from docforge.design.home import (
+        Door,
+        doors,
+        feature_cards,
+        front_matter,
+        html,
+        page,
+        site_hero,
+    )
 
     packs = _packs()
     index = (DOCS / "index.md").read_text(encoding="utf-8")
     lead = re.sub(r"\A#.*\n+", "", index).split("\n\n")[0].replace("\n", " ")
     lead = re.sub(r"[*`]", "", lead)
     cases = "examples.html"
-    top = hero(
-        eyebrow=f"One core · {len(packs)} packages",
+    top = site_hero(
+        pill=f"One core · {len(packs)} packages",
         title="Checked documents",
         accent="from Markdown.",
         lede=lead.split(". ")[0] + ".",
@@ -499,12 +506,15 @@ def home_page(samples: List[Sample]) -> str:
                (str(len(samples)), "samples")],
         covers=_shelf(samples),
     )
-    routes = paths([
-        Route("getting-started.html", "Write a document", "Install, scaffold, build and check a first draft", "write"),
-        Route("concepts/packages.html", "Pick a package", "Architecture, career, decks, business or generic", "grid"),
-        Route(cases, "Read worked cases", "Full scenarios written with DocForge", "read"),
+    routes = doors([
+        Door("getting-started.html", "Authors", "Write a document",
+             "Install, scaffold, build and check a first draft.", "Get started", "pencil"),
+        Door("concepts/packages.html", "Teams", "Pick a package",
+             "Architecture, career, decks, business or generic.", "See the packages", "layout"),
+        Door(cases, "Readers", "Read worked cases",
+             "Full scenarios written with DocForge.", "Open the cases", "chapter"),
     ])
-    band = features("What DocForge does", [
+    band = feature_cards("One core", "What DocForge does", [
         ("editions", "One draft, every format", "Word, PDF and PowerPoint from the same Markdown, in the Handbook style."),
         ("check", "Checked against its type", "Sections, evidence, placeholders and overflow before anything is published."),
         ("shield", "Reproducible releases", "Immutable versions with a manifest and SHA-256 checksums, rebuilt byte for byte."),
@@ -522,7 +532,8 @@ def home_page(samples: List[Sample]) -> str:
 def types_index() -> str:
     reference = _reference()
     parts = [
-        "---\ntitle: Document types\npage-layout: full\naliases:\n  - ../samples.html\n---\n\n"
+        "---\ntitle: Document types\ndescription: Every document type DocForge builds, by package, with its "
+        "standard, checks, templates and sample.\npage-layout: full\naliases:\n  - ../samples.html\n---\n\n"
         f"The {len(all_types())} document types, by package. Each page gives the type's "
         "sections, the standard it follows, its checks, its templates and its sample.\n"
     ]

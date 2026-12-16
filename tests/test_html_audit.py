@@ -48,3 +48,16 @@ def test_page_headings_keep_one_h1():
     body = "# Intro\n\nText.\n\n## Goals\n\n```md\n# not a heading\n```\n\n# Scope\n"
     assert page_headings(body) == "## Intro\n\nText.\n\n### Goals\n\n```md\n# not a heading\n```\n\n## Scope\n"
     assert page_headings("## Already\n\n### Fine\n") == "## Already\n\n### Fine\n"
+
+
+def test_the_shared_hero_carries_the_page_title():
+    """DesignForge's full-width hero (DF-DEC-005) sits above Quarto's columns and holds the h1."""
+    from docforge.design.html_audit import audit_page
+
+    page = (
+        '<html lang="en"><head><title>Guide</title><meta name="description" content="A guide.">'
+        '<link rel="canonical" href="https://x/guide.html"><meta property="og:title" content="Guide"></head>'
+        '<body><section class="site-hero"><div class="site-hero-in"><h1 class="title">Guide</h1></div></section>'
+        '<main id="quarto-document-content"><h2>Part</h2></main></body></html>'
+    )
+    assert audit_page(page, "guide.html") == []

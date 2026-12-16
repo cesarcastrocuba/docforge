@@ -36,6 +36,9 @@ from designforge.sitechrome import mark_table_scrollers
 EXTENSION_CSS = Path(__file__).with_name("handbook") / "docforge.css"
 # The stylesheets and reading scripts, in the order the Handbook Hub includes them.
 TOOLKIT_STYLES = ("design-tokens.css", "handbook.css", "reading.css", "portal.css")
+# DesignForge's shared site components (DF-DEC-005): the DocForge site only. The case sites keep
+# the look they were published with.
+COMPONENTS = "components.css"
 TOOLKIT_SCRIPTS = (
     "handbook-table-scrollers",
     "handbook-search-palette",
@@ -79,7 +82,7 @@ def write_theme(project: Path, theme_dir: str) -> List[Path]:
             target.write_text(data, encoding="utf-8")
         written.append(target)
 
-    written.extend(quarto.write_theme(root, styles=TOOLKIT_STYLES))
+    written.extend(quarto.write_theme(root, styles=(*TOOLKIT_STYLES, COMPONENTS)))
     write(EXTENSION, extension_css())
     # DocForge's favicon and the social images (1200x630) the metadata names.
     for image in sorted(SOCIAL.iterdir()):
@@ -96,7 +99,7 @@ def theme_format(theme_dir: str, current: str) -> Dict[str, Any]:
     """
     return quarto.html_format(
         theme_dir,
-        styles=TOOLKIT_STYLES,
+        styles=(*TOOLKIT_STYLES, COMPONENTS) if current == "docforge" else TOOLKIT_STYLES,
         extra_css=[f"{theme_dir}/{EXTENSION}"],
         scripts=TOOLKIT_SCRIPTS,
         header=[f'<script>document.documentElement.dataset.dfSite = "{current}";</script>'],
@@ -219,7 +222,35 @@ def chrome_page(html: str) -> str:
         html = html.replace('href="index.html" title="Handbook Hub">Handbook Hub</a>',
                             f'href="{home}" title="{escape(title)}">{escape(title)}</a>', 1)
     html = _SITE_LINKS.sub(lambda m: site_chrome.site_links(links, title), html, count=1)
-    return _plain_switcher(_source_icon(_one_title(html)))
+    return _plain_switcher(_source_icon(_one_title(_site_hero(html))))
+
+
+_DOCFORGE_SITE = 'dataset.dfSite = "docforge"'
+
+
+def _site_hero(html: str) -> str:
+    """On the DocForge site, a page's title block becomes DesignForge's full-width hero.
+
+    The home draws its own hero and a sample page its own head; the case sites and the hub keep
+    their published look.
+    """
+    # A sample page opens with its own head and breadcrumb (``df-doc-head``).
+    if _DOCFORGE_SITE not in html or 'class="df-doc-head' in html:
+        return html
+    home = _home_href(html) or "index.html"
+    match = re.search(r'<h1 class="title[^"]*">(.*?)</h1>', html, re.S)
+    title = site_chrome.plain_text(match.group(1)) if match else ""
+    html = site_chrome.quarto_hero(html, crumbs=[("Home", home), (title, None)] if title else [("Home", home)])
+    # A page's description is its first paragraph; the hero now shows it, so the body drops the copy.
+    lead = re.search(r'<p class="site-hero-lead">(.*?)</p>', html, re.S)
+    body = html.find('id="quarto-document-content"')
+    if lead and body >= 0:
+        first = re.compile(r"\s*<p>(.*?)</p>\n?", re.S)
+        start = html.find(">", body) + 1
+        match = first.match(html, start)
+        if match and site_chrome.plain_text(match.group(1)) == site_chrome.plain_text(lead.group(1)):
+            html = html[:match.start()] + "\n" + html[match.end():]
+    return html
 
 
 _TITLE_BLOCK_H1 = re.compile(r'(<header id="title-block-header"[^>]*>.*?)<h1 class="title[^"]*">.*?</h1>', re.S)
