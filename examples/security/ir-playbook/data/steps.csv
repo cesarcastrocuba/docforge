@@ -1,0 +1,11 @@
+id,phase,action,owner,decision,evidence,time
+S-01,detect,Confirm the alert: several failed sign-ins followed by a success from a new country and a new device,SOC analyst,,Sign-in log export for the account,15 min
+S-02,analyse,Check whether the session placed orders changed the delivery address or added a payment card,SOC analyst,Any change of address or card means the account is taken over,Order and profile audit events,30 min
+S-03,analyse,Search for the same source addresses against other accounts,Detection engineer,More than 20 accounts from one source opens a credential-stuffing incident,Query and its results,45 min
+S-04,contain,Revoke the customer's sessions and refresh tokens and force a password reset,Identity operations,,Token revocation record,15 min after S-02
+S-05,contain,Hold the orders placed in the session before they ship,Order operations,Hold only orders placed after the suspicious sign-in,Hold list with order ids,30 min after S-02
+S-06,eradicate,Block the source addresses at the edge for 24 hours and add them to the risk engine,Platform security,,Block rule id,1 h
+S-07,recover,Restore the delivery address and payment cards from the audit trail and confirm with the customer,Customer service,,Customer contact record,1 business day
+S-08,communicate,Tell the customer what happened and what to do next through the verified channel,Customer service,,Message sent,4 h
+S-09,communicate,Ask the privacy officer whether the breach must be notified,Incident manager,Personal data exposed to the attacker means a privacy assessment,Assessment request,24 h
+S-10,learn,Record the incident and review the playbook within ten working days,Incident manager,,Post-incident review notes,10 working days

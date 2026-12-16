@@ -34,7 +34,6 @@ from docforge.packs.architecture.tco import expand_tco_summary
 from docforge.packs.architecture.tech_debt_register import expand_tech_debt_register
 from docforge.packs.architecture.tech_eval import expand_tech_eval_matrix
 from docforge.packs.architecture.tech_standards import expand_tech_standards
-from docforge.packs.architecture.threat_model import expand_threat_model_tables
 from docforge.packs.architecture.value_stream import expand_value_stream
 
 ADR_INDEX_MARKER = "<!-- adr-index -->"
@@ -76,7 +75,6 @@ PREPROCESSORS = [
     expand_interface_operations,
     expand_principles,
     expand_arch_review_tables,
-    expand_threat_model_tables,
     expand_capability_map,
     expand_tco_summary,
     expand_roadmap_plan,

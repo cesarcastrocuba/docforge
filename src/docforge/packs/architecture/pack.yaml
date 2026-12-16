@@ -1,7 +1,7 @@
 pack_api: 1
 name: architecture
 version: 1.0.0
-description: Architecture Decision Records (ADRs), Software Architecture Documents (SAD), architecture reviews and threat models
+description: Architecture Decision Records (ADRs), Software Architecture Documents (SAD), architecture reviews and the other documents of an architecture practice
 doc_types:
   - adr
   - sad
@@ -10,7 +10,6 @@ doc_types:
   - interface-spec
   - principles
   - arch-review
-  - threat-model
   - capability-map
   - tco
   - roadmap
@@ -57,7 +56,7 @@ site:
       types: [arch-vision, operating-model, reference-arch, principles, tech-standards, api-guidelines, capability-map, value-stream, app-portfolio]
     - title: Design
       summary: How one solution is built and why, at the level a team can implement and secure.
-      types: [sad, adr, domain-model, quality-scenarios, lld, interface-spec, data-architecture, threat-model]
+      types: [sad, adr, domain-model, quality-scenarios, lld, interface-spec, data-architecture]
     - title: Decide
       summary: Proposals, comparisons and costs that settle an open choice.
       types: [rfc, tech-eval, tco, business-case]
@@ -102,7 +101,6 @@ site:
     quality-scenarios: Software or application architect
     interface-spec: Software or application architect
     data-architecture: Data architect
-    threat-model: Security architect
     readiness: Infrastructure, cloud or SRE
     bcdr: Infrastructure, cloud or SRE
     postmortem: Infrastructure, cloud or SRE
@@ -125,7 +123,6 @@ site:
     - interface-spec
     - data-architecture
     - lld
-    - threat-model
     - tech-eval
     - tco
     - business-case

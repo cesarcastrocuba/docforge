@@ -13,12 +13,16 @@ PACKS = Path(__file__).resolve().parents[1] / "src" / "docforge" / "packs"
 TYPES = [
     ("architecture", name)
     for name in ("adr", "sad", "rfc", "tech-eval", "tco", "roadmap", "arch-review",
-                 "threat-model", "interface-spec", "principles", "capability-map",
+                 "interface-spec", "principles", "capability-map",
                  "lld", "readiness", "arch-vision", "arch-contract", "migration-plan", "bcdr",
                  "app-portfolio", "data-architecture", "postmortem", "reference-arch", "risk-register",
                  "domain-model", "quality-scenarios", "gap-analysis", "value-stream",
                  "tech-debt-register", "tech-standards", "business-case",
                  "api-guidelines", "operating-model")
+] + [
+    ("security", name)
+    for name in ("threat-model", "control-matrix", "security-requirements", "detection-spec",
+                 "ir-playbook", "exercise-plan", "incident-report", "disclosure-policy")
 ] + [("generic", "generic"), ("proposal", "proposal")]
 
 

@@ -347,9 +347,11 @@ def sample_page(sample: Sample, out: Path, examples: Path = EXAMPLES) -> Optiona
         )
     head_cls = "df-doc-head df-has-preview" if sample.previews else "df-doc-head"
     card = f'<section class="{head_cls}"{style}>{main}{preview_block}</section>{viewer}'
-    header = {"title": sample.title}
+    header: Dict[str, Any] = {"title": sample.title}
     if meta.get("subtitle"):
         header["subtitle"] = meta["subtitle"]
+    if sample.path in MOVED_SAMPLES:
+        header["aliases"] = MOVED_SAMPLES[sample.path]
     # The body sits in a div named after its type, as on the example sites (principles read as cards).
     body = f"::: {{.df-doc-{sample.doc_type}}}\n\n{body.strip()}\n\n:::\n"
     return "---\n" + yaml.safe_dump(header, sort_keys=False, allow_unicode=True) + "---\n" + _html(card) + "\n" + body
@@ -510,7 +512,7 @@ def home_page(samples: List[Sample]) -> str:
         Door("getting-started.html", "Authors", "Write a document",
              "Install, scaffold, build and check a first draft.", "Get started", "pencil"),
         Door("concepts/packages.html", "Teams", "Pick a package",
-             "Architecture, career, decks, business or generic.", "See the packages", "layout"),
+             "Architecture, security, career, decks, business or generic.", "See the packages", "layout"),
         Door(cases, "Readers", "Read worked cases",
              "Full scenarios written with DocForge.", "Open the cases", "chapter"),
     ])
@@ -554,16 +556,38 @@ def types_index() -> str:
 DIAGRAMFORGE_SITE = "https://cesarcastrocuba.github.io/diagramforge/"
 # The diagram guide lives on DiagramForge's site; these DocForge pages were copies of it.
 MOVED_DIAGRAM_PAGES = ("types.html", "gallery.html", "embedding-and-layout.html", "icons.html")
+# Types that moved to another package keep their old URLs: page -> aliases, relative to the page.
+MOVED_TYPE_PAGES: Dict[str, List[str]] = {
+    "packs/security/types/threat-model.md": ["../../architecture/types/threat-model.html"],
+}
+MOVED_SAMPLES: Dict[str, List[str]] = {
+    "security/threat-model": ["../../architecture/threat-model/index.html"],
+}
 
 
-def diagram_kinds_paragraph() -> str:
-    """The diagram kinds an architecture document can draw, read from the installed DiagramForge."""
-    from diagramforge.model import DIAGRAM_TYPE_NAMES
+def diagram_kinds_paragraph(pack_name: str) -> str:
+    """The diagram kinds a package's documents draw, read from the installed DiagramForge's packs.
 
-    kinds = ", ".join(f"`{name}`" for name in DIAGRAM_TYPE_NAMES)
-    return (f"Architecture documents draw {len(DIAGRAM_TYPE_NAMES)} kinds of diagram from a few lines of YAML: "
-            f"{kinds}, plus cloud styles for AWS, Azure, Google Cloud and Kubernetes. Each kind, drawn beside "
-            f"its YAML, is on DiagramForge's [Diagram types]({DIAGRAMFORGE_SITE}types.html) page; how DocForge "
+    DocForge and DiagramForge name their packs alike (``generic``, ``architecture``, ``security``):
+    a document of a package draws the generic kinds and those of the diagram pack of the same name.
+    """
+    from diagramforge.packs import PACKS as ALL_PACKS
+
+    PACKS = {pack.name: pack for pack in ALL_PACKS}
+
+    def title(name: str) -> str:
+        return f"[{name}]({DIAGRAMFORGE_SITE}pack-{name}.html)"
+
+    names = [name for name in ("generic", pack_name) if name in PACKS]
+    kinds = [kind for name in names for kind in PACKS[name].types]
+    listed = ", ".join(f"`{kind}`" for kind in kinds)
+    packs = " and ".join(title(name) for name in names)
+    # Cloud styles draw deployment diagrams, so they come with the pack that has them.
+    cloud = (", plus cloud styles for AWS, Azure, Google Cloud and Kubernetes"
+             if "deployment" in kinds else "")
+    return (f"Documents of this package draw {len(kinds)} kinds of diagram from a few lines of YAML, from "
+            f"DiagramForge's {packs} diagram packs: {listed}{cloud}. Every kind of every pack, drawn beside its "
+            f"YAML, is on DiagramForge's [Diagram types]({DIAGRAMFORGE_SITE}types.html) page; how DocForge "
             "places a diagram in a document is in [Diagrams](../../diagrams/index.md).\n")
 
 
@@ -592,7 +616,7 @@ def package_extras(pack, samples: List[Sample]) -> Tuple[str, str]:
     if not phased:
         parts += ["\n## Document types\n", _html(_phase_grid(pack, reference, 2))]
     if pack.site and pack.site.diagrams:
-        parts += ["\n## Diagrams\n\n" + diagram_kinds_paragraph()]
+        parts += ["\n## Diagrams\n\n" + diagram_kinds_paragraph(pack.name)]
     commands = commands_of(pack)
     if commands:
         rows = "\n".join(f"| `docforge {name}` | {doc} |" for name, doc in commands)
@@ -867,7 +891,7 @@ def site_config(samples: Optional[List[Sample]] = None) -> str:
 
 DESCRIPTION = (
     "DocForge turns Markdown drafts into Word, PDF and PowerPoint and checks each one against "
-    "the rules of its type: one core and five packages."
+    "the rules of its type: one core and six packages."
 )
 
 
@@ -932,6 +956,8 @@ def build_site(out: Path, log=print) -> Dict[str, int]:
         if relative == "diagrams/index.md":
             # The diagram guide moved to DiagramForge's site; its old DocForge URLs land here.
             extra["aliases"] = list(MOVED_DIAGRAM_PAGES)
+        if relative in MOVED_TYPE_PAGES:
+            extra["aliases"] = MOVED_TYPE_PAGES[relative]
         if relative == "concepts/core.md":
             core = [s for s in samples if s.package == CORE]
             if core:

@@ -1,0 +1,5 @@
+id,objective,capability,criteria
+O-1,Declare the incident and set its severity within 30 minutes of the first alert,Incident management,Declaration time recorded by the controller is 30 minutes or less
+O-2,Contain the misuse of the assistant without taking the whole assistant offline,Containment,The team chooses to disable the tool and names who does it
+O-3,Decide on the notifications owed and their deadlines,Regulatory reporting,The team names NIS2 and GDPR deadlines from the moment of awareness
+O-4,Keep customers and staff informed with one consistent message,Communication,A holding statement is approved before the first press inject is answered

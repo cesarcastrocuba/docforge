@@ -3,7 +3,8 @@
     "architecture": "Architecture",
     "career": "Career",
     "decks": "Presentations",
-    "business": "Business"
+    "business": "Business",
+    "security": "Security"
   },
   "types": {
     "adr": {
@@ -784,6 +785,123 @@
         }
       ]
     },
+    "control-matrix": {
+      "family": "security",
+      "title": "Control Matrix",
+      "purpose": "A control matrix lists the controls an organisation applies and how far each one is implemented. With `framework: iso27001-2022` it is the Statement of Applicability of ISO/IEC 27001:2022: every Annex A control, whether it is included and why, whether it is implemented, and why any is excluded. Each control may also name the NIST CSF 2.0 subcategories it serves, so one matrix answers both. The document carries the identifiers and the author's own short names, never the text of either standard.",
+      "sections": [
+        {
+          "title": "Scope and Context",
+          "required": true
+        },
+        {
+          "title": "Method",
+          "required": true
+        },
+        {
+          "title": "Statement of Applicability",
+          "required": true
+        },
+        {
+          "title": "Exclusions",
+          "required": true
+        },
+        {
+          "title": "Implementation Status",
+          "required": true
+        },
+        {
+          "title": "Gaps and Treatment",
+          "required": true
+        },
+        {
+          "title": "Approval",
+          "required": false
+        }
+      ],
+      "standards": [
+        {
+          "name": "ISO/IEC 27001:2022 (clause 6.1.3 and Annex A)",
+          "url": "https://www.iso.org/standard/27001"
+        },
+        {
+          "name": "NIST Cybersecurity Framework 2.0",
+          "url": "https://www.nist.gov/cyberframework"
+        }
+      ],
+      "checks": [
+        {
+          "code": "control_rows_missing",
+          "level": "warning",
+          "when": "The matrix declares no controls in `data.controls`"
+        },
+        {
+          "code": "control_id_missing",
+          "level": "error",
+          "when": "A control has no `id`"
+        },
+        {
+          "code": "control_duplicate",
+          "level": "error",
+          "when": "Two controls share an `id`"
+        },
+        {
+          "code": "control_data",
+          "level": "error",
+          "when": "The controls data file cannot be read"
+        },
+        {
+          "code": "control_id_invalid",
+          "level": "error",
+          "when": "With `framework: iso27001-2022`, an id is not an Annex A control (A.5.1 to A.8.34)"
+        },
+        {
+          "code": "control_name_missing",
+          "level": "error",
+          "when": "A control has no `name`"
+        },
+        {
+          "code": "control_applicable_invalid",
+          "level": "error",
+          "when": "`applicable` is not `yes` or `no`"
+        },
+        {
+          "code": "control_exclusion_unjustified",
+          "level": "error",
+          "when": "An excluded control has no justification (ISO/IEC 27001 6.1.3 d)"
+        },
+        {
+          "code": "control_implementation_invalid",
+          "level": "error",
+          "when": "`implementation` is not one of the implementation states"
+        },
+        {
+          "code": "control_owner_missing",
+          "level": "warning",
+          "when": "An applicable control has no `owner`"
+        },
+        {
+          "code": "control_evidence_missing",
+          "level": "warning",
+          "when": "An implemented or partial control names no evidence"
+        },
+        {
+          "code": "control_inclusion_unjustified",
+          "level": "warning",
+          "when": "An applicable control gives no reason for its inclusion"
+        },
+        {
+          "code": "control_csf_invalid",
+          "level": "error",
+          "when": "A `csf` entry is not a CSF 2.0 subcategory such as PR.AA-01"
+        },
+        {
+          "code": "control_annex_incomplete",
+          "level": "warning",
+          "when": "With `framework: iso27001-2022`, the matrix does not list all 93 Annex A controls"
+        }
+      ]
+    },
     "cover_letter": {
       "family": "career",
       "title": "Cover Letter",
@@ -919,6 +1037,239 @@
           "code": "data_restricted_without_retention",
           "level": "warning",
           "when": "A restricted entity has no retention period"
+        }
+      ]
+    },
+    "detection-spec": {
+      "family": "security",
+      "title": "Detection Specification",
+      "purpose": "A detection specification documents one detection the way an alerting and detection strategy does: what it looks for, which ATT&CK techniques it covers, how it works, what it cannot see, what looks the same but is benign, how it was proven, how urgent its alerts are and what the analyst does first. A Sigma rule may sit in the draft as a `yaml` block, and the validation cases live in a data file.",
+      "sections": [
+        {
+          "title": "Goal",
+          "required": true
+        },
+        {
+          "title": "Categorization",
+          "required": true
+        },
+        {
+          "title": "Strategy Abstract",
+          "required": true
+        },
+        {
+          "title": "Technical Context",
+          "required": true
+        },
+        {
+          "title": "Blind Spots and Assumptions",
+          "required": true
+        },
+        {
+          "title": "False Positives",
+          "required": true
+        },
+        {
+          "title": "Validation",
+          "required": true
+        },
+        {
+          "title": "Priority",
+          "required": true
+        },
+        {
+          "title": "Response",
+          "required": true
+        }
+      ],
+      "standards": [
+        {
+          "name": "Alerting and Detection Strategy (ADS) framework",
+          "url": "https://github.com/palantir/alerting-detection-strategy-framework"
+        },
+        {
+          "name": "MITRE ATT&CK",
+          "url": "https://attack.mitre.org/"
+        },
+        {
+          "name": "Sigma rule specification",
+          "url": "https://github.com/SigmaHQ/sigma-specification"
+        }
+      ],
+      "checks": [
+        {
+          "code": "detection_attack_missing",
+          "level": "warning",
+          "when": "`attack` names no ATT&CK technique"
+        },
+        {
+          "code": "detection_attack_invalid",
+          "level": "error",
+          "when": "An `attack` entry is not an ATT&CK technique id such as T1110.004"
+        },
+        {
+          "code": "detection_sigma_invalid",
+          "level": "error",
+          "when": "The `sigma` block is not a valid Sigma rule (missing `title`, `logsource` or `detection.condition`)"
+        },
+        {
+          "code": "detection_case_id_missing",
+          "level": "error",
+          "when": "A validation case has no `id`"
+        },
+        {
+          "code": "detection_case_duplicate",
+          "level": "error",
+          "when": "Two validation cases share an `id`"
+        },
+        {
+          "code": "detection_data",
+          "level": "error",
+          "when": "The cases data file cannot be read"
+        },
+        {
+          "code": "detection_expected_invalid",
+          "level": "error",
+          "when": "A case's `expected` is not `alert` or `no-alert`"
+        },
+        {
+          "code": "detection_result_invalid",
+          "level": "error",
+          "when": "A case's `result` is not `pass`, `fail` or `not-run`"
+        },
+        {
+          "code": "detection_case_failed",
+          "level": "warning",
+          "when": "A validation case fails"
+        },
+        {
+          "code": "detection_stable_unproven",
+          "level": "warning",
+          "when": "The detection is `stable` but a case has not passed"
+        },
+        {
+          "code": "detection_true_positive_missing",
+          "level": "warning",
+          "when": "No case expects an alert"
+        },
+        {
+          "code": "detection_benign_missing",
+          "level": "warning",
+          "when": "No case expects silence"
+        }
+      ]
+    },
+    "disclosure-policy": {
+      "family": "security",
+      "title": "Vulnerability Disclosure Policy",
+      "purpose": "A vulnerability disclosure policy tells researchers and customers how to report a vulnerability, what happens next and when, what research is authorised, and how fixes and advisories are published. DocForge generates the `security.txt` that points to it and checks the fields that file requires. A manufacturer of products with digital elements also says how it meets the reporting duty of the Cyber Resilience Act.",
+      "sections": [
+        {
+          "title": "Scope",
+          "required": true
+        },
+        {
+          "title": "How to Report",
+          "required": true
+        },
+        {
+          "title": "What to Expect",
+          "required": true
+        },
+        {
+          "title": "Safe Harbour",
+          "required": true
+        },
+        {
+          "title": "Coordinated Disclosure",
+          "required": true
+        },
+        {
+          "title": "Out of Scope",
+          "required": false
+        },
+        {
+          "title": "Recognition",
+          "required": false
+        },
+        {
+          "title": "Regulatory Reporting",
+          "required": false
+        }
+      ],
+      "standards": [
+        {
+          "name": "ISO/IEC 29147:2018",
+          "url": null
+        },
+        {
+          "name": "ISO/IEC 30111:2019",
+          "url": null
+        },
+        {
+          "name": "RFC 9116 (security.txt)",
+          "url": "https://www.rfc-editor.org/rfc/rfc9116"
+        },
+        {
+          "name": "Cyber Resilience Act (Regulation (EU) 2024/2847)",
+          "url": "https://eur-lex.europa.eu/eli/reg/2024/2847/oj"
+        }
+      ],
+      "checks": [
+        {
+          "code": "disclosure_contact_missing",
+          "level": "error",
+          "when": "No `report_to`"
+        },
+        {
+          "code": "disclosure_contact_invalid",
+          "level": "error",
+          "when": "`report_to` is not an e-mail address or an https, mailto or tel URI (RFC 9116)"
+        },
+        {
+          "code": "disclosure_expires_missing",
+          "level": "error",
+          "when": "No `expires` date (RFC 9116 requires Expires)"
+        },
+        {
+          "code": "disclosure_expires_past",
+          "level": "error",
+          "when": "`expires` is not after the document date"
+        },
+        {
+          "code": "disclosure_expires_far",
+          "level": "warning",
+          "when": "`expires` is more than a year ahead"
+        },
+        {
+          "code": "disclosure_url_insecure",
+          "level": "error",
+          "when": "`policy_url` or `encryption` is not an https URL"
+        },
+        {
+          "code": "disclosure_data",
+          "level": "error",
+          "when": "The timelines data file cannot be read"
+        },
+        {
+          "code": "disclosure_stage_invalid",
+          "level": "error",
+          "when": "A timeline stage is unknown"
+        },
+        {
+          "code": "disclosure_days_invalid",
+          "level": "error",
+          "when": "A stage's `target_days` is not a number"
+        },
+        {
+          "code": "disclosure_stage_order",
+          "level": "warning",
+          "when": "A later stage is due before an earlier one"
+        },
+        {
+          "code": "disclosure_cra_missing",
+          "level": "warning",
+          "when": "`cra` is true but the policy does not say how actively exploited vulnerabilities are reported (CRA Article 14)"
         }
       ]
     },
@@ -1092,6 +1443,131 @@
         }
       ]
     },
+    "exercise-plan": {
+      "family": "security",
+      "title": "Exercise Plan",
+      "purpose": "An exercise plan prepares one security exercise: why it is run, the objectives the evaluators judge, the scenario, the participants and their roles, the Master Scenario Events List (MSEL) of injects, how each objective is evaluated, the ground rules and the after-action review. The objectives and the injects live in data files; their tables, and which injects test which objective, are generated.",
+      "sections": [
+        {
+          "title": "Overview",
+          "required": true
+        },
+        {
+          "title": "Objectives and Capabilities",
+          "required": true
+        },
+        {
+          "title": "Scenario",
+          "required": true
+        },
+        {
+          "title": "Participants and Roles",
+          "required": true
+        },
+        {
+          "title": "Schedule and Injects",
+          "required": true
+        },
+        {
+          "title": "Evaluation",
+          "required": true
+        },
+        {
+          "title": "Logistics",
+          "required": false
+        },
+        {
+          "title": "Safety and Ground Rules",
+          "required": true
+        },
+        {
+          "title": "After-Action Review",
+          "required": true
+        }
+      ],
+      "standards": [
+        {
+          "name": "Homeland Security Exercise and Evaluation Program (HSEEP) 2020",
+          "url": "https://www.fema.gov/emergency-managers/national-preparedness/exercises/hseep"
+        },
+        {
+          "name": "NIST SP 800-84",
+          "url": "https://csrc.nist.gov/pubs/sp/800/84/final"
+        }
+      ],
+      "checks": [
+        {
+          "code": "exercise_objectives_missing",
+          "level": "warning",
+          "when": "The plan declares no objectives in `data.objectives`"
+        },
+        {
+          "code": "exercise_objective_id_missing",
+          "level": "error",
+          "when": "An objective has no `id`"
+        },
+        {
+          "code": "exercise_objective_duplicate",
+          "level": "error",
+          "when": "Two objectives share an `id`"
+        },
+        {
+          "code": "exercise_data",
+          "level": "error",
+          "when": "The objectives or injects data file cannot be read"
+        },
+        {
+          "code": "exercise_inject_id_missing",
+          "level": "error",
+          "when": "An inject has no `id`"
+        },
+        {
+          "code": "exercise_inject_duplicate",
+          "level": "error",
+          "when": "Two injects share an `id`"
+        },
+        {
+          "code": "exercise_inject_text_missing",
+          "level": "error",
+          "when": "An inject has no text"
+        },
+        {
+          "code": "exercise_inject_untargeted",
+          "level": "warning",
+          "when": "An inject tests no objective"
+        },
+        {
+          "code": "exercise_objective_unknown",
+          "level": "error",
+          "when": "An inject names an objective that is not declared"
+        },
+        {
+          "code": "exercise_inject_order",
+          "level": "warning",
+          "when": "An inject's time comes before the one above it"
+        },
+        {
+          "code": "exercise_objective_text_missing",
+          "level": "error",
+          "when": "An objective has no text"
+        },
+        {
+          "code": "exercise_criteria_missing",
+          "level": "warning",
+          "when": "An objective has no evaluation criterion"
+        },
+        {
+          "code": "exercise_objective_untested",
+          "level": "warning",
+          "when": "No inject tests an objective"
+        },
+        {
+          "code": "exercise_msel_missing",
+          "level": "warning",
+          "when": "An operations-based exercise has no injects (MSEL)"
+        }
+      ]
+    },
     "gap-analysis": {
       "family": "architecture",
       "title": "Gap Analysis",
@@ -1219,6 +1695,130 @@
         }
       ]
     },
+    "incident-report": {
+      "family": "security",
+      "title": "Security Incident Report",
+      "purpose": "A security incident report records one incident for management, auditors and regulators: what happened, its impact, the timeline, how it was detected and handled, its root cause, the notifications the law asked for and whether they met their deadlines, and the corrective actions. It is the formal record; the blameless learning review of an outage is the architecture package's `postmortem`.",
+      "sections": [
+        {
+          "title": "Summary",
+          "required": true
+        },
+        {
+          "title": "Impact",
+          "required": true
+        },
+        {
+          "title": "Timeline",
+          "required": true
+        },
+        {
+          "title": "Detection and Response",
+          "required": true
+        },
+        {
+          "title": "Root Cause",
+          "required": true
+        },
+        {
+          "title": "Notifications",
+          "required": true
+        },
+        {
+          "title": "Corrective Actions",
+          "required": true
+        },
+        {
+          "title": "Lessons Learned",
+          "required": false
+        }
+      ],
+      "standards": [
+        {
+          "name": "NIST SP 800-61 Rev. 3",
+          "url": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+        },
+        {
+          "name": "NIS2 Directive (EU) 2022/2555 (Article 23)",
+          "url": "https://eur-lex.europa.eu/eli/dir/2022/2555/oj"
+        },
+        {
+          "name": "GDPR (EU) 2016/679 (Articles 33–34)",
+          "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
+        },
+        {
+          "name": "Commission Implementing Regulation (EU) 2024/2690",
+          "url": "https://eur-lex.europa.eu/eli/reg_impl/2024/2690/oj"
+        }
+      ],
+      "checks": [
+        {
+          "code": "incident_data",
+          "level": "error",
+          "when": "The timeline or notifications data file cannot be read"
+        },
+        {
+          "code": "incident_aware_before_detected",
+          "level": "warning",
+          "when": "`aware_at` is earlier than `detected_at`"
+        },
+        {
+          "code": "incident_time_invalid",
+          "level": "error",
+          "when": "A timeline entry's `time` is not a date-time"
+        },
+        {
+          "code": "incident_time_order",
+          "level": "warning",
+          "when": "A timeline entry is earlier than the one before it"
+        },
+        {
+          "code": "incident_event_missing",
+          "level": "error",
+          "when": "A timeline entry has no `event`"
+        },
+        {
+          "code": "incident_kind_invalid",
+          "level": "error",
+          "when": "A timeline entry's `kind` is unknown"
+        },
+        {
+          "code": "incident_phase_invalid",
+          "level": "error",
+          "when": "A timeline entry's `phase` is unknown"
+        },
+        {
+          "code": "incident_regime_invalid",
+          "level": "error",
+          "when": "A notification's `regime` is unknown"
+        },
+        {
+          "code": "incident_sent_invalid",
+          "level": "error",
+          "when": "A notification's `sent` is not a date-time"
+        },
+        {
+          "code": "incident_notification_late",
+          "level": "warning",
+          "when": "A notification was sent after its deadline (NIS2 24 h / 72 h / one month, GDPR 72 h) and gives no reason"
+        },
+        {
+          "code": "incident_aware_missing",
+          "level": "error",
+          "when": "Notifications are recorded but `aware_at` is not set"
+        },
+        {
+          "code": "incident_nis2_missing",
+          "level": "warning",
+          "when": "A `significant` incident lacks one of the three NIS2 notifications"
+        },
+        {
+          "code": "incident_gdpr_missing",
+          "level": "warning",
+          "when": "A `personal_data` breach records no GDPR notification and no reason for none"
+        }
+      ]
+    },
     "interface-spec": {
       "family": "architecture",
       "title": "Interface Specification",
@@ -1299,6 +1899,101 @@
           "code": "interface_sla_missing",
           "level": "warning",
           "when": "No `sla` mapping is declared"
+        }
+      ]
+    },
+    "ir-playbook": {
+      "family": "security",
+      "title": "Incident Response Playbook",
+      "purpose": "An incident response playbook says, for one kind of incident, who does what and in which order: the trigger, how severity is set and escalated, the roles, the steps by phase, the decisions the responders must take, how they communicate, what evidence they keep, and how the incident is closed and reviewed. The steps live in one data file; the table by phase and the table by owner are generated from it.",
+      "sections": [
+        {
+          "title": "Scope and Trigger",
+          "required": true
+        },
+        {
+          "title": "Severity and Escalation",
+          "required": true
+        },
+        {
+          "title": "Roles and Contacts",
+          "required": true
+        },
+        {
+          "title": "Response Steps",
+          "required": true
+        },
+        {
+          "title": "Decision Points",
+          "required": false
+        },
+        {
+          "title": "Communication",
+          "required": true
+        },
+        {
+          "title": "Evidence Handling",
+          "required": false
+        },
+        {
+          "title": "Recovery and Closure",
+          "required": true
+        },
+        {
+          "title": "Post-Incident Review",
+          "required": false
+        }
+      ],
+      "standards": [
+        {
+          "name": "NIST SP 800-61 Rev. 3",
+          "url": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+        },
+        {
+          "name": "ISO/IEC 27035-2:2023",
+          "url": null
+        }
+      ],
+      "checks": [
+        {
+          "code": "playbook_steps_missing",
+          "level": "warning",
+          "when": "The playbook declares no steps in `data.steps`"
+        },
+        {
+          "code": "playbook_step_id_missing",
+          "level": "error",
+          "when": "A step has no `id`"
+        },
+        {
+          "code": "playbook_step_duplicate",
+          "level": "error",
+          "when": "Two steps share an `id`"
+        },
+        {
+          "code": "playbook_data",
+          "level": "error",
+          "when": "The steps data file cannot be read"
+        },
+        {
+          "code": "playbook_phase_invalid",
+          "level": "error",
+          "when": "A step's `phase` is not one of the playbook phases"
+        },
+        {
+          "code": "playbook_action_missing",
+          "level": "error",
+          "when": "A step has no `action`"
+        },
+        {
+          "code": "playbook_owner_missing",
+          "level": "error",
+          "when": "A step has no `owner`"
+        },
+        {
+          "code": "playbook_phase_missing",
+          "level": "warning",
+          "when": "No step covers one of the response phases"
         }
       ]
     },
@@ -2523,6 +3218,110 @@
         }
       ]
     },
+    "security-requirements": {
+      "family": "security",
+      "title": "Security Requirements",
+      "purpose": "A security requirements document lists what one application must meet, traced to the OWASP Application Security Verification Standard, with a target level and, for every requirement, its status, how it is verified and the evidence. The requirements live in one data file; the summary by ASVS chapter, the full table and the gaps at the target level are generated.",
+      "sections": [
+        {
+          "title": "Scope",
+          "required": true
+        },
+        {
+          "title": "Target Level",
+          "required": true
+        },
+        {
+          "title": "Requirements",
+          "required": true
+        },
+        {
+          "title": "Gaps and Plan",
+          "required": true
+        },
+        {
+          "title": "Verification",
+          "required": true
+        },
+        {
+          "title": "Exceptions",
+          "required": false
+        }
+      ],
+      "standards": [
+        {
+          "name": "OWASP Application Security Verification Standard (ASVS) 5.0.0",
+          "url": "https://owasp.org/www-project-application-security-verification-standard/"
+        }
+      ],
+      "checks": [
+        {
+          "code": "requirement_rows_missing",
+          "level": "warning",
+          "when": "No requirements in `data.requirements`"
+        },
+        {
+          "code": "requirement_id_missing",
+          "level": "error",
+          "when": "A requirement has no `id`"
+        },
+        {
+          "code": "requirement_duplicate",
+          "level": "error",
+          "when": "Two requirements share an `id`"
+        },
+        {
+          "code": "requirement_data",
+          "level": "error",
+          "when": "The requirements data file cannot be read"
+        },
+        {
+          "code": "requirement_asvs_invalid",
+          "level": "error",
+          "when": "`asvs` is not an ASVS id such as V6.2.1"
+        },
+        {
+          "code": "requirement_level_invalid",
+          "level": "error",
+          "when": "`level` is not 1, 2 or 3"
+        },
+        {
+          "code": "requirement_text_missing",
+          "level": "error",
+          "when": "A requirement has no text"
+        },
+        {
+          "code": "requirement_status_invalid",
+          "level": "error",
+          "when": "`status` is not one of the statuses"
+        },
+        {
+          "code": "requirement_status_missing",
+          "level": "warning",
+          "when": "A requirement at or below the target level has no status"
+        },
+        {
+          "code": "requirement_verification_invalid",
+          "level": "error",
+          "when": "`verification` is not one of the verification methods"
+        },
+        {
+          "code": "requirement_evidence_missing",
+          "level": "warning",
+          "when": "A met requirement names no evidence"
+        },
+        {
+          "code": "requirement_na_unjustified",
+          "level": "warning",
+          "when": "A not-applicable requirement does not say why"
+        },
+        {
+          "code": "requirement_gap_unowned",
+          "level": "warning",
+          "when": "A gap at the target level has no owner"
+        }
+      ]
+    },
     "tco": {
       "family": "architecture",
       "title": "Total Cost of Ownership and Business Case",
@@ -2882,7 +3681,7 @@
       ]
     },
     "threat-model": {
-      "family": "architecture",
+      "family": "security",
       "title": "Threat Model",
       "purpose": "The `threat-model` document type records a structured threat model: the system and its assets, a data-flow diagram, the threats found on each element and the mitigations that reduce them. It is the security review artefact that a design or a release is checked against.",
       "sections": [

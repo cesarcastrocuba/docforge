@@ -51,6 +51,7 @@ def test_pack_discovery():
     assert "sad" in all_types
     assert "arch-review" in all_types
     assert "threat-model" in all_types
+    assert pack_for("threat-model").name == "security"
 
 
 def test_frontmatter_fields_adr():

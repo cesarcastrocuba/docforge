@@ -88,11 +88,14 @@ def test_the_packaged_reference_matches_the_docs():
 def test_every_architecture_type_has_a_purpose_sections_and_standards():
     types = load_reference()["types"]
     architecture = [name for name, item in types.items() if item["family"] == "architecture"]
-    assert len(architecture) == 31
-    for name in architecture:
+    security = [name for name, item in types.items() if item["family"] == "security"]
+    assert len(architecture) == 30
+    assert len(security) == 8
+    for name in architecture + security:
         item = types[name]
         assert item["purpose"] and item["sections"] and item["standards"], name
     assert any(check["code"] == "adr_option_chosen" for check in types["adr"]["checks"])
+    assert any(check["code"] == "control_id_invalid" for check in types["control-matrix"]["checks"])
 
 
 def test_the_guidance_names_the_vendor_advice_and_the_icon_terms():

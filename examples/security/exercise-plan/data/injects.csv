@@ -1,0 +1,7 @@
+id,time,inject,from,to,expected_action,objectives
+I-01,T+0m,The refund anomaly alert fires: refunds from the assistant are five times the usual rate,SIEM (controller),SOC analyst,Open a case and page the incident manager,O-1
+I-02,T+15m,Customer service reports a customer who received a refund they did not ask for,Customer service lead (controller),Incident manager,Link the report to the case and declare the incident,O-1
+I-03,T+30m,Logs show the assistant calling the refund tool after messages that look like instructions,AI platform engineer (controller),Incident team,Decide what to disable and who does it,O-2
+I-04,T+50m,The data protection officer asks whether customer names were exposed,Data protection officer (controller),Incident manager,Start the notification assessment and record the time of awareness,O-3
+I-05,T+70m,A journalist asks the press office whether the store was hacked,Press office (controller),Communications lead,Answer with the approved holding statement,O-4
+I-06,T+90m,The payment provider offers to reverse the refunds in bulk,Payment provider (controller),Incident manager,Accept and record the reversal reference,O-2

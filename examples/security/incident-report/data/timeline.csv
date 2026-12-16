@@ -1,0 +1,9 @@
+time,event,kind,phase
+2026-10-14T01:52Z,Assistant refunds rise to five times the usual rate,event,detect
+2026-10-14T02:10Z,Refund anomaly detection alerts the SOC,event,detect
+2026-10-14T02:25Z,Incident declared at severity 2,milestone,detect
+2026-10-14T02:40Z,Refund tool of the assistant disabled,action,respond
+2026-10-14T03:05Z,No new fraudulent refunds for 20 minutes: contained,milestone,respond
+2026-10-14T09:30Z,Prompt filter and refund limit deployed,action,recover
+2026-10-14T16:00Z,Fraudulent refunds reversed with the payment provider,action,recover
+2026-10-15T11:00Z,Incident closed,milestone,recover

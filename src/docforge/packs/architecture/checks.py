@@ -38,7 +38,6 @@ from docforge.packs.architecture.tco import check_tco
 from docforge.packs.architecture.tech_debt_register import check_tech_debt_register
 from docforge.packs.architecture.tech_eval import check_tech_eval
 from docforge.packs.architecture.tech_standards import check_tech_standards
-from docforge.packs.architecture.threat_model import check_threat_model
 from docforge.packs.architecture.value_stream import check_value_stream
 
 
@@ -333,8 +332,6 @@ def check(
         check_principles(ir, root, report)
     elif doc_type == "arch-review":
         check_arch_review(ir, root, report)
-    elif doc_type == "threat-model":
-        check_threat_model(ir, root, report)
     elif doc_type == "capability-map":
         check_capability_map(ir, root, report)
     elif doc_type == "tco":

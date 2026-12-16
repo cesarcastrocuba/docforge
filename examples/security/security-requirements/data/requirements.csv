@@ -1,0 +1,10 @@
+id,asvs,requirement,level,status,verification,evidence,owner
+SR-01,V6.2.1,Passwords are at least 8 characters and the store does not truncate them,1,met,test,Sign-up test suite,Identity team
+SR-02,V6.2.12,New and changed passwords are checked against a list of breached passwords,2,met,test,Breached-password check in the sign-up and change flows,Identity team
+SR-03,V6.3.1,Repeated failed sign-ins are slowed down without locking the account out,1,partial,test,Rate limit per account; no limit per source yet,Identity team
+SR-04,V7.2.1,Session tokens are checked on the server for every request that needs a session,1,met,review,Code review of the session middleware,Web platform
+SR-05,V7.4.1,Signing out ends the session on the server,1,met,test,Session tests,Web platform
+SR-06,V8.2.1,Every order endpoint checks that the order belongs to the signed-in customer,1,met,test,Authorisation tests for the order API,Order platform
+SR-07,V8.2.2,Customer service can only open the orders of the case they are working on,2,not-met,review,,Customer service tools
+SR-08,V12.1.1,Only TLS 1.2 and 1.3 are offered on public endpoints,1,met,inspection,Weekly TLS scan report,Platform security
+SR-09,V14.2.1,Card data never reaches the store; the payment page belongs to the provider,1,not-applicable,analysis,The store never receives card numbers,Payments

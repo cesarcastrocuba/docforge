@@ -34,7 +34,6 @@ from docforge.packs.architecture.tco import TcoFields
 from docforge.packs.architecture.tech_debt_register import TechDebtRegisterFields
 from docforge.packs.architecture.tech_eval import TechEvalFields
 from docforge.packs.architecture.tech_standards import TechStandardsFields
-from docforge.packs.architecture.threat_model import ThreatModelFields
 from docforge.packs.architecture.value_stream import ValueStreamFields
 
 ADR_STATUSES = ("proposed", "accepted", "rejected", "deprecated", "superseded")
@@ -141,7 +140,6 @@ FIELDS = {
     "interface-spec": InterfaceSpecFields,
     "principles": PrinciplesFields,
     "arch-review": ArchReviewFields,
-    "threat-model": ThreatModelFields,
     "capability-map": CapabilityMapFields,
     "tco": TcoFields,
     "roadmap": RoadmapFields,

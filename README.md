@@ -10,7 +10,7 @@ Python, or through an MCP server for coding agents.
 **Documentation:** [docs/index.md](docs/index.md) ·
 **Architecture examples:** <https://cesarcastrocuba.github.io/docforge-solutions-architecture/>
 
-## One core, five packages
+## One core, six packages
 
 The core builds, checks and publishes any document. A package adds what one kind
 of work needs: document types, the standards they follow, templates, commands
@@ -18,7 +18,8 @@ and checks.
 
 | Package | Code name | Types | Read |
 | --- | --- | --- | --- |
-| Architecture | `architecture` | 31 types, each following a published standard: ADR (MADR 4.0.0), SAD (arc42 9.1, C4, ISO/IEC/IEEE 42010), RFC, technology evaluation, TCO, roadmap, architecture review (ATAM), threat model (STRIDE), interface spec (OpenAPI, AsyncAPI), principles, capability map, low-level design, production readiness, migration plan, BC/DR, architecture vision, architecture contract, application portfolio, data architecture, postmortem, reference architecture, risk register, domain model (DDD, Bounded Context Canvas), quality attribute scenarios (SEI ATAM, ISO/IEC 25010:2023), gap analysis (TOGAF), value stream (TOGAF Series Guide, BIZBOK), technical debt register (SEI technical debt item), technology standards (TOGAF Standards Information Base), business case (HM Treasury Five Case Model), API design guidelines (BCP 14, RFC 9457, OpenAPI), operating model (Operating Model Canvas, Ross, Weill and Robertson) | [Architecture](docs/packs/architecture/index.md) |
+| Architecture | `architecture` | 30 types, each following a published standard: ADR (MADR 4.0.0), SAD (arc42 9.1, C4, ISO/IEC/IEEE 42010), RFC, technology evaluation, TCO, roadmap, architecture review (ATAM), interface spec (OpenAPI, AsyncAPI), principles, capability map, low-level design, production readiness, migration plan, BC/DR, architecture vision, architecture contract, application portfolio, data architecture, postmortem, reference architecture, risk register, domain model (DDD, Bounded Context Canvas), quality attribute scenarios (SEI ATAM, ISO/IEC 25010:2023), gap analysis (TOGAF), value stream (TOGAF Series Guide, BIZBOK), technical debt register (SEI technical debt item), technology standards (TOGAF Standards Information Base), business case (HM Treasury Five Case Model), API design guidelines (BCP 14, RFC 9457, OpenAPI), operating model (Operating Model Canvas, Ross, Weill and Robertson) | [Architecture](docs/packs/architecture/index.md) |
+| Security | `security` | 8 types: threat model (STRIDE per element, OWASP Threat Modeling Process), control matrix (ISO/IEC 27001:2022 Statement of Applicability, NIST CSF 2.0), security requirements (OWASP ASVS 5.0), detection specification (MITRE ATT&CK, Sigma, Palantir ADS), incident response playbook (NIST SP 800-61 Rev. 3, ISO/IEC 27035-2), exercise plan (HSEEP), incident report (NIST SP 800-61 Rev. 3, NIS2 Article 23, GDPR Articles 33-34), vulnerability disclosure policy (ISO/IEC 29147, RFC 9116, CRA Article 14) | [Security](docs/packs/security/index.md) |
 | Career | `curriculum` | CV and cover letter for one job offer, with evidence and ATS checks | [Career](docs/packs/curriculum/index.md) |
 | Presentations | `presentation` | Slide decks with ten layouts, full, share and condensed variants | [Presentations](docs/packs/presentation/index.md) |
 | Business | `proposal` | Technical and commercial proposals | [Business](docs/packs/proposal/index.md) |
