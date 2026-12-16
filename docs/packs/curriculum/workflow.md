@@ -1,6 +1,6 @@
 # Career workflow
 
-Every step of the [Career package](index.md), from your raw record to a released
+Every step of the [Career pack](index.md), from your raw record to a released
 application. Clean copies to send are described in [Sharing documents](../../guides/sharing.md).
 
 ## 1. Ingest your record

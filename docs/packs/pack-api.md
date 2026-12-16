@@ -85,7 +85,7 @@ site:
 `phases` groups the types on the DocForge site and drives the phase filter of
 an example site; `roles` fills the "Usually written by" column of its
 Standards table. Both name only the pack's own types. `diagrams: true` puts
-the diagram types on the package's overview page. A role is a guide:
+the diagram types on the pack's overview page. A role is a guide:
 anyone may write any type.
 
 The core joins the orders of all packs in load order. A type that no pack

@@ -89,19 +89,19 @@ def test_the_config_has_no_switcher_and_has_the_package_menu(site):
     config = yaml.safe_load((site / "_quarto.yml").read_text(encoding="utf-8"))
     navbar = config["website"]["navbar"]
     assert "left" not in navbar
-    menu = next(item for item in navbar["right"] if item.get("text") == "Packages")["menu"]
-    assert menu[0] == {"text": "All packages", "href": "concepts/packages.md"} and len(menu) == len(load_packs()) + 1
+    menu = next(item for item in navbar["right"] if item.get("text") == "Packs")["menu"]
+    assert menu[0] == {"text": "All packs", "href": "concepts/packages.md"} and len(menu) == len(load_packs()) + 1
     # Get started, Packages, Examples (the example sites, round 3), Reference.
-    assert [item.get("text") for item in navbar["right"][:4]] == ["Get started", "Packages", "Examples", "Reference"]
+    assert [item.get("text") for item in navbar["right"][:4]] == ["Get started", "Packs", "Examples", "Reference"]
     assert navbar["right"][2]["href"] == "examples.qmd"
     reference = navbar["right"][3]["menu"]
     assert [item["text"] for item in reference] == ["Document types", "Diagrams", "Guides", "Automation", "Commands"]
     sidebar = config["website"]["sidebar"]
     assert sidebar["style"] == "floating"
     titles = [entry["section"] for entry in sidebar["contents"]]
-    assert titles == ["Get started", "Packages", "Reference"]
+    assert titles == ["Get started", "Packs", "Reference"]
     packages = sidebar["contents"][1]
-    assert packages["contents"][0] == {"href": "concepts/packages.md", "text": "All packages"}
+    assert packages["contents"][0] == {"href": "concepts/packages.md", "text": "All packs"}
     order = sorted(load_packs(), key=lambda p: (p.family is None, -len(p.doc_types), p.name))
     assert [entry["section"] for entry in packages["contents"][1:]] == [p.display_title for p in order]
 
@@ -161,7 +161,7 @@ def test_every_link_resolves_and_a_broken_one_is_reported(site):
 def test_the_site_writes_robots_and_an_llms_guide(site):
     assert (site / "robots.txt").read_text(encoding="utf-8").endswith("/docforge/sitemap.xml\n")
     guide = (site / "llms.txt").read_text(encoding="utf-8")
-    assert guide.startswith("# DocForge\n") and "## Packages" in guide and "/packs/architecture/types/adr.html" in guide
+    assert guide.startswith("# DocForge\n") and "## Packs" in guide and "/packs/architecture/types/adr.html" in guide
 
 
 def test_the_diagrams_page_draws_its_example_beside_its_yaml(site):
@@ -238,7 +238,7 @@ def test_sample_page_has_header_card_and_section_headings_below_the_title(tmp_pa
 def test_sample_page_breadcrumb_for_phased_unphased_and_core(site):
     phased = (site / "samples" / "architecture" / "adr" / "0001-use-postgresql" / "index.qmd").read_text(encoding="utf-8")
     assert '<nav aria-label="Breadcrumb"><ol class="df-breadcrumb">' in phased
-    assert 'concepts/packages.html">Packages</a>' in phased
+    assert 'concepts/packages.html">Packs</a>' in phased
     assert 'packs/architecture/index.html">Architecture</a>' in phased
     assert 'packs/architecture/phases/design.html">Design</a>' in phased
     assert 'packs/architecture/types/adr.html">' in phased

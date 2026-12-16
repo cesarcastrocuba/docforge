@@ -10,13 +10,13 @@ Python, or through an MCP server for coding agents.
 **Documentation:** [docs/index.md](docs/index.md) ·
 **Architecture examples:** <https://cesarcastrocuba.github.io/docforge-solutions-architecture/>
 
-## One core, six packages
+## One core, six packs
 
-The core builds, checks and publishes any document. A package adds what one kind
+The core builds, checks and publishes any document. A pack adds what one kind
 of work needs: document types, the standards they follow, templates, commands
 and checks.
 
-| Package | Code name | Types | Read |
+| Pack | Code name | Types | Read |
 | --- | --- | --- | --- |
 | Architecture | `architecture` | 30 types, each following a published standard: ADR (MADR 4.0.0), SAD (arc42 9.1, C4, ISO/IEC/IEEE 42010), RFC, technology evaluation, TCO, roadmap, architecture review (ATAM), interface spec (OpenAPI, AsyncAPI), principles, capability map, low-level design, production readiness, migration plan, BC/DR, architecture vision, architecture contract, application portfolio, data architecture, postmortem, reference architecture, risk register, domain model (DDD, Bounded Context Canvas), quality attribute scenarios (SEI ATAM, ISO/IEC 25010:2023), gap analysis (TOGAF), value stream (TOGAF Series Guide, BIZBOK), technical debt register (SEI technical debt item), technology standards (TOGAF Standards Information Base), business case (HM Treasury Five Case Model), API design guidelines (BCP 14, RFC 9457, OpenAPI), operating model (Operating Model Canvas, Ross, Weill and Robertson) | [Architecture](docs/packs/architecture/index.md) |
 | Security | `security` | 8 types: threat model (STRIDE per element, OWASP Threat Modeling Process), control matrix (ISO/IEC 27001:2022 Statement of Applicability, NIST CSF 2.0), security requirements (OWASP ASVS 5.0), detection specification (MITRE ATT&CK, Sigma, Palantir ADS), incident response playbook (NIST SP 800-61 Rev. 3, ISO/IEC 27035-2), exercise plan (HSEEP), incident report (NIST SP 800-61 Rev. 3, NIS2 Article 23, GDPR Articles 33-34), vulnerability disclosure policy (ISO/IEC 29147, RFC 9116, CRA Article 14) | [Security](docs/packs/security/index.md) |
@@ -26,7 +26,7 @@ and checks.
 | Generic | `generic` | Any document in the house style, without domain checks | [Generic](docs/packs/generic/index.md) |
 
 A project or an installed Python package can add its own package:
-[Write your own package](docs/packs/authoring.md).
+[Write your own pack](docs/packs/authoring.md).
 
 ## Quick start
 
@@ -41,10 +41,10 @@ uv run docforge validate workspace/sad/checkout/         # block on errors
 uv run docforge publish workspace/sad/checkout/          # immutable v1
 ```
 
-Each package page starts with its own version of these steps. See
+Each pack page starts with its own version of these steps. See
 [Getting started](docs/getting-started.md).
 
-## What the core gives every package
+## What the core gives every pack
 
 | Area | What you get | Docs |
 | --- | --- | --- |
@@ -65,8 +65,8 @@ and GitHub Pages for the sites. Details: [Tech stack](docs/concepts/stack.md).
 
 ## Samples and worked cases
 
-Each package page of the [DocForge site](https://cesarcastrocuba.github.io/docforge/) shows samples: one invented
-document per type and template, built with every release. Full scenarios live in example sites, one per package, listed on the site's
+Each pack page of the [DocForge site](https://cesarcastrocuba.github.io/docforge/) shows samples: one invented
+document per type and template, built with every release. Full scenarios live in example sites, one per pack, listed on the site's
 [Examples](https://cesarcastrocuba.github.io/docforge/examples.html) page; the first one is
 [Architecture examples](https://cesarcastrocuba.github.io/docforge-solutions-architecture/).
 See [Samples and worked cases](docs/concepts/samples-and-cases.md).

@@ -1,13 +1,13 @@
 # The core
 
-The core is everything that does not depend on the kind of document. Packages
-plug into it; the core never names a package.
+The core is everything that does not depend on the kind of document. Packs
+plug into it; the core never names a pack.
 
 | Part | What it does | Commands |
 | --- | --- | --- |
 | Drafts | Markdown with YAML frontmatter; `doc_type` selects the profile of a type | `new`, `deck`, `import`, `convert` |
 | Build | Compiles a draft to Word, PDF, PowerPoint, HTML, Markdown or plain text | `build` |
-| Checks | Placeholders, required sections, page limits, cross-references, data files, citations, and the checks a package adds | `validate`, `lint`, `data`, `sources` |
+| Checks | Placeholders, required sections, page limits, cross-references, data files, citations, and the checks a pack adds | `validate`, `lint`, `data`, `sources` |
 | Releases | Immutable versions with a manifest that rebuilds them byte for byte | `publish`, `verify`, `diff`, `status`, `share` |
 | Diagrams | A layout engine for diagrams written in YAML inside the draft | `diagram` |
 | Design | One set of colour, type and spacing tokens for every format | `brand` |
@@ -18,7 +18,7 @@ plug into it; the core never names a package.
 
 1. **Sources (optional).** `ingest` turns raw PDFs, Word files and notes into
    normalized Markdown with a SHA-256 manifest, without any language model. The
-   Career package drafts from these; `convert` and `import` do the same for one
+   Career pack drafts from these; `convert` and `import` do the same for one
    file at a time.
 2. **Draft.** A `draft.md` in `workspace/<type>/<slug>/` with YAML frontmatter.
    `doc_type` picks the profile: required fields, sections, templates, default
@@ -37,7 +37,7 @@ plug into it; the core never names a package.
 
 ## Profiles
 
-A profile is the YAML definition of one document type. Packages ship them in
+A profile is the YAML definition of one document type. Packs ship them in
 `profiles/<type>.yaml`; a project can add `profiles/<type>.yaml` to define a new
 type or override part of a built-in one. See [Document types](document-types.md).
 

@@ -1,6 +1,6 @@
 # Getting started
 
-Install DocForge, check that the machine has what it needs, and build a first document in each package.
+Install DocForge, check that the machine has what it needs, and build a first document in each pack.
 
 ## Install
 
@@ -28,12 +28,12 @@ which formats each one enables. Nothing is required beyond the Python packages t
 build Word and PDF; LibreOffice, Poppler and Tesseract add a filled table of
 contents, PDF previews and OCR. See [Tech stack](concepts/stack.md).
 
-## A first document in each package
+## A first document in each pack
 
-Every package follows the same four steps: create a draft, write it, build it,
+Every pack follows the same four steps: create a draft, write it, build it,
 check it. Then publish an immutable version.
 
-| Package | Create the draft | Then |
+| Pack | Create the draft | Then |
 | --- | --- | --- |
 | Architecture | `uv run docforge new checkout --type sad` | Fill in the twelve arc42 sections in `workspace/sad/checkout/draft.md` |
 | Career | `uv run docforge ingest --domain curriculum`, then `uv run docforge new acme-architect --company "Acme" --role "Architect"` | Write the CV and the letter from your profile and the offer |
@@ -58,7 +58,7 @@ give the same result from the root or from any subfolder.
 
 ## Next
 
-- Read the page of your package: [Architecture](packs/architecture/index.md),
+- Read the page of your pack: [Architecture](packs/architecture/index.md),
   [Career](packs/curriculum/index.md), [Presentations](packs/presentation/index.md),
   [Business](packs/proposal/index.md) or [Generic](packs/generic/index.md).
 - Add diagrams: [Diagrams](diagrams/index.md).

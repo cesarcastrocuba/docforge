@@ -1,4 +1,4 @@
-# Business package (`proposal`)
+# Business pack (`proposal`)
 
 Technical and commercial proposals for a client: scope, approach, plan, team and
 price, with a cover page, a table of contents and numbered sections.

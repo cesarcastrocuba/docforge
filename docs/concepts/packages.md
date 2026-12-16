@@ -1,6 +1,6 @@
-# Packages
+# Packs
 
-A package (a *pack* in the code) holds everything one kind of work needs:
+A pack (a *pack* in the code) holds everything one kind of work needs:
 
 | Part | Where | What it gives |
 | --- | --- | --- |
@@ -9,14 +9,14 @@ A package (a *pack* in the code) holds everything one kind of work needs:
 | Templates | `templates/<type>/` | The look of each format: HTML for PDF, a base DOCX or PPTX |
 | Scaffolds | `scaffolds/<type>.md` | The draft that `docforge new` writes, with every section marked `[TODO]` |
 | Fields, checks, hooks | `fields.py`, `checks.py`, `hooks.py` | Frontmatter models, the type's own checks, generated tables and indexes |
-| Commands | `commands.py` | Commands only this package needs, such as `ingest` and `match` for Career |
+| Commands | `commands.py` | Commands only this pack needs, such as `ingest` and `match` for Career |
 
-The core stays generic: no core file names a package, and a test fails if one
-does. A new kind of document therefore needs a new package, not a core change.
+The core stays generic: no core file names a pack, and a test fails if one
+does. A new kind of document therefore needs a new pack, not a core change.
 
-## The built-in packages
+## The built-in packs
 
-| Package | Code name | Types | Templates | Own commands | Page |
+| Pack | Code name | Types | Templates | Own commands | Page |
 | --- | --- | --- | --- | --- | --- |
 | Architecture | `architecture` | 31 | `modern` per type | none; `new --type` numbers ADR and RFC folders | [Architecture](../packs/architecture/index.md) |
 | Career | `curriculum` | `curriculum`, `cover_letter` | CV: `modern`, `executive`; letter: `modern` | `ingest`, `match`, `track`, `prep`; it also relies on `release`, `status`, `diff`, `ats-check` and `voice` | [Career](../packs/curriculum/index.md) |
@@ -28,9 +28,9 @@ The code name is the folder and the value of `doc_type`; the sites use the
 display name. Generic is the fallback: a draft with no known `doc_type` builds
 as a generic document.
 
-## Which package do I need?
+## Which pack do I need?
 
-| If you need to… | Package | Start with |
+| If you need to… | Pack | Start with |
 | --- | --- | --- |
 | Record a decision, describe a system, review a design, plan a migration | Architecture | `uv run docforge new <slug> --type adr` |
 | Apply to a job offer | Career | `uv run docforge ingest --domain curriculum` |
@@ -38,7 +38,7 @@ as a generic document.
 | Answer a client request | Business | a draft with `doc_type: proposal` |
 | Convert or restyle any document | Generic | `uv run docforge convert <file>` |
 
-## Installed and project packages
+## Installed and project packs
 
 Built-in packs live in `src/docforge/packs/`: `curriculum` (CV and cover
 letter), `proposal`, `presentation`, `architecture` (thirty types), `security` (eight types) and `generic`. A project adds
@@ -53,4 +53,4 @@ uv run docforge packs show proposal
 uv run docforge packs --json
 ```
 
-To write a package, see [Write your own package](../packs/authoring.md) and the [Pack API](../packs/pack-api.md).
+To write a pack, see [Write your own pack](../packs/authoring.md) and the [Pack API](../packs/pack-api.md).

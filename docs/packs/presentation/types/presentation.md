@@ -6,7 +6,7 @@ one-sheet variant. Drafts live in `workspace/presentation/<slug>/draft.md`.
 ## Templates
 
 `base.pptx`, generated from the design tokens, with the ten layouts listed on
-the [package page](../index.md). A project can use its own corporate template
+the [pack page](../index.md). A project can use its own corporate template
 with `base_pptx` in its profile.
 
 ## Checks

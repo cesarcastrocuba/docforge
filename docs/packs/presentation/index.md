@@ -1,4 +1,4 @@
-# Presentations package (`presentation`)
+# Presentations pack (`presentation`)
 
 Slide decks built from Markdown for stakeholders: one idea per slide, a title
 that states the conclusion, the detail in speaker notes, and the sources on the

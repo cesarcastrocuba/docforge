@@ -2,7 +2,7 @@
 
 ``catalog/catalog.json`` in the DocForge repository lists every released
 example repository (``docforge catalog add``). The page groups them by the
-package their documents belong to and names each site after it, "Architecture
+pack their documents belong to and names each site after it, "Architecture
 examples", so a reader knows which documents a site shows. The build makes no
 network request.
 """
@@ -16,7 +16,7 @@ from typing import Any, Dict
 import yaml
 
 CATALOG = "catalog/catalog.json"
-DESCRIPTION = "Worked cases built with DocForge, one site per package: each case's documents as web pages and downloads."
+DESCRIPTION = "Worked cases built with DocForge, one site per pack: each case's documents as web pages and downloads."
 
 
 def docforge_version() -> str:
@@ -42,7 +42,7 @@ def _packs_by_family() -> Dict[str, Any]:
 
 
 def site_label(pack_title: str) -> str:
-    """What an example site is called on the DocForge sites: its package, then "examples"."""
+    """What an example site is called on the DocForge sites: its pack, then "examples"."""
     return f"{pack_title} examples"
 
 
@@ -58,7 +58,7 @@ def _card(entry: Dict[str, Any], pack, index: int, depth: str) -> str:
         links.append(f'<a href="{_esc(entry["download"])}">Download all (zip)</a>')
     links.append(f'<a href="{_esc(entry["repository"])}">GitHub</a>')
     # Inside the card, not beside the section title (owner review, round 3).
-    links.append(f'<a href="{depth}packs/{_esc(pack.name)}/index.html">What the {_esc(pack.display_title)} package does</a>')
+    links.append(f'<a href="{depth}packs/{_esc(pack.name)}/index.html">What the {_esc(pack.display_title)} pack does</a>')
     cases = "".join(f"<li>{_esc(case['title'])}</li>" for case in entry["cases"])
     body = (
         f'<h3><a href="{_esc(entry["site_url"])}">{_esc(entry["title"])}</a></h3>'
@@ -77,14 +77,14 @@ def _card(entry: Dict[str, Any], pack, index: int, depth: str) -> str:
 
 
 def examples_page(catalog: Dict[str, Any], depth: str = "") -> str:
-    """The Examples page: one section per package that has an example site."""
+    """The Examples page: one section per pack that has an example site."""
     from docforge.packs import load_packs
 
     repositories = catalog.get("repositories", [])
     packs = _packs_by_family()
     present = [family for family in packs if any(e["family"] == family for e in repositories)]
     parts = [
-        "Worked cases live in their own repositories, one per package, each with its own site: every "
+        "Worked cases live in their own repositories, one per pack, each with its own site: every "
         "document of a case reads as a web page, and its Word, PDF and PowerPoint files are downloads. "
         "Each document type shows its sample on its own page; see [Document types](types/index.qmd)."
     ]
@@ -99,10 +99,10 @@ def examples_page(catalog: Dict[str, Any], depth: str = "") -> str:
     without = [p.display_title for p in load_packs() if not (p.family and p.family.id in present)]
     if without:
         names = ", ".join(without[:-1]) + (" and " + without[-1] if len(without) > 1 else without[0])
-        parts.append(f"## Other packages {{#other}}\n\n{names}: no example site yet. Their samples, one per "
-                     "document type, are on each package's page.")
+        parts.append(f"## Other packs {{#other}}\n\n{names}: no example site yet. Their samples, one per "
+                     "document type, are on each pack's page.")
     parts.append(
-        "## Add an example site {#add}\n\nCreate a repository for one package, release it, then list the "
+        "## Add an example site {#add}\n\nCreate a repository for one pack, release it, then list the "
         "release in DocForge's catalog:\n\n```bash\ndocforge init-repo my-examples --pack architecture\n"
         "docforge catalog add catalog-entry.json --repository … --site-url … --version v1.0.0\n```\n\n"
         "See [Example sites](guides/example-sites.md)."

@@ -1,10 +1,10 @@
-# Architecture package (`architecture`)
+# Architecture pack (`architecture`)
 
-The `architecture` package writes the documents of an architecture practice, from the vision
+The `architecture` pack writes the documents of an architecture practice, from the vision
 of an initiative to the postmortem of an incident: thirty document types, each following
 the public standard its profession uses (MADR for decisions, arc42 for system documentation,
 TOGAF for enterprise work, ISO 22301 for continuity, and others). Threat models and the other
-security documents are in the [security package](../security/index.md).
+security documents are in the [security pack](../security/index.md).
 DocForge checks every draft against its type before it builds Word, PDF or a site page.
 
 ## How to run it
