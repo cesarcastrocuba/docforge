@@ -337,6 +337,14 @@ def test_the_case_page_has_the_brief_and_the_document_map(built):
     assert 'class="df-doc-head"' in adr and "document 1 of" in adr or "document 2 of" in adr
 
 
+def test_the_home_opens_with_the_shared_hero_and_doors(built):
+    repo, _ = built
+    home = (repo / "index.qmd").read_text()
+    # DF-DEC-005: the case sites' home uses DesignForge's full-width hero, as the books' web home.
+    assert 'class="site-hero site-hero-home"' in home and 'class="site-doors"' in home
+    assert 'class="home-hero"' not in home and 'class="paths"' not in home
+
+
 def test_the_home_filters_cases_by_document_type(built):
     repo, _ = built
     home = (repo / "index.qmd").read_text()

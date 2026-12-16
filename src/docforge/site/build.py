@@ -921,9 +921,14 @@ def _home_page(repo: Path, cases: List[Case], everything: Optional[Download], re
             body=body, colour=cover_hue(index - 1),
             attrs=f' data-types="{escape(" ".join(types))}" data-phases="{escape("|".join(phases))}"',
         ))
-    from docforge.design.home import Cover, features, front_matter, paths
-    from docforge.design.home import Path as Route
-    from docforge.design.home import hero as home_hero
+    from docforge.design.home import (
+        Cover,
+        Door,
+        doors,
+        feature_cards,
+        front_matter,
+        site_hero,
+    )
 
     documents = sum(len(case.documents) for case in cases)
     type_count = len({d.doc_type for case in cases for d in case.documents})
@@ -932,8 +937,10 @@ def _home_page(repo: Path, cases: List[Case], everything: Optional[Download], re
         for index, case in enumerate(cases[:3], 1)
     ]
     title = entry.get("title", "Examples")
-    top = home_hero(
-        eyebrow="Worked cases · built with DocForge",
+    # DesignForge's shared full-width hero and doors (DF-DEC-005), as on the books' web home and
+    # the DocForge site; the case pages and documents keep the look they were published with.
+    top = site_hero(
+        pill="Worked cases · built with DocForge",
         title=title,
         accent="",
         lede=entry.get("summary", ""),
@@ -942,10 +949,13 @@ def _home_page(repo: Path, cases: List[Case], everything: Optional[Download], re
         facts=[(str(len(cases)), "cases"), (str(documents), "documents"), (str(type_count), "document types")],
         covers=covers,
     )
-    routes = paths([
-        Route(f"{base}overview.html", "Start here", "What the cases are and how to read one", "list"),
-        Route("#cases", "Read a case", "The brief, then every document as a web page", "read"),
-        Route("#download", "Download", "Word, PDF, PowerPoint and sources of every case", "download"),
+    routes = doors([
+        Door(f"{base}overview.html", "New readers", "Start here",
+             "What the cases are and how to read one.", "Read the overview", "door"),
+        Door("#cases", "Architects", "Read a case",
+             "The brief, then every document as a web page.", "Browse the cases", "chapter"),
+        Door("#download", "Teams", "Download",
+             "Word, PDF, PowerPoint and the sources of every case.", "Get the files", "download"),
     ])
     hero = top + routes
     # The README's opening is the Overview page; the home goes straight to the cases.
@@ -989,7 +999,7 @@ def _home_page(repo: Path, cases: List[Case], everything: Optional[Download], re
             parts.append(section)
     if everything:
         parts.append("## Download {#download}\n\n" + _buttons([everything], 0, release_url, base))
-    parts.append("```{=html}\n" + features("What every case gives", [
+    parts.append("```{=html}\n" + feature_cards("Every case", "What every case gives", [
         ("chapter", "A full brief", "The client, the problem, the requirements and what is asked of the architect."),
         ("editions", "Readable documents", "Every document is a web page here; Word, PDF and PowerPoint are downloads."),
         ("check", "Standards followed", "Each document follows the standard of its DocForge type and is validated."),

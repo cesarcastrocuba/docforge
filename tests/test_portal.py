@@ -239,7 +239,8 @@ def test_docforge_site_uses_the_shared_hero_and_the_case_sites_keep_theirs():
     sample = page.format(site="docforge") + '<section class="df-doc-head">'
     assert web._site_hero(sample) == sample
     assert "components.css" in str(web.theme_format("_theme", "docforge"))
-    assert "components.css" not in str(web.theme_format("_theme", "examples"))
+    assert "components.css" in str(web.theme_format("_theme", "examples"))  # the home's hero
+    assert "components.css" not in str(web.theme_format("_theme", "hub"))
 
 
 def test_docforge_home_draws_doors_and_feature_cards():

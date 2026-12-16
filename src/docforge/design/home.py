@@ -151,7 +151,7 @@ def site_hero(*, pill: str, title: str, accent: str, lede: str, actions: Sequenc
               facts: Sequence[Tuple[str, str]], covers: Sequence[Cover]) -> str:
     """DesignForge's shared home hero (``site-hero``, ``DF-DEC-005``): copy on the band, covers right.
 
-    The DocForge site uses it; the case sites keep :func:`hero`, whose look stays as published.
+    The DocForge site and the case sites' homes use it; :func:`hero` stays for older callers.
     """
     buttons = "".join(
         f'<a class="site-btn{"" if index == 0 else " site-btn-ghost"}" href="{_text(href)}">{_text(text)}</a>'

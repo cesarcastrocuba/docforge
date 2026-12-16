@@ -36,8 +36,8 @@ from designforge.sitechrome import mark_table_scrollers
 EXTENSION_CSS = Path(__file__).with_name("handbook") / "docforge.css"
 # The stylesheets and reading scripts, in the order the Handbook Hub includes them.
 TOOLKIT_STYLES = ("design-tokens.css", "handbook.css", "reading.css", "portal.css")
-# DesignForge's shared site components (DF-DEC-005): the DocForge site only. The case sites keep
-# the look they were published with.
+# DesignForge's shared site components (DF-DEC-005): the DocForge site, and the case sites for
+# their home's hero and doors (their case pages keep the look they were published with).
 COMPONENTS = "components.css"
 TOOLKIT_SCRIPTS = (
     "handbook-table-scrollers",
@@ -99,7 +99,7 @@ def theme_format(theme_dir: str, current: str) -> Dict[str, Any]:
     """
     return quarto.html_format(
         theme_dir,
-        styles=(*TOOLKIT_STYLES, COMPONENTS) if current == "docforge" else TOOLKIT_STYLES,
+        styles=(*TOOLKIT_STYLES, COMPONENTS) if current in {"docforge", "examples"} else TOOLKIT_STYLES,
         extra_css=[f"{theme_dir}/{EXTENSION}"],
         scripts=TOOLKIT_SCRIPTS,
         header=[f'<script>document.documentElement.dataset.dfSite = "{current}";</script>'],
