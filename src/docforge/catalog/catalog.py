@@ -195,3 +195,80 @@ def add_entry(
     Path(catalog_path).parent.mkdir(parents=True, exist_ok=True)
     Path(catalog_path).write_text(json.dumps(catalog, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     return entry
+
+
+HUB_CATALOG_URL = "https://raw.githubusercontent.com/cesarcastrocuba/handbooks-hub/main/catalog/catalog.json"
+
+
+def fetch_json(url: str) -> Dict[str, Any]:
+    import urllib.request
+
+    with urllib.request.urlopen(url, timeout=30) as response:  # noqa: S310 - fixed https URLs
+        return json.loads(response.read().decode("utf-8"))
+
+
+def sync_from_hub(
+    catalog_path: Path,
+    hub: Dict[str, Any],
+    *,
+    fetch=fetch_json,
+    known_types: Optional[set] = None,
+) -> List[str]:
+    """Rewrite the catalog from the hub's published case sites (hub ``HUB-DEC-068``).
+
+    The hub's catalog (schema 1.4, ``case_sites``) is the one source of which case sites are
+    published and at which release. Each listed site's entry is its release asset
+    ``catalog-entry.json`` with the repository, site and release the hub names. A site whose
+    asset cannot be read keeps its current entry, so one unreachable release never empties the
+    Examples page. Returns one line per site, for the build log.
+    """
+    import tempfile
+
+    current = {item.get("repository", "").rstrip("/"): item for item in load_catalog(catalog_path).get("repositories", [])}
+    listed = [site for site in hub.get("case_sites", []) if site.get("status") == "published"]
+    if not listed:
+        return ["the hub lists no case site: the catalog is unchanged"]
+    entries: List[Dict[str, Any]] = []
+    lines: List[str] = []
+    for site in listed:
+        repository = str(site["repository"]).rstrip("/")
+        release = site["latest_release"]
+        url = f"{repository}/releases/download/{release['tag']}/catalog-entry.json"
+        try:
+            entry = fetch(url)
+        except Exception as error:  # noqa: BLE001 - any failure falls back to the current entry
+            kept = current.get(repository)
+            lines.append(f"{site['slug']}: {url} not read ({error}); {'kept the current entry' if kept else 'left out'}")
+            if kept:
+                entries.append(kept)
+            continue
+        with tempfile.TemporaryDirectory() as folder:
+            entry_file = Path(folder) / "catalog-entry.json"
+            entry_file.write_text(json.dumps(entry), encoding="utf-8")
+            scratch = Path(folder) / "catalog.json"
+            try:
+                added = add_entry(
+                    scratch,
+                    entry_file,
+                    repository=repository,
+                    site_url=str(site["site_url"]),
+                    version=str(release["tag"]),
+                    release_url=str(release["url"]),
+                    published_at=str(release["published_at"]),
+                    known_types=known_types,
+                )
+            except CatalogError as error:
+                kept = current.get(repository)
+                lines.append(f"{site['slug']}: refused ({error}); {'kept the current entry' if kept else 'left out'}")
+                if kept:
+                    entries.append(kept)
+                continue
+        entries.append(added)
+        lines.append(f"{site['slug']}: {release['tag']}")
+    catalog = load_catalog(catalog_path)
+    catalog["repositories"] = sorted(entries, key=lambda item: (item["family"], item["name"]))
+    catalog["updated"] = max((str(item["release"]["published_at"]) for item in entries), default=date.today().isoformat())
+    catalog.setdefault("schema_version", SCHEMA_VERSION)
+    Path(catalog_path).parent.mkdir(parents=True, exist_ok=True)
+    Path(catalog_path).write_text(json.dumps(catalog, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return lines

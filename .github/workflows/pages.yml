@@ -7,6 +7,10 @@ name: Pages
 on:
   push:
     branches: [main]
+  # Daily, so a case site the hub's catalog lists shows on the Examples page without a DocForge
+  # change (hub HUB-DEC-068).
+  schedule:
+    - cron: "40 5 * * *"
   workflow_dispatch:
 
 permissions: {}
@@ -32,9 +36,11 @@ jobs:
         fonts-liberation fonts-dejavu-core hunspell-en-us hunspell-es
       # Vendor icons are downloaded after accepting their terms; they are never committed.
       # `uv run` puts docforge on PATH for Quarto's post-render step (docforge site chrome).
+      # `sync-hub` lists the case sites the hub's catalog publishes, at their latest release.
       build-command: |
         uv sync --locked --extra dev
         for pack in azure aws gcp k8s; do uv run docforge icons sync "$pack" --accept-terms; done
+        uv run python -m docforge.docsite sync-hub
         uv run python -m docforge.docsite samples
         uv run python -m docforge.docsite build
         uv run python -m docforge.docsite check
