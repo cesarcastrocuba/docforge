@@ -224,6 +224,25 @@ jobs:
         run: docforge site build . --documents-only
       - name: The GitHub edition can be written
         run: docforge site read-edition . "$RUNNER_TEMP/read"
+
+  # The release's site steps (reusable-cases-release.yml), without the tag, the upload and the
+  # deployment: a change that would break the release's site build fails here (CoreForge CF-DEC-015).
+  site:
+    name: Site build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+{install}      - uses: quarto-dev/quarto-actions/setup@8a96df13519ee81fd526f2dfca5962811136661b # v2.2.0
+        with:
+          version: "1.11.9"
+      - name: Build documents, downloads and pages
+        run: |
+          docforge site build . --release-url "https://github.com/${{GITHUB_REPOSITORY}}/releases/latest/download/"
+          docforge site check .
+      - name: Render the site
+        run: |
+          quarto render
+          docforge site audit _site
 """.format(install=INSTALL_STEPS)
 
 # The release itself is DocForge's reusable workflow, pinned by the same DocForge commit as

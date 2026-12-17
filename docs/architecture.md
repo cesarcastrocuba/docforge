@@ -152,7 +152,9 @@ diagram engine's own tests live in DiagramForge.
 ```mermaid
 flowchart LR
     pr[Pull request] --> ci[CI: tests + sensitive-data]
+    pr --> prsite[Pages build without deploying:<br/>same build, audit, site-check --dir]
     ci --> main[(main)]
+    prsite --> main
     main --> pages[Pages workflow:<br/>samples, docsite build/check,<br/>quarto render, site audit]
     pages --> site[GitHub Pages site]
     main --> rel[Release workflow<br/>dispatched by hand]
@@ -163,7 +165,7 @@ flowchart LR
 | Workflow | Trigger | What it does |
 | --- | --- | --- |
 | `ci.yml` | pull requests, pushes to `main` | Installs LibreOffice, Poppler, Tesseract, Hunspell and fonts, runs `uv sync --locked --extra dev`, `docforge doctor` and `pytest -q`; a second job runs `scripts/pii_scan.py` on the changed files. |
-| `pages.yml` | pushes to `main`, by hand | Builds every sample, writes the site from `docs/`, the packs and the samples, renders it with Quarto, audits the HTML and deploys it. |
+| `pages.yml` | pull requests, pushes to `main`, daily, by hand | Builds every sample, writes the site from `docs/`, the packs and the samples, renders it with Quarto, audits the HTML, checks the built folder with `coreforge site-check --dir` and, from `main` only, deploys it. On a pull request the same build is the required check "pages / Build the site" (CoreForge `CF-DEC-015`), so what would break the deployment fails before the merge. |
 | `release.yml` | by hand | Checks that the version matches `pyproject.toml` at the chosen commit of `main`, creates tag `vX.Y.Z` and the GitHub release. |
 
 Example repositories build with the exact DocForge their `docforge.lock` names
