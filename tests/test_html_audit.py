@@ -41,7 +41,14 @@ def test_redirects_downloads_and_tab_labels_are_skipped(tmp_path):
     (tmp_path / "site" / "downloads").mkdir(parents=True)
     (tmp_path / "site" / "downloads" / "deck.html").write_text("<html><body><h1>A</h1><h1>B</h1></body></html>")
     (tmp_path / "a.html").write_text(_page('<h2>A</h2><h6 class="visually-hidden">Tab</h6>'))
+    # DesignForge's viewer, a component the site embeds (DF-DEC-008).
+    (tmp_path / "samples" / "quiz" / "viewer").mkdir(parents=True)
+    (tmp_path / "samples" / "quiz" / "viewer" / "index.html").write_text("<html><body><h1>A</h1><h3>B</h3></body></html>")
+    (tmp_path / "samples" / "quiz" / "viewer" / "viewer.json").write_text("{}")
     assert audit_site(tmp_path) == []
+    # A page in a folder named viewer, without the viewer's manifest, is still checked.
+    (tmp_path / "samples" / "quiz" / "viewer" / "viewer.json").unlink()
+    assert audit_site(tmp_path)
 
 
 def test_page_headings_keep_one_h1():

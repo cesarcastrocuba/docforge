@@ -12,7 +12,8 @@ structure, and this checks it on the rendered ``_site`` folder:
   and an Open Graph title (when the site has a ``site-url``);
 - every image has an ``alt`` attribute.
 
-Redirect pages (Quarto ``aliases``), the 404 page and the HTML downloads are skipped.
+Redirect pages (Quarto ``aliases``), the 404 page, the HTML downloads and DesignForge's viewer
+(a folder with ``viewer.json``) are skipped.
 """
 
 from __future__ import annotations
@@ -104,6 +105,10 @@ def audit_site(site: Path, canonical: bool = True) -> List[str]:
         # Downloads are documents a reader saves, checked by ``docforge validate``, not site pages.
         if (relative == "404.html" or relative.startswith(("site_libs/", "search")) or "_files/" in relative
                 or "/downloads/" in f"/{relative}"):
+            continue
+        # DesignForge's viewer (a deck, cards or a quiz beside ``viewer.json``) is a component the
+        # site embeds and links, built and checked by DesignForge, not a page of the site's outline.
+        if (path.parent / "viewer.json").is_file():
             continue
         problems.extend(audit_page(path.read_text(encoding="utf-8", errors="replace"), relative, canonical))
     return problems
