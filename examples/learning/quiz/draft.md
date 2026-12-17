@@ -6,7 +6,6 @@ study: "study.json"
 chapters: [6]
 questions: [terms, pitfalls, decisions]
 per_chapter: 12
-seed: 1
 book: "Security Architecture Handbook"
 edition: "1.1.0"
 book_url: "https://cesarcastrocuba.github.io/handbook-security-architecture"

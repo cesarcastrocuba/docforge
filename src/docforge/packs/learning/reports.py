@@ -27,10 +27,8 @@ from docforge.packs.learning.study import (
     StudyError,
     chapters,
     cite,
-    last_sentence,
     load_study,
     section_link,
-    term_where,
 )
 
 MARKERS = {
@@ -57,16 +55,9 @@ def _bullets(values: List[str]) -> List[str]:
     return [f"- {value}" for value in values if value]
 
 
-def _options(decision: Dict[str, Any], language: str) -> str:
-    parts = []
-    for option in decision.get("options", []):
-        when = option.get("choose_when")
-        parts.append(f"**{option['option']}**: {t.pick(language, 'when', 'cuando')} {when}" if when else f"**{option['option']}**")
-    return "; ".join(parts)
-
-
-def _remedy(pitfall: Dict[str, Any]) -> str:
-    return last_sentence(pitfall.get("fix") or pitfall.get("text") or "")
+def _cards(chapter: Dict[str, Any], kind: str) -> List[Dict[str, Any]]:
+    """The chapter's cards of one kind, as the study data gives them (handbookforge.practice)."""
+    return [card for card in chapter.get("cards", []) if card.get("kind") == kind]
 
 
 def _outline(chapter: Dict[str, Any], book_url: Optional[str]) -> List[str]:
@@ -95,26 +86,26 @@ def study_guide(data: Dict[str, Any], fm: Any) -> str:
         outline = _outline(chapter, book_url)
         if outline:
             out += [f"### {t.pick(language, 'Outline', 'Estructura')}", ""] + outline + [""]
-        terms = chapter.get("terms", [])
+        terms = _cards(chapter, "terms")
         if terms:
             out += [f"### {t.pick(language, 'Key terms', 'Términos clave')}", ""]
-            rows = [[term["term"], term["meaning"], cite(chapter, term_where(chapter, term), book_url)] for term in terms]
+            rows = [[c["front"], c["back"], cite(chapter, c.get("where"), book_url)] for c in terms]
             out += [t.table([t.pick(language, "Term", "Término"), t.pick(language, "Meaning", "Significado"),
                              t.pick(language, "Section", "Sección")],
                             rows, t.pick(language, f"Key terms of chapter {number}", f"Términos clave del capítulo {number}"),
                             f"tbl-guide-terms-{number}"), ""]
-        pitfalls = chapter.get("pitfalls", [])
+        pitfalls = _cards(chapter, "pitfalls")
         if pitfalls:
             out += [f"### {t.pick(language, 'Common pitfalls', 'Errores comunes')}", ""]
-            rows = [[p["name"], _remedy(p), cite(chapter, p.get("where"), book_url)] for p in pitfalls]
+            rows = [[c["front"], c["back"], cite(chapter, c.get("where"), book_url)] for c in pitfalls]
             out += [t.table([t.pick(language, "Pitfall", "Error"), t.pick(language, "Remedy", "Remedio"),
                              t.pick(language, "Section", "Sección")], rows,
                             t.pick(language, f"Pitfalls of chapter {number}", f"Errores comunes del capítulo {number}"),
                             f"tbl-guide-pitfalls-{number}"), ""]
-        decisions = [d for d in chapter.get("decisions", []) if d.get("question") and d.get("options")]
+        decisions = _cards(chapter, "decisions")
         if decisions:
             out += [f"### {t.pick(language, 'Decisions', 'Decisiones')}", ""]
-            rows = [[d["question"], _options(d, language), cite(chapter, d.get("where"), book_url)] for d in decisions]
+            rows = [[c["front"], c["back"], cite(chapter, c.get("where"), book_url)] for c in decisions]
             out += [t.table([t.pick(language, "Decision", "Decisión"), t.pick(language, "Options", "Opciones"),
                              t.pick(language, "Section", "Sección")], rows,
                             t.pick(language, f"Decisions of chapter {number}", f"Decisiones del capítulo {number}"),
@@ -135,15 +126,15 @@ def briefing(data: Dict[str, Any], fm: Any) -> str:
         out = [_heading(language, chapter, book_url), ""]
         if chapter.get("key_takeaway"):
             out += [f"**{t.pick(language, 'In one paragraph', 'En un párrafo')}.** {chapter['key_takeaway']}", ""]
-        decisions = [d for d in chapter.get("decisions", []) if d.get("question") and d.get("options")][:limit]
+        decisions = _cards(chapter, "decisions")[:limit]
         if decisions:
             out += [f"**{t.pick(language, 'Decisions to make', 'Decisiones que tomar')}**", ""]
-            out += [f"- {d['question']} {_options(d, language)} ({cite(chapter, d.get('where'), book_url)})" for d in decisions]
+            out += [f"- **{c['front']}** {c['back']} ({cite(chapter, c.get('where'), book_url)})" for c in decisions]
             out.append("")
-        pitfalls = chapter.get("pitfalls", [])[:limit]
+        pitfalls = _cards(chapter, "pitfalls")[:limit]
         if pitfalls:
             out += [f"**{t.pick(language, 'Pitfalls to avoid', 'Errores que evitar')}**", ""]
-            out += [f"- **{p['name']}.** {_remedy(p)} ({cite(chapter, p.get('where'), book_url)})" for p in pitfalls]
+            out += [f"- **{c['front']}.** {c['back']} ({cite(chapter, c.get('where'), book_url)})" for c in pitfalls]
             out.append("")
         checklist = chapter.get("review_checklist", [])[:limit]
         if checklist:

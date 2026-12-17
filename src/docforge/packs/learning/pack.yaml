@@ -18,7 +18,7 @@ purposes:
   study-guide: A study guide per chapter - when to use it, key takeaway, outline, terms, pitfalls, decisions and review checklist, quoted from one edition.
   briefing: A one-page briefing per chapter for a meeting - the takeaway, the first decisions, pitfalls and review questions.
   executive-summary: The book chapter by chapter in one table - what each chapter says and how many decisions and pitfalls it holds.
-  quiz: A multiple-choice quiz built from a book's chapters with a fixed seed and an answer key that cites each section.
+  quiz: A multiple-choice quiz built from a book's chapters, each question with its context and an answer key that explains and cites each answer.
 site:
   title: Learning
   colour: "#0F766E"

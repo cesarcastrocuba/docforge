@@ -1,7 +1,8 @@
 # Flashcards (`flashcards`)
 
-Review cards for a book's chapters, built from the book's study data. Three kinds of card come
-from the edition's own words:
+Review cards for a book's chapters. The cards come ready in the book's study data
+(`handbookforge study`, made by `handbookforge.practice`), so the book's site and this document show
+the same ones. Three kinds of card come from the edition's own words:
 
 - `terms`: the glossary term on the front, its meaning on the back.
 - `pitfalls`: a Common Pitfall's name on the front, its remedy (the callout's last sentence) on

@@ -2769,7 +2769,7 @@
     "quiz": {
       "family": "learning",
       "title": "Quiz",
-      "purpose": "A multiple-choice quiz built from a book's chapters with a fixed seed and an answer key that cites each section.",
+      "purpose": "A multiple-choice quiz built from a book's chapters, each question with its context and an answer key that explains and cites each answer.",
       "sections": [
         {
           "title": "Instructions",

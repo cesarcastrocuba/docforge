@@ -35,6 +35,10 @@ def viewer_items(doc_type: str, frontmatter: Dict[str, Any], draft_path: Optiona
                           "back": card["back"], **_source(card)})
         return {"mode": "cards", "items": items}
     for question in build_questions(data, fm):
-        items.append({"kind": t.pick(language, *KIND_LABELS[question["kind"]]), "question": question["question"],
-                      "options": question["options"], "answer": question["answer"], **_source(question)})
+        item = {"kind": t.pick(language, *KIND_LABELS[question["kind"]]), "question": question["question"],
+                "options": question["options"], "answer": question["answer"], **_source(question)}
+        for key in ("context", "explanation"):
+            if question.get(key):
+                item[key] = question[key]
+        items.append(item)
     return {"mode": "quiz", "items": items}

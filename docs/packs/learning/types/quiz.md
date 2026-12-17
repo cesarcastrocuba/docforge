@@ -1,15 +1,17 @@
 # Quiz (`quiz`)
 
-A multiple-choice quiz on a book's chapters, built from the book's study data with no question
-written by hand or by a model:
+A multiple-choice quiz on a book's chapters. The questions come ready in the book's study data
+(`handbookforge study`, made by `handbookforge.practice`), so the book's site and this document ask
+the same ones, and none is written by hand or by a model:
 
 - `terms`: a glossary meaning, with the term itself blanked out; which term is it? The wrong
   options are other terms of the same chapter, or the glossary's neighbours.
 - `pitfalls`: a Common Pitfall; which practice avoids it? The options are the chapter's remedies.
 - `decisions`: one "choose when" situation of a Decision & Trade-off callout; which option fits?
 
-Options are shuffled by a generator fixed by `seed`, so the same edition and seed always give the
-same quiz; change `seed` for another version. The answer key cites the section to reread.
+Each question shows its context (the section it comes from) and, in the answer key, the book's
+explanation: the full meaning, the whole pitfall or each option's consequences. The option order is
+fixed by `handbookforge study --seed`, so the same study file always gives the same quiz.
 
 ## Frontmatter
 
@@ -21,7 +23,6 @@ study: "study.json"
 chapters: [6]
 questions: [terms, pitfalls, decisions]
 per_chapter: 12                   # questions per chapter at most (default 10)
-seed: 1
 book: "Security Architecture Handbook"
 edition: "1.1.0"
 book_url: "https://cesarcastrocuba.github.io/handbook-security-architecture"

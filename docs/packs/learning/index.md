@@ -2,9 +2,10 @@
 
 The `learning` pack turns a handbook into study material without a language model. A book writes
 its study data once per edition with HandbookForge (`handbookforge study --edition <version>`,
-schema `handbookforge.study/1`): the glossary, and the callouts every chapter carries (When to
+schema `handbookforge.study/1`): the glossary, the callouts every chapter carries (When to
 Use, Key Takeaway, Common Pitfall, Decision & Trade-off, Review Checklist), each with the section
-it comes from. DocForge reads that file and builds the same Word, PDF and site outputs as for any
+it comes from, and each chapter's ready-made cards and quiz questions (`handbookforge.practice`), so
+the book's site and DocForge show the same ones. DocForge reads that file and builds the same Word, PDF and site outputs as for any
 other document. Every card and question quotes the edition and cites its section, linked to the
 book's site when `book_url` is set; nothing is paraphrased or invented, and the same edition and
 seed always give the same document. Five types: flashcards and a quiz to practise, and a study

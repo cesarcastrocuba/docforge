@@ -1,8 +1,9 @@
 """Flashcards, doc type ``flashcards``: a book's terms, pitfalls and decisions to review.
 
-Every card quotes the edition: the front is a glossary term, a pitfall's name or a decision's
-question; the back is the term's meaning, the pitfall's remedy or the options with when to choose
-each. Each card cites its section, linked to the book's site when ``book_url`` is set.
+The cards come ready in the book's study data (``handbookforge study``, ``cards`` of each
+chapter, made by ``handbookforge.practice``), so the book's site and this document show the same
+ones: the front is a glossary term, a pitfall's name or a decision's question; the back is the
+term's meaning, the pitfall's remedy or the options with when to choose each. Each card cites its section, linked to the book's site when ``book_url`` is set.
 ``<!-- flashcards -->`` becomes one table per chapter for print and Word; the ``viewer`` format
 shows the same cards one at a time, to flip (``cards`` mode of DesignForge's viewer).
 
@@ -24,11 +25,9 @@ from docforge.packs.learning.study import (
     StudyError,
     chapters,
     cite,
-    last_sentence,
     load_study,
     missing_chapters,
     section_link,
-    term_where,
 )
 
 MARKER = "<!-- flashcards -->"
@@ -80,49 +79,29 @@ class FlashcardsFields(LearningFields):
         return kinds
 
 
-def _options_text(decision: Dict[str, Any], language: str) -> str:
-    parts = []
-    for option in decision.get("options", []):
-        when = option.get("choose_when")
-        parts.append(f"{option['option']}: {t.pick(language, 'when', 'cuando')} {when}" if when else option["option"])
-    return "; ".join(parts)
-
-
 def build_cards(data: Dict[str, Any], frontmatter: Any) -> List[Dict[str, Any]]:
-    """Every card, chapter by chapter and kind by kind, in the order the book gives them."""
-    language = t.lang(frontmatter)
+    """The study data's cards of the chosen chapters and kinds, in book order."""
     kinds = getattr(frontmatter, "cards", None) or list(KINDS)
     book_url = getattr(frontmatter, "book_url", None)
     out: List[Dict[str, Any]] = []
     for chapter in chapters(data, getattr(frontmatter, "chapters", None)):
-        for kind in kinds:
-            if kind == "terms":
-                entries = [(term["term"], term["meaning"], term_where(chapter, term)) for term in chapter.get("terms", [])]
-            elif kind == "pitfalls":
-                entries = [
-                    (pitfall["name"], last_sentence(pitfall.get("fix") or pitfall["text"]), pitfall.get("where"))
-                    for pitfall in chapter.get("pitfalls", [])
-                ]
-            else:
-                entries = [
-                    (decision["question"], _options_text(decision, language), decision.get("where"))
-                    for decision in chapter.get("decisions", [])
-                    if decision.get("question") and decision.get("options")
-                ]
-            for front, back, where in entries:
-                card = {
-                    "kind": kind,
-                    "chapter": chapter.get("number"),
-                    "chapter_title": chapter.get("title", ""),
-                    "front": front,
-                    "back": back,
-                    "section": str((where or {}).get("section") or chapter.get("number")),
-                    "cite": cite(chapter, where, book_url),
-                }
-                link = section_link(chapter, where, book_url)
-                if link:
-                    card["link"] = link
-                out.append(card)
+        for given in chapter.get("cards", []):
+            if given.get("kind") not in kinds:
+                continue
+            where = given.get("where")
+            card = {
+                "kind": given["kind"],
+                "chapter": chapter.get("number"),
+                "chapter_title": chapter.get("title", ""),
+                "front": given["front"],
+                "back": given["back"],
+                "section": str((where or {}).get("section") or chapter.get("number")),
+                "cite": cite(chapter, where, book_url),
+            }
+            link = section_link(chapter, where, book_url)
+            if link:
+                card["link"] = link
+            out.append(card)
     return out
 
 
