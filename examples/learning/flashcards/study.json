@@ -18,167 +18,199 @@
      "section": "6.1",
      "title": "The Identity Fabric",
      "id": "sec-identity-fabric",
-     "level": 2
+     "level": 2,
+     "summary": "An identity fabric is the set of directories, identity providers, governance tools and protocols that together establish, authenticate and describe every identity the organization deals with."
     },
     {
      "section": "6.1.1",
      "title": "Identity Populations and Sources of Truth",
-     "level": 3
+     "level": 3,
+     "summary": "Definition."
     },
     {
      "section": "6.1.2",
      "title": "Directories, Identity Providers and Brokers",
-     "level": 3
+     "level": 3,
+     "summary": "Definition."
     },
     {
      "section": "6.1.3",
      "title": "Consolidation and Coexistence",
-     "level": 3
+     "level": 3,
+     "summary": "Definition."
     },
     {
      "section": "6.1.4",
      "title": "Attribute and Claims Architecture",
-     "level": 3
+     "level": 3,
+     "summary": "Definition."
     },
     {
      "section": "6.1.5",
      "title": "Identity as a Platform Service",
-     "level": 3
+     "level": 3,
+     "summary": "Definition."
     },
     {
      "section": "6.2",
      "title": "Authentication Assurance and Phishing-Resistant Methods",
      "id": "sec-authentication-assurance",
-     "level": 2
+     "level": 2,
+     "summary": "Authentication establishes that the person or system presenting an identifier is the one it belongs to."
     },
     {
      "section": "6.2.1",
      "title": "Factors, Authenticators and Their Weaknesses",
-     "level": 3
+     "level": 3,
+     "summary": "Definition."
     },
     {
      "section": "6.2.2",
      "title": "Assurance Levels: IAL, AAL and FAL",
-     "level": 3
+     "level": 3,
+     "summary": "Definition."
     },
     {
      "section": "6.2.3",
      "title": "FIDO2, WebAuthn and Passkeys",
-     "level": 3
+     "level": 3,
+     "summary": "Definition."
     },
     {
      "section": "6.2.4",
      "title": "Adaptive and Risk-Based Authentication",
-     "level": 3
+     "level": 3,
+     "summary": "Definition."
     },
     {
      "section": "6.2.5",
      "title": "Passwordless Transition",
-     "level": 3
+     "level": 3,
+     "summary": "Definition."
     },
     {
      "section": "6.3",
      "title": "Federation Architecture",
      "id": "sec-federation-architecture",
-     "level": 2
+     "level": 2,
+     "summary": "Federation lets one system rely on another's authentication."
     },
     {
      "section": "6.3.1",
      "title": "SAML 2.0",
-     "level": 3
+     "level": 3,
+     "summary": "Definition."
     },
     {
      "section": "6.3.2",
      "title": "OpenID Connect",
-     "level": 3
+     "level": 3,
+     "summary": "Definition."
     },
     {
      "section": "6.3.3",
      "title": "OAuth 2.0 and OAuth 2.1 Flows",
-     "level": 3
+     "level": 3,
+     "summary": "Definition."
     },
     {
      "section": "6.3.4",
      "title": "Token Exchange and Delegation Chains",
-     "level": 3
+     "level": 3,
+     "summary": "Definition."
     },
     {
      "section": "6.3.5",
      "title": "High-Assurance Profiles: FAPI 2.0",
-     "level": 3
+     "level": 3,
+     "summary": "Definition."
     },
     {
      "section": "6.4",
      "title": "Session and Token Architecture",
      "id": "sec-session-token-architecture",
-     "level": 2
+     "level": 2,
+     "summary": "Authentication happens once; sessions and tokens carry its result through every request afterwards."
     },
     {
      "section": "6.4.1",
      "title": "Opaque Tokens and Introspection",
-     "level": 3
+     "level": 3,
+     "summary": "Definition."
     },
     {
      "section": "6.4.2",
      "title": "JSON Web Tokens: Structure and Validation",
-     "level": 3
+     "level": 3,
+     "summary": "Definition."
     },
     {
      "section": "6.4.3",
      "title": "Access Token Profile and Lifetimes",
-     "level": 3
+     "level": 3,
+     "summary": "Definition."
     },
     {
      "section": "6.4.4",
      "title": "Refresh Tokens, Proof-of-Possession and Revocation",
-     "level": 3
+     "level": 3,
+     "summary": "Definition."
     },
     {
      "section": "6.4.5",
      "title": "Browser Applications and the Back End for Front End",
-     "level": 3
+     "level": 3,
+     "summary": "Definition."
     },
     {
      "section": "6.5",
      "title": "The Identity Attack Surface",
      "id": "sec-identity-attack-surface",
-     "level": 2
+     "level": 2,
+     "summary": "Identity systems are the most valuable target in a modern estate: compromise them and every application that trusts them follows."
     },
     {
      "section": "6.5.1",
      "title": "Credential and Authentication Attacks",
-     "level": 3
+     "level": 3,
+     "summary": "Definition."
     },
     {
      "section": "6.5.2",
      "title": "Token and Session Theft",
-     "level": 3
+     "level": 3,
+     "summary": "Definition."
     },
     {
      "section": "6.5.3",
      "title": "Recovery, Help Desk and Enrolment Attacks",
-     "level": 3
+     "level": 3,
+     "summary": "Definition."
     },
     {
      "section": "6.5.4",
      "title": "Federation and Identity Infrastructure Attacks",
-     "level": 3
+     "level": 3,
+     "summary": "Definition."
     },
     {
      "section": "6.5.5",
      "title": "Designing for Identity Resilience",
-     "level": 3
+     "level": 3,
+     "summary": "Definition."
     },
     {
      "section": "6.6",
      "title": "Worked Example — Consolidating Three Workforce Directories",
      "id": "sec-identity-worked-example",
-     "level": 2
+     "level": 2,
+     "summary": "Context and constraints."
     },
     {
      "section": "6.7",
      "title": "Further Reading",
-     "level": 2
+     "level": 2,
+     "summary": "800-63-4, 2025."
     }
    ],
    "when_to_use": [
@@ -716,7 +748,7 @@
       "Broker over several providers"
      ],
      "answer": 1,
-     "explanation": "One cloud identity provider, legacy directory contained: Modern protocols and one policy point; legacy applications need bridging; On-premises directory as primary, federated to the cloud: Familiar operations; carries legacy protocols and attack paths forward; Broker over several providers: Flexibility and exit options; additional component to secure and run",
+     "explanation": "One cloud identity provider, legacy directory contained: Modern protocols and one policy point; legacy applications need bridging\nOn-premises directory as primary, federated to the cloud: Familiar operations; carries legacy protocols and attack paths forward\nBroker over several providers: Flexibility and exit options; additional component to secure and run",
      "where": {
       "section": "6.1.5",
       "title": "Identity as a Platform Service",
@@ -769,7 +801,7 @@
       "Mixed by role"
      ],
      "answer": 0,
-     "explanation": "Synced passkeys: Easy recovery and good usability; key location depends on the credential manager; Device-bound passkeys on managed devices or security keys: Strong control of key location; lost devices require managed recovery; Mixed by role: Proportionate assurance; more policies to explain and operate",
+     "explanation": "Synced passkeys: Easy recovery and good usability; key location depends on the credential manager\nDevice-bound passkeys on managed devices or security keys: Strong control of key location; lost devices require managed recovery\nMixed by role: Proportionate assurance; more policies to explain and operate",
      "where": {
       "section": "6.2.5",
       "title": "Passwordless Transition",
@@ -822,7 +854,7 @@
       "Pass the original token through"
      ],
      "answer": 2,
-     "explanation": "Pass the original token through: Simple; a compromised service can replay the token anywhere it is accepted; Token exchange per hop with audience restriction: Least privilege per hop and clear audit; more calls to the authorization server; Service identity only, user context as a claim: Simple trust; weaker attribution to the user",
+     "explanation": "Pass the original token through: Simple; a compromised service can replay the token anywhere it is accepted\nToken exchange per hop with audience restriction: Least privilege per hop and clear audit; more calls to the authorization server\nService identity only, user context as a claim: Simple trust; weaker attribution to the user",
      "where": {
       "section": "6.3.5",
       "title": "High-Assurance Profiles: FAPI 2.0",
@@ -875,7 +907,7 @@
       "Self-contained JWTs with short lifetimes"
      ],
      "answer": 1,
-     "explanation": "Opaque tokens with introspection: Private and revocable; runtime dependency on the authorization server; Self-contained JWTs with short lifetimes: Local validation and scale; revocation limited to lifetime unless events are consumed; Opaque at the edge, internal JWTs behind the gateway: Combines revocation and scale; gateway becomes critical",
+     "explanation": "Opaque tokens with introspection: Private and revocable; runtime dependency on the authorization server\nSelf-contained JWTs with short lifetimes: Local validation and scale; revocation limited to lifetime unless events are consumed\nOpaque at the edge, internal JWTs behind the gateway: Combines revocation and scale; gateway becomes critical",
      "where": {
       "section": "6.4.5",
       "title": "Browser Applications and the Back End for Front End",
@@ -928,7 +960,7 @@
       "Cached authentication with limited scope and duration"
      ],
      "answer": 2,
-     "explanation": "No offline authentication: Simplest and strongest; outage stops the site; Cached authentication with limited scope and duration: Business continues; cached credentials extend exposure; Local break-glass accounts: Last-resort access; accounts must be vaulted, monitored and tested",
+     "explanation": "No offline authentication: Simplest and strongest; outage stops the site\nCached authentication with limited scope and duration: Business continues; cached credentials extend exposure\nLocal break-glass accounts: Last-resort access; accounts must be vaulted, monitored and tested",
      "where": {
       "section": "6.5.5",
       "title": "Designing for Identity Resilience",
@@ -1042,6 +1074,289 @@
       "title": "Token Exchange and Delegation Chains",
       "id": "sec-federation-architecture"
      }
+    }
+   ],
+   "infographic": [
+    {
+     "id": "fig-steps-6",
+     "type": "steps",
+     "title": "Chapter 6 in 6 steps",
+     "alt": "The numbered sections of chapter 6 in reading order.",
+     "items": [
+      {
+       "label": "The Identity Fabric",
+       "text": "6.1",
+       "where": {
+        "section": "6.1",
+        "title": "The Identity Fabric",
+        "id": "sec-identity-fabric"
+       },
+       "note": "An identity fabric is the set of directories, identity providers, governance tools and protocols that together establish, authenticate and describe every identity the organization deals with."
+      },
+      {
+       "label": "Authentication Assurance and Phishing-Resistant Methods",
+       "text": "6.2",
+       "where": {
+        "section": "6.2",
+        "title": "Authentication Assurance and Phishing-Resistant Methods",
+        "id": "sec-authentication-assurance"
+       },
+       "note": "Authentication establishes that the person or system presenting an identifier is the one it belongs to."
+      },
+      {
+       "label": "Federation Architecture",
+       "text": "6.3",
+       "where": {
+        "section": "6.3",
+        "title": "Federation Architecture",
+        "id": "sec-federation-architecture"
+       },
+       "note": "Federation lets one system rely on another's authentication."
+      },
+      {
+       "label": "Session and Token Architecture",
+       "text": "6.4",
+       "where": {
+        "section": "6.4",
+        "title": "Session and Token Architecture",
+        "id": "sec-session-token-architecture"
+       },
+       "note": "Authentication happens once; sessions and tokens carry its result through every request afterwards."
+      },
+      {
+       "label": "The Identity Attack Surface",
+       "text": "6.5",
+       "where": {
+        "section": "6.5",
+        "title": "The Identity Attack Surface",
+        "id": "sec-identity-attack-surface"
+       },
+       "note": "Identity systems are the most valuable target in a modern estate: compromise them and every application that trusts them follows."
+      },
+      {
+       "label": "Worked Example — Consolidating Three Workforce Directories",
+       "text": "6.6",
+       "where": {
+        "section": "6.6",
+        "title": "Worked Example — Consolidating Three Workforce Directories",
+        "id": "sec-identity-worked-example"
+       },
+       "note": "Context and constraints."
+      }
+     ]
+    },
+    {
+     "id": "fig-cycle-6",
+     "type": "cycle",
+     "title": "Key takeaway",
+     "alt": "The key takeaway of chapter 6, clause by clause, each leading to the next.",
+     "items": [
+      {
+       "label": "Design identity as a fabric with one authoritative source per population and a small number of providers"
+      },
+      {
+       "label": "Set authentication assurance by risk and make it phishing-resistant for privileged and high-value access"
+      },
+      {
+       "label": "Standardize federation on current OAuth 2.0 and OpenID Connect profiles"
+      },
+      {
+       "label": "Keep tokens short-lived, audience-bound and, where it matters, sender-constrained"
+      },
+      {
+       "label": "Defend identity systems as the crown jewels they are"
+      }
+     ]
+    },
+    {
+     "id": "fig-compare-6-1",
+     "type": "compare",
+     "title": "Choose the target workforce identity topology.",
+     "alt": "The options of a decision in chapter 6, side by side.",
+     "items": [
+      {
+       "label": "One cloud identity provider, legacy directory contained",
+       "text": "Choose when: Mostly cloud and software-as-a-service estate",
+       "note": "Modern protocols and one policy point; legacy applications need bridging",
+       "where": {
+        "section": "6.1.5",
+        "title": "Identity as a Platform Service",
+        "id": "sec-identity-fabric"
+       }
+      },
+      {
+       "label": "On-premises directory as primary, federated to the cloud",
+       "text": "Choose when: Large legacy estate; strict data residency",
+       "note": "Familiar operations; carries legacy protocols and attack paths forward",
+       "where": {
+        "section": "6.1.5",
+        "title": "Identity as a Platform Service",
+        "id": "sec-identity-fabric"
+       }
+      },
+      {
+       "label": "Broker over several providers",
+       "text": "Choose when: Frequent acquisitions; federated business units",
+       "note": "Flexibility and exit options; additional component to secure and run",
+       "where": {
+        "section": "6.1.5",
+        "title": "Identity as a Platform Service",
+        "id": "sec-identity-fabric"
+       }
+      }
+     ]
+    },
+    {
+     "id": "fig-compare-6-2",
+     "type": "compare",
+     "title": "Choose the passkey type for a population.",
+     "alt": "The options of a decision in chapter 6, side by side.",
+     "items": [
+      {
+       "label": "Synced passkeys",
+       "text": "Choose when: Customers and most employees",
+       "note": "Easy recovery and good usability; key location depends on the credential manager",
+       "where": {
+        "section": "6.2.5",
+        "title": "Passwordless Transition",
+        "id": "sec-authentication-assurance"
+       }
+      },
+      {
+       "label": "Device-bound passkeys on managed devices or security keys",
+       "text": "Choose when: Administrators; high-risk roles; AAL3",
+       "note": "Strong control of key location; lost devices require managed recovery",
+       "where": {
+        "section": "6.2.5",
+        "title": "Passwordless Transition",
+        "id": "sec-authentication-assurance"
+       }
+      },
+      {
+       "label": "Mixed by role",
+       "text": "Choose when: Diverse workforce",
+       "note": "Proportionate assurance; more policies to explain and operate",
+       "where": {
+        "section": "6.2.5",
+        "title": "Passwordless Transition",
+        "id": "sec-authentication-assurance"
+       }
+      }
+     ]
+    },
+    {
+     "id": "fig-compare-6-3",
+     "type": "compare",
+     "title": "Choose how user identity travels across a chain of services.",
+     "alt": "The options of a decision in chapter 6, side by side.",
+     "items": [
+      {
+       "label": "Pass the original token through",
+       "text": "Choose when: Short chains inside one trust domain",
+       "note": "Simple; a compromised service can replay the token anywhere it is accepted",
+       "where": {
+        "section": "6.3.5",
+        "title": "High-Assurance Profiles: FAPI 2.0",
+        "id": "sec-federation-architecture"
+       }
+      },
+      {
+       "label": "Token exchange per hop with audience restriction",
+       "text": "Choose when: Many services; sensitive downstream actions",
+       "note": "Least privilege per hop and clear audit; more calls to the authorization server",
+       "where": {
+        "section": "6.3.5",
+        "title": "High-Assurance Profiles: FAPI 2.0",
+        "id": "sec-federation-architecture"
+       }
+      },
+      {
+       "label": "Service identity only, user context as a claim",
+       "text": "Choose when: Back-end batch or event processing",
+       "note": "Simple trust; weaker attribution to the user",
+       "where": {
+        "section": "6.3.5",
+        "title": "High-Assurance Profiles: FAPI 2.0",
+        "id": "sec-federation-architecture"
+       }
+      }
+     ]
+    },
+    {
+     "id": "fig-compare-6-4",
+     "type": "compare",
+     "title": "Choose the access token format for an API tier.",
+     "alt": "The options of a decision in chapter 6, side by side.",
+     "items": [
+      {
+       "label": "Opaque tokens with introspection",
+       "text": "Choose when: External clients; immediate revocation required",
+       "note": "Private and revocable; runtime dependency on the authorization server",
+       "where": {
+        "section": "6.4.5",
+        "title": "Browser Applications and the Back End for Front End",
+        "id": "sec-session-token-architecture"
+       }
+      },
+      {
+       "label": "Self-contained JWTs with short lifetimes",
+       "text": "Choose when: Internal services; high request volumes",
+       "note": "Local validation and scale; revocation limited to lifetime unless events are consumed",
+       "where": {
+        "section": "6.4.5",
+        "title": "Browser Applications and the Back End for Front End",
+        "id": "sec-session-token-architecture"
+       }
+      },
+      {
+       "label": "Opaque at the edge, internal JWTs behind the gateway",
+       "text": "Choose when: Mixed external and internal consumers",
+       "note": "Combines revocation and scale; gateway becomes critical",
+       "where": {
+        "section": "6.4.5",
+        "title": "Browser Applications and the Back End for Front End",
+        "id": "sec-session-token-architecture"
+       }
+      }
+     ]
+    },
+    {
+     "id": "fig-compare-6-5",
+     "type": "compare",
+     "title": "Choose how a critical site authenticates during an identity provider outage.",
+     "alt": "The options of a decision in chapter 6, side by side.",
+     "items": [
+      {
+       "label": "No offline authentication",
+       "text": "Choose when: Site can stop without material harm",
+       "note": "Simplest and strongest; outage stops the site",
+       "where": {
+        "section": "6.5.5",
+        "title": "Designing for Identity Resilience",
+        "id": "sec-identity-attack-surface"
+       }
+      },
+      {
+       "label": "Cached authentication with limited scope and duration",
+       "text": "Choose when: Site must continue critical functions",
+       "note": "Business continues; cached credentials extend exposure",
+       "where": {
+        "section": "6.5.5",
+        "title": "Designing for Identity Resilience",
+        "id": "sec-identity-attack-surface"
+       }
+      },
+      {
+       "label": "Local break-glass accounts",
+       "text": "Choose when: Rare emergencies; small number of trusted staff",
+       "note": "Last-resort access; accounts must be vaulted, monitored and tested",
+       "where": {
+        "section": "6.5.5",
+        "title": "Designing for Identity Resilience",
+        "id": "sec-identity-attack-surface"
+       }
+      }
+     ]
     }
    ]
   }

@@ -17,7 +17,7 @@ from docforge.packs.learning.flashcards import (
     expand_flashcards,
     render_cards,
 )
-from docforge.packs.learning.infographic import infographic, takeaway_clauses
+from docforge.packs.learning.infographic import infographic
 from docforge.packs.learning.quiz import build_questions, expand_quiz
 from docforge.packs.learning.reports import briefing, executive_summary, study_guide
 from docforge.packs.learning.study import StudyError, load_study, section_link
@@ -262,19 +262,30 @@ def test_executive_summary_has_one_row_per_chapter():
     assert "02-empty.html) | — | — | — |" in table
 
 
-def test_takeaway_clauses_split_at_semicolons():
-    assert takeaway_clauses("Design a fabric; set assurance by risk; and defend identity.") == [
-        "Design a fabric", "Set assurance by risk", "Defend identity"]
+# As handbookforge.infographic writes them: items keep ``where``, the product adds the link.
+FIGURES = [
+    {"id": "fig-steps-1", "type": "steps", "title": "Chapter 1 in 2 steps", "alt": "Sections.",
+     "items": [{"label": "Alpha", "text": "1.1", "note": "Alpha comes first.",
+                "where": {"section": "1.1", "title": "Alpha", "id": "sec-alpha"}},
+               {"label": "Beta", "text": "1.2", "where": {"section": "1.2", "title": "Beta", "id": "sec-beta"}}]},
+    {"id": "fig-cycle-1", "type": "cycle", "title": "Key takeaway", "alt": "Takeaway.",
+     "items": [{"label": "Start small"}, {"label": "Test early"}, {"label": "Ship often"}]},
+    {"id": "fig-compare-1-1", "type": "compare", "title": "Choose a store.", "alt": "Options.",
+     "items": [{"label": "Files", "text": "Choose when: Few writers", "where": {"section": "1.3", "id": "sec-gamma"}},
+               {"label": "Database", "text": "Choose when: Many writers", "where": {"section": "1.3", "id": "sec-gamma"}}]},
+    {"id": "fig-compare-1-2", "type": "compare", "title": "Choose a queue.", "alt": "Options.",
+     "items": [{"label": "A", "text": "Choose when: x"}, {"label": "B", "text": "Choose when: y"}]},
+]
 
 
-def test_infographic_draws_steps_cycle_and_compare():
+def test_infographic_draws_the_study_data_figures_with_links():
     import copy
 
     import yaml
     from diagramforge import find_diagram_blocks, parse_diagram
 
     data = copy.deepcopy(STUDY)
-    data["chapters"][0]["key_takeaway"] = "Start small; test early; and ship often."
+    data["chapters"][0]["infographic"] = FIGURES
     out = infographic(data, fm(decisions=1))
     blocks = find_diagram_blocks(out)
     kinds = [yaml.safe_load(block.source)["type"] for block in blocks]
@@ -282,11 +293,16 @@ def test_infographic_draws_steps_cycle_and_compare():
     for block in blocks:
         parse_diagram(block.source)
     steps = yaml.safe_load(blocks[0].source)
-    assert steps["items"][0] == {"label": "Alpha", "text": "1.1",
+    assert steps["items"][0] == {"label": "Alpha", "text": "1.1", "note": "Alpha comes first.",
                                  "link": "https://example.org/book/manuscript/chapters/01-basics.html#sec-alpha"}
-    compare = yaml.safe_load(blocks[2].source)
-    assert compare["title"] == "Choose a store."
-    assert compare["items"][0]["text"] == "Choose when: Few writers"
-    # A takeaway without three clauses gives no cycle; decisions: 0 gives no comparison.
-    kinds = [yaml.safe_load(b.source)["type"] for b in find_diagram_blocks(infographic(STUDY, fm(decisions=0)))]
-    assert kinds == ["steps"]
+    cycle = yaml.safe_load(blocks[1].source)
+    assert cycle["items"][0]["link"] == "https://example.org/book/manuscript/chapters/01-basics.html#sec-basics"
+    assert yaml.safe_load(blocks[2].source)["title"] == "Choose a store."
+    # decisions: 2 draws both comparisons; decisions: 0 none.
+    assert len(find_diagram_blocks(infographic(data, fm(decisions=2)))) == 4
+    kinds = [yaml.safe_load(b.source)["type"] for b in find_diagram_blocks(infographic(data, fm(decisions=0)))]
+    assert kinds == ["steps", "cycle"]
+
+
+def test_infographic_asks_for_a_newer_study_file():
+    assert "handbookforge study" in infographic(STUDY, fm())
