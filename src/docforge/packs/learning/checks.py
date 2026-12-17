@@ -7,10 +7,14 @@ from typing import Any, Callable, Dict
 
 from docforge.packs.learning.flashcards import check_flashcards
 from docforge.packs.learning.quiz import check_quiz
+from docforge.packs.learning.reports import check_report
 
 TYPE_CHECKS: Dict[str, Callable[[Any, Any, Any], None]] = {
     "flashcards": check_flashcards,
     "quiz": check_quiz,
+    "study-guide": check_report,
+    "briefing": check_report,
+    "executive-summary": check_report,
 }
 
 

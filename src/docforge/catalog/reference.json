@@ -625,6 +625,49 @@
         }
       ]
     },
+    "briefing": {
+      "family": "learning",
+      "title": "Briefing",
+      "purpose": "A one-page briefing per chapter for a meeting - the takeaway, the first decisions, pitfalls and review questions.",
+      "sections": [
+        {
+          "title": "Purpose",
+          "required": true
+        },
+        {
+          "title": "Briefing",
+          "required": true
+        }
+      ],
+      "standards": [],
+      "checks": [
+        {
+          "code": "briefing_study",
+          "level": "error",
+          "when": "The study file is missing, unreadable or not `handbookforge.study/1`"
+        },
+        {
+          "code": "briefing_chapter_unknown",
+          "level": "error",
+          "when": "A chapter in `chapters` is not in the study file"
+        },
+        {
+          "code": "briefing_edition",
+          "level": "error",
+          "when": "`edition` differs from the study file's edition"
+        },
+        {
+          "code": "briefing_book_url",
+          "level": "error",
+          "when": "`book_url` is not an `https://` address"
+        },
+        {
+          "code": "briefing_empty",
+          "level": "warning",
+          "when": "None of the chosen chapters is in the study file"
+        }
+      ]
+    },
     "business-case": {
       "family": "architecture",
       "title": "Business Case",
@@ -1441,6 +1484,49 @@
           "code": "domain_aggregate_invariants_missing",
           "level": "warning",
           "when": "An aggregate states no invariant"
+        }
+      ]
+    },
+    "executive-summary": {
+      "family": "learning",
+      "title": "Executive Summary",
+      "purpose": "The book chapter by chapter in one table - what each chapter says and how many decisions and pitfalls it holds.",
+      "sections": [
+        {
+          "title": "About the Book",
+          "required": true
+        },
+        {
+          "title": "Chapter by Chapter",
+          "required": true
+        }
+      ],
+      "standards": [],
+      "checks": [
+        {
+          "code": "executive_summary_study",
+          "level": "error",
+          "when": "The study file is missing, unreadable or not `handbookforge.study/1`"
+        },
+        {
+          "code": "executive_summary_chapter_unknown",
+          "level": "error",
+          "when": "A chapter in `chapters` is not in the study file"
+        },
+        {
+          "code": "executive_summary_edition",
+          "level": "error",
+          "when": "`edition` differs from the study file's edition"
+        },
+        {
+          "code": "executive_summary_book_url",
+          "level": "error",
+          "when": "`book_url` is not an `https://` address"
+        },
+        {
+          "code": "executive_summary_empty",
+          "level": "warning",
+          "when": "None of the chosen chapters is in the study file"
         }
       ]
     },
@@ -3420,6 +3506,49 @@
           "code": "requirement_gap_unowned",
           "level": "warning",
           "when": "A gap at the target level has no owner"
+        }
+      ]
+    },
+    "study-guide": {
+      "family": "learning",
+      "title": "Study Guide",
+      "purpose": "A study guide per chapter - when to use it, key takeaway, outline, terms, pitfalls, decisions and review checklist, quoted from one edition.",
+      "sections": [
+        {
+          "title": "How to Use This Guide",
+          "required": true
+        },
+        {
+          "title": "Chapters",
+          "required": true
+        }
+      ],
+      "standards": [],
+      "checks": [
+        {
+          "code": "study_guide_study",
+          "level": "error",
+          "when": "The study file is missing, unreadable or not `handbookforge.study/1`"
+        },
+        {
+          "code": "study_guide_chapter_unknown",
+          "level": "error",
+          "when": "A chapter in `chapters` is not in the study file"
+        },
+        {
+          "code": "study_guide_edition",
+          "level": "error",
+          "when": "`edition` differs from the study file's edition"
+        },
+        {
+          "code": "study_guide_book_url",
+          "level": "error",
+          "when": "`book_url` is not an `https://` address"
+        },
+        {
+          "code": "study_guide_empty",
+          "level": "warning",
+          "when": "None of the chosen chapters is in the study file"
         }
       ]
     },

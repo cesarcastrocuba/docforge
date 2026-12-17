@@ -18,12 +18,13 @@ from docforge.packs.learning.flashcards import (
     render_cards,
 )
 from docforge.packs.learning.quiz import build_questions, expand_quiz, masked_meaning
+from docforge.packs.learning.reports import briefing, executive_summary, study_guide
 from docforge.packs.learning.study import StudyError, load_study, section_link
 from docforge.renderers.base import DraftError, parse_draft_markdown
 from docforge.scaffold import create_document_scaffold
 
 EXAMPLES = Path(__file__).resolve().parents[1] / "examples" / "learning"
-TYPES = ("flashcards", "quiz")
+TYPES = ("flashcards", "quiz", "study-guide", "briefing", "executive-summary")
 
 STUDY = {
     "schema": "handbookforge.study/1",
@@ -36,6 +37,9 @@ STUDY = {
             "title": "Basics",
             "file": "manuscript/chapters/01-basics.qmd",
             "id": "sec-basics",
+            "when_to_use": ["A team starts a new service."],
+            "key_takeaway": "Start small. Then grow.",
+            "review_checklist": ["Tests run in CI.", "Releases are small.", "Stores are chosen."],
             "sections": [
                 {"section": "1.1", "title": "Alpha", "id": "sec-alpha", "level": 2},
                 {"section": "1.2", "title": "Beta", "id": "sec-beta", "level": 2},
@@ -194,3 +198,27 @@ def test_viewer_shows_cards_and_questions(tmp_path: Path, doc_type: str, mode: s
     first = manifest["items"][0]
     assert first["cite"] and first["link"].startswith("https://")
     assert ("front" in first) if mode == "cards" else (first["options"][first["answer"]])
+
+
+def test_study_guide_quotes_every_callout():
+    guide = study_guide(STUDY, fm())
+    assert "## Chapter 1: Basics" in guide
+    assert "- A team starts a new service." in guide
+    assert "> Start small. Then grow." in guide
+    assert "[1.1 Alpha](https://example.org/book/chapters/01-basics.html#sec-alpha)" in guide
+    assert "| Skipping tests | Run them in CI." in guide
+    assert "**Files**: when Few writers" in guide
+    assert "- ☐ Releases are small." in guide
+
+
+def test_briefing_keeps_the_first_items():
+    text = briefing(STUDY, fm(items=1))
+    assert "Start small. Then grow." in text
+    assert "Skipping tests" in text and "Big releases" not in text
+    assert "Tests run in CI." in text and "Releases are small." not in text
+
+
+def test_executive_summary_has_one_row_per_chapter():
+    table = executive_summary(STUDY, fm())
+    assert "[1. Basics](https://example.org/book/chapters/01-basics.html#sec-basics) | Start small. | 1 | 2 |" in table
+    assert "02-empty.html) | — | 0 | 0 |" in table

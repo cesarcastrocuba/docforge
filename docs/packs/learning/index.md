@@ -7,7 +7,8 @@ Use, Key Takeaway, Common Pitfall, Decision & Trade-off, Review Checklist), each
 it comes from. DocForge reads that file and builds the same Word, PDF and site outputs as for any
 other document. Every card and question quotes the edition and cites its section, linked to the
 book's site when `book_url` is set; nothing is paraphrased or invented, and the same edition and
-seed always give the same document.
+seed always give the same document. Five types: flashcards and a quiz to practise, and a study
+guide, a briefing and an executive summary to read.
 
 ## How to run it
 
@@ -24,6 +25,7 @@ seed always give the same document.
 
 - **Review**: terms, pitfalls and decisions of a book's chapters, one card at a time (`flashcards`).
 - **Self-test**: multiple-choice questions with an answer key that cites each section (`quiz`).
+- **Read and brief**: a chapter's guidance gathered into a study guide, a meeting briefing or a one-table summary of the book (`study-guide`, `briefing`, `executive-summary`).
 
 ## Shared frontmatter
 
@@ -40,6 +42,9 @@ seed always give the same document.
 | --- | --- |
 | `flashcards` | `<!-- flashcards -->`: one table per chapter (kind, front, back, section) |
 | `quiz` | `<!-- quiz -->`: the questions; `<!-- quiz-answers -->`: the answer key |
+| `study-guide` | `<!-- study-guide -->`: per chapter, when to use it, takeaway, outline, terms, pitfalls, decisions, checklist |
+| `briefing` | `<!-- briefing -->`: per chapter, the takeaway and the first `items` decisions, pitfalls and review questions |
+| `executive-summary` | `<!-- executive-summary -->`: one row per chapter with its takeaway and its counts |
 
 ## In the browser
 

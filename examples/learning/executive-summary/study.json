@@ -1,0 +1,2222 @@
+{
+ "schema": "handbookforge.study/1",
+ "book": {
+  "id": "security-architecture-handbook",
+  "title": "Security Architecture Handbook",
+  "slug": "security-architecture-handbook",
+  "edition": "1.1.0",
+  "repository": "https://github.com/cesarcastrocuba/handbook-security-architecture"
+ },
+ "language": "en",
+ "glossary": [],
+ "chapters": [
+  {
+   "number": 1,
+   "title": "Security Architecture Foundations",
+   "file": "manuscript/chapters/ch01-security-architecture-foundations.qmd",
+   "id": "sec-security-architecture-foundations",
+   "key_takeaway": "Treat security as an architecture: start from the business attributes that must be protected, derive security services and controls from the risks to them, place those controls deliberately at enterprise, solution and software level, and keep every control traceable to the risk it treats and to the evidence that it works.",
+   "decisions": [
+    {
+     "question": "Choose where to place the security architecture function.",
+     "options": [
+      {
+       "option": "Inside the architecture practice"
+      },
+      {
+       "option": "Inside the security function"
+      },
+      {
+       "option": "Dual reporting"
+      }
+     ]
+    },
+    {
+     "question": "Choose how to staff security architecture across levels.",
+     "options": [
+      {
+       "option": "Central security architects for all levels"
+      },
+      {
+       "option": "Enterprise security architects plus security champions in teams"
+      },
+      {
+       "option": "Security architects embedded per domain"
+      }
+     ]
+    },
+    {
+     "question": "Choose how to express security objectives for a service.",
+     "options": [
+      {
+       "option": "CIA ratings per system"
+      },
+      {
+       "option": "Business attributes profile per service"
+      },
+      {
+       "option": "Requirements from a verification standard"
+      }
+     ]
+    },
+    {
+     "question": "Choose the starting point of security analysis.",
+     "options": [
+      {
+       "option": "Asset-driven"
+      },
+      {
+       "option": "Threat-driven"
+      },
+      {
+       "option": "Control-driven (gap against a framework)"
+      }
+     ]
+    },
+    {
+     "question": "Choose how security architecture engages with delivery.",
+     "options": [
+      {
+       "option": "Stage gates with formal reviews"
+      },
+      {
+       "option": "Continuous engagement with guardrails"
+      },
+      {
+       "option": "Risk-tiered mix"
+      }
+     ]
+    }
+   ],
+   "pitfalls": [
+    {
+     "name": "The product diagram"
+    },
+    {
+     "name": "Security architecture at one level only"
+    },
+    {
+     "name": "High, high, high"
+    },
+    {
+     "name": "Vulnerability lists mistaken for risk assessments"
+    },
+    {
+     "name": "The lifecycle that stops at design"
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "The Security Architecture Practice",
+   "file": "manuscript/chapters/ch02-security-architecture-practice.qmd",
+   "id": "sec-security-architecture-practice",
+   "key_takeaway": "Give security architecture a written mandate and a catalogue of services, scale it through federated roles and security champions, engage delivery teams early in proportion to risk, decide through one security design authority with published criteria, and record every accepted compromise as security architecture debt with an owner and a date.",
+   "decisions": [
+    {
+     "question": "Choose how to fund the security architecture practice.",
+     "options": [
+      {
+       "option": "Central budget"
+      },
+      {
+       "option": "Allocation to portfolios or value streams"
+      },
+      {
+       "option": "Central core plus funded embedded architects"
+      }
+     ]
+    },
+    {
+     "question": "Choose the federation model for security architecture.",
+     "options": [
+      {
+       "option": "Central team"
+      },
+      {
+       "option": "Domain architects plus champions"
+      },
+      {
+       "option": "Embedded in product organizations"
+      }
+     ]
+    },
+    {
+     "question": "Choose the default engagement for a mid-risk initiative.",
+     "options": [
+      {
+       "option": "Full review by an architect"
+      },
+      {
+       "option": "Threat model plus asynchronous decision review"
+      },
+      {
+       "option": "Paved-road checklist only"
+      }
+     ]
+    },
+    {
+     "question": "Choose how security design decisions are governed.",
+     "options": [
+      {
+       "option": "Separate security design authority"
+      },
+      {
+       "option": "Combined architecture and security authority"
+      },
+      {
+       "option": "Delegated decisions with sampling"
+      }
+     ]
+    },
+    {
+     "question": "Choose how to fund security debt reduction.",
+     "options": [
+      {
+       "option": "Reserved capacity in every team"
+      },
+      {
+       "option": "Dedicated remediation programme"
+      },
+      {
+       "option": "Paydown inside modernization projects"
+      }
+     ]
+    }
+   ],
+   "pitfalls": [
+    {
+     "name": "A mandate of activities rather than decisions"
+    },
+    {
+     "name": "Champions in name only"
+    },
+    {
+     "name": "The review at the end"
+    },
+    {
+     "name": "A design authority that only says no"
+    },
+    {
+     "name": "Exceptions without expiry"
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Security Frameworks and Reference Architectures",
+   "file": "manuscript/chapters/ch03-security-frameworks-and-reference-architectures.qmd",
+   "id": "sec-security-frameworks",
+   "key_takeaway": "Give each framework one job: SABSA to derive and trace security from business attributes, NIST CSF 2.0 to express current and target outcomes, ISO/IEC 27001 to run the management system, the CIS Controls and Benchmarks to prioritize and harden, and reference architectures to reuse proven designs. Anchor them in one common control framework and one target profile per important business service.",
+   "decisions": [
+    {
+     "question": "Choose how widely to apply SABSA traceability.",
+     "options": [
+      {
+       "option": "Full traceability for the whole estate"
+      },
+      {
+       "option": "Full for important services, standards for the rest"
+      },
+      {
+       "option": "Attribute profiles only, no traces"
+      }
+     ]
+    },
+    {
+     "question": "Choose the scope of CSF profiles.",
+     "options": [
+      {
+       "option": "One enterprise-wide profile"
+      },
+      {
+       "option": "Profile per business unit"
+      },
+      {
+       "option": "Profile per important business service plus a shared profile"
+      }
+     ]
+    },
+    {
+     "question": "Choose the initial ISMS scope.",
+     "options": [
+      {
+       "option": "Whole organization"
+      },
+      {
+       "option": "Customer-facing services and their platforms"
+      },
+      {
+       "option": "One site or data centre"
+      }
+     ]
+    },
+    {
+     "question": "Choose the hardening baseline approach.",
+     "options": [
+      {
+       "option": "Adopt public benchmarks with a deviation register"
+      },
+      {
+       "option": "Write internal hardening standards"
+      },
+      {
+       "option": "Use vendor defaults with selected hardening"
+      }
+     ]
+    },
+    {
+     "question": "Choose the depth of internal reference architectures.",
+     "options": [
+      {
+       "option": "Logical reference only"
+      },
+      {
+       "option": "Logical reference plus paved-road templates"
+      },
+      {
+       "option": "Adopt public or vendor references as-is"
+      }
+     ]
+    }
+   ],
+   "pitfalls": [
+    {
+     "name": "Filling the matrix instead of using it"
+    },
+    {
+     "name": "Treating CSF scores as a maturity league table"
+    },
+    {
+     "name": "A parallel ISMS"
+    },
+    {
+     "name": "Declaring a safeguard implemented when it is deployed somewhere"
+    },
+    {
+     "name": "Adopting a vendor diagram as the reference architecture"
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "Security Risk Engineering",
+   "file": "manuscript/chapters/ch04-security-risk-engineering.qmd",
+   "id": "sec-security-risk-engineering",
+   "key_takeaway": "Connect risk to the architecture by scenario, quantify the scenarios that drive large decisions, threat-model at service and estate level, analyse attack paths to the assets that matter most, and record every treatment decision with an owner, a residual risk, an expiry and the condition that would reopen it.",
+   "decisions": [
+    {
+     "question": "Choose the primary risk identification approach.",
+     "options": [
+      {
+       "option": "Asset-based"
+      },
+      {
+       "option": "Event-based (scenarios)"
+      },
+      {
+       "option": "Scenarios supported by asset-based analysis on the path"
+      }
+     ]
+    },
+    {
+     "question": "Choose where to apply quantitative risk analysis.",
+     "options": [
+      {
+       "option": "Qualitative everywhere"
+      },
+      {
+       "option": "Quantitative for top scenarios and large decisions"
+      },
+      {
+       "option": "Quantitative everywhere"
+      }
+     ]
+    },
+    {
+     "question": "Choose who owns estate-level threat modelling.",
+     "options": [
+      {
+       "option": "Central security architecture"
+      },
+      {
+       "option": "Teams own service models, practice owns composition"
+      },
+      {
+       "option": "Red team or offensive security"
+      }
+     ]
+    },
+    {
+     "question": "Choose how to analyse attack paths.",
+     "options": [
+      {
+       "option": "Manual analysis in workshops"
+      },
+      {
+       "option": "Automated graph analysis of identities and exposure"
+      },
+      {
+       "option": "Testing only (red and purple teams)"
+      }
+     ]
+    },
+    {
+     "question": "Choose how to handle a high residual risk whose structural fix takes years.",
+     "options": [
+      {
+       "option": "Accept until the fix is delivered"
+      },
+      {
+       "option": "Interim compensating controls plus structural fix"
+      },
+      {
+       "option": "Avoid by suspending the activity"
+      }
+     ]
+    }
+   ],
+   "pitfalls": [
+    {
+     "name": "Registers of causes"
+    },
+    {
+     "name": "False precision"
+    },
+    {
+     "name": "Islands of threat models"
+    },
+    {
+     "name": "Leaving control planes off the crown jewels list"
+    },
+    {
+     "name": "Acceptance by the wrong person"
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "Security Requirements and Control Design",
+   "file": "manuscript/chapters/ch05-security-requirements-and-control-design.qmd",
+   "id": "sec-security-requirements-controls",
+   "key_takeaway": "Derive testable requirements from attributes, scenarios and obligations; design controls in layers across prevention, detection, containment and recovery; keep one common control set mapped to every framework; measure controls by coverage and effectiveness, not by existence; and package proven control combinations as patterns that teams can reuse.",
+   "decisions": [
+    {
+     "question": "Choose how security requirements reach delivery teams.",
+     "options": [
+      {
+       "option": "Requirements document per project"
+      },
+      {
+       "option": "Baseline plus backlog items and pipeline checks"
+      },
+      {
+       "option": "Platform-inherited only"
+      }
+     ]
+    },
+    {
+     "question": "Choose where to place a control that many systems need.",
+     "options": [
+      {
+       "option": "In each application"
+      },
+      {
+       "option": "In a shared platform or gateway"
+      },
+      {
+       "option": "Both, platform plus application check"
+      }
+     ]
+    },
+    {
+     "question": "Choose how to store and manage the common control framework.",
+     "options": [
+      {
+       "option": "Spreadsheets"
+      },
+      {
+       "option": "Governance, risk and compliance platform"
+      },
+      {
+       "option": "Structured data in a repository (framework as code)"
+      }
+     ]
+    },
+    {
+     "question": "Choose how to assure a critical shared control.",
+     "options": [
+      {
+       "option": "Owner self-assessment with evidence"
+      },
+      {
+       "option": "Continuous monitoring plus periodic independent testing"
+      },
+      {
+       "option": "External certification or attestation"
+      }
+     ]
+    },
+    {
+     "question": "Choose the form in which to provide a security pattern.",
+     "options": [
+      {
+       "option": "Documented pattern only"
+      },
+      {
+       "option": "Paved road implementation"
+      },
+      {
+       "option": "Mandatory platform control"
+      }
+     ]
+    }
+   ],
+   "pitfalls": [
+    {
+     "name": "Copying a standard into a project"
+    },
+    {
+     "name": "Counting layers that share a dependency"
+    },
+    {
+     "name": "Optimistic mappings"
+    },
+    {
+     "name": "Average coverage"
+    },
+    {
+     "name": "Patterns without consequences"
+    }
+   ]
+  },
+  {
+   "number": 6,
+   "title": "Identity Architecture",
+   "file": "manuscript/chapters/ch06-identity-architecture.qmd",
+   "id": "sec-identity-architecture",
+   "key_takeaway": "Design identity as a fabric with one authoritative source per population and a small number of providers; set authentication assurance by risk and make it phishing-resistant for privileged and high-value access; standardize federation on current OAuth 2.0 and OpenID Connect profiles; keep tokens short-lived, audience-bound and, where it matters, sender-constrained; and defend identity systems as the crown jewels they are.",
+   "decisions": [
+    {
+     "question": "Choose the target workforce identity topology.",
+     "options": [
+      {
+       "option": "One cloud identity provider, legacy directory contained"
+      },
+      {
+       "option": "On-premises directory as primary, federated to the cloud"
+      },
+      {
+       "option": "Broker over several providers"
+      }
+     ]
+    },
+    {
+     "question": "Choose the passkey type for a population.",
+     "options": [
+      {
+       "option": "Synced passkeys"
+      },
+      {
+       "option": "Device-bound passkeys on managed devices or security keys"
+      },
+      {
+       "option": "Mixed by role"
+      }
+     ]
+    },
+    {
+     "question": "Choose how user identity travels across a chain of services.",
+     "options": [
+      {
+       "option": "Pass the original token through"
+      },
+      {
+       "option": "Token exchange per hop with audience restriction"
+      },
+      {
+       "option": "Service identity only, user context as a claim"
+      }
+     ]
+    },
+    {
+     "question": "Choose the access token format for an API tier.",
+     "options": [
+      {
+       "option": "Opaque tokens with introspection"
+      },
+      {
+       "option": "Self-contained JWTs with short lifetimes"
+      },
+      {
+       "option": "Opaque at the edge, internal JWTs behind the gateway"
+      }
+     ]
+    },
+    {
+     "question": "Choose how a critical site authenticates during an identity provider outage.",
+     "options": [
+      {
+       "option": "No offline authentication"
+      },
+      {
+       "option": "Cached authentication with limited scope and duration"
+      },
+      {
+       "option": "Local break-glass accounts"
+      }
+     ]
+    }
+   ],
+   "pitfalls": [
+    {
+     "name": "Email address as the identifier"
+    },
+    {
+     "name": "A strong front door with a weak back door"
+    },
+    {
+     "name": "ID tokens sent to APIs"
+    },
+    {
+     "name": "Validation written by every team"
+    },
+    {
+     "name": "Identity systems administered like ordinary servers"
+    }
+   ]
+  },
+  {
+   "number": 7,
+   "title": "Authorization and Access Governance",
+   "file": "manuscript/chapters/ch07-authorization-and-access-governance.qmd",
+   "id": "sec-authorization-access-governance",
+   "key_takeaway": "Choose authorization models by the shape of the permission problem, externalize policy where many applications share it, drive access from authoritative lifecycle events, remove standing privilege in favour of just-in-time elevation, and give every third-party access a sponsor, a scope and an end date.",
+   "decisions": [
+    {
+     "question": "Choose the primary authorization model for a domain.",
+     "options": [
+      {
+       "option": "RBAC"
+      },
+      {
+       "option": "ABAC"
+      },
+      {
+       "option": "ReBAC"
+      }
+     ]
+    },
+    {
+     "question": "Choose where policy decision points run.",
+     "options": [
+      {
+       "option": "Central PDP service"
+      },
+      {
+       "option": "Sidecar PDPs with central policy distribution"
+      },
+      {
+       "option": "Embedded library"
+      }
+     ]
+    },
+    {
+     "question": "Choose how to handle an application that does not support automated provisioning.",
+     "options": [
+      {
+       "option": "Build a custom connector"
+      },
+      {
+       "option": "Federate with just-in-time provisioning and periodic reconciliation"
+      },
+      {
+       "option": "Manual tickets with service levels"
+      }
+     ]
+    },
+    {
+     "question": "Choose how administrators obtain privilege for routine work.",
+     "options": [
+      {
+       "option": "Standing privileged accounts"
+      },
+      {
+       "option": "JIT activation with justification"
+      },
+      {
+       "option": "JIT with approval and session recording"
+      }
+     ]
+    },
+    {
+     "question": "Choose how a partner's users authenticate.",
+     "options": [
+      {
+       "option": "Federation from the partner's provider"
+      },
+      {
+       "option": "Guest accounts in the organization's provider"
+      },
+      {
+       "option": "Local accounts in the application"
+      }
+     ]
+    }
+   ],
+   "pitfalls": [
+    {
+     "name": "Stopping at the scope"
+    },
+    {
+     "name": "Externalizing policy without its data"
+    },
+    {
+     "name": "Reviewing everything, every time"
+    },
+    {
+     "name": "Vaulting what you know"
+    },
+    {
+     "name": "Shared supplier accounts"
+    }
+   ]
+  },
+  {
+   "number": 8,
+   "title": "Customer and Partner Identity",
+   "file": "manuscript/chapters/ch08-customer-and-partner-identity.qmd",
+   "id": "sec-customer-partner-identity",
+   "key_takeaway": "Give each customer one identity across channels with a dedicated customer identity platform, defend sign-in and registration against automation with layered, risk-based controls, treat consent as versioned data with its own service, govern partners as organizations with delegated administration, and move customers to passkeys while designing recovery as carefully as sign-in.",
+   "decisions": [
+    {
+     "question": "Choose the platform for customer identity.",
+     "options": [
+      {
+       "option": "Commercial CIAM service"
+      },
+      {
+       "option": "Open-source identity server operated in-house"
+      },
+      {
+       "option": "Extend the workforce provider"
+      }
+     ]
+    },
+    {
+     "question": "Choose the response to a suspicious customer sign-in.",
+     "options": [
+      {
+       "option": "Block"
+      },
+      {
+       "option": "Step up with a strong method"
+      },
+      {
+       "option": "Allow but restrict sensitive actions"
+      }
+     ]
+    },
+    {
+     "question": "Choose how downstream systems learn about consent changes.",
+     "options": [
+      {
+       "option": "Query the consent service at processing time"
+      },
+      {
+       "option": "Subscribe to consent change events"
+      },
+      {
+       "option": "Nightly synchronization"
+      }
+     ]
+    },
+    {
+     "question": "Choose how partner users are administered.",
+     "options": [
+      {
+       "option": "Central administration by the organization"
+      },
+      {
+       "option": "Delegated administration within ceilings"
+      },
+      {
+       "option": "Federation with partner-managed lifecycle"
+      }
+     ]
+    },
+    {
+     "question": "Choose the recovery path for a customer account with high value.",
+     "options": [
+      {
+       "option": "Verified email or phone only"
+      },
+      {
+       "option": "Verified channel plus waiting period and notifications"
+      },
+      {
+       "option": "Identity verification through a trusted provider"
+      }
+     ]
+    }
+   ],
+   "pitfalls": [
+    {
+     "name": "Unverified contact details used for recovery"
+    },
+    {
+     "name": "Defending sign-in only"
+    },
+    {
+     "name": "Consent stored per channel"
+    },
+    {
+     "name": "Isolation tested on the main screens only"
+    },
+    {
+     "name": "Passkeys with a password still behind them"
+    }
+   ]
+  },
+  {
+   "number": 9,
+   "title": "Workload and Machine Identity",
+   "file": "manuscript/chapters/ch09-workload-and-machine-identity.qmd",
+   "id": "sec-workload-machine-identity",
+   "key_takeaway": "Inventory every non-human identity with an owner, let platforms issue workload identities based on attestation, federate those identities to clouds and services instead of storing keys, automate certificates with short lifetimes, keep the few remaining secrets dynamic and vaulted, and give AI agents their own scoped, delegated and auditable identities.",
+   "decisions": [
+    {
+     "question": "Choose how to handle a non-human identity with no identifiable owner.",
+     "options": [
+      {
+       "option": "Disable immediately"
+      },
+      {
+       "option": "Restrict permissions and monitor, then disable after notice"
+      },
+      {
+       "option": "Assign provisional ownership to the platform team"
+      }
+     ]
+    },
+    {
+     "question": "Choose the workload identity system for a multi-platform estate.",
+     "options": [
+      {
+       "option": "Native identity per platform"
+      },
+      {
+       "option": "SPIFFE-based identity across platforms"
+      },
+      {
+       "option": "Service mesh identity only"
+      }
+     ]
+    },
+    {
+     "question": "Choose how services access a legacy database that accepts only passwords.",
+     "options": [
+      {
+       "option": "Vaulted static password per service with automated rotation"
+      },
+      {
+       "option": "Dynamic credentials from the secrets manager"
+      },
+      {
+       "option": "Broker service holding one rotated credential"
+      }
+     ]
+    },
+    {
+     "question": "Choose the lifetime of internal workload certificates.",
+     "options": [
+      {
+       "option": "Hours"
+      },
+      {
+       "option": "Days"
+      },
+      {
+       "option": "Months to a year"
+      }
+     ]
+    },
+    {
+     "question": "Choose the authority under which an AI agent acts.",
+     "options": [
+      {
+       "option": "User's full session"
+      },
+      {
+       "option": "Narrow delegation from the user via token exchange"
+      },
+      {
+       "option": "Agent's own workload identity with fixed permissions"
+      }
+     ]
+    }
+   ],
+   "pitfalls": [
+    {
+     "name": "Counting identities but not credentials"
+    },
+    {
+     "name": "Loose federation trust policies"
+    },
+    {
+     "name": "Moving static secrets into a vault and stopping there"
+    },
+    {
+     "name": "Trusting any certificate from the internal authority"
+    },
+    {
+     "name": "Agents running on a shared, privileged service account"
+    }
+   ]
+  },
+  {
+   "number": 10,
+   "title": "Zero Trust Architecture in Depth",
+   "file": "manuscript/chapters/ch10-zero-trust-architecture.qmd",
+   "id": "sec-zero-trust-architecture",
+   "key_takeaway": "Separate the decision from its enforcement: one logical policy decision service, fed by explicit signals and governed as code, and many enforcement points placed as close to each resource as its deployment allows. Decide in advance, per resource, whether a missing signal or an unreachable decision point fails open or closed, and log every decision so that detection and audit can use it.",
+   "decisions": [
+    {
+     "question": "Choose the trust algorithm for a class of resources.",
+     "options": [
+      {
+       "option": "Criteria-based, singular"
+      },
+      {
+       "option": "Score-based, singular"
+      },
+      {
+       "option": "Contextual, with behaviour history"
+      }
+     ]
+    },
+    {
+     "question": "Choose the reference model for the zero trust programme.",
+     "options": [
+      {
+       "option": "CISA Zero Trust Maturity Model"
+      },
+      {
+       "option": "Detailed activity model (for example the Department of Defense strategy)"
+      },
+      {
+       "option": "Provider adoption framework"
+      }
+     ]
+    },
+    {
+     "question": "Choose how to admit devices that cannot be fully managed.",
+     "options": [
+      {
+       "option": "Browser isolation or resource portal"
+      },
+      {
+       "option": "Application protection without device management"
+      },
+      {
+       "option": "Full management required"
+      }
+     ]
+    },
+    {
+     "question": "Choose how to source network access and edge security.",
+     "options": [
+      {
+       "option": "Single-provider SASE"
+      },
+      {
+       "option": "Separate SSE and SD-WAN providers"
+      },
+      {
+       "option": "ZTNA only, existing network kept"
+      }
+     ]
+    },
+    {
+     "question": "Choose the first wave of the migration.",
+     "options": [
+      {
+       "option": "Remote access for office staff"
+      },
+      {
+       "option": "Protect surfaces for crown jewels"
+      },
+      {
+       "option": "Operational sites first"
+      }
+     ]
+    }
+   ],
+   "pitfalls": [
+    {
+     "name": "Several decision points with no single source of policy"
+    },
+    {
+     "name": "The maturity model as the goal"
+    },
+    {
+     "name": "Posture that nobody checks for freshness"
+    },
+    {
+     "name": "Virtual private network semantics in a new product"
+    },
+    {
+     "name": "Coexistence without an end"
+    }
+   ]
+  },
+  {
+   "number": 11,
+   "title": "Network Security Architecture",
+   "file": "manuscript/chapters/ch11-network-security-architecture.qmd",
+   "id": "sec-network-security-architecture",
+   "key_takeaway": "Segment by risk and function so that compromise is contained and regulated scope is small, authenticate and encrypt connectivity everywhere, protect the edge with layered application and volumetric defences, secure DNS, email and domains as identity assets of the organization, and allow outbound traffic only to what each workload needs.",
+   "decisions": [
+    {
+     "question": "Choose the segmentation granularity for a zone of internal servers.",
+     "options": [
+      {
+       "option": "Zone boundaries only"
+      },
+      {
+       "option": "Microsegmentation for crown jewels"
+      },
+      {
+       "option": "Microsegmentation for every workload"
+      }
+     ]
+    },
+    {
+     "question": "Choose how a partner integrates with internal systems.",
+     "options": [
+      {
+       "option": "API integration with partner credentials"
+      },
+      {
+       "option": "Dedicated network connection zone"
+      },
+      {
+       "option": "Site-to-site VPN into internal networks"
+      }
+     ]
+    },
+    {
+     "question": "Choose the DDoS mitigation model for a customer-facing service.",
+     "options": [
+      {
+       "option": "Always-on edge mitigation"
+      },
+      {
+       "option": "On-demand scrubbing"
+      },
+      {
+       "option": "Own capacity only"
+      }
+     ]
+    },
+    {
+     "question": "Choose the DMARC policy for a domain.",
+     "options": [
+      {
+       "option": "p=none (monitor)"
+      },
+      {
+       "option": "p=quarantine"
+      },
+      {
+       "option": "p=reject"
+      }
+     ]
+    },
+    {
+     "question": "Choose the scope of TLS inspection for user traffic.",
+     "options": [
+      {
+       "option": "No inspection; rely on endpoints and DNS"
+      },
+      {
+       "option": "Selective inspection of high-risk and unknown categories"
+      },
+      {
+       "option": "Inspect everything except legal exemptions"
+      }
+     ]
+    }
+   ],
+   "pitfalls": [
+    {
+     "name": "Segmentation on paper"
+    },
+    {
+     "name": "Trusting private circuits"
+    },
+    {
+     "name": "Reachable origins"
+    },
+    {
+     "name": "DMARC stuck at monitoring"
+    },
+    {
+     "name": "Servers with unrestricted internet access"
+    }
+   ]
+  },
+  {
+   "number": 12,
+   "title": "Cloud Security Architecture",
+   "file": "manuscript/chapters/ch12-cloud-security-architecture.qmd",
+   "id": "sec-cloud-security-architecture",
+   "key_takeaway": "Make responsibilities explicit per service model, build security into the landing zone as preventive organization policies, govern cloud entitlements as the new perimeter, run posture management as an engineering loop with owners and auto-remediation, and address sovereignty with data location, key control and tested exit rather than slogans.",
+   "decisions": [
+    {
+     "question": "Choose who carries customer-side responsibilities for a cloud service.",
+     "options": [
+      {
+       "option": "Platform team, offered as a managed internal service"
+      },
+      {
+       "option": "Product teams, within guardrails"
+      },
+      {
+       "option": "Shared, with an explicit matrix"
+      }
+     ]
+    },
+    {
+     "question": "Choose how to enforce a cloud security rule.",
+     "options": [
+      {
+       "option": "Preventive organization policy"
+      },
+      {
+       "option": "Detective rule with auto-remediation"
+      },
+      {
+       "option": "Detective rule with ticket to owner"
+      }
+     ]
+    },
+    {
+     "question": "Choose how engineers change production cloud resources.",
+     "options": [
+      {
+       "option": "Direct console and command-line access"
+      },
+      {
+       "option": "Pipelines only, with read-only human access and just-in-time elevation"
+      },
+      {
+       "option": "Pipelines only, no human write access at all"
+      }
+     ]
+    },
+    {
+     "question": "Choose the posture and protection tooling approach.",
+     "options": [
+      {
+       "option": "Provider-native tools only"
+      },
+      {
+       "option": "Consolidated CNAPP"
+      },
+      {
+       "option": "Best-of-breed tools per layer"
+      }
+     ]
+    },
+    {
+     "question": "Choose the key control model for a sensitive data class in cloud.",
+     "options": [
+      {
+       "option": "Provider-managed keys"
+      },
+      {
+       "option": "Customer-managed keys in the provider's key service"
+      },
+      {
+       "option": "External key management"
+      }
+     ]
+    }
+   ],
+   "pitfalls": [
+    {
+     "name": "Assuming the provider secures the configuration"
+    },
+    {
+     "name": "Logs in the same account as the workload"
+    },
+    {
+     "name": "Ignoring resource policies"
+    },
+    {
+     "name": "A central queue of thousands of findings"
+    },
+    {
+     "name": "Treating residency as sovereignty"
+    }
+   ]
+  },
+  {
+   "number": 13,
+   "title": "Platform and Workload Security",
+   "file": "manuscript/chapters/ch13-platform-and-workload-security.qmd",
+   "id": "sec-platform-workload-security",
+   "key_takeaway": "Build workloads from hardened, minimal images and replace them instead of patching in place; enforce restrictive defaults for containers and Kubernetes at admission; choose tenant isolation by the cost of a breach; use confidential computing where data must be protected even from the platform operator; and manage devices, media and premises with the same rigour as servers.",
+   "decisions": [
+    {
+     "question": "Choose how a class of servers receives patches.",
+     "options": [
+      {
+       "option": "In-place patching"
+      },
+      {
+       "option": "Rebuild and redeploy from updated images"
+      },
+      {
+       "option": "Managed service where the provider patches"
+      }
+     ]
+    },
+    {
+     "question": "Choose the isolation for a sensitive containerized workload.",
+     "options": [
+      {
+       "option": "Namespace in a shared cluster"
+      },
+      {
+       "option": "Dedicated node pool in a shared cluster"
+      },
+      {
+       "option": "Dedicated cluster in a dedicated account"
+      }
+     ]
+    },
+    {
+     "question": "Choose the tenant isolation model for a multi-tenant service.",
+     "options": [
+      {
+       "option": "Silo"
+      },
+      {
+       "option": "Pool with data-layer enforcement"
+      },
+      {
+       "option": "Bridge"
+      }
+     ]
+    },
+    {
+     "question": "Choose how to protect highly sensitive data during processing in cloud.",
+     "options": [
+      {
+       "option": "Standard instances with strong access controls"
+      },
+      {
+       "option": "Confidential virtual machines with attestation"
+      },
+      {
+       "option": "Process-level enclaves"
+      }
+     ]
+    },
+    {
+     "question": "Choose how employees use personal phones for work.",
+     "options": [
+      {
+       "option": "Not allowed; corporate devices only"
+      },
+      {
+       "option": "Application-level protection on personal devices"
+      },
+      {
+       "option": "Full management of personal devices"
+      }
+     ]
+    }
+   ],
+   "pitfalls": [
+    {
+     "name": "Too many base images"
+    },
+    {
+     "name": "Overlooking indirect privileges in Kubernetes"
+    },
+    {
+     "name": "Trusting internal events"
+    },
+    {
+     "name": "Confidential computing without attestation"
+    },
+    {
+     "name": "Forgetting disposal"
+    }
+   ]
+  },
+  {
+   "number": 14,
+   "title": "Data Security Architecture",
+   "file": "manuscript/chapters/ch14-data-security-architecture.qmd",
+   "id": "sec-data-security-architecture",
+   "key_takeaway": "Know where sensitive data is and who owns it before choosing controls; enforce classification through labels and policies that travel with the data; design encryption around who must not be able to read the data, not around compliance check boxes; tokenize the most sensitive values so that most systems never hold them; and give analysts the access their purpose needs through masked, audited and purpose-bound views rather than raw copies.",
+   "decisions": [
+    {
+     "question": "Choose how data is classified.",
+     "options": [
+      {
+       "option": "Manual classification by owners"
+      },
+      {
+       "option": "Automated discovery and labelling"
+      },
+      {
+       "option": "Defaults by system and domain, refined by discovery"
+      }
+     ]
+    },
+    {
+     "question": "Choose where fine-grained data access is enforced.",
+     "options": [
+      {
+       "option": "In each application"
+      },
+      {
+       "option": "In the data platform with tag-based policies"
+      },
+      {
+       "option": "In a data access proxy or gateway"
+      }
+     ]
+    },
+    {
+     "question": "Choose who controls the keys for cloud and SaaS data.",
+     "options": [
+      {
+       "option": "Provider-managed keys"
+      },
+      {
+       "option": "Customer-managed or BYOK keys"
+      },
+      {
+       "option": "External key management or client-side encryption"
+      }
+     ]
+    },
+    {
+     "question": "Choose a tokenization model for a data category.",
+     "options": [
+      {
+       "option": "Provider or network tokens"
+      },
+      {
+       "option": "Internal vaulted tokenization"
+      },
+      {
+       "option": "Vaultless, format-preserving or keyed tokens"
+      }
+     ]
+    },
+    {
+     "question": "Choose how analysts get access to sensitive data.",
+     "options": [
+      {
+       "option": "Role-based access to curated datasets"
+      },
+      {
+       "option": "Purpose-based access with masked and pseudonymized views"
+      },
+      {
+       "option": "Isolated workspaces or clean rooms per project"
+      }
+     ]
+    }
+   ],
+   "pitfalls": [
+    {
+     "name": "Classification without consequences"
+    },
+    {
+     "name": "Treating DLP as the data security programme"
+    },
+    {
+     "name": "\"Encrypted at rest\" as the answer to every data question"
+    },
+    {
+     "name": "Tokenizing data while leaving detokenization open"
+    },
+    {
+     "name": "Giving data scientists raw data because masking \"breaks the models\""
+    }
+   ]
+  },
+  {
+   "number": 15,
+   "title": "Cryptography and Key Management",
+   "file": "manuscript/chapters/ch15-cryptography-and-key-management.qmd",
+   "id": "sec-cryptography-key-management",
+   "key_takeaway": "Build and maintain a cryptographic inventory; approve a short list of algorithms, parameters and libraries and make them easy to use; hold keys in managed services and hardware security modules with clear custody; design the PKI for automation and compromise recovery; and start the post-quantum migration now, with hybrid deployments where data must stay confidential for years, because the systems that must be replaced take longest to change.",
+   "decisions": [
+    {
+     "question": "Choose how teams consume cryptography.",
+     "options": [
+      {
+       "option": "Approved libraries used directly"
+      },
+      {
+       "option": "Wrappers and paved-road components"
+      },
+      {
+       "option": "Central cryptographic services through APIs"
+      }
+     ]
+    },
+    {
+     "question": "Choose where a class of keys is held.",
+     "options": [
+      {
+       "option": "Cloud provider key service"
+      },
+      {
+       "option": "Dedicated or single-tenant HSM"
+      },
+      {
+       "option": "External key manager"
+      }
+     ]
+    },
+    {
+     "question": "Choose how a private certificate authority is operated.",
+     "options": [
+      {
+       "option": "Cloud provider private CA service"
+      },
+      {
+       "option": "Self-operated CA with dedicated HSMs"
+      },
+      {
+       "option": "Managed PKI from a specialist provider"
+      }
+     ]
+    },
+    {
+     "question": "Choose how to adopt post-quantum key exchange on a channel.",
+     "options": [
+      {
+       "option": "Wait for default support in products"
+      },
+      {
+       "option": "Hybrid key exchange"
+      },
+      {
+       "option": "Post-quantum only"
+      }
+     ]
+    },
+    {
+     "question": "Choose how cryptographic compliance is enforced.",
+     "options": [
+      {
+       "option": "Design review against standards"
+      },
+      {
+       "option": "Automated posture checks and scans"
+      },
+      {
+       "option": "Paved-road components and templates"
+      }
+     ]
+    }
+   ],
+   "pitfalls": [
+    {
+     "name": "An inventory built once for an audit"
+    },
+    {
+     "name": "Key administrators who can also use the keys"
+    },
+    {
+     "name": "Assuming revocation will save you"
+    },
+    {
+     "name": "Waiting for the dates to approach"
+    },
+    {
+     "name": "Cryptographic decisions without an owner"
+    }
+   ]
+  },
+  {
+   "number": 16,
+   "title": "Privacy Engineering Architecture",
+   "file": "manuscript/chapters/ch16-privacy-engineering-architecture.qmd",
+   "id": "sec-privacy-engineering-architecture",
+   "key_takeaway": "Model privacy threats alongside security threats; use privacy-enhancing technologies where they let data be used with less exposure; build data subject rights and deletion as shared, automated services connected to every system that holds personal data; express retention as code and make deletion verifiable, including backups; and design residency and transfer controls into the platform rather than negotiating them per project.",
+   "decisions": [
+    {
+     "question": "Choose how privacy threat modelling is integrated.",
+     "options": [
+      {
+       "option": "Separate privacy review by the privacy team"
+      },
+      {
+       "option": "Combined security and privacy threat modelling"
+      },
+      {
+       "option": "Self-service screening with escalation"
+      }
+     ]
+    },
+    {
+     "question": "Choose a privacy-enhancing technology for sharing results with a partner.",
+     "options": [
+      {
+       "option": "Aggregated reports with minimum group sizes"
+      },
+      {
+       "option": "Clean room with private set intersection"
+      },
+      {
+       "option": "Differentially private outputs"
+      }
+     ]
+    },
+    {
+     "question": "Choose how systems participate in data subject requests.",
+     "options": [
+      {
+       "option": "Manual tasks per system"
+      },
+      {
+       "option": "Orchestrator calling system APIs"
+      },
+      {
+       "option": "Event-driven, systems subscribe to request events"
+      }
+     ]
+    },
+    {
+     "question": "Choose how a category of personal data is deleted.",
+     "options": [
+      {
+       "option": "Hard deletion"
+      },
+      {
+       "option": "Anonymization in place"
+      },
+      {
+       "option": "Crypto-shredding"
+      }
+     ]
+    },
+    {
+     "question": "Choose the residency and sovereignty level for a data category.",
+     "options": [
+      {
+       "option": "Global processing with transfer mechanisms"
+      },
+      {
+       "option": "Regional residency with customer-managed keys"
+      },
+      {
+       "option": "Sovereign offerings or external key management"
+      }
+     ]
+    }
+   ],
+   "pitfalls": [
+    {
+     "name": "Privacy review as a legal sign-off at the end"
+    },
+    {
+     "name": "Calling pseudonymized data \"anonymous\""
+    },
+    {
+     "name": "Matching requesters to records by email address alone"
+    },
+    {
+     "name": "Soft deletion reported as deletion"
+    },
+    {
+     "name": "Treating residency as storage location only"
+    }
+   ]
+  },
+  {
+   "number": 17,
+   "title": "Application and API Security Architecture",
+   "file": "manuscript/chapters/ch17-application-and-api-security.qmd",
+   "id": "sec-application-api-security",
+   "key_takeaway": "Give teams shared security components and a requirement baseline so that secure applications are the default; inventory every API and enforce authorization at the level of objects and functions, not just endpoints; control what runs in customers' browsers, especially on payment pages; authenticate and validate events and webhooks as carefully as API calls; and model abuse of business functions alongside technical attacks.",
+   "decisions": [
+    {
+     "question": "Choose how application security requirements are met.",
+     "options": [
+      {
+       "option": "Each team implements the baseline"
+      },
+      {
+       "option": "Shared components and service templates"
+      },
+      {
+       "option": "Platform enforcement at gateways and meshes"
+      }
+     ]
+    },
+    {
+     "question": "Choose where API request validation is enforced.",
+     "options": [
+      {
+       "option": "In each service"
+      },
+      {
+       "option": "At the gateway against specifications"
+      },
+      {
+       "option": "Both, with business rules in services"
+      }
+     ]
+    },
+    {
+     "question": "Choose where browser applications keep tokens.",
+     "options": [
+      {
+       "option": "Tokens in browser storage"
+      },
+      {
+       "option": "Tokens in memory with refresh via secure cookie"
+      },
+      {
+       "option": "Backend-for-frontend with HttpOnly session cookie"
+      }
+     ]
+    },
+    {
+     "question": "Choose how much data an event carries.",
+     "options": [
+      {
+       "option": "Thin events with references"
+      },
+      {
+       "option": "Fat events with full state"
+      },
+      {
+       "option": "Fat events with encrypted sensitive fields"
+      }
+     ]
+    },
+    {
+     "question": "Choose how to protect a high-demand product release.",
+     "options": [
+      {
+       "option": "First come, first served with bot detection"
+      },
+      {
+       "option": "Virtual queue with purchase limits"
+      },
+      {
+       "option": "Lottery or draw with verified accounts"
+      }
+     ]
+    }
+   ],
+   "pitfalls": [
+    {
+     "name": "Relying on the web application firewall"
+    },
+    {
+     "name": "Authorizing the endpoint but not the object"
+    },
+    {
+     "name": "A content security policy with wildcards"
+    },
+    {
+     "name": "Trusting webhooks because they arrive at a secret URL"
+    },
+    {
+     "name": "Trusting values from the client"
+    }
+   ]
+  },
+  {
+   "number": 18,
+   "title": "Operational Technology, Stores and IoT",
+   "file": "manuscript/chapters/ch18-ot-stores-and-iot.qmd",
+   "id": "sec-ot-stores-iot",
+   "key_takeaway": "Treat cyber-physical systems as a distinct estate with their own inventory, owners and risks; separate them into zones joined by narrow, monitored conduits following IEC 62443; keep payment on validated terminals with point-to-point encryption; buy devices that can be identified, updated and retired securely; and design for safety and manual operation, so that a cyber incident becomes an inconvenience rather than a hazard.",
+   "decisions": [
+    {
+     "question": "Choose how OT assets are discovered.",
+     "options": [
+      {
+       "option": "Supplier and site records"
+      },
+      {
+       "option": "Passive network discovery"
+      },
+      {
+       "option": "Selective active queries in maintenance windows"
+      }
+     ]
+    },
+    {
+     "question": "Choose how a critical OT zone exchanges data with IT.",
+     "options": [
+      {
+       "option": "Brokered two-way flows through the OT DMZ"
+      },
+      {
+       "option": "One-way gateway for data out of OT"
+      },
+      {
+       "option": "Manual transfer with controlled media"
+      }
+     ]
+    },
+    {
+     "question": "Choose how card payments are integrated with the till.",
+     "options": [
+      {
+       "option": "Fully integrated, till handles card data"
+      },
+      {
+       "option": "Semi-integrated with validated P2PE"
+      },
+      {
+       "option": "Software-based acceptance on commercial devices"
+      }
+     ]
+    },
+    {
+     "question": "Choose how a vulnerable device that cannot be patched is handled.",
+     "options": [
+      {
+       "option": "Accept with compensating controls"
+      },
+      {
+       "option": "Isolate in a restricted zone"
+      },
+      {
+       "option": "Replace early"
+      }
+     ]
+    },
+    {
+     "question": "Choose how an OT site responds when IT is compromised.",
+     "options": [
+      {
+       "option": "Keep OT connected and monitor"
+      },
+      {
+       "option": "Isolate OT at the DMZ and run on local systems"
+      },
+      {
+       "option": "Stop operations and switch to manual procedures"
+      }
+     ]
+    }
+   ],
+   "pitfalls": [
+    {
+     "name": "Scanning OT like IT"
+    },
+    {
+     "name": "A DMZ in name only"
+    },
+    {
+     "name": "Assuming P2PE removes all store obligations"
+    },
+    {
+     "name": "Buying devices on features and price alone"
+    },
+    {
+     "name": "Applying IT incident response unchanged to OT"
+    }
+   ]
+  },
+  {
+   "number": 19,
+   "title": "Third-Party and Ecosystem Security",
+   "file": "manuscript/chapters/ch19-third-party-and-ecosystem-security.qmd",
+   "id": "sec-third-party-ecosystem",
+   "key_takeaway": "Tier third parties by the access and dependency they represent, and spend assurance effort accordingly; connect them through a few controlled patterns rather than bespoke links; govern SaaS and its integrations as part of the estate; map suppliers and their own suppliers to important services to find concentration; make contracts, audit rights and monitoring work together; and treat acquisitions as the largest third-party onboarding of all, with a Day-1 baseline ready before the deal closes.",
+   "decisions": [
+    {
+     "question": "Choose how a supplier's support staff access internal systems.",
+     "options": [
+      {
+       "option": "Site-to-site VPN to the supplier"
+      },
+      {
+       "option": "Zero trust supplier gateway with named accounts"
+      },
+      {
+       "option": "Supplier-managed service with no inbound access"
+      }
+     ]
+    },
+    {
+     "question": "Choose how new SaaS services are approved.",
+     "options": [
+      {
+       "option": "Full security review for every service"
+      },
+      {
+       "option": "Tiered approval by data and integration"
+      },
+      {
+       "option": "Allow by default, monitor and restrict"
+      }
+     ]
+    },
+    {
+     "question": "Choose how to respond to concentration on a critical provider.",
+     "options": [
+      {
+       "option": "Accept with fallbacks and exit plan"
+      },
+      {
+       "option": "Second provider for the specific service"
+      },
+      {
+       "option": "Bring the function in-house"
+      }
+     ]
+    },
+    {
+     "question": "Choose the main source of assurance for a critical supplier.",
+     "options": [
+      {
+       "option": "Independent reports and certifications"
+      },
+      {
+       "option": "Direct assessment and audit"
+      },
+      {
+       "option": "Continuous monitoring of access and exposure"
+      }
+     ]
+    },
+    {
+     "question": "Choose how identities are connected after an acquisition.",
+     "options": [
+      {
+       "option": "Two-way directory trust"
+      },
+      {
+       "option": "Federation or one-way trust for selected applications"
+      },
+      {
+       "option": "Immediate migration into the acquirer's directory"
+      }
+     ]
+    }
+   ],
+   "pitfalls": [
+    {
+     "name": "One questionnaire for every supplier"
+    },
+    {
+     "name": "Assuming the provider protects the data"
+    },
+    {
+     "name": "Diversifying for its own sake"
+    },
+    {
+     "name": "Filing assurance reports unread"
+    },
+    {
+     "name": "Connecting first and securing later"
+    }
+   ]
+  },
+  {
+   "number": 20,
+   "title": "Security Architecture for AI Systems",
+   "file": "manuscript/chapters/ch20-security-architecture-for-ai-systems.qmd",
+   "id": "sec-ai-systems-security",
+   "key_takeaway": "Assume that any text an AI system reads can carry instructions, and design so that following them cannot cause harm: give models only the data the user may see, give agents only the tools and authority the task needs, enforce every action outside the model, isolate execution, keep humans in the loop for consequential actions, route all model use through a governed platform, and test continuously against the attacks catalogued by OWASP and MITRE ATLAS.",
+   "decisions": [
+    {
+     "question": "Choose how an AI system accesses data on behalf of users.",
+     "options": [
+      {
+       "option": "Service account with broad access"
+      },
+      {
+       "option": "User-delegated access with the user's permissions"
+      },
+      {
+       "option": "Pre-filtered, purpose-built data views"
+      }
+     ]
+    },
+    {
+     "question": "Choose how models are sourced for an AI system.",
+     "options": [
+      {
+       "option": "Provider-hosted model through the gateway"
+      },
+      {
+       "option": "Open model self-hosted on the AI platform"
+      },
+      {
+       "option": "Fine-tuned model on curated data"
+      }
+     ]
+    },
+    {
+     "question": "Choose the autonomy of an agent that takes business actions.",
+     "options": [
+      {
+       "option": "Propose only; humans execute"
+      },
+      {
+       "option": "Act within policy limits; humans approve above"
+      },
+      {
+       "option": "Fully autonomous within a sandbox"
+      }
+     ]
+    },
+    {
+     "question": "Choose how AI governance is structured.",
+     "options": [
+      {
+       "option": "Separate AI governance with its own processes"
+      },
+      {
+       "option": "AI management system built on the existing ISMS"
+      },
+      {
+       "option": "AI risks handled within project reviews only"
+      }
+     ]
+    },
+    {
+     "question": "Choose the role of AI in security architecture reviews.",
+     "options": [
+      {
+       "option": "No AI assistance"
+      },
+      {
+       "option": "AI drafts, architects review and decide"
+      },
+      {
+       "option": "AI self-service checks for teams, escalation to architects"
+      }
+     ]
+    }
+   ],
+   "pitfalls": [
+    {
+     "name": "Security by system prompt"
+    },
+    {
+     "name": "Indexing everything with a privileged account"
+    },
+    {
+     "name": "Giving an agent the administrator's API"
+    },
+    {
+     "name": "Treating AI regulation as a legal project only"
+    },
+    {
+     "name": "Letting AI security tools act unchecked"
+    }
+   ]
+  },
+  {
+   "number": 21,
+   "title": "Cyber Resilience Architecture",
+   "file": "manuscript/chapters/ch21-cyber-resilience-architecture.qmd",
+   "id": "sec-cyber-resilience-architecture",
+   "key_takeaway": "Design as if attackers are already inside: limit the blast radius of any identity, system or site; keep immutable, isolated copies of what the important services need, under a separate identity domain; prepare clean environments and a tested recovery sequence that starts with identity; define the minimum viable company and its manual fallbacks with the business; and prove recovery through regular, realistic exercises.",
+   "decisions": [
+    {
+     "question": "Choose how to limit blast radius in a large platform.",
+     "options": [
+      {
+       "option": "Segmentation and least privilege within one platform"
+      },
+      {
+       "option": "Cells with independent infrastructure"
+      },
+      {
+       "option": "Separate platforms per domain or business unit"
+      }
+     ]
+    },
+    {
+     "question": "Choose the cyber recovery capability for an important service.",
+     "options": [
+      {
+       "option": "Immutable backups in the production environment"
+      },
+      {
+       "option": "Cyber recovery vault with separate identity"
+      },
+      {
+       "option": "Recovery-as-a-service from a specialist provider"
+      }
+     ]
+    },
+    {
+     "question": "Choose how stores are handled when ransomware is detected centrally.",
+     "options": [
+      {
+       "option": "Keep stores connected and monitor"
+      },
+      {
+       "option": "Isolate stores and trade offline"
+      },
+      {
+       "option": "Close affected stores"
+      }
+     ]
+    },
+    {
+     "question": "Choose how to cover the gap between severe-scenario recovery time and business tolerance.",
+     "options": [
+      {
+       "option": "Invest to shorten recovery"
+      },
+      {
+       "option": "Degraded and manual operations"
+      },
+      {
+       "option": "Accept the gap with insurance and board decision"
+      }
+     ]
+    },
+    {
+     "question": "Choose the depth of resilience testing for an important service.",
+     "options": [
+      {
+       "option": "Component restore tests"
+      },
+      {
+       "option": "Full service recovery in an isolated environment"
+      },
+      {
+       "option": "Combined technical and executive exercise"
+      }
+     ]
+    }
+   ],
+   "pitfalls": [
+    {
+     "name": "Backups administered from the production directory"
+    },
+    {
+     "name": "Treating replication as backup"
+    },
+    {
+     "name": "Planning for encryption but not theft"
+    },
+    {
+     "name": "Defining the minimum viable company in IT alone"
+    },
+    {
+     "name": "Restore tests that use production"
+    }
+   ]
+  },
+  {
+   "number": 22,
+   "title": "Security Governance, Compliance and Regulation",
+   "file": "manuscript/chapters/ch22-security-governance-compliance-and-regulation.qmd",
+   "id": "sec-governance-compliance-regulation",
+   "key_takeaway": "Write short policies and testable standards with owners; map regulations once into the control framework and track their incident reporting duties; express controls and policies as code and monitor them continuously, with evidence collected automatically and checked for coverage and freshness; treat every exception as a time-limited risk decision; and report to the board in terms of risk, tolerance and decisions, not activity.",
+   "decisions": [
+    {
+     "question": "Choose where security standards are published and maintained.",
+     "options": [
+      {
+       "option": "Document management system"
+      },
+      {
+       "option": "Repository with versioned text and checks"
+      },
+      {
+       "option": "Governance, risk and compliance platform"
+      }
+     ]
+    },
+    {
+     "question": "Choose how new regulation is absorbed.",
+     "options": [
+      {
+       "option": "Dedicated programme per regulation"
+      },
+      {
+       "option": "Mapping into the common control framework"
+      },
+      {
+       "option": "Wait for guidance and supervisory practice"
+      }
+     ]
+    },
+    {
+     "question": "Choose how a control's operation is evidenced.",
+     "options": [
+      {
+       "option": "Periodic manual evidence"
+      },
+      {
+       "option": "Automated tests with stored results"
+      },
+      {
+       "option": "Attestation by control owners with sampling"
+      }
+     ]
+    },
+    {
+     "question": "Choose who accepts a residual security risk.",
+     "options": [
+      {
+       "option": "Security team"
+      },
+      {
+       "option": "Business owner with security advice"
+      },
+      {
+       "option": "Executive committee or board"
+      }
+     ]
+    },
+    {
+     "question": "Choose how security risk is presented to the board.",
+     "options": [
+      {
+       "option": "Qualitative heat maps"
+      },
+      {
+       "option": "Key risk indicators with targets and trends"
+      },
+      {
+       "option": "Quantified scenarios with financial ranges"
+      }
+     ]
+    }
+   ],
+   "pitfalls": [
+    {
+     "name": "Policies written for auditors"
+    },
+    {
+     "name": "A separate compliance programme for each regulation"
+    },
+    {
+     "name": "Trusting green dashboards"
+    },
+    {
+     "name": "Exceptions without end dates"
+    },
+    {
+     "name": "Reporting activity instead of risk"
+    }
+   ]
+  },
+  {
+   "number": 23,
+   "title": "Measuring and Evolving Security Architecture",
+   "file": "manuscript/chapters/ch23-measuring-and-evolving-security-architecture.qmd",
+   "id": "sec-measuring-evolving",
+   "key_takeaway": "Measure outcomes and risk, not effort, with a few well-defined indicators linked to scenarios and appetite; use maturity assessments to find gaps, not to chase scores; build roadmaps from risk reduction per euro, track them by the indicators they should move, and review them yearly; retire legacy security deliberately; and keep the architecture adaptable so that new threats and technologies change plans, not foundations.",
+   "decisions": [
+    {
+     "question": "Choose the primary basis for security measures.",
+     "options": [
+      {
+       "option": "Control implementation and coverage"
+      },
+      {
+       "option": "Key risk indicators tied to scenarios"
+      },
+      {
+       "option": "Quantified exposure and losses"
+      }
+     ]
+    },
+    {
+     "question": "Choose how maturity is assessed.",
+     "options": [
+      {
+       "option": "Internal self-assessment"
+      },
+      {
+       "option": "Evidence-based internal assessment"
+      },
+      {
+       "option": "Independent external assessment"
+      }
+     ]
+    },
+    {
+     "question": "Choose how security initiatives are funded.",
+     "options": [
+      {
+       "option": "Central security budget"
+      },
+      {
+       "option": "Embedded in product and platform budgets"
+      },
+      {
+       "option": "Project funding for programmes"
+      }
+     ]
+    },
+    {
+     "question": "Choose how to retire a legacy security control.",
+     "options": [
+      {
+       "option": "Hard cut-over on a date"
+      },
+      {
+       "option": "Gradual migration with usage monitoring"
+      },
+      {
+       "option": "Keep for exceptions behind compensating controls"
+      }
+     ]
+    },
+    {
+     "question": "Choose how to respond to an emerging security direction.",
+     "options": [
+      {
+       "option": "Watch and record"
+      },
+      {
+       "option": "Adopt design principles that ease future adoption"
+      },
+      {
+       "option": "Launch an initiative"
+      }
+     ]
+    }
+   ],
+   "pitfalls": [
+    {
+     "name": "Measuring what is easy"
+    },
+    {
+     "name": "Maturity as the goal"
+    },
+    {
+     "name": "A roadmap of products"
+    },
+    {
+     "name": "Adding without removing"
+    },
+    {
+     "name": "Chasing every trend"
+    }
+   ]
+  }
+ ]
+}

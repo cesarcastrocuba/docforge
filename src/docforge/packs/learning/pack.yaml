@@ -5,6 +5,9 @@ description: Study products made from a book's study data with no AI - flashcard
 doc_types:
   - flashcards
   - quiz
+  - study-guide
+  - briefing
+  - executive-summary
 default_doc_type: flashcards
 family:
   id: learning
@@ -12,6 +15,9 @@ family:
   new_command: true
 purposes:
   flashcards: Review cards for a book's chapters - terms, pitfalls and decisions quoted from one edition, each citing its section.
+  study-guide: A study guide per chapter - when to use it, key takeaway, outline, terms, pitfalls, decisions and review checklist, quoted from one edition.
+  briefing: A one-page briefing per chapter for a meeting - the takeaway, the first decisions, pitfalls and review questions.
+  executive-summary: The book chapter by chapter in one table - what each chapter says and how many decisions and pitfalls it holds.
   quiz: A multiple-choice quiz built from a book's chapters with a fixed seed and an answer key that cites each section.
 site:
   title: Learning
@@ -23,9 +29,18 @@ site:
     - title: Self-test
       summary: Multiple-choice questions built from the chapters, with an answer key that cites each section.
       types: [quiz]
+    - title: Read and brief
+      summary: A chapter's guidance gathered into a study guide, a meeting briefing or a one-table summary of the book.
+      types: [study-guide, briefing, executive-summary]
   roles:
     flashcards: Reader or trainer
     quiz: Reader or trainer
+    study-guide: Reader or trainer
+    briefing: Architect or lead
+    executive-summary: Sponsor or manager
   order:
     - flashcards
     - quiz
+    - study-guide
+    - briefing
+    - executive-summary
