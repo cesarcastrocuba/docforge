@@ -1,0 +1,53 @@
+pack_api: 1
+name: learning
+version: 1.0.0
+description: Study products made from a book's study data with no AI - flashcards, quizzes, reports and infographics that quote the edition and cite its sections
+doc_types:
+  - flashcards
+  - quiz
+  - study-guide
+  - briefing
+  - executive-summary
+  - infographic
+default_doc_type: flashcards
+family:
+  id: learning
+  title: Learning
+  new_command: true
+purposes:
+  flashcards: Review cards for a book's chapters - terms, pitfalls and decisions quoted from one edition, each citing its section.
+  study-guide: A study guide per chapter - when to use it, key takeaway, outline, terms, pitfalls, decisions and review checklist, quoted from one edition.
+  briefing: A one-page briefing per chapter for a meeting - the takeaway, the first decisions, pitfalls and review questions.
+  executive-summary: The book chapter by chapter in one table - what each chapter says, when to read it and the decisions it frames.
+  infographic: A chapter at a glance - its sections as numbered steps, its key takeaway as a cycle and its decisions side by side, drawn from one edition.
+  quiz: A multiple-choice quiz built from a book's chapters, each question with its context and an answer key that explains and cites each answer.
+site:
+  title: Learning
+  colour: "#0F766E"
+  phases:
+    - title: Review
+      summary: Terms, pitfalls and decisions of a book's chapters, to review one card at a time.
+      types: [flashcards]
+    - title: Self-test
+      summary: Multiple-choice questions built from the chapters, with an answer key that cites each section.
+      types: [quiz]
+    - title: Read and brief
+      summary: A chapter's guidance gathered into a study guide, a meeting briefing or a one-table summary of the book.
+      types: [study-guide, briefing, executive-summary]
+    - title: See at a glance
+      summary: A chapter drawn as diagrams - its sections as steps, its key takeaway as a cycle, its decisions side by side.
+      types: [infographic]
+  roles:
+    flashcards: Reader or trainer
+    quiz: Reader or trainer
+    study-guide: Reader or trainer
+    briefing: Architect or lead
+    executive-summary: Sponsor or manager
+    infographic: Reader or trainer
+  order:
+    - flashcards
+    - quiz
+    - study-guide
+    - briefing
+    - executive-summary
+    - infographic

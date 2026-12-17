@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import shutil
 
 import pytest
 import yaml
@@ -266,7 +267,7 @@ def test_no_two_samples_share_a_displayed_title(site):
     assert "title: CV — Sam Rivera\n" in cv_page
 
 
-def test_sample_page_has_preview_button_and_dialog_viewer(tmp_path):
+def test_sample_page_opens_every_page_in_the_designforge_viewer(tmp_path):
     from docforge.docsite.build import sample_page
     from docforge.docsite.samples import Sample
 
@@ -281,19 +282,44 @@ def test_sample_page_has_preview_button_and_dialog_viewer(tmp_path):
         files={"PDF": "samples/architecture/adr/x/draft.pdf"},
         previews=["samples/architecture/adr/x/page-1.png", "samples/architecture/adr/x/page-2.png"],
         page="samples/architecture/adr/x/document.qmd.src",
+        viewer="samples/architecture/adr/x/viewer/",
+        pages=5,
     )
     page = sample_page(sample, tmp_path)
     assert 'class="df-doc-head df-has-preview"' in page
-    assert '<button type="button" class="df-preview-btn"' in page
-    assert '2 pages · view' in page
-    assert 'draft.pdf#page=' not in page
-    assert page.count('<dialog id="df-sample-viewer"') == 1
-    assert '<img src="page-1.png" alt="Page 1 of Use a queue" loading="lazy" data-page="1">' in page
-    assert '<img src="page-2.png" alt="Page 2 of Use a queue" loading="lazy" data-page="2" hidden>' in page
-    assert '<a class="btn btn-sm btn-outline-primary df-viewer-pdf" href="draft.pdf" target="_blank" rel="noopener">Open PDF</a>' in page
+    assert '<a class="df-preview-btn" href="viewer/"><img src="page-1.png" alt="Page 1 of Use a queue" loading="lazy">' in page
+    # The viewer shows every page, not only the previews.
+    assert "5 pages · view" in page
+    assert "<dialog" not in page
     # The files are in one Download menu, not a row of buttons.
     head = page.split("</section>", 1)[0]
     assert head.count('<details class="df-download">') == 1 and "btn-outline-primary" not in head
+
+
+@pytest.mark.skipif(shutil.which("pdftoppm") is None, reason="poppler draws the pages")
+def test_sample_viewer_has_every_pdf_page(tmp_path):
+    import json
+
+    import pypdf
+
+    from docforge.docsite.samples import EXAMPLES, Sample, write_sample_viewer
+
+    folder = EXAMPLES / "learning" / "infographic"
+    target = tmp_path / "samples" / "learning" / "infographic"
+    target.mkdir(parents=True)
+    # A small PDF made here: built example PDFs are not committed.
+    writer = pypdf.PdfWriter()
+    for _ in range(3):
+        writer.add_blank_page(width=595, height=842)
+    with open(target / "draft.pdf", "wb") as handle:
+        writer.write(handle)
+    sample = Sample(path="learning/infographic", package="learning", doc_type="infographic", title="Infographic",
+                    files={"PDF": "samples/learning/infographic/draft.pdf"})
+    pages = write_sample_viewer(sample, target, folder)
+    manifest = json.loads((target / "viewer" / "viewer.json").read_text(encoding="utf-8"))
+    assert pages == len(manifest["items"]) == 3
+    assert manifest["mode"] == "pages"
+    assert manifest["downloads"] == [{"href": "../draft.pdf", "format": "pdf", "label": "PDF"}]
 
 
 def test_sample_page_wraps_drawn_diagrams_in_preview_and_yaml_tabs(tmp_path):

@@ -15,6 +15,7 @@ the Career pack.
 | --- | --- | --- | --- |
 | [Architecture](packs/architecture/index.md) | `architecture` | Architects who hand documents to a review board, a delivery team or a client | 30: ADR, SAD, RFC, roadmap, risk register and more |
 | [Security](packs/security/index.md) | `security` | Security architects, engineers and incident responders | 8: threat model, control matrix, detection spec, IR playbook, incident report and more |
+| [Learning](packs/learning/index.md) | `learning` | Readers and trainers studying a handbook | 6: flashcards, quiz, study guide, briefing, executive summary and infographic built from a book's study data |
 | [Career](packs/curriculum/index.md) | `curriculum` | One person applying to one job offer | CV, cover letter |
 | [Presentations](packs/presentation/index.md) | `presentation` | Anyone presenting to stakeholders | Slide deck |
 | [Business](packs/proposal/index.md) | `proposal` | Teams answering a client request | Proposal |
@@ -34,7 +35,7 @@ the Career pack.
 | --- | --- |
 | Packs | [Architecture](packs/architecture/index.md) · [Career](packs/curriculum/index.md) · [Presentations](packs/presentation/index.md) · [Business](packs/proposal/index.md) · [Generic](packs/generic/index.md) · [Write your own pack](packs/authoring.md) · [Pack API](packs/pack-api.md) · [Plugins](packs/plugins.md) |
 | Diagrams | [Overview](diagrams/index.md) · DiagramForge's [Diagram types](https://cesarcastrocuba.github.io/diagramforge/types.html) · [Embedding and layout](https://cesarcastrocuba.github.io/diagramforge/embedding-and-layout.html) · [Icons](https://cesarcastrocuba.github.io/diagramforge/icons.html) |
-| Guides | [Long documents](guides/long-documents.md) · [Callouts](guides/callouts.md) · [Data-bound documents](guides/data-bound-documents.md) · [Sources and citations](guides/sources-and-citations.md) · [Brand tokens](guides/brand-tokens.md) · [Import and convert](guides/import-and-convert.md) · [Sharing documents](guides/sharing.md) · [Releases and provenance](guides/releases-and-provenance.md) · [Initiatives](guides/initiatives.md) · [Example sites](guides/example-sites.md) |
+| Guides | [Long documents](guides/long-documents.md) · [Callouts](guides/callouts.md) · [Data-bound documents](guides/data-bound-documents.md) · [Sources and citations](guides/sources-and-citations.md) · [Brand tokens](guides/brand-tokens.md) · [Import and convert](guides/import-and-convert.md) · [Sharing documents](guides/sharing.md) · [Documents in the browser](guides/viewer.md) · [Releases and provenance](guides/releases-and-provenance.md) · [Initiatives](guides/initiatives.md) · [Example sites](guides/example-sites.md) |
 | Automation | [JSON output and Python API](automation/json-output.md) · [MCP server](automation/mcp.md) · [Coding agents](automation/agents.md) |
 | Reference | [Commands](reference/commands.md) · [Document types](concepts/document-types.md) |
 | Project | [Onboarding](onboarding.md) · [Architecture](architecture.md) · [Codebase guide](codebase-guide.md) · [Glossary](glossary.md) · [Contributing](contributing.md) · [Design specs (internal)](specs/README.md) |

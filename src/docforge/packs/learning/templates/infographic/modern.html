@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="{{ frontmatter.language or 'en' }}">
+<head>
+    <meta charset="UTF-8">
+    {% if author %}<meta name="author" content="{{ author }}">{% endif %}
+    <title>{{ frontmatter.title }}</title>
+    <style>
+        {{ brand_css | safe }}
+        /* A poster: the whole chapter on one A3 landscape sheet (owner review 2026-12-17). */
+        @page {
+            size: A3 landscape;
+            margin: 12mm 14mm 12mm 14mm;
+            @bottom-right {
+                content: "{{ frontmatter.book or '' }}{% if frontmatter.edition %} · {{ frontmatter.edition }}{% endif %}";
+                font-family: var(--df-text-family);
+                font-size: var(--df-size-8);
+                color: var(--df-muted-soft);
+            }
+        }
+        @page diagram-landscape { size: {{ landscape_page_size }}; margin: 12mm 14mm 12mm 14mm; }
+        body {
+            font-family: var(--df-text-family);
+            color: var(--df-text);
+            background: var(--df-paper, #fff);
+            line-height: 1.4;
+            font-size: var(--df-size-9);
+            margin: 0;
+            padding: 0;
+        }
+        .poster-head {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 12mm;
+            border-bottom: 2px solid var(--df-accent);
+            padding-bottom: 3mm;
+            margin-bottom: 4mm;
+        }
+        .poster-kind {
+            font-size: var(--df-size-8);
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--df-accent);
+        }
+        .poster-title { font-family: var(--df-display-family); font-size: var(--df-size-26); font-weight: 700; margin: 0; color: var(--df-heading, var(--df-text)); line-height: 1.1; }
+        .poster-subtitle { font-size: var(--df-size-10); color: var(--df-muted); margin-top: 1mm; }
+        .poster-meta { text-align: right; font-size: var(--df-size-8); color: var(--df-muted); white-space: nowrap; }
+        /* The steps run across the sheet; the other figures sit two to a row below them. */
+        main.content-body { display: block; }
+        main.content-body > h1 { font-size: var(--df-size-8); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--df-muted); margin: 1mm 0 1mm; }
+        /* The section heading over the figures repeats the title; the chapter heading names it. */
+        main.content-body > h1#sec-figures, .landscape-block > h1 { display: none; }
+        main.content-body > h2, .landscape-block > h2 { font-family: var(--df-display-family); font-size: var(--df-size-12); color: var(--df-accent); margin: 1mm 0 2mm; }
+        main.content-body > p, main.content-body > ul { color: var(--df-muted); margin: 0 0 2mm; }
+        /* Every template declares the landscape page for wide figures; the poster is already
+           landscape, so its figures and blocks stay on the one sheet. */
+        figure.diagram.landscape { page: diagram-landscape; }
+        .landscape-block { page: diagram-landscape; }
+        figure.diagram.landscape, .landscape-block { page: auto; break-before: auto; break-after: auto; }
+        figure.diagram {
+            display: block;
+            box-sizing: border-box;
+            width: 100%;
+            margin: 0 0 3mm 0;
+            padding: 3mm;
+            border: 1px solid var(--df-border, #ddd);
+            border-radius: 3mm;
+            background: var(--df-surface, #fff);
+            text-align: center;
+            break-inside: avoid;
+            page: auto;
+            font-size: var(--df-size-8);
+            clear: both;
+        }
+        figure.diagram svg { width: 100%; height: auto; max-height: 70mm; }
+        figure.diagram[data-diagram-type="steps"] svg { max-height: 42mm; }
+        figure.diagram[data-diagram-type="stats"] svg { max-height: 34mm; }
+        /* The takeaway on the left, the decisions beside it. */
+        figure.diagram[data-diagram-type="cycle"] { float: left; clear: both; width: 49%; margin-right: 3%; }
+        figure.diagram[data-diagram-type="cycle"] svg { max-height: 92mm; }
+        main.content-body > h3 { font-size: var(--df-size-8); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--df-muted); margin: 0 0 2mm; padding-top: 3mm; }
+        main.content-body > h3 + ul { list-style: none; margin: 0 0 3mm; padding: 0; font-size: var(--df-size-10); }
+        main.content-body > h3 + ul li { padding: 2mm 0; border-top: 1px solid var(--df-border, #ddd); }
+        main.content-body > h3 + ul li:first-child { border-top: 0; }
+        figure.diagram figcaption, figure.diagram .caption { color: var(--df-muted); margin-top: 1.5mm; }
+        a { color: var(--df-accent); text-decoration: none; }
+        {{ brand_overrides | safe }}
+    </style>
+</head>
+<body>
+    {% set is_es = (frontmatter.language or 'en').startswith('es') %}
+    <header class="poster-head">
+        <div>
+            <div class="poster-kind">{{ 'Infografía' if is_es else 'Infographic' }}</div>
+            <h1 class="poster-title">{{ frontmatter.title }}</h1>
+            {% if frontmatter.subtitle %}<div class="poster-subtitle">{{ frontmatter.subtitle }}</div>{% endif %}
+        </div>
+        <div class="poster-meta">
+            {% if frontmatter.book %}<div>{{ frontmatter.book }}</div>{% endif %}
+            {% if frontmatter.edition %}<div>{{ 'Edición' if is_es else 'Edition' }} {{ frontmatter.edition }}</div>{% endif %}
+            {% if frontmatter.date %}<div>{{ frontmatter.date }}</div>{% endif %}
+        </div>
+    </header>
+    <main class="content-body">
+        {{ body_html | safe }}
+    </main>
+</body>
+</html>

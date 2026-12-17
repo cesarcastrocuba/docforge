@@ -16,7 +16,7 @@ def build(
         ..., help="Path to draft markdown file or directory containing draft.md"
     ),
     formats: Optional[str] = typer.Option(
-        None, "--formats", "-f", help="Comma-separated formats (docx, pdf, txt, pptx, md, qmd, html)"
+        None, "--formats", "-f", help="Comma-separated formats (docx, pdf, txt, pptx, md, qmd, html, viewer)"
     ),
     template_dir: Optional[Path] = typer.Option(
         None,

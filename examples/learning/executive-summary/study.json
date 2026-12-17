@@ -1,0 +1,3257 @@
+{
+  "schema": "handbookforge.study/1",
+  "book": {
+    "id": "security-architecture-handbook",
+    "title": "Security Architecture Handbook",
+    "slug": "security-architecture-handbook",
+    "edition": "1.1.0",
+    "repository": "https://github.com/cesarcastrocuba/handbook-security-architecture"
+  },
+  "language": "en",
+  "glossary": [],
+  "chapters": [
+    {
+      "number": 1,
+      "title": "Security Architecture Foundations",
+      "file": "manuscript/chapters/ch01-security-architecture-foundations.qmd",
+      "id": "sec-security-architecture-foundations",
+      "when_to_use": [
+        "Security work is driven by audits, incidents and product renewals rather than by a design.",
+        "Architects and security specialists use the same words — risk, control, threat — with different meanings.",
+        "Nobody can show which security controls protect a given business service, or why.",
+        "A new security architecture role or practice is being set up and needs a shared foundation.",
+        "Security reviews happen at the end of projects and arrive too late to change the design."
+      ],
+      "key_takeaway": "Treat security as an architecture: start from the business attributes that must be protected, derive security services and controls from the risks to them, place those controls deliberately at enterprise, solution and software level, and keep every control traceable to the risk it treats and to the evidence that it works.",
+      "decisions": [
+        {
+          "question": "Choose where to place the security architecture function.",
+          "options": [
+            {
+              "option": "Inside the architecture practice",
+              "choose_when": "Architecture practice is established; design integration matters most",
+              "consequences": "Security part of every design; may lose closeness to operations"
+            },
+            {
+              "option": "Inside the security function",
+              "choose_when": "Strong CISO organization; compliance-driven",
+              "consequences": "Close to risk and operations; risk of late, separate reviews"
+            },
+            {
+              "option": "Dual reporting",
+              "choose_when": "Large organization with both functions mature",
+              "consequences": "Best integration; needs clear decision rights"
+            }
+          ],
+          "where": {
+            "section": "1.1.5",
+            "title": "Principles of Secure Design",
+            "id": "sec-what-security-architecture-is"
+          }
+        },
+        {
+          "question": "Choose how to staff security architecture across levels.",
+          "options": [
+            {
+              "option": "Central security architects for all levels",
+              "choose_when": "Small organization",
+              "consequences": "Consistent; becomes a bottleneck as delivery grows"
+            },
+            {
+              "option": "Enterprise security architects plus security champions in teams",
+              "choose_when": "Many product teams",
+              "consequences": "Scales; champions need training and time"
+            },
+            {
+              "option": "Security architects embedded per domain",
+              "choose_when": "Large, federated organization",
+              "consequences": "Close to delivery; needs strong central standards"
+            }
+          ],
+          "where": {
+            "section": "1.2.5",
+            "title": "The Two Trilogies",
+            "id": "sec-security-three-levels"
+          }
+        },
+        {
+          "question": "Choose how to express security objectives for a service.",
+          "options": [
+            {
+              "option": "CIA ratings per system",
+              "choose_when": "Small estate; compliance-led",
+              "consequences": "Simple; weak link to business needs"
+            },
+            {
+              "option": "Business attributes profile per service",
+              "choose_when": "Important services; mature practice",
+              "consequences": "Business-traceable; takes facilitation time"
+            },
+            {
+              "option": "Requirements from a verification standard",
+              "choose_when": "Applications with a known risk level",
+              "consequences": "Concrete and testable; little business context"
+            }
+          ],
+          "where": {
+            "section": "1.3.5",
+            "title": "Business Attributes as Security Objectives",
+            "id": "sec-security-objectives"
+          }
+        },
+        {
+          "question": "Choose the starting point of security analysis.",
+          "options": [
+            {
+              "option": "Asset-driven",
+              "choose_when": "Clear important services and data",
+              "consequences": "Business-aligned; may underweight new attack techniques"
+            },
+            {
+              "option": "Threat-driven",
+              "choose_when": "Active threat actors in the sector",
+              "consequences": "Realistic priorities; needs threat intelligence"
+            },
+            {
+              "option": "Control-driven (gap against a framework)",
+              "choose_when": "Compliance deadline",
+              "consequences": "Fast and auditable; may miss business-specific risks"
+            }
+          ],
+          "where": {
+            "section": "1.4.5",
+            "title": "Risk as the Combination",
+            "id": "sec-security-vocabulary"
+          }
+        },
+        {
+          "question": "Choose how security architecture engages with delivery.",
+          "options": [
+            {
+              "option": "Stage gates with formal reviews",
+              "choose_when": "Regulated, project-based delivery",
+              "consequences": "Clear evidence; slow and late"
+            },
+            {
+              "option": "Continuous engagement with guardrails",
+              "choose_when": "Product teams with frequent releases",
+              "consequences": "Early influence; needs automation and champions"
+            },
+            {
+              "option": "Risk-tiered mix",
+              "choose_when": "Varied portfolio",
+              "consequences": "Effort where risk is; needs a triage rule"
+            }
+          ],
+          "where": {
+            "section": "1.5.5",
+            "title": "Evolution",
+            "id": "sec-security-lifecycle"
+          }
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "title": "The Security Architecture Practice",
+      "file": "manuscript/chapters/ch02-security-architecture-practice.qmd",
+      "id": "sec-security-architecture-practice",
+      "when_to_use": [
+        "Security architecture depends on one or two people and stops when they are absent.",
+        "Delivery teams see the security function as a gate that says no late in the project.",
+        "Nobody can say what the security architects are responsible for or how to engage them.",
+        "Security reviews give different answers to similar designs.",
+        "Security compromises accepted in past projects are not recorded anywhere."
+      ],
+      "key_takeaway": "Give security architecture a written mandate and a catalogue of services, scale it through federated roles and security champions, engage delivery teams early in proportion to risk, decide through one security design authority with published criteria, and record every accepted compromise as security architecture debt with an owner and a date.",
+      "decisions": [
+        {
+          "question": "Choose how to fund the security architecture practice.",
+          "options": [
+            {
+              "option": "Central budget",
+              "choose_when": "Small or new practice",
+              "consequences": "Simple; demand is not visible to those who create it"
+            },
+            {
+              "option": "Allocation to portfolios or value streams",
+              "choose_when": "Product-oriented organization",
+              "consequences": "Demand visible; risk of starving low-budget areas"
+            },
+            {
+              "option": "Central core plus funded embedded architects",
+              "choose_when": "Large organization",
+              "consequences": "Balanced; more complex to manage"
+            }
+          ],
+          "where": {
+            "section": "2.1.5",
+            "title": "Measuring the Practice",
+            "id": "sec-security-practice-mandate"
+          }
+        },
+        {
+          "question": "Choose the federation model for security architecture.",
+          "options": [
+            {
+              "option": "Central team",
+              "choose_when": "Fewer than about 20 delivery teams",
+              "consequences": "Consistent; distant from delivery"
+            },
+            {
+              "option": "Domain architects plus champions",
+              "choose_when": "Product or value-stream organization",
+              "consequences": "Scales and stays close to teams; needs strong standards"
+            },
+            {
+              "option": "Embedded in product organizations",
+              "choose_when": "Large, autonomous business units",
+              "consequences": "Very close to delivery; risk of divergent practices"
+            }
+          ],
+          "where": {
+            "section": "2.2.5",
+            "title": "Competencies and Career Paths",
+            "id": "sec-security-practice-roles"
+          }
+        },
+        {
+          "question": "Choose the default engagement for a mid-risk initiative.",
+          "options": [
+            {
+              "option": "Full review by an architect",
+              "choose_when": "Few initiatives; high regulatory pressure",
+              "consequences": "Thorough; slow and costly"
+            },
+            {
+              "option": "Threat model plus asynchronous decision review",
+              "choose_when": "Product teams with champions",
+              "consequences": "Early influence; relies on champion quality"
+            },
+            {
+              "option": "Paved-road checklist only",
+              "choose_when": "Initiative fits a reference architecture",
+              "consequences": "Fast; misses risks outside the pattern"
+            }
+          ],
+          "where": {
+            "section": "2.3.5",
+            "title": "Engaging with Procurement and Suppliers",
+            "id": "sec-security-practice-engagement"
+          }
+        },
+        {
+          "question": "Choose how security design decisions are governed.",
+          "options": [
+            {
+              "option": "Separate security design authority",
+              "choose_when": "Strong, separate security function",
+              "consequences": "Deep security focus; double reviews for teams"
+            },
+            {
+              "option": "Combined architecture and security authority",
+              "choose_when": "Integrated practices",
+              "consequences": "One review, joint trade-offs; needs security depth in the forum"
+            },
+            {
+              "option": "Delegated decisions with sampling",
+              "choose_when": "Many teams, mature champions",
+              "consequences": "Fast; relies on audit of samples"
+            }
+          ],
+          "where": {
+            "section": "2.4.5",
+            "title": "Speed and Service Levels",
+            "id": "sec-security-design-authority"
+          }
+        },
+        {
+          "question": "Choose how to fund security debt reduction.",
+          "options": [
+            {
+              "option": "Reserved capacity in every team",
+              "choose_when": "Product organization with stable teams",
+              "consequences": "Steady paydown; competes with features"
+            },
+            {
+              "option": "Dedicated remediation programme",
+              "choose_when": "Large, concentrated debt (for example legacy identity)",
+              "consequences": "Fast structural change; separate funding needed"
+            },
+            {
+              "option": "Paydown inside modernization projects",
+              "choose_when": "Major migrations planned",
+              "consequences": "Cheapest per item; depends on project timelines"
+            }
+          ],
+          "where": {
+            "section": "2.5.5",
+            "title": "Debt from Acquisitions",
+            "id": "sec-security-architecture-debt"
+          }
+        }
+      ]
+    },
+    {
+      "number": 3,
+      "title": "Security Frameworks and Reference Architectures",
+      "file": "manuscript/chapters/ch03-security-frameworks-and-reference-architectures.qmd",
+      "id": "sec-security-frameworks",
+      "when_to_use": [
+        "The organization has adopted several frameworks and teams answer the same questions for each.",
+        "Management asks \"how mature are we?\" and the answer is a list of audit findings.",
+        "A certification or a customer requires ISO/IEC 27001 and nobody knows what scope to choose.",
+        "Engineers ask which hardening standard applies to a new platform.",
+        "A new initiative needs a reference architecture and the team is about to copy a vendor diagram."
+      ],
+      "key_takeaway": "Give each framework one job: SABSA to derive and trace security from business attributes, NIST CSF 2.0 to express current and target outcomes, ISO/IEC 27001 to run the management system, the CIS Controls and Benchmarks to prioritize and harden, and reference architectures to reuse proven designs. Anchor them in one common control framework and one target profile per important business service.",
+      "decisions": [
+        {
+          "question": "Choose how widely to apply SABSA traceability.",
+          "options": [
+            {
+              "option": "Full traceability for the whole estate",
+              "choose_when": "Small estate; strong regulatory demand for traceability",
+              "consequences": "Complete justification; high effort to build and maintain"
+            },
+            {
+              "option": "Full for important services, standards for the rest",
+              "choose_when": "Most enterprises",
+              "consequences": "Effort where risk is concentrated; relies on standards being traced once"
+            },
+            {
+              "option": "Attribute profiles only, no traces",
+              "choose_when": "Early-stage practice",
+              "consequences": "Quick business alignment; controls remain hard to justify or remove"
+            }
+          ],
+          "where": {
+            "section": "3.1.5",
+            "title": "Using SABSA Pragmatically",
+            "id": "sec-sabsa-in-depth"
+          }
+        },
+        {
+          "question": "Choose the scope of CSF profiles.",
+          "options": [
+            {
+              "option": "One enterprise-wide profile",
+              "choose_when": "Small, homogeneous organization",
+              "consequences": "Simple; hides different needs of different services"
+            },
+            {
+              "option": "Profile per business unit",
+              "choose_when": "Federated organization with distinct units",
+              "consequences": "Matches accountability; may miss end-to-end services"
+            },
+            {
+              "option": "Profile per important business service plus a shared profile",
+              "choose_when": "Resilience regulation; diverse estate",
+              "consequences": "Targets proportionate to impact; more profiles to maintain"
+            }
+          ],
+          "where": {
+            "section": "3.2.5",
+            "title": "Informative References and Implementation Examples",
+            "id": "sec-nist-csf"
+          }
+        },
+        {
+          "question": "Choose the initial ISMS scope.",
+          "options": [
+            {
+              "option": "Whole organization",
+              "choose_when": "Small organization; customers expect enterprise-wide assurance",
+              "consequences": "Strongest message; long path to first certificate"
+            },
+            {
+              "option": "Customer-facing services and their platforms",
+              "choose_when": "Partners or customers ask for certification of specific services",
+              "consequences": "Faster; interfaces to out-of-scope areas need careful definition"
+            },
+            {
+              "option": "One site or data centre",
+              "choose_when": "Infrastructure or hosting provider",
+              "consequences": "Simple boundary; little assurance about services"
+            }
+          ],
+          "where": {
+            "section": "3.3.5",
+            "title": "Architecture's Contribution to the ISMS",
+            "id": "sec-iso-27001"
+          }
+        },
+        {
+          "question": "Choose the hardening baseline approach.",
+          "options": [
+            {
+              "option": "Adopt public benchmarks with a deviation register",
+              "choose_when": "Common technologies; scanners support the benchmarks",
+              "consequences": "Fast, recognized, testable; deviations must be governed"
+            },
+            {
+              "option": "Write internal hardening standards",
+              "choose_when": "Unusual technologies; strong in-house expertise",
+              "consequences": "Fully tailored; slow to write and keep current"
+            },
+            {
+              "option": "Use vendor defaults with selected hardening",
+              "choose_when": "Low-risk environments; managed services",
+              "consequences": "Least effort; weak and inconsistent baseline"
+            }
+          ],
+          "where": {
+            "section": "3.4.5",
+            "title": "Mapping CIS to Other Frameworks",
+            "id": "sec-cis-controls"
+          }
+        },
+        {
+          "question": "Choose the depth of internal reference architectures.",
+          "options": [
+            {
+              "option": "Logical reference only",
+              "choose_when": "Diverse platforms; experienced delivery teams",
+              "consequences": "Flexible and durable; teams still do much design work"
+            },
+            {
+              "option": "Logical reference plus paved-road templates",
+              "choose_when": "Standardized platforms; many similar initiatives",
+              "consequences": "Fast, consistent delivery; templates need product-style maintenance"
+            },
+            {
+              "option": "Adopt public or vendor references as-is",
+              "choose_when": "Very small practice; early stage",
+              "consequences": "No build effort; poor fit with the organization's services and context"
+            }
+          ],
+          "where": {
+            "section": "3.5.5",
+            "title": "Maintaining and Governing Reference Architectures",
+            "id": "sec-reference-security-architectures"
+          }
+        }
+      ]
+    },
+    {
+      "number": 4,
+      "title": "Security Risk Engineering",
+      "file": "manuscript/chapters/ch04-security-risk-engineering.qmd",
+      "id": "sec-security-risk-engineering",
+      "when_to_use": [
+        "Risk assessments produce red, amber and green cells that nobody can use to choose between options.",
+        "The board asks how much a cyber incident could cost and the answer is a list of threats.",
+        "Threat models exist for single applications but nobody models how an attacker moves between them.",
+        "Security investment decisions are made on intuition or on the last incident.",
+        "Residual risks are accepted informally and nobody knows when the acceptance expires."
+      ],
+      "key_takeaway": "Connect risk to the architecture by scenario, quantify the scenarios that drive large decisions, threat-model at service and estate level, analyse attack paths to the assets that matter most, and record every treatment decision with an owner, a residual risk, an expiry and the condition that would reopen it.",
+      "decisions": [
+        {
+          "question": "Choose the primary risk identification approach.",
+          "options": [
+            {
+              "option": "Asset-based",
+              "choose_when": "Detailed system assessments; certification evidence",
+              "consequences": "Thorough technical coverage; many small risks hard to prioritize"
+            },
+            {
+              "option": "Event-based (scenarios)",
+              "choose_when": "Enterprise and service-level decisions",
+              "consequences": "Concise and business-readable; may miss technical detail"
+            },
+            {
+              "option": "Scenarios supported by asset-based analysis on the path",
+              "choose_when": "Most security architecture work",
+              "consequences": "Balanced; requires linking scenarios to architecture elements"
+            }
+          ],
+          "where": {
+            "section": "4.1.5",
+            "title": "Continuous Risk Assessment",
+            "id": "sec-risk-based-architecture"
+          }
+        },
+        {
+          "question": "Choose where to apply quantitative risk analysis.",
+          "options": [
+            {
+              "option": "Qualitative everywhere",
+              "choose_when": "Small organization; low investment stakes",
+              "consequences": "Fast and familiar; cannot size risk or compare options"
+            },
+            {
+              "option": "Quantitative for top scenarios and large decisions",
+              "choose_when": "Most enterprises",
+              "consequences": "Effort where decisions are large; needs trained analysts"
+            },
+            {
+              "option": "Quantitative everywhere",
+              "choose_when": "Mature risk function; insurance or capital models require it",
+              "consequences": "Consistent portfolio view; high effort and data demands"
+            }
+          ],
+          "where": {
+            "section": "4.2.5",
+            "title": "Using Quantification in Decisions",
+            "id": "sec-quantifying-cyber-risk"
+          }
+        },
+        {
+          "question": "Choose who owns estate-level threat modelling.",
+          "options": [
+            {
+              "option": "Central security architecture",
+              "choose_when": "Few services; strong central practice",
+              "consequences": "Consistent; may lag behind changes in teams"
+            },
+            {
+              "option": "Teams own service models, practice owns composition",
+              "choose_when": "Federated organization with champions",
+              "consequences": "Scales and stays current; needs a common format"
+            },
+            {
+              "option": "Red team or offensive security",
+              "choose_when": "Mature organization with in-house offensive capability",
+              "consequences": "Realistic paths; less systematic coverage"
+            }
+          ],
+          "where": {
+            "section": "4.3.5",
+            "title": "Keeping Models Alive",
+            "id": "sec-threat-modelling-scale"
+          }
+        },
+        {
+          "question": "Choose how to analyse attack paths.",
+          "options": [
+            {
+              "option": "Manual analysis in workshops",
+              "choose_when": "Small estate; few crown jewels",
+              "consequences": "Cheap; misses unintended paths in identity and permissions"
+            },
+            {
+              "option": "Automated graph analysis of identities and exposure",
+              "choose_when": "Large directory and hybrid estate",
+              "consequences": "Finds real paths at scale; needs tooling and careful data handling"
+            },
+            {
+              "option": "Testing only (red and purple teams)",
+              "choose_when": "Mature offensive capability",
+              "consequences": "Realistic; coverage limited to what testers try"
+            }
+          ],
+          "where": {
+            "section": "4.4.5",
+            "title": "Measuring Exposure",
+            "id": "sec-attack-paths"
+          }
+        },
+        {
+          "question": "Choose how to handle a high residual risk whose structural fix takes years.",
+          "options": [
+            {
+              "option": "Accept until the fix is delivered",
+              "choose_when": "Risk within tolerance; fix funded and scheduled",
+              "consequences": "No interim cost; exposure continues for the whole period"
+            },
+            {
+              "option": "Interim compensating controls plus structural fix",
+              "choose_when": "Risk above tolerance; fix slow",
+              "consequences": "Risk within tolerance sooner; temporary controls to build and remove"
+            },
+            {
+              "option": "Avoid by suspending the activity",
+              "choose_when": "Risk far above tolerance; activity not essential",
+              "consequences": "Immediate reduction; business impact of stopping"
+            }
+          ],
+          "where": {
+            "section": "4.5.5",
+            "title": "Monitoring and Reporting Risk",
+            "id": "sec-risk-treatment"
+          }
+        }
+      ]
+    },
+    {
+      "number": 5,
+      "title": "Security Requirements and Control Design",
+      "file": "manuscript/chapters/ch05-security-requirements-and-control-design.qmd",
+      "id": "sec-security-requirements-controls",
+      "when_to_use": [
+        "Security requirements read as \"the system shall be secure\" or copy whole standards into projects.",
+        "Each new regulation starts a new compliance project with its own controls and evidence.",
+        "Auditors find controls that are documented but not operating.",
+        "Delivery teams cannot tell which controls apply to their system and which are inherited.",
+        "The same design problems are solved differently, and badly, by different teams."
+      ],
+      "key_takeaway": "Derive testable requirements from attributes, scenarios and obligations; design controls in layers across prevention, detection, containment and recovery; keep one common control set mapped to every framework; measure controls by coverage and effectiveness, not by existence; and package proven control combinations as patterns that teams can reuse.",
+      "decisions": [
+        {
+          "question": "Choose how security requirements reach delivery teams.",
+          "options": [
+            {
+              "option": "Requirements document per project",
+              "choose_when": "Waterfall or contract-based delivery",
+              "consequences": "Clear scope; often unread after approval"
+            },
+            {
+              "option": "Baseline plus backlog items and pipeline checks",
+              "choose_when": "Product teams on standard platforms",
+              "consequences": "Built and verified continuously; needs mature platforms"
+            },
+            {
+              "option": "Platform-inherited only",
+              "choose_when": "Low-risk internal systems on paved roads",
+              "consequences": "Minimal effort; misses system-specific risks"
+            }
+          ],
+          "where": {
+            "section": "5.1.5",
+            "title": "Requirements Baselines",
+            "id": "sec-risks-to-requirements"
+          }
+        },
+        {
+          "question": "Choose where to place a control that many systems need.",
+          "options": [
+            {
+              "option": "In each application",
+              "choose_when": "Requirement is system-specific",
+              "consequences": "Tailored; duplicated effort and evidence"
+            },
+            {
+              "option": "In a shared platform or gateway",
+              "choose_when": "Requirement is common and the platform is standard",
+              "consequences": "One implementation and evidence; concentration risk"
+            },
+            {
+              "option": "Both, platform plus application check",
+              "choose_when": "High-value assets; defence in depth needed",
+              "consequences": "Independent layers; more cost and complexity"
+            }
+          ],
+          "where": {
+            "section": "5.2.5",
+            "title": "Compensating Controls",
+            "id": "sec-control-types-layers"
+          }
+        },
+        {
+          "question": "Choose how to store and manage the common control framework.",
+          "options": [
+            {
+              "option": "Spreadsheets",
+              "choose_when": "Fewer than about 50 controls; one or two obligations",
+              "consequences": "Cheap and flexible; poor version control and integration"
+            },
+            {
+              "option": "Governance, risk and compliance platform",
+              "choose_when": "Many obligations; audit workflow needed",
+              "consequences": "Workflow and reporting; can drift from the architecture repository"
+            },
+            {
+              "option": "Structured data in a repository (framework as code)",
+              "choose_when": "Engineering-led practice; automation of evidence",
+              "consequences": "Versioned and testable; needs engineering skills to maintain"
+            }
+          ],
+          "where": {
+            "section": "5.3.5",
+            "title": "Maintaining the Framework",
+            "id": "sec-control-catalogues"
+          }
+        },
+        {
+          "question": "Choose how to assure a critical shared control.",
+          "options": [
+            {
+              "option": "Owner self-assessment with evidence",
+              "choose_when": "Low-impact control; strong owner",
+              "consequences": "Cheap; limited independence"
+            },
+            {
+              "option": "Continuous monitoring plus periodic independent testing",
+              "choose_when": "High inheritance or on top scenario paths",
+              "consequences": "Timely and credible; tooling and testing cost"
+            },
+            {
+              "option": "External certification or attestation",
+              "choose_when": "Customers or regulators require it",
+              "consequences": "Recognized assurance; point-in-time and scope-limited"
+            }
+          ],
+          "where": {
+            "section": "5.4.5",
+            "title": "Assurance Levels and Reporting",
+            "id": "sec-control-effectiveness"
+          }
+        },
+        {
+          "question": "Choose the form in which to provide a security pattern.",
+          "options": [
+            {
+              "option": "Documented pattern only",
+              "choose_when": "Diverse technologies; experienced teams",
+              "consequences": "Flexible; each team must implement correctly"
+            },
+            {
+              "option": "Paved road implementation",
+              "choose_when": "Standard platforms; many teams",
+              "consequences": "Correct by default; platform team must maintain it as a product"
+            },
+            {
+              "option": "Mandatory platform control",
+              "choose_when": "Critical risk; no legitimate variation",
+              "consequences": "Uniform; no flexibility, departures need formal exceptions"
+            }
+          ],
+          "where": {
+            "section": "5.5.5",
+            "title": "Governing Patterns",
+            "id": "sec-security-patterns"
+          }
+        }
+      ]
+    },
+    {
+      "number": 6,
+      "title": "Identity Architecture",
+      "file": "manuscript/chapters/ch06-identity-architecture.qmd",
+      "id": "sec-identity-architecture",
+      "when_to_use": [
+        "The organization runs several directories and identity providers, and nobody owns the whole picture.",
+        "Multi-factor authentication is deployed, but phishing and push-fatigue attacks still succeed.",
+        "Teams implement OAuth 2.0 and OpenID Connect differently and validate tokens inconsistently.",
+        "Dismissed employees or compromised accounts keep access for hours or days after revocation.",
+        "Incident reports increasingly start with \"the attacker logged in with valid credentials\"."
+      ],
+      "key_takeaway": "Design identity as a fabric with one authoritative source per population and a small number of providers; set authentication assurance by risk and make it phishing-resistant for privileged and high-value access; standardize federation on current OAuth 2.0 and OpenID Connect profiles; keep tokens short-lived, audience-bound and, where it matters, sender-constrained; and defend identity systems as the crown jewels they are.",
+      "decisions": [
+        {
+          "question": "Choose the target workforce identity topology.",
+          "options": [
+            {
+              "option": "One cloud identity provider, legacy directory contained",
+              "choose_when": "Mostly cloud and software-as-a-service estate",
+              "consequences": "Modern protocols and one policy point; legacy applications need bridging"
+            },
+            {
+              "option": "On-premises directory as primary, federated to the cloud",
+              "choose_when": "Large legacy estate; strict data residency",
+              "consequences": "Familiar operations; carries legacy protocols and attack paths forward"
+            },
+            {
+              "option": "Broker over several providers",
+              "choose_when": "Frequent acquisitions; federated business units",
+              "consequences": "Flexibility and exit options; additional component to secure and run"
+            }
+          ],
+          "where": {
+            "section": "6.1.5",
+            "title": "Identity as a Platform Service",
+            "id": "sec-identity-fabric"
+          }
+        },
+        {
+          "question": "Choose the passkey type for a population.",
+          "options": [
+            {
+              "option": "Synced passkeys",
+              "choose_when": "Customers and most employees",
+              "consequences": "Easy recovery and good usability; key location depends on the credential manager"
+            },
+            {
+              "option": "Device-bound passkeys on managed devices or security keys",
+              "choose_when": "Administrators; high-risk roles; AAL3",
+              "consequences": "Strong control of key location; lost devices require managed recovery"
+            },
+            {
+              "option": "Mixed by role",
+              "choose_when": "Diverse workforce",
+              "consequences": "Proportionate assurance; more policies to explain and operate"
+            }
+          ],
+          "where": {
+            "section": "6.2.5",
+            "title": "Passwordless Transition",
+            "id": "sec-authentication-assurance"
+          }
+        },
+        {
+          "question": "Choose how user identity travels across a chain of services.",
+          "options": [
+            {
+              "option": "Pass the original token through",
+              "choose_when": "Short chains inside one trust domain",
+              "consequences": "Simple; a compromised service can replay the token anywhere it is accepted"
+            },
+            {
+              "option": "Token exchange per hop with audience restriction",
+              "choose_when": "Many services; sensitive downstream actions",
+              "consequences": "Least privilege per hop and clear audit; more calls to the authorization server"
+            },
+            {
+              "option": "Service identity only, user context as a claim",
+              "choose_when": "Back-end batch or event processing",
+              "consequences": "Simple trust; weaker attribution to the user"
+            }
+          ],
+          "where": {
+            "section": "6.3.5",
+            "title": "High-Assurance Profiles: FAPI 2.0",
+            "id": "sec-federation-architecture"
+          }
+        },
+        {
+          "question": "Choose the access token format for an API tier.",
+          "options": [
+            {
+              "option": "Opaque tokens with introspection",
+              "choose_when": "External clients; immediate revocation required",
+              "consequences": "Private and revocable; runtime dependency on the authorization server"
+            },
+            {
+              "option": "Self-contained JWTs with short lifetimes",
+              "choose_when": "Internal services; high request volumes",
+              "consequences": "Local validation and scale; revocation limited to lifetime unless events are consumed"
+            },
+            {
+              "option": "Opaque at the edge, internal JWTs behind the gateway",
+              "choose_when": "Mixed external and internal consumers",
+              "consequences": "Combines revocation and scale; gateway becomes critical"
+            }
+          ],
+          "where": {
+            "section": "6.4.5",
+            "title": "Browser Applications and the Back End for Front End",
+            "id": "sec-session-token-architecture"
+          }
+        },
+        {
+          "question": "Choose how a critical site authenticates during an identity provider outage.",
+          "options": [
+            {
+              "option": "No offline authentication",
+              "choose_when": "Site can stop without material harm",
+              "consequences": "Simplest and strongest; outage stops the site"
+            },
+            {
+              "option": "Cached authentication with limited scope and duration",
+              "choose_when": "Site must continue critical functions",
+              "consequences": "Business continues; cached credentials extend exposure"
+            },
+            {
+              "option": "Local break-glass accounts",
+              "choose_when": "Rare emergencies; small number of trusted staff",
+              "consequences": "Last-resort access; accounts must be vaulted, monitored and tested"
+            }
+          ],
+          "where": {
+            "section": "6.5.5",
+            "title": "Designing for Identity Resilience",
+            "id": "sec-identity-attack-surface"
+          }
+        }
+      ]
+    },
+    {
+      "number": 7,
+      "title": "Authorization and Access Governance",
+      "file": "manuscript/chapters/ch07-authorization-and-access-governance.qmd",
+      "id": "sec-authorization-access-governance",
+      "when_to_use": [
+        "Each application implements authorization its own way, and nobody can say who can do what.",
+        "Access reviews are rubber-stamped spreadsheets that managers approve without reading.",
+        "Administrators hold permanent, broad privileges \"just in case\".",
+        "Movers accumulate access from every role they have held.",
+        "Suppliers and partners keep access long after their work ends."
+      ],
+      "key_takeaway": "Choose authorization models by the shape of the permission problem, externalize policy where many applications share it, drive access from authoritative lifecycle events, remove standing privilege in favour of just-in-time elevation, and give every third-party access a sponsor, a scope and an end date.",
+      "decisions": [
+        {
+          "question": "Choose the primary authorization model for a domain.",
+          "options": [
+            {
+              "option": "RBAC",
+              "choose_when": "Stable job functions; workforce applications",
+              "consequences": "Simple to review; explodes if context is encoded as roles"
+            },
+            {
+              "option": "ABAC",
+              "choose_when": "Context-dependent rules; many locations or classifications",
+              "consequences": "Expressive and compact; depends on attribute quality, harder to review"
+            },
+            {
+              "option": "ReBAC",
+              "choose_when": "Sharing, ownership and hierarchies in products",
+              "consequences": "Natural for nested data; harder to govern for workforce access"
+            }
+          ],
+          "where": {
+            "section": "7.1.5",
+            "title": "Combining Models",
+            "id": "sec-authorization-models"
+          }
+        },
+        {
+          "question": "Choose where policy decision points run.",
+          "options": [
+            {
+              "option": "Central PDP service",
+              "choose_when": "Moderate request volumes; strong consistency needed",
+              "consequences": "Simple to manage; network latency and a central dependency"
+            },
+            {
+              "option": "Sidecar PDPs with central policy distribution",
+              "choose_when": "Microservices; low latency required",
+              "consequences": "Fast local decisions; policy and data distribution to operate"
+            },
+            {
+              "option": "Embedded library",
+              "choose_when": "Very high volumes; one dominant language",
+              "consequences": "Fastest; harder to keep consistent and to update"
+            }
+          ],
+          "where": {
+            "section": "7.2.5",
+            "title": "Testing and Explaining Policy",
+            "id": "sec-externalized-authorization"
+          }
+        },
+        {
+          "question": "Choose how to handle an application that does not support automated provisioning.",
+          "options": [
+            {
+              "option": "Build a custom connector",
+              "choose_when": "Important application; stable API",
+              "consequences": "Automated JML; connector to maintain"
+            },
+            {
+              "option": "Federate with just-in-time provisioning and periodic reconciliation",
+              "choose_when": "Application supports federation but not provisioning",
+              "consequences": "Accounts created on use; deprovisioning relies on reconciliation"
+            },
+            {
+              "option": "Manual tickets with service levels",
+              "choose_when": "Low-risk application; few users",
+              "consequences": "No build effort; slow and error-prone deprovisioning"
+            }
+          ],
+          "where": {
+            "section": "7.3.5",
+            "title": "Provisioning Standards and SCIM",
+            "id": "sec-identity-governance"
+          }
+        },
+        {
+          "question": "Choose how administrators obtain privilege for routine work.",
+          "options": [
+            {
+              "option": "Standing privileged accounts",
+              "choose_when": "Very small teams; no PAM capability yet",
+              "consequences": "Simple; every account is a permanent target"
+            },
+            {
+              "option": "JIT activation with justification",
+              "choose_when": "Most administrative roles",
+              "consequences": "Removes standing privilege; activation service must be fast and resilient"
+            },
+            {
+              "option": "JIT with approval and session recording",
+              "choose_when": "Control plane and crown-jewel systems",
+              "consequences": "Strongest control and accountability; slower and costlier to operate"
+            }
+          ],
+          "where": {
+            "section": "7.4.5",
+            "title": "Break-Glass and Emergency Access",
+            "id": "sec-privileged-access"
+          }
+        },
+        {
+          "question": "Choose how a partner's users authenticate.",
+          "options": [
+            {
+              "option": "Federation from the partner's provider",
+              "choose_when": "Mature partner; contract enforces lifecycle and assurance",
+              "consequences": "Partner manages users; depends on the partner's controls"
+            },
+            {
+              "option": "Guest accounts in the organization's provider",
+              "choose_when": "Small partners; organization needs control",
+              "consequences": "Consistent assurance; more administration and sponsorship"
+            },
+            {
+              "option": "Local accounts in the application",
+              "choose_when": "No other option; very low risk",
+              "consequences": "Fast to set up; outside governance, likely to be orphaned"
+            }
+          ],
+          "where": {
+            "section": "7.5.5",
+            "title": "Monitoring and Offboarding External Access",
+            "id": "sec-third-party-access"
+          }
+        }
+      ]
+    },
+    {
+      "number": 8,
+      "title": "Customer and Partner Identity",
+      "file": "manuscript/chapters/ch08-customer-and-partner-identity.qmd",
+      "id": "sec-customer-partner-identity",
+      "when_to_use": [
+        "Customers have separate accounts for the web shop, the app and the loyalty programme.",
+        "Credential stuffing or fake account creation is a recurring problem.",
+        "Marketing, legal and security disagree about consent, and the records do not match.",
+        "Partners and suppliers access portals with shared or unmanaged accounts.",
+        "Account recovery is the most common way customer accounts are taken over."
+      ],
+      "key_takeaway": "Give each customer one identity across channels with a dedicated customer identity platform, defend sign-in and registration against automation with layered, risk-based controls, treat consent as versioned data with its own service, govern partners as organizations with delegated administration, and move customers to passkeys while designing recovery as carefully as sign-in.",
+      "decisions": [
+        {
+          "question": "Choose the platform for customer identity.",
+          "options": [
+            {
+              "option": "Commercial CIAM service",
+              "choose_when": "Fast time to market; standard journeys",
+              "consequences": "Features and scale included; lock-in and cost per user"
+            },
+            {
+              "option": "Open-source identity server operated in-house",
+              "choose_when": "Strong engineering team; unusual requirements",
+              "consequences": "Full control; the organization owns scaling, security and upgrades"
+            },
+            {
+              "option": "Extend the workforce provider",
+              "choose_when": "Small customer base; few journeys",
+              "consequences": "One platform; licensing, scale and user experience limits"
+            }
+          ],
+          "where": {
+            "section": "8.1.5",
+            "title": "Scale, Availability and Platform Choice",
+            "id": "sec-customer-identity-architecture"
+          }
+        },
+        {
+          "question": "Choose the response to a suspicious customer sign-in.",
+          "options": [
+            {
+              "option": "Block",
+              "choose_when": "High confidence of automation or fraud",
+              "consequences": "Stops the attack; false positives lose customers"
+            },
+            {
+              "option": "Step up with a strong method",
+              "choose_when": "Moderate risk; customer has a strong method enrolled",
+              "consequences": "Low friction for real customers; attackers stopped if the method is phishing-resistant"
+            },
+            {
+              "option": "Allow but restrict sensitive actions",
+              "choose_when": "Low to moderate risk; conversion matters",
+              "consequences": "Smooth experience; relies on step-up at sensitive actions"
+            }
+          ],
+          "where": {
+            "section": "8.2.5",
+            "title": "Detection, Response and Customer Communication",
+            "id": "sec-account-takeover"
+          }
+        },
+        {
+          "question": "Choose how downstream systems learn about consent changes.",
+          "options": [
+            {
+              "option": "Query the consent service at processing time",
+              "choose_when": "Low volumes; real-time processing",
+              "consequences": "Always current; runtime dependency on the service"
+            },
+            {
+              "option": "Subscribe to consent change events",
+              "choose_when": "High volumes; batch or streaming pipelines",
+              "consequences": "Scales; systems must handle events reliably"
+            },
+            {
+              "option": "Nightly synchronization",
+              "choose_when": "Legacy systems only",
+              "consequences": "Simple; up to a day of processing against withdrawn consent"
+            }
+          ],
+          "where": {
+            "section": "8.3.5",
+            "title": "Privacy by Design in Customer Journeys",
+            "id": "sec-consent-preferences"
+          }
+        },
+        {
+          "question": "Choose how partner users are administered.",
+          "options": [
+            {
+              "option": "Central administration by the organization",
+              "choose_when": "Few partners; high sensitivity",
+              "consequences": "Full control; does not scale"
+            },
+            {
+              "option": "Delegated administration within ceilings",
+              "choose_when": "Many partners with their own staff",
+              "consequences": "Scales; partner administrators must be strongly protected and monitored"
+            },
+            {
+              "option": "Federation with partner-managed lifecycle",
+              "choose_when": "Mature partners; contractual assurance",
+              "consequences": "Least administration; depends on partner controls"
+            }
+          ],
+          "where": {
+            "section": "8.4.5",
+            "title": "Marketplace and Ecosystem Considerations",
+            "id": "sec-partner-access"
+          }
+        },
+        {
+          "question": "Choose the recovery path for a customer account with high value.",
+          "options": [
+            {
+              "option": "Verified email or phone only",
+              "choose_when": "Low-value accounts",
+              "consequences": "Simple; account strength equals the email or phone account"
+            },
+            {
+              "option": "Verified channel plus waiting period and notifications",
+              "choose_when": "Accounts with balances or stored payment methods",
+              "consequences": "Gives rightful customers time to react; delays legitimate recovery"
+            },
+            {
+              "option": "Identity verification through a trusted provider",
+              "choose_when": "Very high value or regulated services",
+              "consequences": "Strong; cost and friction, and sensitive data to handle"
+            }
+          ],
+          "where": {
+            "section": "8.5.5",
+            "title": "Recovery for Passkey Users",
+            "id": "sec-customer-proofing-recovery"
+          }
+        }
+      ]
+    },
+    {
+      "number": 9,
+      "title": "Workload and Machine Identity",
+      "file": "manuscript/chapters/ch09-workload-and-machine-identity.qmd",
+      "id": "sec-workload-machine-identity",
+      "when_to_use": [
+        "Nobody can say how many service accounts, API keys and certificates exist, or who owns them.",
+        "Secrets appear in code repositories, container images or build logs.",
+        "A certificate expiry has caused an outage in the last year.",
+        "Pipelines and services hold cloud access keys that never rotate.",
+        "Teams are building AI agents that call internal APIs with broad, shared credentials."
+      ],
+      "key_takeaway": "Inventory every non-human identity with an owner, let platforms issue workload identities based on attestation, federate those identities to clouds and services instead of storing keys, automate certificates with short lifetimes, keep the few remaining secrets dynamic and vaulted, and give AI agents their own scoped, delegated and auditable identities.",
+      "decisions": [
+        {
+          "question": "Choose how to handle a non-human identity with no identifiable owner.",
+          "options": [
+            {
+              "option": "Disable immediately",
+              "choose_when": "Usage data shows no recent activity",
+              "consequences": "Fast clean-up; risk of breaking a rare job"
+            },
+            {
+              "option": "Restrict permissions and monitor, then disable after notice",
+              "choose_when": "Identity is active but unowned",
+              "consequences": "Safer; takes longer and needs follow-up"
+            },
+            {
+              "option": "Assign provisional ownership to the platform team",
+              "choose_when": "Identity is critical and active",
+              "consequences": "Keeps service running; platform team carries risk until the real owner is found"
+            }
+          ],
+          "where": {
+            "section": "9.1.5",
+            "title": "Lifecycle and Governance",
+            "id": "sec-non-human-identity-inventory"
+          }
+        },
+        {
+          "question": "Choose the workload identity system for a multi-platform estate.",
+          "options": [
+            {
+              "option": "Native identity per platform",
+              "choose_when": "Estate concentrated on one cloud",
+              "consequences": "Simplest, well integrated; inconsistent across platforms"
+            },
+            {
+              "option": "SPIFFE-based identity across platforms",
+              "choose_when": "Several clouds, on-premises and edge sites",
+              "consequences": "One identity model and policy; another critical system to operate"
+            },
+            {
+              "option": "Service mesh identity only",
+              "choose_when": "Container-centric estate",
+              "consequences": "Strong within the mesh; workloads outside need another solution"
+            }
+          ],
+          "where": {
+            "section": "9.2.5",
+            "title": "Service-to-Service Authorization",
+            "id": "sec-workload-identity-federation"
+          }
+        },
+        {
+          "question": "Choose how services access a legacy database that accepts only passwords.",
+          "options": [
+            {
+              "option": "Vaulted static password per service with automated rotation",
+              "choose_when": "Few consumers; database supports password change by API",
+              "consequences": "Simple; secret still distributed to each consumer"
+            },
+            {
+              "option": "Dynamic credentials from the secrets manager",
+              "choose_when": "Database supports user creation by API",
+              "consequences": "Short-lived, unique per consumer; load on the database user management"
+            },
+            {
+              "option": "Broker service holding one rotated credential",
+              "choose_when": "Many consumers; database cannot be changed",
+              "consequences": "One secret and owner; broker becomes a critical dependency"
+            }
+          ],
+          "where": {
+            "section": "9.3.5",
+            "title": "Legacy and Constrained Systems",
+            "id": "sec-eliminating-secrets"
+          }
+        },
+        {
+          "question": "Choose the lifetime of internal workload certificates.",
+          "options": [
+            {
+              "option": "Hours",
+              "choose_when": "Mature automation; service mesh or SPIFFE",
+              "consequences": "Minimal exposure from key theft; renewal system is critical"
+            },
+            {
+              "option": "Days",
+              "choose_when": "Mixed platforms; automation still maturing",
+              "consequences": "Balanced; outage tolerance for renewal failures"
+            },
+            {
+              "option": "Months to a year",
+              "choose_when": "Appliances and legacy systems only",
+              "consequences": "Tolerates manual renewal; long exposure and outage risk at expiry"
+            }
+          ],
+          "where": {
+            "section": "9.4.5",
+            "title": "Code Signing and Artefact Identity",
+            "id": "sec-certificates-short-lived"
+          }
+        },
+        {
+          "question": "Choose the authority under which an AI agent acts.",
+          "options": [
+            {
+              "option": "User's full session",
+              "choose_when": "Never for production agents",
+              "consequences": "Inherits all user rights; maximal impact of manipulation"
+            },
+            {
+              "option": "Narrow delegation from the user via token exchange",
+              "choose_when": "Agent acts for a specific user on a task",
+              "consequences": "Least privilege and clear attribution; more integration work"
+            },
+            {
+              "option": "Agent's own workload identity with fixed permissions",
+              "choose_when": "Agent performs a system task without a user",
+              "consequences": "Simple; permissions must be minimal and actions monitored"
+            }
+          ],
+          "where": {
+            "section": "9.5.5",
+            "title": "Auditing and Accountability for Agents",
+            "id": "sec-ai-agent-identity"
+          }
+        }
+      ]
+    },
+    {
+      "number": 10,
+      "title": "Zero Trust Architecture in Depth",
+      "file": "manuscript/chapters/ch10-zero-trust-architecture.qmd",
+      "id": "sec-zero-trust-architecture",
+      "when_to_use": [
+        "A zero trust programme has a strategy and a maturity target but no agreed logical architecture.",
+        "Different teams buy access gateways, device agents and identity-aware proxies that do not share policies or signals.",
+        "Access policies live in many consoles, are not versioned and cannot be tested before a change.",
+        "Nobody can say what happens to store or warehouse operations when the policy service is unreachable.",
+        "Auditors or regulators ask how access decisions are taken, logged and reviewed."
+      ],
+      "key_takeaway": "Separate the decision from its enforcement: one logical policy decision service, fed by explicit signals and governed as code, and many enforcement points placed as close to each resource as its deployment allows. Decide in advance, per resource, whether a missing signal or an unreachable decision point fails open or closed, and log every decision so that detection and audit can use it.",
+      "decisions": [
+        {
+          "question": "Choose the trust algorithm for a class of resources.",
+          "options": [
+            {
+              "option": "Criteria-based, singular",
+              "choose_when": "Regulated or safety-relevant resources; decisions must be explained",
+              "consequences": "Transparent and testable; misses slow or distributed misuse"
+            },
+            {
+              "option": "Score-based, singular",
+              "choose_when": "Large user populations with varied devices",
+              "consequences": "Adapts to risk; thresholds need tuning and explanation"
+            },
+            {
+              "option": "Contextual, with behaviour history",
+              "choose_when": "High-value data and administration",
+              "consequences": "Detects misuse earlier; more data, more false refusals"
+            }
+          ],
+          "where": {
+            "section": "10.1.5",
+            "title": "Policy as Code and Decision Governance",
+            "id": "sec-zt-logical-components"
+          }
+        },
+        {
+          "question": "Choose the reference model for the zero trust programme.",
+          "options": [
+            {
+              "option": "CISA Zero Trust Maturity Model",
+              "choose_when": "Most organizations; executive reporting",
+              "consequences": "Simple and widely known; leaves activities open"
+            },
+            {
+              "option": "Detailed activity model (for example the Department of Defense strategy)",
+              "choose_when": "Large, regulated or defence-related estates",
+              "consequences": "Precise and auditable; heavy for a mid-size organization"
+            },
+            {
+              "option": "Provider adoption framework",
+              "choose_when": "Estate concentrated on one cloud provider",
+              "consequences": "Concrete steps; ties the plan to one stack"
+            }
+          ],
+          "where": {
+            "section": "10.2.5",
+            "title": "Governing the Zero Trust Programme",
+            "id": "sec-zt-maturity-models"
+          }
+        },
+        {
+          "question": "Choose how to admit devices that cannot be fully managed.",
+          "options": [
+            {
+              "option": "Browser isolation or resource portal",
+              "choose_when": "Contractors and partners on their own devices",
+              "consequences": "No data at rest on the device; limited to web applications"
+            },
+            {
+              "option": "Application protection without device management",
+              "choose_when": "Personal phones for email and collaboration",
+              "consequences": "Protects work data; less device signal"
+            },
+            {
+              "option": "Full management required",
+              "choose_when": "Privileged or payment access",
+              "consequences": "Strongest signal; excludes some users"
+            }
+          ],
+          "where": {
+            "section": "10.3.5",
+            "title": "Remediation and Graceful Refusal",
+            "id": "sec-zt-device-trust"
+          }
+        },
+        {
+          "question": "Choose how to source network access and edge security.",
+          "options": [
+            {
+              "option": "Single-provider SASE",
+              "choose_when": "Many sites; small network team",
+              "consequences": "One console and contract; strong lock-in"
+            },
+            {
+              "option": "Separate SSE and SD-WAN providers",
+              "choose_when": "Existing SD-WAN investment; need best-of-breed security",
+              "consequences": "Choice per layer; integration effort"
+            },
+            {
+              "option": "ZTNA only, existing network kept",
+              "choose_when": "Few sites; main need is remote access",
+              "consequences": "Fast to adopt; web and SaaS controls remain separate"
+            }
+          ],
+          "where": {
+            "section": "10.4.5",
+            "title": "Continuous Evaluation and Session Revocation",
+            "id": "sec-zt-network-access"
+          }
+        },
+        {
+          "question": "Choose the first wave of the migration.",
+          "options": [
+            {
+              "option": "Remote access for office staff",
+              "choose_when": "Large remote workforce on a virtual private network",
+              "consequences": "Quick, visible win; little effect on lateral movement inside sites"
+            },
+            {
+              "option": "Protect surfaces for crown jewels",
+              "choose_when": "High-value systems on flat networks",
+              "consequences": "Largest risk reduction; harder flow mapping"
+            },
+            {
+              "option": "Operational sites first",
+              "choose_when": "Sites are the main entry point in incidents",
+              "consequences": "Covers the largest attack surface; depends on device identity"
+            }
+          ],
+          "where": {
+            "section": "10.5.5",
+            "title": "Workloads and East-West Traffic",
+            "id": "sec-zt-migration"
+          }
+        }
+      ]
+    },
+    {
+      "number": 11,
+      "title": "Network Security Architecture",
+      "file": "manuscript/chapters/ch11-network-security-architecture.qmd",
+      "id": "sec-network-security-architecture",
+      "when_to_use": [
+        "Ransomware or an intruder could reach most systems from any compromised device.",
+        "The scope of a regulation such as PCI DSS covers far more of the network than necessary.",
+        "Internet-facing services have suffered application attacks or denial of service.",
+        "The organization's domains are spoofed in phishing emails, or forgotten DNS records point to nothing.",
+        "Servers can reach any internet destination, and nobody would notice data leaving."
+      ],
+      "key_takeaway": "Segment by risk and function so that compromise is contained and regulated scope is small, authenticate and encrypt connectivity everywhere, protect the edge with layered application and volumetric defences, secure DNS, email and domains as identity assets of the organization, and allow outbound traffic only to what each workload needs.",
+      "decisions": [
+        {
+          "question": "Choose the segmentation granularity for a zone of internal servers.",
+          "options": [
+            {
+              "option": "Zone boundaries only",
+              "choose_when": "Low-value systems; limited tooling",
+              "consequences": "Simple; free lateral movement inside the zone"
+            },
+            {
+              "option": "Microsegmentation for crown jewels",
+              "choose_when": "Mixed-value zones",
+              "consequences": "Strong protection where it matters; manageable policy count"
+            },
+            {
+              "option": "Microsegmentation for every workload",
+              "choose_when": "Mature automation; high-threat environment",
+              "consequences": "Maximum containment; significant policy management effort"
+            }
+          ],
+          "where": {
+            "section": "11.1.5",
+            "title": "Segmenting Sites and Edge Locations",
+            "id": "sec-segmentation"
+          }
+        },
+        {
+          "question": "Choose how a partner integrates with internal systems.",
+          "options": [
+            {
+              "option": "API integration with partner credentials",
+              "choose_when": "Partner can call APIs; modern integration",
+              "consequences": "Narrow access and clear attribution; requires API work on both sides"
+            },
+            {
+              "option": "Dedicated network connection zone",
+              "choose_when": "Legacy protocols; high volumes",
+              "consequences": "Works with old systems; network trust to manage and monitor"
+            },
+            {
+              "option": "Site-to-site VPN into internal networks",
+              "choose_when": "Never as a default",
+              "consequences": "Fast to set up; partner compromise reaches internal networks"
+            }
+          ],
+          "where": {
+            "section": "11.2.5",
+            "title": "Remote Administration Paths",
+            "id": "sec-secure-connectivity"
+          }
+        },
+        {
+          "question": "Choose the DDoS mitigation model for a customer-facing service.",
+          "options": [
+            {
+              "option": "Always-on edge mitigation",
+              "choose_when": "Revenue-critical services; frequent attacks",
+              "consequences": "Immediate protection; continuous cost and traffic through the provider"
+            },
+            {
+              "option": "On-demand scrubbing",
+              "choose_when": "Lower-risk services; rare attacks",
+              "consequences": "Lower cost; minutes of disruption while diversion starts"
+            },
+            {
+              "option": "Own capacity only",
+              "choose_when": "Internal or low-exposure services",
+              "consequences": "No provider dependency; cannot absorb large attacks"
+            }
+          ],
+          "where": {
+            "section": "11.3.5",
+            "title": "Edge Configuration as Code",
+            "id": "sec-edge-protection"
+          }
+        },
+        {
+          "question": "Choose the DMARC policy for a domain.",
+          "options": [
+            {
+              "option": "p=none (monitor)",
+              "choose_when": "First weeks; discovering senders",
+              "consequences": "Visibility only; spoofing still delivered"
+            },
+            {
+              "option": "p=quarantine",
+              "choose_when": "Most senders authenticated; some uncertainty remains",
+              "consequences": "Spoofed mail sent to spam; small risk to unknown legitimate senders"
+            },
+            {
+              "option": "p=reject",
+              "choose_when": "All legitimate senders authenticated; non-sending domains",
+              "consequences": "Strongest protection; legitimate unauthenticated mail is lost"
+            }
+          ],
+          "where": {
+            "section": "11.4.5",
+            "title": "Protective DNS and Resolution Control",
+            "id": "sec-dns-email-domain"
+          }
+        },
+        {
+          "question": "Choose the scope of TLS inspection for user traffic.",
+          "options": [
+            {
+              "option": "No inspection; rely on endpoints and DNS",
+              "choose_when": "Strong endpoint detection; strict privacy constraints",
+              "consequences": "Simple and private; little content visibility at the network"
+            },
+            {
+              "option": "Selective inspection of high-risk and unknown categories",
+              "choose_when": "Most organizations",
+              "consequences": "Visibility where risk is high; bypass lists and legal agreements to manage"
+            },
+            {
+              "option": "Inspect everything except legal exemptions",
+              "choose_when": "High-threat environments; strong legal basis",
+              "consequences": "Maximum visibility; application breakage, cost and privacy concerns"
+            }
+          ],
+          "where": {
+            "section": "11.5.5",
+            "title": "Cloud Egress and Private Access",
+            "id": "sec-egress-control"
+          }
+        }
+      ]
+    },
+    {
+      "number": 12,
+      "title": "Cloud Security Architecture",
+      "file": "manuscript/chapters/ch12-cloud-security-architecture.qmd",
+      "id": "sec-cloud-security-architecture",
+      "when_to_use": [
+        "Teams create cloud accounts and resources faster than security can review them.",
+        "Storage, databases or management interfaces have been exposed to the internet by mistake.",
+        "Nobody can say who holds administrative permissions across the cloud estate.",
+        "Posture tools report thousands of findings that nobody acts on.",
+        "Regulators, customers or the board ask where data is stored and who can access it."
+      ],
+      "key_takeaway": "Make responsibilities explicit per service model, build security into the landing zone as preventive organization policies, govern cloud entitlements as the new perimeter, run posture management as an engineering loop with owners and auto-remediation, and address sovereignty with data location, key control and tested exit rather than slogans.",
+      "decisions": [
+        {
+          "question": "Choose who carries customer-side responsibilities for a cloud service.",
+          "options": [
+            {
+              "option": "Platform team, offered as a managed internal service",
+              "choose_when": "Common service used by many teams",
+              "consequences": "Consistent controls; platform team becomes a bottleneck if under-resourced"
+            },
+            {
+              "option": "Product teams, within guardrails",
+              "choose_when": "Specialized service used by one team",
+              "consequences": "Autonomy; relies on guardrails and posture management to catch gaps"
+            },
+            {
+              "option": "Shared, with an explicit matrix",
+              "choose_when": "Services used in many ways",
+              "consequences": "Flexible; requires clear documentation and verification"
+            }
+          ],
+          "where": {
+            "section": "12.1.5",
+            "title": "Cloud Security Frameworks",
+            "id": "sec-shared-responsibility"
+          }
+        },
+        {
+          "question": "Choose how to enforce a cloud security rule.",
+          "options": [
+            {
+              "option": "Preventive organization policy",
+              "choose_when": "Misconfiguration is severe and rarely legitimate",
+              "consequences": "Impossible to violate; can block legitimate work without an exception path"
+            },
+            {
+              "option": "Detective rule with auto-remediation",
+              "choose_when": "Violations are clear but exceptions exist",
+              "consequences": "Fast correction; brief exposure window and risk of breaking workloads"
+            },
+            {
+              "option": "Detective rule with ticket to owner",
+              "choose_when": "Context needed to judge each case",
+              "consequences": "Flexible; slower and depends on owner response"
+            }
+          ],
+          "where": {
+            "section": "12.2.5",
+            "title": "The Landing Zone as Code and as a Product",
+            "id": "sec-secure-landing-zones"
+          }
+        },
+        {
+          "question": "Choose how engineers change production cloud resources.",
+          "options": [
+            {
+              "option": "Direct console and command-line access",
+              "choose_when": "Small team; early stage",
+              "consequences": "Fast; unreviewed changes and broad standing access"
+            },
+            {
+              "option": "Pipelines only, with read-only human access and just-in-time elevation",
+              "choose_when": "Most organizations",
+              "consequences": "Reviewed, repeatable changes; emergency path must be reliable"
+            },
+            {
+              "option": "Pipelines only, no human write access at all",
+              "choose_when": "Highly regulated workloads; mature automation",
+              "consequences": "Strongest control; incidents need break-glass for any manual fix"
+            }
+          ],
+          "where": {
+            "section": "12.3.5",
+            "title": "Human Access to Cloud Consoles and APIs",
+            "id": "sec-cloud-entitlements"
+          }
+        },
+        {
+          "question": "Choose the posture and protection tooling approach.",
+          "options": [
+            {
+              "option": "Provider-native tools only",
+              "choose_when": "Single provider; limited budget",
+              "consequences": "Integrated and cheaper; little cross-provider correlation"
+            },
+            {
+              "option": "Consolidated CNAPP",
+              "choose_when": "Several accounts and providers; need for risk correlation",
+              "consequences": "Unified view and prioritization; dependence on one vendor across layers"
+            },
+            {
+              "option": "Best-of-breed tools per layer",
+              "choose_when": "Specialized needs; strong integration team",
+              "consequences": "Depth in each layer; correlation and operations effort"
+            }
+          ],
+          "where": {
+            "section": "12.4.5",
+            "title": "Cloud Detection and Response",
+            "id": "sec-posture-management"
+          }
+        },
+        {
+          "question": "Choose the key control model for a sensitive data class in cloud.",
+          "options": [
+            {
+              "option": "Provider-managed keys",
+              "choose_when": "Low to moderate sensitivity",
+              "consequences": "Simplest and most available; provider can decrypt"
+            },
+            {
+              "option": "Customer-managed keys in the provider's key service",
+              "choose_when": "Personal and regulated data",
+              "consequences": "Control over policy and rotation; provider infrastructure still holds keys"
+            },
+            {
+              "option": "External key management",
+              "choose_when": "Highest sensitivity; strong sovereignty requirements",
+              "consequences": "Provider cannot decrypt without the organization; availability dependency and service limits"
+            }
+          ],
+          "where": {
+            "section": "12.5.5",
+            "title": "Portability and Exit",
+            "id": "sec-multicloud-sovereignty"
+          }
+        }
+      ]
+    },
+    {
+      "number": 13,
+      "title": "Platform and Workload Security",
+      "file": "manuscript/chapters/ch13-platform-and-workload-security.qmd",
+      "id": "sec-platform-workload-security",
+      "when_to_use": [
+        "Servers are patched by hand, and their configuration drifts from any known baseline.",
+        "Containers run as root, with broad privileges, from images nobody has scanned in months.",
+        "Kubernetes clusters were set up quickly and never hardened.",
+        "Multi-tenant services share infrastructure without a clear isolation model.",
+        "Laptops, store devices or storage media leave the organization's control without protection."
+      ],
+      "key_takeaway": "Build workloads from hardened, minimal images and replace them instead of patching in place; enforce restrictive defaults for containers and Kubernetes at admission; choose tenant isolation by the cost of a breach; use confidential computing where data must be protected even from the platform operator; and manage devices, media and premises with the same rigour as servers.",
+      "decisions": [
+        {
+          "question": "Choose how a class of servers receives patches.",
+          "options": [
+            {
+              "option": "In-place patching",
+              "choose_when": "Stateful or legacy servers that cannot be rebuilt easily",
+              "consequences": "Familiar; drift and inconsistent state accumulate"
+            },
+            {
+              "option": "Rebuild and redeploy from updated images",
+              "choose_when": "Stateless and cloud workloads",
+              "consequences": "Consistent and auditable; requires automation and deployment discipline"
+            },
+            {
+              "option": "Managed service where the provider patches",
+              "choose_when": "Commodity components such as databases and queues",
+              "consequences": "Least effort; less control over timing and configuration"
+            }
+          ],
+          "where": {
+            "section": "13.1.5",
+            "title": "Host Protection and Integrity",
+            "id": "sec-hardening-immutable"
+          }
+        },
+        {
+          "question": "Choose the isolation for a sensitive containerized workload.",
+          "options": [
+            {
+              "option": "Namespace in a shared cluster",
+              "choose_when": "Moderate sensitivity; strong admission and network policies",
+              "consequences": "Efficient; shares nodes and control plane with others"
+            },
+            {
+              "option": "Dedicated node pool in a shared cluster",
+              "choose_when": "Higher sensitivity; shared operations acceptable",
+              "consequences": "Separate kernels; shared control plane remains"
+            },
+            {
+              "option": "Dedicated cluster in a dedicated account",
+              "choose_when": "Regulated scope such as card data; crown jewels",
+              "consequences": "Strongest isolation and smaller scope; more clusters to operate"
+            }
+          ],
+          "where": {
+            "section": "13.2.5",
+            "title": "Node Security and Runtime Detection",
+            "id": "sec-container-kubernetes"
+          }
+        },
+        {
+          "question": "Choose the tenant isolation model for a multi-tenant service.",
+          "options": [
+            {
+              "option": "Silo",
+              "choose_when": "Regulated or high-value tenants; contractual isolation",
+              "consequences": "Strong isolation and simple reasoning; highest cost and operational effort"
+            },
+            {
+              "option": "Pool with data-layer enforcement",
+              "choose_when": "Many tenants with similar needs",
+              "consequences": "Efficient; correctness of enforcement is critical and must be tested"
+            },
+            {
+              "option": "Bridge",
+              "choose_when": "Mixed tenant tiers",
+              "consequences": "Balanced; more complex architecture and operations"
+            }
+          ],
+          "where": {
+            "section": "13.3.5",
+            "title": "Sandboxing and Isolation Technologies",
+            "id": "sec-serverless-tenant-isolation"
+          }
+        },
+        {
+          "question": "Choose how to protect highly sensitive data during processing in cloud.",
+          "options": [
+            {
+              "option": "Standard instances with strong access controls",
+              "choose_when": "Provider controls and contracts are sufficient",
+              "consequences": "Simplest and cheapest; operator access remains possible in principle"
+            },
+            {
+              "option": "Confidential virtual machines with attestation",
+              "choose_when": "Sovereignty or regulatory need to limit operator access",
+              "consequences": "Strong protection with few code changes; overhead and operational maturity needed"
+            },
+            {
+              "option": "Process-level enclaves",
+              "choose_when": "Small trusted code base; key or signing services",
+              "consequences": "Minimal trusted code; significant redesign effort"
+            }
+          ],
+          "where": {
+            "section": "13.4.5",
+            "title": "Adoption Considerations",
+            "id": "sec-confidential-computing"
+          }
+        },
+        {
+          "question": "Choose how employees use personal phones for work.",
+          "options": [
+            {
+              "option": "Not allowed; corporate devices only",
+              "choose_when": "Highly sensitive roles; regulated data",
+              "consequences": "Strong control; cost of devices and inconvenience"
+            },
+            {
+              "option": "Application-level protection on personal devices",
+              "choose_when": "Office staff using mail and collaboration",
+              "consequences": "Good protection of work data; limited device-level control"
+            },
+            {
+              "option": "Full management of personal devices",
+              "choose_when": "Rarely; with explicit consent",
+              "consequences": "Strong control; privacy objections and low acceptance"
+            }
+          ],
+          "where": {
+            "section": "13.5.5",
+            "title": "Physical Security",
+            "id": "sec-devices-media-physical"
+          }
+        }
+      ]
+    },
+    {
+      "number": 14,
+      "title": "Data Security Architecture",
+      "file": "manuscript/chapters/ch14-data-security-architecture.qmd",
+      "id": "sec-data-security-architecture",
+      "when_to_use": [
+        "Nobody can say with confidence where customer, employee or payment data is stored.",
+        "Classification exists as a policy, but no system enforces it or even records it.",
+        "Encryption is switched on everywhere, yet everyone who can reach a database can read it.",
+        "Card numbers or personal data turn up in logs, tickets, spreadsheets and test environments.",
+        "Analysts need broad access to data, and the data platform has become the easiest place to steal it from."
+      ],
+      "key_takeaway": "Know where sensitive data is and who owns it before choosing controls; enforce classification through labels and policies that travel with the data; design encryption around who must not be able to read the data, not around compliance check boxes; tokenize the most sensitive values so that most systems never hold them; and give analysts the access their purpose needs through masked, audited and purpose-bound views rather than raw copies.",
+      "decisions": [
+        {
+          "question": "Choose how data is classified.",
+          "options": [
+            {
+              "option": "Manual classification by owners",
+              "choose_when": "Small number of structured stores; strong owner engagement",
+              "consequences": "Accurate where done; incomplete and slow at scale"
+            },
+            {
+              "option": "Automated discovery and labelling",
+              "choose_when": "Large, changing estate; many unstructured stores",
+              "consequences": "Broad coverage; false positives need tuning and review"
+            },
+            {
+              "option": "Defaults by system and domain, refined by discovery",
+              "choose_when": "Most organizations",
+              "consequences": "Practical baseline quickly; exceptions need owner review"
+            }
+          ],
+          "where": {
+            "section": "14.1.5",
+            "title": "Retention, Minimization and Disposal",
+            "id": "sec-data-discovery-classification"
+          }
+        },
+        {
+          "question": "Choose where fine-grained data access is enforced.",
+          "options": [
+            {
+              "option": "In each application",
+              "choose_when": "Few applications own the data; logic depends on business context",
+              "consequences": "Precise; inconsistent across applications and hard to audit"
+            },
+            {
+              "option": "In the data platform with tag-based policies",
+              "choose_when": "Shared analytical data used by many consumers",
+              "consequences": "Consistent and scalable; depends on labelling quality"
+            },
+            {
+              "option": "In a data access proxy or gateway",
+              "choose_when": "Many heterogeneous stores need one policy layer",
+              "consequences": "Central control; added latency and a critical component to operate"
+            }
+          ],
+          "where": {
+            "section": "14.2.5",
+            "title": "Database Activity Monitoring and Data Audit",
+            "id": "sec-data-centric-controls"
+          }
+        },
+        {
+          "question": "Choose who controls the keys for cloud and SaaS data.",
+          "options": [
+            {
+              "option": "Provider-managed keys",
+              "choose_when": "Internal or confidential data with no specific requirement",
+              "consequences": "No effort; no separation from the provider or revocation control"
+            },
+            {
+              "option": "Customer-managed or BYOK keys",
+              "choose_when": "Confidential and restricted data; regulators expect key control",
+              "consequences": "Policy, rotation and revocation control; provider still decrypts in service"
+            },
+            {
+              "option": "External key management or client-side encryption",
+              "choose_when": "Data that the provider must not be able to read",
+              "consequences": "Strongest separation; availability dependency, latency and lost features"
+            }
+          ],
+          "where": {
+            "section": "14.3.5",
+            "title": "Backups, Replicas and Key Loss",
+            "id": "sec-encryption-architecture"
+          }
+        },
+        {
+          "question": "Choose a tokenization model for a data category.",
+          "options": [
+            {
+              "option": "Provider or network tokens",
+              "choose_when": "Payment card data handled through a payment provider",
+              "consequences": "Largest scope reduction; dependency on the provider and its token formats"
+            },
+            {
+              "option": "Internal vaulted tokenization",
+              "choose_when": "Identifiers needing strict detokenization control and revocation",
+              "consequences": "Strong control; vault becomes a critical, sensitive service"
+            },
+            {
+              "option": "Vaultless, format-preserving or keyed tokens",
+              "choose_when": "High volumes, joins and analytics on pseudonymous data",
+              "consequences": "Scalable, no vault; key compromise exposes all tokens"
+            }
+          ],
+          "where": {
+            "section": "14.4.5",
+            "title": "Validating Scope Reduction",
+            "id": "sec-tokenization-scope"
+          }
+        },
+        {
+          "question": "Choose how analysts get access to sensitive data.",
+          "options": [
+            {
+              "option": "Role-based access to curated datasets",
+              "choose_when": "Non-sensitive data; stable analytical teams",
+              "consequences": "Simple; access accumulates and drifts from need"
+            },
+            {
+              "option": "Purpose-based access with masked and pseudonymized views",
+              "choose_when": "Personal and confidential data used by many analysts",
+              "consequences": "Aligned with law and need; requires a purpose catalogue and labels"
+            },
+            {
+              "option": "Isolated workspaces or clean rooms per project",
+              "choose_when": "Restricted data, partner data or high re-identification risk",
+              "consequences": "Strongest containment; more setup, less flexibility for exploration"
+            }
+          ],
+          "where": {
+            "section": "14.5.5",
+            "title": "Data Sharing and Clean Rooms",
+            "id": "sec-securing-analytics"
+          }
+        }
+      ]
+    },
+    {
+      "number": 15,
+      "title": "Cryptography and Key Management",
+      "file": "manuscript/chapters/ch15-cryptography-and-key-management.qmd",
+      "id": "sec-cryptography-key-management",
+      "when_to_use": [
+        "Nobody can list which algorithms, protocols and key lengths the organization's systems use.",
+        "Keys are generated, stored and rotated differently in every team, some of them in configuration files.",
+        "Certificate expiry still causes outages, or the private PKI was set up years ago and never reviewed.",
+        "The board or a regulator has asked about the organization's plan for post-quantum cryptography.",
+        "Cryptographic exceptions for legacy systems have no owner and no end date."
+      ],
+      "key_takeaway": "Build and maintain a cryptographic inventory; approve a short list of algorithms, parameters and libraries and make them easy to use; hold keys in managed services and hardware security modules with clear custody; design the PKI for automation and compromise recovery; and start the post-quantum migration now, with hybrid deployments where data must stay confidential for years, because the systems that must be replaced take longest to change.",
+      "decisions": [
+        {
+          "question": "Choose how teams consume cryptography.",
+          "options": [
+            {
+              "option": "Approved libraries used directly",
+              "choose_when": "Experienced teams; few, well-reviewed uses",
+              "consequences": "Flexible; inconsistent usage and harder agility"
+            },
+            {
+              "option": "Wrappers and paved-road components",
+              "choose_when": "Many teams with common needs such as encrypting fields or signing",
+              "consequences": "Consistent and agile; wrappers must be maintained"
+            },
+            {
+              "option": "Central cryptographic services through APIs",
+              "choose_when": "Keys must never leave a controlled service",
+              "consequences": "Strong key protection and audit; latency and dependency on the service"
+            }
+          ],
+          "where": {
+            "section": "15.1.5",
+            "title": "Libraries and Validated Modules",
+            "id": "sec-crypto-inventory-agility"
+          }
+        },
+        {
+          "question": "Choose where a class of keys is held.",
+          "options": [
+            {
+              "option": "Cloud provider key service",
+              "choose_when": "General workload and data keys in that provider",
+              "consequences": "Simple, integrated, audited; provider operates the hardware"
+            },
+            {
+              "option": "Dedicated or single-tenant HSM",
+              "choose_when": "Certificate authority, payment and identity signing keys",
+              "consequences": "Exclusive control and strongest assurance; cost and operational effort"
+            },
+            {
+              "option": "External key manager",
+              "choose_when": "Keys that must stay outside the provider for legal or contractual reasons",
+              "consequences": "Independence from the provider; availability and latency dependency"
+            }
+          ],
+          "where": {
+            "section": "15.2.5",
+            "title": "Destruction, Escrow and Recovery",
+            "id": "sec-key-management-architecture"
+          }
+        },
+        {
+          "question": "Choose how a private certificate authority is operated.",
+          "options": [
+            {
+              "option": "Cloud provider private CA service",
+              "choose_when": "Workloads mostly in one provider; automation matters most",
+              "consequences": "Managed and integrated; ties trust to one provider"
+            },
+            {
+              "option": "Self-operated CA with dedicated HSMs",
+              "choose_when": "Multiple environments, devices and strict custody requirements",
+              "consequences": "Full control; requires PKI skills, ceremonies and operations"
+            },
+            {
+              "option": "Managed PKI from a specialist provider",
+              "choose_when": "Little in-house PKI expertise; devices across many sites",
+              "consequences": "Expertise and service levels; dependency on the provider's practices"
+            }
+          ],
+          "where": {
+            "section": "15.3.5",
+            "title": "Compromise Recovery and Root Rollover",
+            "id": "sec-pki-design"
+          }
+        },
+        {
+          "question": "Choose how to adopt post-quantum key exchange on a channel.",
+          "options": [
+            {
+              "option": "Wait for default support in products",
+              "choose_when": "Short-lived data; low exposure to interception",
+              "consequences": "No effort now; harvest-now-decrypt-later risk accumulates"
+            },
+            {
+              "option": "Hybrid key exchange",
+              "choose_when": "Public traffic and channels carrying long-lived confidential data",
+              "consequences": "Quantum protection with classical hedge; larger handshakes, compatibility testing"
+            },
+            {
+              "option": "Post-quantum only",
+              "choose_when": "Specific mandates require it, after hybrid experience",
+              "consequences": "Removes classical dependency; no hedge against new algorithm weaknesses"
+            }
+          ],
+          "where": {
+            "section": "15.4.5",
+            "title": "Timelines and Supplier Readiness",
+            "id": "sec-post-quantum-migration"
+          }
+        },
+        {
+          "question": "Choose how cryptographic compliance is enforced.",
+          "options": [
+            {
+              "option": "Design review against standards",
+              "choose_when": "Few, high-impact systems with unusual cryptography",
+              "consequences": "Expert judgement; slow and limited coverage"
+            },
+            {
+              "option": "Automated posture checks and scans",
+              "choose_when": "Standard configurations across cloud, network and certificates",
+              "consequences": "Broad, continuous coverage; misses cryptography inside applications"
+            },
+            {
+              "option": "Paved-road components and templates",
+              "choose_when": "Common tasks such as TLS, field encryption and signing",
+              "consequences": "Compliance by default; requires maintained components and adoption"
+            }
+          ],
+          "where": {
+            "section": "15.5.5",
+            "title": "Regulatory and Contractual Requirements",
+            "id": "sec-cryptographic-governance"
+          }
+        }
+      ]
+    },
+    {
+      "number": 16,
+      "title": "Privacy Engineering Architecture",
+      "file": "manuscript/chapters/ch16-privacy-engineering-architecture.qmd",
+      "id": "sec-privacy-engineering-architecture",
+      "when_to_use": [
+        "Data subject requests are handled by email and spreadsheets, and deadlines are missed.",
+        "Nobody can say with confidence whether a deleted customer is gone from every system and backup.",
+        "Threat models find security issues but never privacy harms such as profiling or unexpected linkage.",
+        "Analytics and partners want individual-level data, and the only options considered are \"share it\" or \"refuse\".",
+        "Cloud and SaaS services process personal data in several countries, and transfer assessments are out of date."
+      ],
+      "key_takeaway": "Model privacy threats alongside security threats; use privacy-enhancing technologies where they let data be used with less exposure; build data subject rights and deletion as shared, automated services connected to every system that holds personal data; express retention as code and make deletion verifiable, including backups; and design residency and transfer controls into the platform rather than negotiating them per project.",
+      "decisions": [
+        {
+          "question": "Choose how privacy threat modelling is integrated.",
+          "options": [
+            {
+              "option": "Separate privacy review by the privacy team",
+              "choose_when": "Few high-risk processing activities; strong privacy team",
+              "consequences": "Expert analysis; late, duplicated effort and weak link to design"
+            },
+            {
+              "option": "Combined security and privacy threat modelling",
+              "choose_when": "Most organizations with an architecture review process",
+              "consequences": "One review, shared diagrams; reviewers need privacy training"
+            },
+            {
+              "option": "Self-service screening with escalation",
+              "choose_when": "Many low-risk changes by autonomous teams",
+              "consequences": "Scales; depends on honest screening and spot checks"
+            }
+          ],
+          "where": {
+            "section": "16.1.5",
+            "title": "Privacy by Design and by Default",
+            "id": "sec-privacy-threat-modelling"
+          }
+        },
+        {
+          "question": "Choose a privacy-enhancing technology for sharing results with a partner.",
+          "options": [
+            {
+              "option": "Aggregated reports with minimum group sizes",
+              "choose_when": "Partner needs only summary figures",
+              "consequences": "Simple and understood; limited detail and repeated-query risk"
+            },
+            {
+              "option": "Clean room with private set intersection",
+              "choose_when": "Both parties contribute individual-level data to a joint measurement",
+              "consequences": "Neither side sees the other's records; product cost and setup"
+            },
+            {
+              "option": "Differentially private outputs",
+              "choose_when": "Results will be published or widely shared",
+              "consequences": "Provable leakage bound; accuracy loss and budget management"
+            }
+          ],
+          "where": {
+            "section": "16.2.5",
+            "title": "Synthetic Data and Choosing a Technology",
+            "id": "sec-privacy-enhancing-technologies"
+          }
+        },
+        {
+          "question": "Choose how systems participate in data subject requests.",
+          "options": [
+            {
+              "option": "Manual tasks per system",
+              "choose_when": "Few systems or rare requests",
+              "consequences": "No integration cost; slow, error-prone and weak evidence"
+            },
+            {
+              "option": "Orchestrator calling system APIs",
+              "choose_when": "Systems can expose export and delete operations",
+              "consequences": "Reliable and auditable; connector work for each system"
+            },
+            {
+              "option": "Event-driven, systems subscribe to request events",
+              "choose_when": "Many autonomous teams and systems",
+              "consequences": "Scales and decouples; needs completion acknowledgements and monitoring"
+            }
+          ],
+          "where": {
+            "section": "16.3.5",
+            "title": "Consent, Objection and Preference Propagation",
+            "id": "sec-data-subject-rights"
+          }
+        },
+        {
+          "question": "Choose how a category of personal data is deleted.",
+          "options": [
+            {
+              "option": "Hard deletion",
+              "choose_when": "Profiles and data with no further business or legal need",
+              "consequences": "Clean removal; cascades and copies must be handled"
+            },
+            {
+              "option": "Anonymization in place",
+              "choose_when": "Transactional data needed for finance, stock or statistics",
+              "consequences": "Keeps business value; anonymization must be robust"
+            },
+            {
+              "option": "Crypto-shredding",
+              "choose_when": "Immutable stores, event streams and archives",
+              "consequences": "Deletion without rewriting data; requires per-person keys from the start"
+            }
+          ],
+          "where": {
+            "section": "16.4.5",
+            "title": "Sanitization and Verification",
+            "id": "sec-retention-deletion"
+          }
+        },
+        {
+          "question": "Choose the residency and sovereignty level for a data category.",
+          "options": [
+            {
+              "option": "Global processing with transfer mechanisms",
+              "choose_when": "Low-sensitivity data in global services",
+              "consequences": "Full features and resilience; depends on legal mechanisms that may change"
+            },
+            {
+              "option": "Regional residency with customer-managed keys",
+              "choose_when": "Personal and confidential data",
+              "consequences": "Meets most obligations; global support and services still need controls"
+            },
+            {
+              "option": "Sovereign offerings or external key management",
+              "choose_when": "Data with strict legal, contractual or public-sector requirements",
+              "consequences": "Strongest control; cost, fewer features and operational effort"
+            }
+          ],
+          "where": {
+            "section": "16.5.5",
+            "title": "Sovereignty and Exit",
+            "id": "sec-transfers-residency"
+          }
+        }
+      ]
+    },
+    {
+      "number": 17,
+      "title": "Application and API Security Architecture",
+      "file": "manuscript/chapters/ch17-application-and-api-security.qmd",
+      "id": "sec-application-api-security",
+      "when_to_use": [
+        "Each team implements authentication, authorization and input handling in its own way.",
+        "Nobody knows how many APIs the organization exposes or which ones handle personal or payment data.",
+        "The checkout or account pages load dozens of third-party scripts that nobody reviewed.",
+        "Events and webhooks carry sensitive data between systems with little authentication or validation.",
+        "Fraud and abuse — coupon stacking, refund abuse, scalping bots — cost more than technical attacks."
+      ],
+      "key_takeaway": "Give teams shared security components and a requirement baseline so that secure applications are the default; inventory every API and enforce authorization at the level of objects and functions, not just endpoints; control what runs in customers' browsers, especially on payment pages; authenticate and validate events and webhooks as carefully as API calls; and model abuse of business functions alongside technical attacks.",
+      "decisions": [
+        {
+          "question": "Choose how application security requirements are met.",
+          "options": [
+            {
+              "option": "Each team implements the baseline",
+              "choose_when": "Few teams with strong security skills",
+              "consequences": "Flexible; inconsistent quality and repeated effort"
+            },
+            {
+              "option": "Shared components and service templates",
+              "choose_when": "Many teams building similar services",
+              "consequences": "Consistent and efficient; components need owners and support"
+            },
+            {
+              "option": "Platform enforcement at gateways and meshes",
+              "choose_when": "Controls that do not depend on business context",
+              "consequences": "Uniform coverage; cannot replace service-level authorization"
+            }
+          ],
+          "where": {
+            "section": "17.1.5",
+            "title": "Security Testing in the Architecture",
+            "id": "sec-appsec-reference-architecture"
+          }
+        },
+        {
+          "question": "Choose where API request validation is enforced.",
+          "options": [
+            {
+              "option": "In each service",
+              "choose_when": "Few APIs; complex validation tied to business rules",
+              "consequences": "Precise; inconsistent coverage across services"
+            },
+            {
+              "option": "At the gateway against specifications",
+              "choose_when": "Many APIs with maintained specifications",
+              "consequences": "Uniform protection and early rejection; depends on accurate specifications"
+            },
+            {
+              "option": "Both, with business rules in services",
+              "choose_when": "Public and partner APIs handling sensitive data",
+              "consequences": "Defence in depth; validation logic in two places to keep aligned"
+            }
+          ],
+          "where": {
+            "section": "17.2.5",
+            "title": "Partner and Third-Party APIs",
+            "id": "sec-api-security-architecture"
+          }
+        },
+        {
+          "question": "Choose where browser applications keep tokens.",
+          "options": [
+            {
+              "option": "Tokens in browser storage",
+              "choose_when": "Low-sensitivity applications with no server component",
+              "consequences": "Simple; any script can steal tokens"
+            },
+            {
+              "option": "Tokens in memory with refresh via secure cookie",
+              "choose_when": "Single-page applications without a dedicated backend",
+              "consequences": "Reduced exposure; still reachable by injected scripts during the session"
+            },
+            {
+              "option": "Backend-for-frontend with HttpOnly session cookie",
+              "choose_when": "Applications handling personal, payment or account data",
+              "consequences": "Tokens never reach the browser; requires a server component"
+            }
+          ],
+          "where": {
+            "section": "17.3.5",
+            "title": "Mobile App Security",
+            "id": "sec-browser-front-end-security"
+          }
+        },
+        {
+          "question": "Choose how much data an event carries.",
+          "options": [
+            {
+              "option": "Thin events with references",
+              "choose_when": "Personal or sensitive data; many consumers",
+              "consequences": "Data stays behind authorized APIs; more calls and coupling to the source"
+            },
+            {
+              "option": "Fat events with full state",
+              "choose_when": "Non-sensitive data; consumers need full state for performance",
+              "consequences": "Simple consumption; data copied to every consumer"
+            },
+            {
+              "option": "Fat events with encrypted sensitive fields",
+              "choose_when": "Sensitive fields needed by a few consumers",
+              "consequences": "Selective access; key management for consumers and rotation"
+            }
+          ],
+          "where": {
+            "section": "17.4.5",
+            "title": "Consumer Robustness",
+            "id": "sec-event-messaging-security"
+          }
+        },
+        {
+          "question": "Choose how to protect a high-demand product release.",
+          "options": [
+            {
+              "option": "First come, first served with bot detection",
+              "choose_when": "Moderate demand; strong bot management",
+              "consequences": "Familiar experience; bots still gain an advantage"
+            },
+            {
+              "option": "Virtual queue with purchase limits",
+              "choose_when": "High demand and known release time",
+              "consequences": "Fairer access and capacity control; customers wait"
+            },
+            {
+              "option": "Lottery or draw with verified accounts",
+              "choose_when": "Very high demand, limited stock and strong bot pressure",
+              "consequences": "Removes speed advantage; slower and less spontaneous for customers"
+            }
+          ],
+          "where": {
+            "section": "17.5.5",
+            "title": "Fraud Signals and Feedback Loops",
+            "id": "sec-business-logic-abuse"
+          }
+        }
+      ]
+    },
+    {
+      "number": 18,
+      "title": "Operational Technology, Stores and IoT",
+      "file": "manuscript/chapters/ch18-ot-stores-and-iot.qmd",
+      "id": "sec-ot-stores-iot",
+      "when_to_use": [
+        "Nobody can list every connected device in the stores and distribution centres, or who supports each one.",
+        "Building, refrigeration or warehouse control systems share networks with office IT.",
+        "Suppliers maintain store or warehouse systems through remote access tools that IT does not control.",
+        "Store devices are bought on price and features, with no security requirements in the contract.",
+        "A ransomware attack on IT could stop the warehouses or the tills, and nobody has tested manual operation."
+      ],
+      "key_takeaway": "Treat cyber-physical systems as a distinct estate with their own inventory, owners and risks; separate them into zones joined by narrow, monitored conduits following IEC 62443; keep payment on validated terminals with point-to-point encryption; buy devices that can be identified, updated and retired securely; and design for safety and manual operation, so that a cyber incident becomes an inconvenience rather than a hazard.",
+      "decisions": [
+        {
+          "question": "Choose how OT assets are discovered.",
+          "options": [
+            {
+              "option": "Supplier and site records",
+              "choose_when": "Small estates; mature supplier documentation",
+              "consequences": "No technical risk; incomplete and quickly outdated"
+            },
+            {
+              "option": "Passive network discovery",
+              "choose_when": "Most OT and store networks",
+              "consequences": "Safe and continuous; needs sensors and misses silent devices"
+            },
+            {
+              "option": "Selective active queries in maintenance windows",
+              "choose_when": "Devices that support safe queries; detail needed on firmware",
+              "consequences": "Richer data; risk of disruption if not tested"
+            }
+          ],
+          "where": {
+            "section": "18.1.5",
+            "title": "Ownership and Governance",
+            "id": "sec-cyber-physical-retail"
+          }
+        },
+        {
+          "question": "Choose how a critical OT zone exchanges data with IT.",
+          "options": [
+            {
+              "option": "Brokered two-way flows through the OT DMZ",
+              "choose_when": "Operations need orders in and status out",
+              "consequences": "Practical and controlled; firewall rules and brokers must be maintained"
+            },
+            {
+              "option": "One-way gateway for data out of OT",
+              "choose_when": "Only monitoring or historian data must leave",
+              "consequences": "Strong assurance against inbound attack; no inbound commands or updates"
+            },
+            {
+              "option": "Manual transfer with controlled media",
+              "choose_when": "Rare transfers to highly isolated systems",
+              "consequences": "Minimal network exposure; slow and prone to media-borne malware"
+            }
+          ],
+          "where": {
+            "section": "18.2.5",
+            "title": "Monitoring OT Networks",
+            "id": "sec-zones-conduits"
+          }
+        },
+        {
+          "question": "Choose how card payments are integrated with the till.",
+          "options": [
+            {
+              "option": "Fully integrated, till handles card data",
+              "choose_when": "Rarely justified today; legacy constraints",
+              "consequences": "Full control of flows; tills and store servers in full PCI DSS scope"
+            },
+            {
+              "option": "Semi-integrated with validated P2PE",
+              "choose_when": "Most store estates",
+              "consequences": "Smallest scope; dependency on terminal and P2PE provider"
+            },
+            {
+              "option": "Software-based acceptance on commercial devices",
+              "choose_when": "Queue-busting, pop-ups and low-volume points",
+              "consequences": "No dedicated hardware; assurance depends on validation and device management"
+            }
+          ],
+          "where": {
+            "section": "18.3.5",
+            "title": "Offline Operation and Store Resilience",
+            "id": "sec-pos-payment-terminals"
+          }
+        },
+        {
+          "question": "Choose how a vulnerable device that cannot be patched is handled.",
+          "options": [
+            {
+              "option": "Accept with compensating controls",
+              "choose_when": "Low exposure; supplier fix expected soon",
+              "consequences": "Keeps operations running; requires tighter conduits and monitoring"
+            },
+            {
+              "option": "Isolate in a restricted zone",
+              "choose_when": "Device needed but exposure must be minimal",
+              "consequences": "Contains risk; may lose remote management or integrations"
+            },
+            {
+              "option": "Replace early",
+              "choose_when": "Exploited vulnerability, no fix and significant exposure",
+              "consequences": "Removes risk; capital cost and operational disruption"
+            }
+          ],
+          "where": {
+            "section": "18.4.5",
+            "title": "End of Life and Decommissioning",
+            "id": "sec-device-lifecycle"
+          }
+        },
+        {
+          "question": "Choose how an OT site responds when IT is compromised.",
+          "options": [
+            {
+              "option": "Keep OT connected and monitor",
+              "choose_when": "OT zones well separated; no sign of spread",
+              "consequences": "Operations continue; risk if separation is weaker than believed"
+            },
+            {
+              "option": "Isolate OT at the DMZ and run on local systems",
+              "choose_when": "OT can run without IT for a period",
+              "consequences": "Contains spread; orders and status must be handled manually"
+            },
+            {
+              "option": "Stop operations and switch to manual procedures",
+              "choose_when": "OT compromise suspected or safety uncertain",
+              "consequences": "Safest; large capacity loss and recovery effort"
+            }
+          ],
+          "where": {
+            "section": "18.5.5",
+            "title": "OT Incident Response and Manual Operation",
+            "id": "sec-safety-security"
+          }
+        }
+      ]
+    },
+    {
+      "number": 19,
+      "title": "Third-Party and Ecosystem Security",
+      "file": "manuscript/chapters/ch19-third-party-and-ecosystem-security.qmd",
+      "id": "sec-third-party-ecosystem",
+      "when_to_use": [
+        "Nobody can list which suppliers have access to which systems and data.",
+        "Supplier assessments are questionnaires that nobody reads, sent to every supplier regardless of risk.",
+        "SaaS services and their integrations are adopted by business teams without security involvement.",
+        "Several important business services depend on the same few providers, and nobody has planned for their failure.",
+        "An acquisition is coming, and the security plan for Day 1 is still a blank page."
+      ],
+      "key_takeaway": "Tier third parties by the access and dependency they represent, and spend assurance effort accordingly; connect them through a few controlled patterns rather than bespoke links; govern SaaS and its integrations as part of the estate; map suppliers and their own suppliers to important services to find concentration; make contracts, audit rights and monitoring work together; and treat acquisitions as the largest third-party onboarding of all, with a Day-1 baseline ready before the deal closes.",
+      "decisions": [
+        {
+          "question": "Choose how a supplier's support staff access internal systems.",
+          "options": [
+            {
+              "option": "Site-to-site VPN to the supplier",
+              "choose_when": "Legacy integrations with no alternative",
+              "consequences": "Simple for the supplier; broad network access and weak visibility"
+            },
+            {
+              "option": "Zero trust supplier gateway with named accounts",
+              "choose_when": "Interactive support of specific systems",
+              "consequences": "Narrow, approved and recorded access; supplier must adopt the gateway"
+            },
+            {
+              "option": "Supplier-managed service with no inbound access",
+              "choose_when": "Supplier can deliver the service from its own platform",
+              "consequences": "No access to manage; dependency on the supplier's own security"
+            }
+          ],
+          "where": {
+            "section": "19.1.5",
+            "title": "Software from Suppliers",
+            "id": "sec-third-party-risk-architecture"
+          }
+        },
+        {
+          "question": "Choose how new SaaS services are approved.",
+          "options": [
+            {
+              "option": "Full security review for every service",
+              "choose_when": "Few new services; high data sensitivity across the board",
+              "consequences": "Thorough; slow, and pushes teams to shadow adoption"
+            },
+            {
+              "option": "Tiered approval by data and integration",
+              "choose_when": "Most organizations",
+              "consequences": "Fast for low risk, deep for high risk; depends on honest classification"
+            },
+            {
+              "option": "Allow by default, monitor and restrict",
+              "choose_when": "Low-sensitivity environments with strong discovery and DLP",
+              "consequences": "Minimal friction; exposures found after the fact"
+            }
+          ],
+          "where": {
+            "section": "19.2.5",
+            "title": "SaaS Exit and Data Return",
+            "id": "sec-saas-security"
+          }
+        },
+        {
+          "question": "Choose how to respond to concentration on a critical provider.",
+          "options": [
+            {
+              "option": "Accept with fallbacks and exit plan",
+              "choose_when": "Few credible alternatives; fallbacks can sustain the service",
+              "consequences": "Lower cost and complexity; residual risk during prolonged outages"
+            },
+            {
+              "option": "Second provider for the specific service",
+              "choose_when": "Service tolerance is short and the function is substitutable",
+              "consequences": "Real redundancy; integration, testing and cost of a second provider"
+            },
+            {
+              "option": "Bring the function in-house",
+              "choose_when": "Strategic capability and sufficient skills",
+              "consequences": "Full control; operating burden and loss of provider scale"
+            }
+          ],
+          "where": {
+            "section": "19.3.5",
+            "title": "Exit Plans and Substitutability",
+            "id": "sec-concentration-fourth-party"
+          }
+        },
+        {
+          "question": "Choose the main source of assurance for a critical supplier.",
+          "options": [
+            {
+              "option": "Independent reports and certifications",
+              "choose_when": "Supplier has relevant, current reports covering the service",
+              "consequences": "Efficient; limited to the report's scope and period"
+            },
+            {
+              "option": "Direct assessment and audit",
+              "choose_when": "Reports absent, insufficient or concerns raised",
+              "consequences": "Targeted evidence; costly for both sides"
+            },
+            {
+              "option": "Continuous monitoring of access and exposure",
+              "choose_when": "Supplier has standing access to systems or data",
+              "consequences": "Ongoing visibility; detects problems, does not prove controls"
+            }
+          ],
+          "where": {
+            "section": "19.4.5",
+            "title": "Regulatory Requirements for Third Parties",
+            "id": "sec-contracts-assurance"
+          }
+        },
+        {
+          "question": "Choose how identities are connected after an acquisition.",
+          "options": [
+            {
+              "option": "Two-way directory trust",
+              "choose_when": "Rarely justified; deep mutual access needed immediately",
+              "consequences": "Fast collaboration; merges attack surfaces of both directories"
+            },
+            {
+              "option": "Federation or one-way trust for selected applications",
+              "choose_when": "Most Day-1 needs, such as email, collaboration and finance",
+              "consequences": "Controlled access; some friction until consolidation"
+            },
+            {
+              "option": "Immediate migration into the acquirer's directory",
+              "choose_when": "Small acquired estate with simple applications",
+              "consequences": "Single identity quickly; disruption and risk of rushed migration"
+            }
+          ],
+          "where": {
+            "section": "19.5.5",
+            "title": "Divestitures and Transitional Services",
+            "id": "sec-mergers-acquisitions"
+          }
+        }
+      ]
+    },
+    {
+      "number": 20,
+      "title": "Security Architecture for AI Systems",
+      "file": "manuscript/chapters/ch20-security-architecture-for-ai-systems.qmd",
+      "id": "sec-ai-systems-security",
+      "when_to_use": [
+        "Teams are deploying assistants and agents faster than security reviews can follow.",
+        "An assistant can read internal documents or customer records, and nobody has checked whose data it can reach.",
+        "Agents call internal APIs, and the only control on their actions is the system prompt.",
+        "Models and AI services are bought or downloaded without provenance or supplier review.",
+        "The board asks how the organization meets the EU AI Act and manages AI security risk."
+      ],
+      "key_takeaway": "Assume that any text an AI system reads can carry instructions, and design so that following them cannot cause harm: give models only the data the user may see, give agents only the tools and authority the task needs, enforce every action outside the model, isolate execution, keep humans in the loop for consequential actions, route all model use through a governed platform, and test continuously against the attacks catalogued by OWASP and MITRE ATLAS.",
+      "decisions": [
+        {
+          "question": "Choose how an AI system accesses data on behalf of users.",
+          "options": [
+            {
+              "option": "Service account with broad access",
+              "choose_when": "Internal, non-sensitive content available to all staff",
+              "consequences": "Simple; any injection or bug exposes everything the account reads"
+            },
+            {
+              "option": "User-delegated access with the user's permissions",
+              "choose_when": "Personal, confidential or customer-specific data",
+              "consequences": "Model sees only what the user may see; requires token propagation"
+            },
+            {
+              "option": "Pre-filtered, purpose-built data views",
+              "choose_when": "High-volume assistants over well-defined data",
+              "consequences": "Tight control and performance; less flexible for new questions"
+            }
+          ],
+          "where": {
+            "section": "20.1.5",
+            "title": "Misuse, Excessive Agency and Unbounded Consumption",
+            "id": "sec-ai-threat-landscape"
+          }
+        },
+        {
+          "question": "Choose how models are sourced for an AI system.",
+          "options": [
+            {
+              "option": "Provider-hosted model through the gateway",
+              "choose_when": "General language tasks; provider terms acceptable",
+              "consequences": "Fast and capable; data leaves the organization under contract terms"
+            },
+            {
+              "option": "Open model self-hosted on the AI platform",
+              "choose_when": "Data must stay in-house or costs favour self-hosting",
+              "consequences": "Control of data and versions; operational and supply chain burden"
+            },
+            {
+              "option": "Fine-tuned model on curated data",
+              "choose_when": "Specific style, format or domain needed",
+              "consequences": "Better fit; training data governance and memorization risk"
+            }
+          ],
+          "where": {
+            "section": "20.2.5",
+            "title": "Logging, Retention and Provider Terms",
+            "id": "sec-securing-models-retrieval"
+          }
+        },
+        {
+          "question": "Choose the autonomy of an agent that takes business actions.",
+          "options": [
+            {
+              "option": "Propose only; humans execute",
+              "choose_when": "High-value or irreversible actions; early deployment",
+              "consequences": "Strong control; limited efficiency gains"
+            },
+            {
+              "option": "Act within policy limits; humans approve above",
+              "choose_when": "Frequent, low-value actions with clear rules",
+              "consequences": "Efficient for routine cases; depends on accurate limits and enforcement"
+            },
+            {
+              "option": "Fully autonomous within a sandbox",
+              "choose_when": "Actions confined to isolated environments, such as analysis",
+              "consequences": "High productivity; only safe where effects cannot leave the sandbox"
+            }
+          ],
+          "where": {
+            "section": "20.3.5",
+            "title": "Agent Protocols and Multi-Agent Trust",
+            "id": "sec-guardrails-agents"
+          }
+        },
+        {
+          "question": "Choose how AI governance is structured.",
+          "options": [
+            {
+              "option": "Separate AI governance with its own processes",
+              "choose_when": "Few AI systems; no existing management system",
+              "consequences": "Focused; duplicates risk, audit and document processes"
+            },
+            {
+              "option": "AI management system built on the existing ISMS",
+              "choose_when": "ISO/IEC 27001 already in place",
+              "consequences": "Shared processes and evidence; requires AI expertise in the ISMS team"
+            },
+            {
+              "option": "AI risks handled within project reviews only",
+              "choose_when": "Very early adoption with low-risk uses",
+              "consequences": "Light; no portfolio view and weak evidence for regulators"
+            }
+          ],
+          "where": {
+            "section": "20.4.5",
+            "title": "The EU AI Act",
+            "id": "sec-ai-frameworks-regulation"
+          }
+        },
+        {
+          "question": "Choose the role of AI in security architecture reviews.",
+          "options": [
+            {
+              "option": "No AI assistance",
+              "choose_when": "Highly sensitive designs; no approved models",
+              "consequences": "Full human control; slower reviews and limited coverage"
+            },
+            {
+              "option": "AI drafts, architects review and decide",
+              "choose_when": "Most designs, with approved models and confidential handling",
+              "consequences": "Faster coverage; risk of anchoring on AI drafts"
+            },
+            {
+              "option": "AI self-service checks for teams, escalation to architects",
+              "choose_when": "Low-risk designs against well-defined patterns",
+              "consequences": "Scales review; depends on pattern quality and honest escalation"
+            }
+          ],
+          "where": {
+            "section": "20.5.5",
+            "title": "Evaluating and Governing AI Security Tools",
+            "id": "sec-ai-in-security-practice"
+          }
+        }
+      ]
+    },
+    {
+      "number": 21,
+      "title": "Cyber Resilience Architecture",
+      "file": "manuscript/chapters/ch21-cyber-resilience-architecture.qmd",
+      "id": "sec-cyber-resilience-architecture",
+      "when_to_use": [
+        "A single compromised administrator account could reach every system, including the backups.",
+        "Disaster recovery replicates data to a second site, including any corruption or encryption.",
+        "Nobody knows how long it would take to rebuild identity, networks and core services from scratch.",
+        "The business has never defined which services must run first, and how, if everything is down.",
+        "Restore tests cover individual servers, not the recovery of a whole business service after an attack."
+      ],
+      "key_takeaway": "Design as if attackers are already inside: limit the blast radius of any identity, system or site; keep immutable, isolated copies of what the important services need, under a separate identity domain; prepare clean environments and a tested recovery sequence that starts with identity; define the minimum viable company and its manual fallbacks with the business; and prove recovery through regular, realistic exercises.",
+      "decisions": [
+        {
+          "question": "Choose how to limit blast radius in a large platform.",
+          "options": [
+            {
+              "option": "Segmentation and least privilege within one platform",
+              "choose_when": "Moderate scale; strong identity and network controls",
+              "consequences": "Lower cost; a platform-wide compromise remains possible"
+            },
+            {
+              "option": "Cells with independent infrastructure",
+              "choose_when": "Large scale or strict tolerances for partial outage",
+              "consequences": "Contained failures and attacks; duplication and routing complexity"
+            },
+            {
+              "option": "Separate platforms per domain or business unit",
+              "choose_when": "Regulatory or acquisition boundaries",
+              "consequences": "Strong isolation; inconsistent controls and higher operating cost"
+            }
+          ],
+          "where": {
+            "section": "21.1.5",
+            "title": "Control Plane Resilience",
+            "id": "sec-assume-breach-blast-radius"
+          }
+        },
+        {
+          "question": "Choose the cyber recovery capability for an important service.",
+          "options": [
+            {
+              "option": "Immutable backups in the production environment",
+              "choose_when": "Moderate impact; separate backup identity in place",
+              "consequences": "Lower cost; shares some infrastructure with production"
+            },
+            {
+              "option": "Cyber recovery vault with separate identity",
+              "choose_when": "Important services and crown jewels",
+              "consequences": "Survives full production compromise; cost and operational discipline"
+            },
+            {
+              "option": "Recovery-as-a-service from a specialist provider",
+              "choose_when": "Limited in-house capacity; standard platforms",
+              "consequences": "Expertise and tested environments; dependency and data in provider custody"
+            }
+          ],
+          "where": {
+            "section": "21.2.5",
+            "title": "Recovery Sequencing and Dependencies",
+            "id": "sec-cyber-recovery"
+          }
+        },
+        {
+          "question": "Choose how stores are handled when ransomware is detected centrally.",
+          "options": [
+            {
+              "option": "Keep stores connected and monitor",
+              "choose_when": "No sign of spread towards stores; strong segmentation",
+              "consequences": "Normal trading; risk if spread is detected late"
+            },
+            {
+              "option": "Isolate stores and trade offline",
+              "choose_when": "Spread possible; stores can trade offline within tolerance",
+              "consequences": "Contains spread; offline limits on refunds and promotions apply"
+            },
+            {
+              "option": "Close affected stores",
+              "choose_when": "Store systems compromised or offline mode unavailable",
+              "consequences": "Stops harm; direct revenue loss and customer impact"
+            }
+          ],
+          "where": {
+            "section": "21.3.5",
+            "title": "Crisis Decision Support",
+            "id": "sec-ransomware-resilient-design"
+          }
+        },
+        {
+          "question": "Choose how to cover the gap between severe-scenario recovery time and business tolerance.",
+          "options": [
+            {
+              "option": "Invest to shorten recovery",
+              "choose_when": "Gap is large and degraded operation is impractical",
+              "consequences": "Faster recovery; cost of vaults, automation and duplicated capacity"
+            },
+            {
+              "option": "Degraded and manual operations",
+              "choose_when": "Business can operate at reduced capacity for days",
+              "consequences": "Lower technical cost; requires training, exercises and staff time"
+            },
+            {
+              "option": "Accept the gap with insurance and board decision",
+              "choose_when": "Residual scenario is rare and impact within appetite",
+              "consequences": "Lowest cost; real losses if the scenario occurs"
+            }
+          ],
+          "where": {
+            "section": "21.4.5",
+            "title": "Recovery Objectives and Tolerances",
+            "id": "sec-minimum-viable-company"
+          }
+        },
+        {
+          "question": "Choose the depth of resilience testing for an important service.",
+          "options": [
+            {
+              "option": "Component restore tests",
+              "choose_when": "Lower-impact services; frequent automated checks",
+              "consequences": "Cheap and frequent; does not test end-to-end recovery"
+            },
+            {
+              "option": "Full service recovery in an isolated environment",
+              "choose_when": "Important services, at least yearly",
+              "consequences": "Realistic evidence of recovery time; significant effort"
+            },
+            {
+              "option": "Combined technical and executive exercise",
+              "choose_when": "Severe scenarios affecting several services",
+              "consequences": "Tests decisions and coordination too; most expensive and disruptive"
+            }
+          ],
+          "where": {
+            "section": "21.5.5",
+            "title": "Learning from Tests and Incidents",
+            "id": "sec-testing-resilience"
+          }
+        }
+      ]
+    },
+    {
+      "number": 22,
+      "title": "Security Governance, Compliance and Regulation",
+      "file": "manuscript/chapters/ch22-security-governance-compliance-and-regulation.qmd",
+      "id": "sec-governance-compliance-regulation",
+      "when_to_use": [
+        "Policies are long documents that nobody reads and that no system can check.",
+        "Each audit or supervisory request triggers weeks of evidence gathering by engineers.",
+        "New regulations arrive faster than the organization can work out what they require.",
+        "Exceptions to standards are granted informally and never revisited.",
+        "The board receives security reports full of numbers but cannot tell whether risk is rising or falling."
+      ],
+      "key_takeaway": "Write short policies and testable standards with owners; map regulations once into the control framework and track their incident reporting duties; express controls and policies as code and monitor them continuously, with evidence collected automatically and checked for coverage and freshness; treat every exception as a time-limited risk decision; and report to the board in terms of risk, tolerance and decisions, not activity.",
+      "decisions": [
+        {
+          "question": "Choose where security standards are published and maintained.",
+          "options": [
+            {
+              "option": "Document management system",
+              "choose_when": "Audiences are mainly non-technical; formal approval workflows",
+              "consequences": "Familiar for governance teams; disconnected from code and checks"
+            },
+            {
+              "option": "Repository with versioned text and checks",
+              "choose_when": "Engineering teams consume standards; automation is a goal",
+              "consequences": "Traceable and automatable; governance staff need to adopt new tools"
+            },
+            {
+              "option": "Governance, risk and compliance platform",
+              "choose_when": "Large compliance programmes need workflow and reporting",
+              "consequences": "Integrated workflow; standards can become remote from engineers"
+            }
+          ],
+          "where": {
+            "section": "22.1.5",
+            "title": "Security Awareness and Culture",
+            "id": "sec-policy-architecture"
+          }
+        },
+        {
+          "question": "Choose how new regulation is absorbed.",
+          "options": [
+            {
+              "option": "Dedicated programme per regulation",
+              "choose_when": "Regulation is very different from existing obligations",
+              "consequences": "Focused; duplicated controls and evidence"
+            },
+            {
+              "option": "Mapping into the common control framework",
+              "choose_when": "Regulation overlaps existing frameworks, as most do",
+              "consequences": "Reuses controls and evidence; requires maintained mappings"
+            },
+            {
+              "option": "Wait for guidance and supervisory practice",
+              "choose_when": "Requirements unclear and dates distant",
+              "consequences": "Avoids rework; risk of late, rushed compliance"
+            }
+          ],
+          "where": {
+            "section": "22.2.5",
+            "title": "Incident Reporting Obligations",
+            "id": "sec-regulatory-landscape"
+          }
+        },
+        {
+          "question": "Choose how a control's operation is evidenced.",
+          "options": [
+            {
+              "option": "Periodic manual evidence",
+              "choose_when": "Controls that are procedural or rarely exercised",
+              "consequences": "Simple; point-in-time and labour-intensive"
+            },
+            {
+              "option": "Automated tests with stored results",
+              "choose_when": "Technical controls with machine-readable state",
+              "consequences": "Continuous and cheap per test; coverage must be checked"
+            },
+            {
+              "option": "Attestation by control owners with sampling",
+              "choose_when": "Controls involving judgement, such as access reviews",
+              "consequences": "Captures human controls; relies on owner diligence"
+            }
+          ],
+          "where": {
+            "section": "22.3.5",
+            "title": "Assurance Lines and Audit",
+            "id": "sec-compliance-as-code"
+          }
+        },
+        {
+          "question": "Choose who accepts a residual security risk.",
+          "options": [
+            {
+              "option": "Security team",
+              "choose_when": "Low risks with no business trade-off",
+              "consequences": "Fast; security becomes accountable for business decisions"
+            },
+            {
+              "option": "Business owner with security advice",
+              "choose_when": "Most risks affecting a service or process",
+              "consequences": "Accountability matches consequences; requires clear risk explanation"
+            },
+            {
+              "option": "Executive committee or board",
+              "choose_when": "Risks beyond appetite or affecting several services",
+              "consequences": "Highest authority; slower, reserved for significant decisions"
+            }
+          ],
+          "where": {
+            "section": "22.4.5",
+            "title": "Learning from Exceptions",
+            "id": "sec-exceptions-risk-acceptance"
+          }
+        },
+        {
+          "question": "Choose how security risk is presented to the board.",
+          "options": [
+            {
+              "option": "Qualitative heat maps",
+              "choose_when": "Early maturity; little data for quantification",
+              "consequences": "Easy to produce; subjective and hard to compare over time"
+            },
+            {
+              "option": "Key risk indicators with targets and trends",
+              "choose_when": "Most organizations with monitored controls",
+              "consequences": "Objective and comparable; indicators must be well chosen"
+            },
+            {
+              "option": "Quantified scenarios with financial ranges",
+              "choose_when": "Large decisions and mature risk practice",
+              "consequences": "Speaks business language; requires calibrated estimates and explanation"
+            }
+          ],
+          "where": {
+            "section": "22.5.5",
+            "title": "Board Engagement and Exercises",
+            "id": "sec-board-reporting"
+          }
+        }
+      ]
+    },
+    {
+      "number": 23,
+      "title": "Measuring and Evolving Security Architecture",
+      "file": "manuscript/chapters/ch23-measuring-and-evolving-security-architecture.qmd",
+      "id": "sec-measuring-evolving",
+      "when_to_use": [
+        "The security team reports activity but cannot show whether risk is falling.",
+        "Maturity assessments produce scores that nobody uses to make decisions.",
+        "Security investment is requested project by project, with no roadmap linking it to risk.",
+        "Legacy security tools and patterns persist alongside newer ones, and nobody owns their retirement.",
+        "Leaders ask how emerging technologies and threats will change the security architecture."
+      ],
+      "key_takeaway": "Measure outcomes and risk, not effort, with a few well-defined indicators linked to scenarios and appetite; use maturity assessments to find gaps, not to chase scores; build roadmaps from risk reduction per euro, track them by the indicators they should move, and review them yearly; retire legacy security deliberately; and keep the architecture adaptable so that new threats and technologies change plans, not foundations.",
+      "decisions": [
+        {
+          "question": "Choose the primary basis for security measures.",
+          "options": [
+            {
+              "option": "Control implementation and coverage",
+              "choose_when": "Early programmes building basic capability",
+              "consequences": "Easy to collect; shows existence, not effectiveness"
+            },
+            {
+              "option": "Key risk indicators tied to scenarios",
+              "choose_when": "Risk analysis in place and appetite defined",
+              "consequences": "Links measurement to decisions; requires reliable data on risk factors"
+            },
+            {
+              "option": "Quantified exposure and losses",
+              "choose_when": "Mature risk practice and large investment decisions",
+              "consequences": "Business language; estimates need calibration and explanation"
+            }
+          ],
+          "where": {
+            "section": "23.1.5",
+            "title": "Measuring the Practice Itself",
+            "id": "sec-security-metrics"
+          }
+        },
+        {
+          "question": "Choose how maturity is assessed.",
+          "options": [
+            {
+              "option": "Internal self-assessment",
+              "choose_when": "Frequent checks; early maturity",
+              "consequences": "Cheap and fast; optimistic and inconsistent"
+            },
+            {
+              "option": "Evidence-based internal assessment",
+              "choose_when": "Monitoring and evidence store in place",
+              "consequences": "Credible and repeatable; needs criteria and assessor skills"
+            },
+            {
+              "option": "Independent external assessment",
+              "choose_when": "Board or supervisor assurance; periodic calibration",
+              "consequences": "Objective and comparable; cost and limited depth per area"
+            }
+          ],
+          "where": {
+            "section": "23.2.5",
+            "title": "Benchmarking",
+            "id": "sec-maturity-assessment"
+          }
+        },
+        {
+          "question": "Choose how security initiatives are funded.",
+          "options": [
+            {
+              "option": "Central security budget",
+              "choose_when": "Shared services and early programmes",
+              "consequences": "Clear control; security seen as separate from products"
+            },
+            {
+              "option": "Embedded in product and platform budgets",
+              "choose_when": "Mature product operating model",
+              "consequences": "Security part of each product; shared services need separate funding"
+            },
+            {
+              "option": "Project funding for programmes",
+              "choose_when": "Large, time-bound changes such as migrations",
+              "consequences": "Focused resources; risk of gaps when projects end"
+            }
+          ],
+          "where": {
+            "section": "23.3.5",
+            "title": "Reviewing and Adapting the Roadmap",
+            "id": "sec-security-roadmaps"
+          }
+        },
+        {
+          "question": "Choose how to retire a legacy security control.",
+          "options": [
+            {
+              "option": "Hard cut-over on a date",
+              "choose_when": "Usage is known and small; replacement proven",
+              "consequences": "Quick savings; risk of disruption for missed users"
+            },
+            {
+              "option": "Gradual migration with usage monitoring",
+              "choose_when": "Usage widespread or uncertain",
+              "consequences": "Safe and evidence-based; dual-running cost and time"
+            },
+            {
+              "option": "Keep for exceptions behind compensating controls",
+              "choose_when": "A few systems cannot migrate soon",
+              "consequences": "Most risk removed; residual legacy to manage and fund"
+            }
+          ],
+          "where": {
+            "section": "23.4.5",
+            "title": "Managing the Transition",
+            "id": "sec-modernizing-legacy-security"
+          }
+        },
+        {
+          "question": "Choose how to respond to an emerging security direction.",
+          "options": [
+            {
+              "option": "Watch and record",
+              "choose_when": "Direction uncertain or distant",
+              "consequences": "No cost now; risk of late adoption"
+            },
+            {
+              "option": "Adopt design principles that ease future adoption",
+              "choose_when": "Direction likely; cheap to prepare",
+              "consequences": "Low cost; keeps options open"
+            },
+            {
+              "option": "Launch an initiative",
+              "choose_when": "Direction affects top risks or has firm deadlines",
+              "consequences": "Early capability; investment before benefits are certain"
+            }
+          ],
+          "where": {
+            "section": "23.5.5",
+            "title": "Security as a Property of Platforms",
+            "id": "sec-emerging-directions"
+          }
+        }
+      ]
+    }
+  ]
+}

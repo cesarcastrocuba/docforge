@@ -48,8 +48,8 @@ or this table drift.
 | uv | 0.13.14 |
 | Runner | ubuntu-24.04 |
 | CoreForge | v0.19.0 |
-| DesignForge | v0.9.3 |
-| DiagramForge | v0.4.0 |
+| DesignForge | v0.10.0 |
+| DiagramForge | v0.6.0 |
 <!-- coreforge:stack:end -->
 
 ## Versions, links and tests
@@ -62,10 +62,10 @@ the Documentation check fails when they drift (`PLAT-DEC-008`).
 
 | Product | Version |
 | --- | --- |
-| DocForge (this repository) | 0.9.2 |
+| DocForge (this repository) | 0.10.0 |
 | CoreForge | v0.19.0 |
-| DesignForge | v0.9.3 |
-| DiagramForge | v0.4.0 |
+| DesignForge | v0.10.0 |
+| DiagramForge | v0.6.0 |
 <!-- coreforge:versions:end -->
 
 <!-- coreforge:links:begin -->

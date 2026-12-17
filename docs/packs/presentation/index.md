@@ -22,7 +22,7 @@ dates, names or quotes.
 
 | Type | Template | Formats | Checks |
 | --- | --- | --- | --- |
-| [Deck](types/presentation.md) (`presentation`) | `base.pptx` | PPTX, PDF | Overflow, missing titles, layout rules, evidence, previews |
+| [Deck](types/presentation.md) (`presentation`) | `base.pptx` | PPTX, PDF, viewer | Overflow, missing titles, layout rules, evidence, previews |
 
 ## Layouts
 
@@ -51,3 +51,25 @@ Ten layouts, chosen per slide with `<!-- layout: … -->`:
 
 Declare them with `variants: [full, condensed]` in the frontmatter. Every rule
 and example: [Layouts and variants](layouts-and-variants.md).
+
+## Viewer in the browser
+
+`uv run docforge build workspace/presentation/<slug>/ --formats pptx,pdf,viewer`
+also writes `draft.viewer/`, a folder that shows the deck in a web page, like
+PowerPoint's preview: one slide at a time, a strip of thumbnails, the speaker
+notes beside the slide, full screen, and the PPTX and PDF as downloads.
+
+- Each slide is a picture of the PDF page built from the same PPTX (`pdftoppm`,
+  1600 px wide), so the page shows exactly what PowerPoint shows.
+- Each slide's title, words and notes come from the draft's full variant and are
+  stored in `viewer.json` with the picture, for search and screen readers.
+- The page is DesignForge's viewer (`DF-DEC-007`): `index.html`, `viewer.json`,
+  `viewer.css`, `viewer.js` and the theme's fonts, with no network access. Open
+  `index.html` or publish the folder on any static site.
+- Keys: arrows, Page Up and Page Down, Home and End move; `N` shows the notes;
+  `F` goes full screen. Each slide has its own address (`#slide-3`).
+
+The viewer is built after the PDF of the same run; without `pdf` in the list it
+builds its own PDF from the PPTX. It needs LibreOffice and poppler, as the PDF
+and the previews do. Any other document gets the same viewer page by page: see
+[Documents in the browser](../../guides/viewer.md).

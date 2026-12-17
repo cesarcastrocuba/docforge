@@ -565,6 +565,27 @@ def _first_page(document: Document, target: Path) -> Optional[str]:
     return target.name if result.returncode == 0 and target.is_file() else None
 
 
+def _page_viewer(document: Document, target: Path, release_url: Optional[str]) -> Optional[str]:
+    """Every page of a document's PDF in DesignForge's viewer (``DF-DEC-007``), beside its page.
+
+    Decks keep their slides on the page itself; a document without a PDF or poppler has none.
+    """
+    pdf = document.folder / "draft.pdf"
+    if not pdf.is_file() or shutil.which("pdftoppm") is None or "pptx" in (document.formats or _formats(document)):
+        return None
+    from docforge.renderers.viewer_renderer import write_pdf_viewer
+
+    labels = {"pdf": "PDF", "docx": "Word"}
+    downloads = [
+        {"href": _link(item.file, 2, release_url), "format": Path(item.file).suffix.lstrip("."), "label": labels[Path(item.file).suffix.lstrip(".")]}
+        for item in document.downloads
+        if item.kind == "document" and Path(item.file).suffix.lstrip(".") in labels
+    ]
+    language = str(document.meta.get("language") or document.meta.get("lang") or "en")
+    write_pdf_viewer(pdf, target, title=document.title, language=language, downloads=downloads)
+    return f"{target.name}/"
+
+
 def _size(size: int) -> str:
     if size <= 0:
         return ""
@@ -615,6 +636,17 @@ def _download_menu(document: Document, release_url: Optional[str], read: str = "
                 if figures else "")
     return (f'<details class="df-download"><summary>Download</summary><div class="df-download-menu">'
             f'<p class="df-download-group">Document</p><ul>{rows}</ul>{diagrams}</div></details>')
+
+
+def _doc_actions(document: Document, release_url: Optional[str], read: str = "") -> str:
+    """The page's "View pages" link (when the document has a viewer) beside its Download menu."""
+    menu = _download_menu(document, release_url, read)
+    viewer = document.meta.get("_viewer")
+    if not viewer:
+        return menu
+    view = (f'<a class="df-view-pages" href="{_esc(viewer)}"><i class="bi bi-file-earmark-richtext" aria-hidden="true"></i>'
+            "View pages</a>")
+    return f'<div class="df-doc-actions">{view}{menu}</div>'
 
 
 def _esc(value) -> str:
@@ -691,7 +723,7 @@ def _document_page(
         + "</div>"
         + (f'<p class="df-doc-summary">{_esc(str(document.meta.get("summary")).strip())}</p>' if document.meta.get("summary") else "")
         + (("<p class=\"df-doc-label\">What this example shows</p><ul>" + "".join(f"<li>{_esc(item)}</li>" for item in shows) + "</ul>") if shows else "")
-        + _download_menu(document, release_url, read_url(repo, document))
+        + _doc_actions(document, release_url, read_url(repo, document))
         + f'<p class="df-doc-foot">{derived} Built with <code>docforge build {_esc(relative)}/</code>'
         + (" · standards followed for alignment, not certification." if standards else ".")
         + "</p></section>"
@@ -1094,7 +1126,7 @@ def site_config(repo: Path, cases: List[Case]) -> str:
         current="examples",
         title=title,
         render=["index.qmd", "site/**/*.qmd"],
-        resources=["site/downloads/**"],
+        resources=["site/downloads/**", "site/*/*.viewer/**"],
         nav=[
             {"text": "Cases", "href": "index.qmd", "icon": "briefcase"},
             {"text": "By document type", "href": "site/types.qmd", "icon": "list-ul"},
@@ -1188,6 +1220,9 @@ def write_pages(repo: Path, cases: List[Case], downloads: List[Download], releas
             cover = _first_page(document, site / case.slug / f"{document.slug}-page-1.png")
             if cover:
                 document.meta["_cover"] = cover
+            viewer = _page_viewer(document, site / case.slug / f"{document.slug}.viewer", release_url)
+            if viewer:
+                document.meta["_viewer"] = viewer
         pages[site / case.slug / "index.qmd"] = _case_page(case, release_url, repo, cases.index(case) + 1)
         local = {
             folder: name if owner == case.slug else f"../{owner}/{name}"
