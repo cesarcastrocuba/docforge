@@ -17,7 +17,7 @@
                 color: var(--df-muted-soft);
             }
         }
-        @page diagram-landscape { size: A3 landscape; margin: 12mm 14mm 12mm 14mm; }
+        @page diagram-landscape { size: {{ landscape_page_size }}; margin: 12mm 14mm 12mm 14mm; }
         body {
             font-family: var(--df-text-family);
             color: var(--df-text);
@@ -43,7 +43,7 @@
             text-transform: uppercase;
             color: var(--df-accent);
         }
-        .poster-title { font-family: var(--df-heading-family); font-size: var(--df-size-26); font-weight: 700; margin: 0; color: var(--df-heading, var(--df-text)); line-height: 1.1; }
+        .poster-title { font-family: var(--df-display-family); font-size: var(--df-size-26); font-weight: 700; margin: 0; color: var(--df-heading, var(--df-text)); line-height: 1.1; }
         .poster-subtitle { font-size: var(--df-size-10); color: var(--df-muted); margin-top: 1mm; }
         .poster-meta { text-align: right; font-size: var(--df-size-8); color: var(--df-muted); white-space: nowrap; }
         /* The steps run across the sheet; the other figures sit two to a row below them. */
@@ -51,9 +51,13 @@
         main.content-body > h1 { font-size: var(--df-size-8); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--df-muted); margin: 1mm 0 1mm; }
         /* The section heading over the figures repeats the title; the chapter heading names it. */
         main.content-body > h1#sec-figures, .landscape-block > h1 { display: none; }
-        main.content-body > h2, .landscape-block > h2 { font-family: var(--df-heading-family); font-size: var(--df-size-12); color: var(--df-accent); margin: 1mm 0 2mm; }
+        main.content-body > h2, .landscape-block > h2 { font-family: var(--df-display-family); font-size: var(--df-size-12); color: var(--df-accent); margin: 1mm 0 2mm; }
         main.content-body > p, main.content-body > ul { color: var(--df-muted); margin: 0 0 2mm; }
-        .landscape-block { page: auto; break-before: auto; break-after: auto; }
+        /* Every template declares the landscape page for wide figures; the poster is already
+           landscape, so its figures and blocks stay on the one sheet. */
+        figure.diagram.landscape { page: diagram-landscape; }
+        .landscape-block { page: diagram-landscape; }
+        figure.diagram.landscape, .landscape-block { page: auto; break-before: auto; break-after: auto; }
         figure.diagram {
             display: block;
             box-sizing: border-box;
