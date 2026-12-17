@@ -309,7 +309,7 @@ def test_cards_quiz_and_deck_samples_show_their_viewer(tmp_path):
     # The viewer is copied beside the sample's files (its downloads point at ../draft.pdf).
     assert sample.viewer == "samples/learning/quiz/viewer/"
     assert (out / "samples" / "learning" / "quiz" / "viewer" / "index.html").is_file()
-    assert '<a href="../../../samples/learning/quiz/viewer/">Take the quiz</a>' in _sample_card(sample, depth=3)
+    assert '<a href="../../../samples/learning/quiz/viewer/">Try it in the viewer</a>' in _sample_card(sample, depth=3)
     # The type page shows the sample inside the viewer, then its card.
     _, after = type_extras("quiz", [sample])
     assert '<iframe src="../../../samples/learning/quiz/viewer/index.html"' in after
@@ -322,13 +322,11 @@ def test_cards_quiz_and_deck_samples_show_their_viewer(tmp_path):
     assert '<iframe src="../../../samples/learning/quiz/viewer/index.html"' in page
 
 
-def test_a_report_sample_has_no_viewer(tmp_path):
+def test_a_sample_without_a_built_viewer_has_none(tmp_path):
     from docforge.docsite.samples import Sample, collect
 
     examples = tmp_path / "examples"
-    folder = examples / "learning" / "briefing"
-    (folder / "draft.viewer").mkdir(parents=True)
-    (folder / "draft.viewer" / "index.html").write_text("<!doctype html>", encoding="utf-8")
+    (examples / "learning" / "briefing").mkdir(parents=True)
     sample = Sample(path="learning/briefing", package="learning", doc_type="briefing", title="A briefing")
     collect(sample, tmp_path / "site", examples)
     assert sample.viewer == ""

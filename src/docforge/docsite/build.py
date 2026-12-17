@@ -195,18 +195,17 @@ def _html(block: str) -> str:
 # --------------------------------------------------------------------------- pieces
 
 
-# What the viewer of a sample does, as its link text (DesignForge viewer, DF-DEC-008).
-VIEWER_LABELS = {"presentation": "Play the slides", "flashcards": "Try the cards", "quiz": "Take the quiz"}
+# The link to a sample in DesignForge's viewer (DF-DEC-008).
+VIEWER_LABEL = "Try it in the viewer"
 
 
 def _viewer_embed(sample: Sample, depth: int) -> str:
     """The sample in DesignForge's viewer, inside the page, with a link to open it on its own."""
     up = "../" * depth
     href = f"{up}{escape(sample.viewer)}"
-    label = VIEWER_LABELS.get(sample.doc_type, "Open the viewer")
     return (
         f'<figure class="df-viewer-embed"><iframe src="{href}index.html" '
-        f'title="{escape(sample.title)}: {escape(label.lower())}" loading="lazy"></iframe>'
+        f'title="{escape(sample.title)}: in the viewer" loading="lazy"></iframe>'
         f'<figcaption>The sample in the viewer. <a href="{href}">Open it full screen</a>.</figcaption></figure>'
     )
 
@@ -230,7 +229,7 @@ def _sample_card(sample: Sample, wide: bool = False, depth: int = 0) -> str:
             image = f'<a href="{page}" tabindex="-1" aria-hidden="true">{image}</a>'
         links.insert(0, f'<a href="{page}">Read</a>')
     if sample.viewer:
-        links.insert(0, f'<a href="{up}{escape(sample.viewer)}">{VIEWER_LABELS.get(sample.doc_type, "Open the viewer")}</a>')
+        links.insert(0, f'<a href="{up}{escape(sample.viewer)}">{VIEWER_LABEL}</a>')
     return (
         f'<article class="df-sample{" df-wide" if wide else ""}" data-package="{escape(sample.package)}" '
         f'data-type="{escape(sample.doc_type)}">{image}<div><b>{title}</b>'
