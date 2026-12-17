@@ -106,29 +106,15 @@ def test_manifest_is_valid_and_points_at_the_pictures(project: Path, tmp_path: P
 NEEDS_POPPLER = pytest.mark.skipif(shutil.which("pdftoppm") is None, reason="poppler draws the pages")
 
 
-@NEEDS_POPPLER
-def test_a_document_that_is_not_a_deck_is_shown_page_by_page(tmp_path: Path):
+def test_a_document_that_is_not_a_deck_has_no_viewer(tmp_path: Path):
+    # DesignForge DF-DEC-008: a document is read as its web page; the viewer is for slides, cards, quiz.
+    from docforge.renderers.viewer_renderer import NO_VIEWER
+
     adr = REPO_ROOT / "examples" / "architecture" / "adr" / "0001-use-postgresql" / "draft.md"
     ir = parse_draft_markdown(adr, root=REPO_ROOT)
-    pdf = tmp_path / "draft.pdf"
-    from docforge.renderers.pdf_renderer import PdfRenderer
-
-    assert PdfRenderer().render(ir, pdf, REPO_ROOT / "templates").success
-    renderer = ViewerRenderer()
-    renderer.source_pdf = pdf
-    result = renderer.render(ir, tmp_path / "draft.viewer", REPO_ROOT / "templates")
-    assert result.success, result.error_message
-    folder = tmp_path / "draft.viewer"
-    manifest = json.loads((folder / "viewer.json").read_text(encoding="utf-8"))
-    assert viewer.manifest_problems(manifest) == []
-    assert manifest["mode"] == "pages"
-    pages = len(pypdf.PdfReader(str(pdf)).pages)
-    assert result.page_count == len(manifest["items"]) == pages
-    first = manifest["items"][0]
-    assert first["image"] == "pages/page-01.png" and (folder / first["image"]).is_file()
-    assert first["title"] == "Page 1"
-    assert "PostgreSQL" in first["text"]
-    assert [d["format"] for d in manifest["downloads"]] == ["pdf"]
+    result = ViewerRenderer().render(ir, tmp_path / "draft.viewer", REPO_ROOT / "templates")
+    assert not result.success and result.error_message == NO_VIEWER
+    assert not (tmp_path / "draft.viewer").exists()
 
 
 @NEEDS_TOOLS

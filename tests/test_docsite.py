@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import shutil
 
 import pytest
 import yaml
@@ -282,44 +281,32 @@ def test_sample_page_opens_every_page_in_the_designforge_viewer(tmp_path):
         files={"PDF": "samples/architecture/adr/x/draft.pdf"},
         previews=["samples/architecture/adr/x/page-1.png", "samples/architecture/adr/x/page-2.png"],
         page="samples/architecture/adr/x/document.qmd.src",
-        viewer="samples/architecture/adr/x/viewer/",
         pages=5,
     )
     page = sample_page(sample, tmp_path)
     assert 'class="df-doc-head df-has-preview"' in page
-    assert '<a class="df-preview-btn" href="viewer/"><img src="page-1.png" alt="Page 1 of Use a queue" loading="lazy">' in page
-    # The viewer shows every page, not only the previews.
-    assert "5 pages · view" in page
+    # The sample's page is its web page; the first page opens the PDF (DesignForge DF-DEC-008).
+    assert '<a class="df-preview-btn" href="draft.pdf"><img src="page-1.png" alt="Page 1 of Use a queue" loading="lazy">' in page
+    assert "5 pages · PDF" in page and "viewer/" not in page
     assert "<dialog" not in page
     # The files are in one Download menu, not a row of buttons.
     head = page.split("</section>", 1)[0]
     assert head.count('<details class="df-download">') == 1 and "btn-outline-primary" not in head
 
 
-@pytest.mark.skipif(shutil.which("pdftoppm") is None, reason="poppler draws the pages")
-def test_sample_viewer_has_every_pdf_page(tmp_path):
-    import json
-
+def test_sample_page_count_reads_the_pdf(tmp_path):
     import pypdf
 
-    from docforge.docsite.samples import EXAMPLES, Sample, write_sample_viewer
+    from docforge.docsite.samples import page_count
 
-    folder = EXAMPLES / "learning" / "infographic"
-    target = tmp_path / "samples" / "learning" / "infographic"
-    target.mkdir(parents=True)
-    # A small PDF made here: built example PDFs are not committed.
     writer = pypdf.PdfWriter()
     for _ in range(3):
         writer.add_blank_page(width=595, height=842)
-    with open(target / "draft.pdf", "wb") as handle:
+    with open(tmp_path / "draft.pdf", "wb") as handle:
         writer.write(handle)
-    sample = Sample(path="learning/infographic", package="learning", doc_type="infographic", title="Infographic",
-                    files={"PDF": "samples/learning/infographic/draft.pdf"})
-    pages = write_sample_viewer(sample, target, folder)
-    manifest = json.loads((target / "viewer" / "viewer.json").read_text(encoding="utf-8"))
-    assert pages == len(manifest["items"]) == 3
-    assert manifest["mode"] == "pages"
-    assert manifest["downloads"] == [{"href": "../draft.pdf", "format": "pdf", "label": "PDF"}]
+    assert page_count(tmp_path / "draft.pdf") == 3
+    (tmp_path / "bad.pdf").write_bytes(b"not a pdf")
+    assert page_count(tmp_path / "bad.pdf") == 0
 
 
 def test_sample_page_wraps_drawn_diagrams_in_preview_and_yaml_tabs(tmp_path):

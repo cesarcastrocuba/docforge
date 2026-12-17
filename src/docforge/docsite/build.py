@@ -289,12 +289,13 @@ def sample_page(sample: Sample, out: Path, examples: Path = EXAMPLES) -> Optiona
     if sample.previews:
         first = escape(Path(sample.previews[0]).name)
         picture = f'<img src="{first}" alt="Page 1 of {escape(sample.title)}" loading="lazy">'
-        if sample.viewer:
-            # Every page opens in DesignForge's viewer (DF-DEC-007), the same one decks and study cards use.
+        if "PDF" in sample.files:
+            # The page is the document's web page; its first page opens the PDF (DesignForge DF-DEC-008).
             total = sample.pages or len(sample.previews)
-            caption = f"{total} {'page' if total == 1 else 'pages'} · view"
+            caption = f"{total} {'page' if total == 1 else 'pages'} · PDF" if total else "PDF"
+            pdf = escape(Path(sample.files["PDF"]).name)
             preview_block = (
-                f'<div class="df-doc-preview"><a class="df-preview-btn" href="viewer/">{picture}'
+                f'<div class="df-doc-preview"><a class="df-preview-btn" href="{pdf}">{picture}'
                 f'<span class="df-preview-caption">{caption}</span></a></div>'
             )
         else:

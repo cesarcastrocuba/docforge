@@ -59,5 +59,6 @@ with `S`. A quiz takes one answer per question, shows the right option and a lin
 and ends with the score and the sections to reread. The PDF and Word built in the same run are the
 downloads. No answer leaves the reader's browser.
 
-The reports and the infographic open page by page in the same viewer. With `book_url` set, every
-viewer has a References button (`R`) that lists the chapters' sections on the book's site.
+The reports and the infographic have no viewer: they are read as web pages (`--formats html`, or
+their page on a DocForge site), with the PDF and Word as downloads. With `book_url` set, the cards
+and quiz viewers have a References button (`R`) that lists the chapters' sections on the book's site.
