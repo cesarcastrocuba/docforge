@@ -7,7 +7,6 @@ raise :class:`DocforgeError`. No CLI or terminal renderer is imported here.
 
 from __future__ import annotations
 
-import hashlib
 import io
 import os
 import re
@@ -399,51 +398,25 @@ def ats_check(target: Path | str) -> Result:
 
 
 def _suggest_diagrams(path, root, text, is_yaml, blocks, write) -> Result:
-    """``docforge diagram --suggest [--write]`` (diagrams phase 16 R1)."""
-    from diagramforge.placement import suggested_source
+    """``docforge diagram --suggest [--write]``: DiagramForge's ``layout --suggest`` on a draft."""
+    from diagramforge.placement import suggested_text
 
-    sources = [text] if is_yaml else [block.source for block in blocks]
-    lines = [1] if is_yaml else [block.line for block in blocks]
-    suggestions: list[dict[str, Any]] = []
-    problems = []
-    for source, line in zip(sources, lines, strict=False):
-        try:
-            new_source, placed = suggested_source(source)
-        except DiagramError as error:
-            problems.append(
-                Problem(
-                    code="diagram_syntax",
-                    severity="error",
-                    message=str(error),
-                    file=relative_path(path, root),
-                    line=line,
-                )
-            )
-            new_source, placed = source, []
-        suggestions.append({"line": line, "yaml": new_source, "placed": placed})
+    updated, suggestions = suggested_text(text, None if is_yaml else blocks)
+    problems = [
+        Problem(
+            code="diagram_syntax",
+            severity="error",
+            message=item["error"],
+            file=relative_path(path, root),
+            line=item["line"],
+        )
+        for item in suggestions
+        if "error" in item
+    ]
+    for item in suggestions:
+        item.pop("error", None)
     artifacts = []
-    changed = any(item["placed"] for item in suggestions)
-    if write and changed and not any(p.severity == "error" for p in problems):
-        if is_yaml:
-            updated = suggestions[0]["yaml"]
-        else:
-            all_lines = text.splitlines(keepends=True)
-            updated = text
-            for block, item in sorted(
-                zip(blocks, suggestions, strict=False), key=lambda pair: pair[0].start, reverse=True
-            ):
-                if not item["placed"]:
-                    continue
-                opening = all_lines[block.line - 1]
-                count = len(block.source.splitlines(keepends=True))
-                body = "".join(all_lines[block.line : block.line + count])
-                indent = opening[: len(opening) - len(opening.lstrip())]
-                new_body = "".join(
-                    (indent + row) if row.strip() else row
-                    for row in item["yaml"].splitlines(keepends=True)
-                )
-                body_start = block.start + len(opening)
-                updated = updated[:body_start] + new_body + updated[body_start + len(body) :]
+    if write and updated != text and not problems:
         path.write_text(updated, encoding="utf-8")
         artifacts.append(relative_path(path, root))
     return result(
@@ -451,8 +424,8 @@ def _suggest_diagrams(path, root, text, is_yaml, blocks, write) -> Result:
         data={"suggestions": suggestions, "written": bool(artifacts)},
         problems=problems,
         artifacts=artifacts,
-        sources=sources,
-        lines=lines,
+        sources=[text] if is_yaml else [block.source for block in blocks],
+        lines=[item["line"] for item in suggestions],
         path=path,
         suggest=True,
     )
@@ -460,9 +433,7 @@ def _suggest_diagrams(path, root, text, is_yaml, blocks, write) -> Result:
 
 def _report_diagrams(path, root, sources, lines, found, deck_region, deck_regions, baseline):
     """Phase 18 R4: measure every block; write nothing."""
-    import json
-
-    from diagramforge.report import compare, measure
+    from diagramforge.report import compare, load_baseline, measure
 
     entries = []
     problems = []
@@ -478,11 +449,8 @@ def _report_diagrams(path, root, sources, lines, found, deck_region, deck_region
         baseline_path = Path(baseline)
         if not baseline_path.is_file():
             raise DocforgeError("file_not_found", f"File not found at {baseline_path}")
-        before = json.loads(baseline_path.read_text(encoding="utf-8"))
-        if isinstance(before, dict):
-            # A saved ``--report --json`` envelope, or just its data.
-            before = before.get("data", before).get("diagrams", [])
-        entries = compare(entries, before)
+        # A saved ``--report --json`` envelope, its data, or the bare list.
+        entries = compare(entries, load_baseline(baseline_path))
     return result(
         "diagram",
         data={"version": 1, "file": relative_path(path, root), "diagrams": entries},
@@ -886,33 +854,12 @@ def icons_sync(
 @operation
 def icons_list(pack: str | None = None, search: str | None = None) -> Result:
     """List the indexed icons, or search them by id, title, alias or technology."""
-    from diagramforge.icons import (
-        available_packs,
-        find_icons,
-        icon_files,
-        load_index,
-    )
+    from diagramforge.icons import IconLookupError, icon_rows
 
-    packs = available_packs()
-    if pack is not None and pack not in packs:
-        raise DocforgeError(
-            "icon_pack_unknown",
-            f"unknown icon pack '{pack}'; known icon packs: {', '.join(packs) or '(none)'}",
-        )
-    if search:
-        entries = find_icons(search, pack)
-    else:
-        entries = [entry for name in ([pack] if pack else packs) for entry in load_index(name)]
-    rows = [
-        {
-            "id": entry.id,
-            "title": entry.title,
-            "pack": entry.pack,
-            "category": entry.category,
-            "synced": icon_files(entry.id) is not None,
-        }
-        for entry in entries
-    ]
+    try:
+        rows = icon_rows(pack, search)
+    except IconLookupError as error:
+        raise DocforgeError(error.code, str(error)) from error
     return result("icons-list", data={"icons": rows, "search": search or ""})
 
 
@@ -930,38 +877,13 @@ def icons_status() -> Result:
 @operation
 def icons_show(icon_id: str) -> Result:
     """The resolved files, title, pack and release of one icon."""
-    from diagramforge.icons import icon_files, icon_problems, index_entry
+    from diagramforge.icons import IconLookupError, icon_details
 
-    entry = index_entry(icon_id)
-    if entry is None:
-        problems = icon_problems(icon_id)
-        message = problems[0].message if problems else f"unknown icon '{icon_id}'"
-        raise DocforgeError("icon_unknown", message)
-    files = icon_files(icon_id)
-    if files is None:
-        raise DocforgeError(
-            "icon_not_synced",
-            f"icon '{entry.id}' is not synced; run `docforge icons sync {entry.pack}`",
-        )
-    from diagramforge.icons import icon_size_from_svg
-
-    svg_path, png_path, release = files
-    svg = svg_path.read_bytes()
-    width, height = icon_size_from_svg(svg)
-    return result(
-        "icons-show",
-        data={
-            "id": entry.id,
-            "title": entry.title,
-            "pack": entry.pack,
-            "release": release,
-            "svg": str(svg_path),
-            "png": str(png_path) if png_path is not None else None,
-            "sha256": hashlib.sha256(svg).hexdigest(),
-            "width": width,
-            "height": height,
-        },
-    )
+    try:
+        details = icon_details(icon_id, command="docforge")
+    except IconLookupError as error:
+        raise DocforgeError(error.code, str(error)) from error
+    return result("icons-show", data=details)
 
 
 @operation

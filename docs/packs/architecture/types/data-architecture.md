@@ -116,8 +116,8 @@ The order is a recommendation; `validate` checks that the required sections are 
 
 `Data Flows and Lineage` is drawn with a `dataflow` diagram: externals, processes
 and data stores, with a label on every relation because it carries the data. See
-the [diagrams](../../../diagrams/index.md) section of the README for the notation
-and its checks. The scaffold writes a small valid diagram; replace it with the
+DiagramForge's [generic pack](https://cesarcastrocuba.github.io/diagramforge/pack-generic.html) for the notation and its checks,
+and [Diagrams in documents](https://cesarcastrocuba.github.io/diagramforge/in-documents.html) for the block in a draft. The scaffold writes a small valid diagram; replace it with the
 real lineage.
 
 The profile turns on cover page, document control, table of contents, numbered

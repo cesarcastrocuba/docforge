@@ -39,7 +39,6 @@ from docforge.docsite.samples import (
     load_match,
     load_samples,
 )
-from docforge.renderers.text_exports import example_tabs
 
 DOCS = REPO / "docs"
 INTERNAL = ("specs/", "schemas/")
@@ -528,8 +527,29 @@ def types_index() -> str:
 
 
 DIAGRAMFORGE_SITE = "https://cesarcastrocuba.github.io/diagramforge/"
-# The diagram guide lives on DiagramForge's site; these DocForge pages were copies of it.
-MOVED_DIAGRAM_PAGES = ("types.html", "gallery.html", "embedding-and-layout.html", "icons.html")
+# Diagrams are documented on DiagramForge's site only (DiagramForge DG-DEC-007), DocForge's use of
+# them included. The pages DocForge's site had under diagrams/ redirect there: old page -> new page.
+MOVED_DIAGRAM_PAGES: Dict[str, str] = {
+    "index.html": "in-documents.html",
+    "types.html": "types.html",
+    "gallery.html": "types.html",
+    "embedding-and-layout.html": "embedding-and-layout.html",
+    "icons.html": "icons.html",
+}
+DIAGRAMS_IN_DOCUMENTS = DIAGRAMFORGE_SITE + "in-documents.html"
+
+
+def redirect_page(target: str) -> str:
+    """A page that sends its old URL to ``target`` on another site, for people and crawlers."""
+    href = escape(target, quote=True)
+    return (
+        "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n"
+        f"<title>Moved to DiagramForge</title>\n<link rel=\"canonical\" href=\"{href}\">\n"
+        "<meta name=\"robots\" content=\"noindex\">\n"
+        f"<meta http-equiv=\"refresh\" content=\"0; url={href}\">\n</head>\n<body>\n"
+        f"<p>This page moved to DiagramForge's site: <a href=\"{href}\">{href}</a>.</p>\n"
+        "</body>\n</html>\n"
+    )
 # Types that moved to another pack keep their old URLs: page -> aliases, relative to the page.
 MOVED_TYPE_PAGES: Dict[str, List[str]] = {
     "packs/security/types/threat-model.md": ["../../architecture/types/threat-model.html"],
@@ -562,7 +582,7 @@ def diagram_kinds_paragraph(pack_name: str) -> str:
     return (f"Documents of this pack draw {len(kinds)} kinds of diagram from a few lines of YAML, from "
             f"DiagramForge's {packs} diagram packs: {listed}{cloud}. Every kind of every pack, drawn beside its "
             f"YAML, is on DiagramForge's [Diagram types]({DIAGRAMFORGE_SITE}types.html) page; how DocForge "
-            "places a diagram in a document is in [Diagrams](../../diagrams/index.md).\n")
+            f"places a diagram in a document is in [Diagrams in documents]({DIAGRAMS_IN_DOCUMENTS}).\n")
 
 
 # --------------------------------------------------------------------------- generated facts on docs pages
@@ -703,12 +723,6 @@ def section_index(folder: str) -> str:
     return f"---\n{header}---\n\n{intro}\n" + _html('<div class="df-grid">' + "".join(cards) + "</div>")
 
 
-DIAGRAM_BLOCK = re.compile(
-    r"(?P<block>````markdown\n```diagram\n(?P<inner>.*?)\n```\n````|```yaml\n(?P<yaml>type: [a-z0-9-]+\n.*?)\n```)",
-    re.S,
-)
-
-
 FRONTMATTER_FENCE = re.compile(r"^```yaml\n(?=---\n)", re.M)
 
 
@@ -723,39 +737,6 @@ def mermaid_blocks(text: str) -> str:
 def label_frontmatter(text: str) -> str:
     """A YAML block that opens with ``---`` is a draft's frontmatter: its code card says so."""
     return FRONTMATTER_FENCE.sub('```{.yaml filename="draft.md · frontmatter"}\n', text)
-
-
-def draw_examples(text: str, target: Path, log=print) -> str:
-    """Each diagram example in a docs page, drawn at site build beside its YAML.
-
-    A ``diagram`` block shown as Markdown, or a YAML block that starts with a
-    diagram ``type``, becomes two tabs: the drawing, then the block as written. The SVGs are written next to the page as
-    ``<page>-diagram-<n>.svg``. A block that does not parse stays as it is.
-    """
-    from diagramforge.layout import build_scene
-    from diagramforge.model import parse_diagram
-    from diagramforge.svg import scene_to_svg
-
-    count = 0
-
-    def draw(match: re.Match) -> str:
-        nonlocal count
-        source = match.group("inner") or match.group("yaml")
-        try:
-            diagram = parse_diagram(source)
-            svg = scene_to_svg(build_scene(diagram))
-        except Exception as error:  # noqa: BLE001 - a docs example that cannot be drawn stays text
-            log(f"  {target.name}: example not drawn ({error})")
-            return match.group(0)
-        count += 1
-        name = f"{target.stem}-diagram-{count}.svg"
-        target.parent.mkdir(parents=True, exist_ok=True)
-        (target.parent / name).write_text(svg, encoding="utf-8")
-        alt = (getattr(diagram, "alt", None) or getattr(diagram, "title", None) or "Diagram").replace('"', "'")
-        label = "Markdown" if match.group("inner") else "YAML"
-        return example_tabs(f'![]({name}){{fig-alt="{alt}"}}', match.group("block"), label)
-
-    return DIAGRAM_BLOCK.sub(draw, text)
 
 
 def _sidebar(samples: Optional[List[Sample]] = None) -> List[Any]:
@@ -787,7 +768,7 @@ def _sidebar(samples: Optional[List[Sample]] = None) -> List[Any]:
     # Reference: everything that is not a package, grouped as the navbar's Reference menu.
     reference: List[Any] = [
         {"section": "Document types", "contents": ["types/index.qmd", "concepts/document-types.md"]},
-        {"section": "Diagrams", "contents": [p for p in ["diagrams/index.md"] if have(p)]},
+        {"section": "Diagrams", "contents": [{"text": "Diagrams in documents", "href": DIAGRAMS_IN_DOCUMENTS}]},
         _examples_section(samples or []),
         {"section": "Guides", "contents": ["guides/index.qmd", *_pages("guides")]},
         {"section": "Automation", "contents": ["automation/index.qmd", *_pages("automation")]},
@@ -840,7 +821,7 @@ def site_config(samples: Optional[List[Sample]] = None) -> str:
         current="docforge",
         title="DocForge",
         render=["*.qmd", "*.md", "**/*.qmd", "**/*.md"],
-        resources=["samples/**"],
+        resources=["samples/**", "diagrams/*.html"],
         nav=[
             {"text": "Get started", "href": "getting-started.md", "icon": "rocket-takeoff"},
             {"text": "Packs", "icon": "boxes", "menu": packages},
@@ -850,7 +831,7 @@ def site_config(samples: Optional[List[Sample]] = None) -> str:
                 "icon": "journal-code",
                 "menu": [
                     {"text": "Document types", "href": "types/index.qmd", "icon": "file-earmark-text"},
-                    {"text": "Diagrams", "href": "diagrams/index.md", "icon": "diagram-3"},
+                    {"text": "Diagrams", "href": DIAGRAMS_IN_DOCUMENTS, "icon": "diagram-3"},
                     {"text": "Guides", "href": "guides/index.qmd", "icon": "book"},
                     {"text": "Automation", "href": "automation/index.qmd", "icon": "robot"},
                     {"text": "Commands", "href": "reference/commands.md", "icon": "terminal"},
@@ -926,13 +907,8 @@ def build_site(out: Path, log=print) -> Dict[str, int]:
         dated[Path(target).with_suffix(".html").as_posix()] = [os.path.relpath(source, out)]
         # GitHub alerts (> [!KIND]) read as callouts on GitHub; on the site they are Quarto callouts.
         text = mermaid_blocks(label_frontmatter(to_quarto(text)))
-        if relative.startswith("diagrams/"):
-            text = draw_examples(text, out / target, log)
         before = after = ""
         extra: Dict[str, Any] = {}
-        if relative == "diagrams/index.md":
-            # The diagram guide moved to DiagramForge's site; its old DocForge URLs land here.
-            extra["aliases"] = list(MOVED_DIAGRAM_PAGES)
         if relative in MOVED_TYPE_PAGES:
             extra["aliases"] = MOVED_TYPE_PAGES[relative]
         if relative == "concepts/core.md":
@@ -971,6 +947,8 @@ def build_site(out: Path, log=print) -> Dict[str, int]:
     pages[out / "types" / "index.qmd"] = types_index()
     for folder in SECTION_INTROS:
         pages[out / folder / "index.qmd"] = section_index(folder)
+    for old, new in MOVED_DIAGRAM_PAGES.items():
+        pages[out / "diagrams" / old] = redirect_page(DIAGRAMFORGE_SITE + new)
     pages[out / "_quarto.yml"] = site_config([s for s in samples if (out / "samples" / s.path / "index.qmd") in pages])
     write_root_files(out, sites()["docforge"]["url"], docsite_llms(samples))
     write_lastmod_sources(out, dated)

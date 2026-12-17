@@ -134,8 +134,9 @@ which left DocForge with its Git history (owner decision of 2026-12-11, DiagramF
 `DG-DEC-001`). DocForge installs a released DiagramForge (`pyproject.toml`) and imports the
 `diagramforge` package: a fenced `diagram` block is parsed by `diagramforge.model` into a typed
 model, laid out by `layout` and `autolayout` (with `routing` for orthogonal lines) into a `Scene`,
-and drawn by `svg`, `docx` and `pptx`; types beyond C4, imports and exports sit beside them. See
-[Diagrams](diagrams/index.md).
+and drawn by `svg`, `docx` and `pptx`; types beyond C4, imports and exports sit beside them. The
+engine's tests, design specs and quality-report schema live in DiagramForge too (`DG-DEC-007`);
+DocForge's diagram tests are those that need a document. See [Diagrams in documents](https://cesarcastrocuba.github.io/diagramforge/in-documents.html).
 
 DiagramForge imports no forge. It asks its host for the design tokens and for reproducible PDF
 properties, and DocForge answers through `docforge.design.diagram_host`, declared as the
