@@ -17,6 +17,7 @@ from docforge.packs.learning.flashcards import (
     expand_flashcards,
     render_cards,
 )
+from docforge.packs.learning.infographic import infographic, takeaway_clauses
 from docforge.packs.learning.quiz import build_questions, expand_quiz
 from docforge.packs.learning.reports import briefing, executive_summary, study_guide
 from docforge.packs.learning.study import StudyError, load_study, section_link
@@ -24,7 +25,7 @@ from docforge.renderers.base import DraftError, parse_draft_markdown
 from docforge.scaffold import create_document_scaffold
 
 EXAMPLES = Path(__file__).resolve().parents[1] / "examples" / "learning"
-TYPES = ("flashcards", "quiz", "study-guide", "briefing", "executive-summary")
+TYPES = ("flashcards", "quiz", "study-guide", "briefing", "executive-summary", "infographic")
 
 STUDY = {
     "schema": "handbookforge.study/1",
@@ -241,3 +242,33 @@ def test_executive_summary_has_one_row_per_chapter():
     assert ("[1. Basics](https://example.org/book/chapters/01-basics.html#sec-basics) | Start small. "
             "| A team starts a new service. | Choose a store. |") in table
     assert "02-empty.html) | — | — | — |" in table
+
+
+def test_takeaway_clauses_split_at_semicolons():
+    assert takeaway_clauses("Design a fabric; set assurance by risk; and defend identity.") == [
+        "Design a fabric", "Set assurance by risk", "Defend identity"]
+
+
+def test_infographic_draws_steps_cycle_and_compare():
+    import copy
+
+    import yaml
+    from diagramforge import find_diagram_blocks, parse_diagram
+
+    data = copy.deepcopy(STUDY)
+    data["chapters"][0]["key_takeaway"] = "Start small; test early; and ship often."
+    out = infographic(data, fm(decisions=1))
+    blocks = find_diagram_blocks(out)
+    kinds = [yaml.safe_load(block.source)["type"] for block in blocks]
+    assert kinds == ["steps", "cycle", "compare"]
+    for block in blocks:
+        parse_diagram(block.source)
+    steps = yaml.safe_load(blocks[0].source)
+    assert steps["items"][0] == {"label": "Alpha", "text": "1.1",
+                                 "link": "https://example.org/book/chapters/01-basics.html#sec-alpha"}
+    compare = yaml.safe_load(blocks[2].source)
+    assert compare["title"] == "Choose a store."
+    assert compare["items"][0]["text"] == "Choose when: Few writers"
+    # A takeaway without three clauses gives no cycle; decisions: 0 gives no comparison.
+    kinds = [yaml.safe_load(b.source)["type"] for b in find_diagram_blocks(infographic(STUDY, fm(decisions=0)))]
+    assert kinds == ["steps"]

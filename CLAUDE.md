@@ -44,6 +44,6 @@ When creating or modifying presentations:
 ## Fast Workflow for Study Material (`learning`)
 
 1. In the book, write the edition's study data: `handbookforge study --edition <version> -o study.json`.
-2. Scaffold with `uv run docforge new <slug> --type <type>` (`flashcards`, `quiz`, `study-guide`, `briefing`, `executive-summary`), and copy `study.json` beside the draft.
+2. Scaffold with `uv run docforge new <slug> --type <type>` (`flashcards`, `quiz`, `study-guide`, `briefing`, `executive-summary`, `infographic`), and copy `study.json` beside the draft.
 3. Set `chapters`, `edition` (must match the study file) and `book_url`; write only the short framing sections. Cards, questions and report content are generated from the book's own words, never written by hand or by a model.
 4. Build (add `--formats pdf,docx,viewer` for `draft.viewer/`, the cards or quiz in a web page), then validate, then publish the folder. See [docs/packs/learning/index.md](docs/packs/learning/index.md).

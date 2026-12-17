@@ -30,7 +30,7 @@ page of the Reference menu lists them all by pack.
 | --- | --- | --- |
 | [Architecture](../packs/architecture/index.md) | 30 | The documents of an architecture practice, from the vision of an initiative to the postmortem of an incident, each following the public standard its profession uses |
 | [Security](../packs/security/index.md) | 8 | The documents of a security practice, from the threat model and the control matrix to the detection, the playbook, the exercise and the incident report |
-| [Learning](../packs/learning/index.md) | 5 | Flashcards, a quiz, a study guide, a briefing and an executive summary built from a handbook's study data (`handbookforge study`), quoting the edition and citing each section |
+| [Learning](../packs/learning/index.md) | 6 | Flashcards, a quiz, a study guide, a briefing, an executive summary and an infographic built from a handbook's study data (`handbookforge study`), quoting the edition and citing each section |
 | [Career](../packs/curriculum/index.md) | `curriculum`, `cover_letter` | A CV and a cover letter, checked for evidence, ATS reading order, style and language |
 | [Presentations](../packs/presentation/index.md) | `presentation` | Slides in PowerPoint and PDF, with layouts, speaker notes, variants and overflow checks |
 | [Business](../packs/proposal/index.md) | `proposal` | A commercial proposal with a cover, numbered sections and financial checks |

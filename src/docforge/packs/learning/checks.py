@@ -15,6 +15,7 @@ TYPE_CHECKS: Dict[str, Callable[[Any, Any, Any], None]] = {
     "study-guide": check_report,
     "briefing": check_report,
     "executive-summary": check_report,
+    "infographic": check_report,
 }
 
 

@@ -1949,6 +1949,49 @@
         }
       ]
     },
+    "infographic": {
+      "family": "learning",
+      "title": "Infographic",
+      "purpose": "A chapter at a glance - its sections as numbered steps, its key takeaway as a cycle and its decisions side by side, drawn from one edition.",
+      "sections": [
+        {
+          "title": "How to Read It",
+          "required": true
+        },
+        {
+          "title": "The Chapter at a Glance",
+          "required": true
+        }
+      ],
+      "standards": [],
+      "checks": [
+        {
+          "code": "infographic_study",
+          "level": "error",
+          "when": "The study file is missing, unreadable or not `handbookforge.study/1`"
+        },
+        {
+          "code": "infographic_chapter_unknown",
+          "level": "error",
+          "when": "A chapter in `chapters` is not in the study file"
+        },
+        {
+          "code": "infographic_edition",
+          "level": "error",
+          "when": "`edition` differs from the study file's edition"
+        },
+        {
+          "code": "infographic_book_url",
+          "level": "error",
+          "when": "`book_url` is not an `https://` address"
+        },
+        {
+          "code": "infographic_empty",
+          "level": "warning",
+          "when": "None of the chosen chapters is in the study file"
+        }
+      ]
+    },
     "interface-spec": {
       "family": "architecture",
       "title": "Interface Specification",

@@ -23,6 +23,7 @@ from pydantic import Field
 
 from docforge.packs.architecture import tabular as t
 from docforge.packs.learning.flashcards import LearningFields, check_study
+from docforge.packs.learning.infographic import infographic
 from docforge.packs.learning.study import (
     StudyError,
     chapters,
@@ -35,6 +36,7 @@ MARKERS = {
     "study-guide": "<!-- study-guide -->",
     "briefing": "<!-- briefing -->",
     "executive-summary": "<!-- executive-summary -->",
+    "infographic": "<!-- infographic -->",
 }
 
 
@@ -179,6 +181,7 @@ BUILDERS: Dict[str, Callable[[Dict[str, Any], Any], str]] = {
     "study-guide": study_guide,
     "briefing": briefing,
     "executive-summary": executive_summary,
+    "infographic": infographic,
 }
 
 
