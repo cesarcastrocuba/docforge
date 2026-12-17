@@ -307,12 +307,17 @@ def test_sample_viewer_has_every_pdf_page(tmp_path):
     folder = EXAMPLES / "learning" / "infographic"
     target = tmp_path / "samples" / "learning" / "infographic"
     target.mkdir(parents=True)
-    shutil.copy2(folder / "draft.pdf", target / "draft.pdf")
+    # A small PDF made here: built example PDFs are not committed.
+    writer = pypdf.PdfWriter()
+    for _ in range(3):
+        writer.add_blank_page(width=595, height=842)
+    with open(target / "draft.pdf", "wb") as handle:
+        writer.write(handle)
     sample = Sample(path="learning/infographic", package="learning", doc_type="infographic", title="Infographic",
                     files={"PDF": "samples/learning/infographic/draft.pdf"})
     pages = write_sample_viewer(sample, target, folder)
     manifest = json.loads((target / "viewer" / "viewer.json").read_text(encoding="utf-8"))
-    assert pages == len(manifest["items"]) == len(pypdf.PdfReader(str(folder / "draft.pdf")).pages)
+    assert pages == len(manifest["items"]) == 3
     assert manifest["mode"] == "pages"
     assert manifest["downloads"] == [{"href": "../draft.pdf", "format": "pdf", "label": "PDF"}]
 
