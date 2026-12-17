@@ -23,7 +23,7 @@ When creating or modifying presentations:
    - With material: use only what the material substantiates.
    - With a topic only: research before authoring, cite sources on slides with `Source:`, and do not invent figures, dates, names, or quotes.
 3. Author `draft.md`: one idea per slide, conclusion-driven titles, detail in speaker notes (`Note:`), and select layout (`<!-- layout: title|section|content|two-column|image|closing -->`). A `content` slide may hold one diagram block, alone on the slide. Add `variants: [full, condensed]` to build the dense one-sheet-per-part version (`draft.condensed.pptx`/`.pdf`) from the same draft.
-4. Build: `uv run docforge build workspace/presentation/<slug>/` (compiles PPTX and PDF via LibreOffice).
+4. Build: `uv run docforge build workspace/presentation/<slug>/` (compiles PPTX and PDF via LibreOffice); add `--formats pptx,pdf,viewer` for `draft.viewer/`, the deck in a web page with thumbnails and notes).
 5. Validate: `uv run docforge validate workspace/presentation/<slug>/` to check overflow, evidence, and generate previews.
 6. Review previews under `workspace/presentation/<slug>/previews/` and ensure no text clipping.
 7. Publish: `uv run docforge publish workspace/presentation/<slug>/`.

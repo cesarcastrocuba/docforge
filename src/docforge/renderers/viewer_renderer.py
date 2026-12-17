@@ -1,0 +1,192 @@
+"""The deck viewer: a presentation's slides in the browser, through DesignForge's viewer.
+
+``docforge build <deck> --formats viewer`` writes ``<stem>.viewer/``: one PNG per slide, taken
+from the PDF of the same PPTX (so the browser shows exactly what PowerPoint shows), a viewer
+manifest with each slide's title, words and speaker notes, and DesignForge's stand-alone viewer page
+(``DF-DEC-007``). The words come from the draft, so a search or a screen reader gets the text that
+the picture shows. The PPTX and PDF built in the same run are offered as downloads.
+"""
+
+from __future__ import annotations
+
+import re
+import shutil
+import subprocess
+import tempfile
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+from docforge.models.document import DocumentIR, RenderResult
+from docforge.renderers.base import BaseRenderer
+
+# Slide pictures: 1600 px wide is sharp on a laptop and in full screen, and keeps a deck light.
+SLIDE_WIDTH = 1600
+_PDFTOPPM_TIMEOUT = 300
+_PAGE = re.compile(r"-(\d+)\.png$")
+
+
+def _slide_words(slide: Any) -> str:
+    """What a slide says, in reading order, without Markdown markers."""
+    from docforge.deck import plain_text
+
+    parts: List[str] = []
+    for value in (slide.kicker, slide.title, slide.subtitle):
+        if value:
+            parts.append(plain_text(str(value)))
+    items = list(slide.body) + [item for column in slide.columns for item in column]
+    parts.extend(plain_text(item.text) for item in items if item.text)
+    for row in slide.table_rows:
+        parts.append(" | ".join(plain_text(cell) for cell in row))
+    parts.extend(alt for alt, _path in slide.images if alt)
+    return "\n".join(part.strip() for part in parts if part and part.strip())
+
+
+def deck_items(ir: DocumentIR) -> List[Dict[str, str]]:
+    """Title, words and notes of each slide of the full deck, in the order the PDF shows them."""
+    from docforge.deck import parse_deck_slides, plain_text, prepare_variant_slides
+    from docforge.project import find_project_root
+    from docforge.sources import deck_markdown
+
+    root = find_project_root(ir.source_file.parent) if ir.source_file else None
+    slides = prepare_variant_slides(
+        parse_deck_slides(deck_markdown(ir, root), line_offset=ir.body_line_offset, strict=False),
+        "full",
+    )
+    items = []
+    for slide in slides:
+        item = {"title": plain_text(slide.title or ""), "text": _slide_words(slide)}
+        if slide.notes:
+            item["notes"] = slide.notes.strip()
+        items.append(item)
+    return items
+
+
+def slide_pictures(pdf: Path, out_dir: Path) -> List[Path]:
+    """One PNG per PDF page in *out_dir*, named ``slide-01.png``, ``slide-02.png``..."""
+    pdftoppm = shutil.which("pdftoppm")
+    if pdftoppm is None:
+        raise RuntimeError("pdftoppm (poppler-utils) is required to draw the slides for the viewer.")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for stale in out_dir.glob("*.png"):
+        stale.unlink()
+    with tempfile.TemporaryDirectory(prefix="docforge-viewer-") as tmp:
+        subprocess.run(
+            [pdftoppm, "-png", "-scale-to-x", str(SLIDE_WIDTH), "-scale-to-y", "-1", str(pdf), str(Path(tmp) / "page")],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            check=True,
+            timeout=_PDFTOPPM_TIMEOUT,
+        )
+        pages = sorted(
+            (int(match.group(1)), path)
+            for path in Path(tmp).glob("page-*.png")
+            if (match := _PAGE.search(path.name))
+        )
+        written = []
+        for number, path in pages:
+            target = out_dir / f"slide-{number:02d}.png"
+            shutil.move(str(path), str(target))
+            written.append(target)
+    return written
+
+
+def _png_size(path: Path) -> tuple[int, int]:
+    header = path.read_bytes()[:24]
+    return int.from_bytes(header[16:20], "big"), int.from_bytes(header[20:24], "big")
+
+
+def viewer_manifest(
+    ir: DocumentIR, pictures: List[Path], out_dir: Path, downloads: List[Dict[str, str]]
+) -> Dict[str, Any]:
+    """The DesignForge viewer manifest for the slides in *pictures*."""
+    from importlib.metadata import PackageNotFoundError, version
+
+    try:
+        __version__ = version("docforge")
+    except PackageNotFoundError:  # pragma: no cover - source checkout without install
+        __version__ = "unknown"
+
+    fm = ir.frontmatter
+    words = deck_items(ir)
+    if len(words) != len(pictures):
+        # A deck whose PDF pages and Markdown slides disagree keeps its pictures; text is dropped.
+        words = [{"title": "", "text": ""} for _ in pictures]
+    items = []
+    for number, (picture, said) in enumerate(zip(pictures, words, strict=True), start=1):
+        width, height = _png_size(picture)
+        item: Dict[str, Any] = {
+            "image": picture.relative_to(out_dir).as_posix(),
+            "width": width,
+            "height": height,
+        }
+        item.update({key: value for key, value in said.items() if value})
+        item.setdefault("title", f"Slide {number}")
+        items.append(item)
+    width, height = items[0]["width"], items[0]["height"]
+    manifest: Dict[str, Any] = {
+        "schema": "designforge.viewer/1",
+        "mode": "slides",
+        "title": fm.title or "Presentation",
+        "language": (fm.language or "en").replace("_", "-"),
+        "aspect": "16:9" if abs(width / height - 16 / 9) < 0.02 else f"{width}:{height}",
+        "generator": f"DocForge {__version__}",
+        "items": items,
+    }
+    if downloads:
+        manifest["downloads"] = downloads
+    return manifest
+
+
+class ViewerRenderer(BaseRenderer):
+    """A presentation as a folder that shows its slides in the browser."""
+
+    # The PDF built earlier in the same run, when there is one (set by the registry).
+    source_pdf: Optional[Path] = None
+
+    @property
+    def target_format(self) -> str:
+        return "viewer"
+
+    def render(self, ir: DocumentIR, output_path: Path, template_dir: Path) -> RenderResult:
+        from docforge.renderers.text_exports import is_deck
+
+        if not is_deck(ir):
+            return RenderResult(
+                format="viewer",
+                success=False,
+                output_path=output_path,
+                error_message="The viewer shows presentations; this draft is not a deck.",
+            )
+        out_dir = output_path
+        index = out_dir / "index.html"
+        try:
+            from designforge import viewer
+
+            with tempfile.TemporaryDirectory(prefix="docforge-viewer-pdf-") as tmp:
+                pdf = self.source_pdf if self.source_pdf and self.source_pdf.is_file() else None
+                if pdf is None:
+                    from docforge.renderers.pptx_renderer import render_pdf_from_pptx
+
+                    pdf = Path(tmp) / f"{output_path.stem}.pdf"
+                    built = render_pdf_from_pptx(ir, pdf, template_dir)
+                    if not built.success:
+                        return RenderResult(
+                            format="viewer", success=False, output_path=index, error_message=built.error_message
+                        )
+                if out_dir.exists():
+                    shutil.rmtree(out_dir)
+                pictures = slide_pictures(pdf, out_dir / "slides")
+            if not pictures:
+                raise RuntimeError("the PDF has no pages")
+            stem = output_path.name[: -len(".viewer")] if output_path.name.endswith(".viewer") else output_path.stem
+            downloads = [
+                {"href": f"../{stem}.{fmt}", "format": fmt, "label": label}
+                for fmt, label in (("pptx", "PowerPoint"), ("pdf", "PDF"))
+                if (output_path.parent / f"{stem}.{fmt}").is_file()
+            ]
+            viewer.write_viewer(out_dir, viewer_manifest(ir, pictures, out_dir, downloads))
+            return RenderResult(format="viewer", success=True, output_path=index, page_count=len(pictures))
+        except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as error:
+            return RenderResult(
+                format="viewer", success=False, output_path=index, error_message=f"Viewer failed: {error}"
+            )

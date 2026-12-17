@@ -17,6 +17,7 @@ from docforge.renderers.text_exports import (
     QuartoRenderer,
 )
 from docforge.renderers.txt_renderer import TxtRenderer
+from docforge.renderers.viewer_renderer import ViewerRenderer
 
 RENDERER_GROUP = "docforge.renderers"
 
@@ -38,6 +39,7 @@ class RendererRegistry:
             MarkdownRenderer(),
             QuartoRenderer(),
             HtmlRenderer(),
+            ViewerRenderer(),
         ):
             self.register(renderer, builtin=True)
         if load_plugins:
@@ -122,10 +124,18 @@ class RendererRegistry:
         base_stem: str,
         template_dir: Path
     ) -> List[RenderResult]:
-        results = []
-        for fmt in formats:
+        results: List[RenderResult] = []
+        # The viewer draws its slides from the PDF of the same run and offers the PPTX and PDF
+        # as downloads, so it comes after every other format.
+        ordered = [fmt for fmt in formats if fmt.lower().strip() != "viewer"]
+        ordered += [fmt for fmt in formats if fmt.lower().strip() == "viewer"]
+        for fmt in ordered:
             renderer = self.get(fmt)
             out_file = output_dir / f"{base_stem}.{renderer.target_format}"
+            if isinstance(renderer, ViewerRenderer):
+                renderer.source_pdf = next(
+                    (r.output_path for r in results if r.format == "pdf" and r.success), None
+                )
             res = renderer.render(ir, out_file, template_dir)
             results.append(res)
         return results

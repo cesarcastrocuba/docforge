@@ -120,7 +120,7 @@ Compile Markdown draft with YAML frontmatter into DOCX, PDF, or PPTX documents.
 | Argument or option | Meaning |
 | --- | --- |
 | `target_path` | required argument |
-| `--formats`, `-f` | Comma-separated formats (docx, pdf, txt, pptx, md, qmd, html) |
+| `--formats`, `-f` | Comma-separated formats (docx, pdf, txt, pptx, md, qmd, html, viewer) |
 | `--templates`, `-t` | Templates directory (default: <project root>/templates) |
 | `--diagrams` | Diagrams in the md export: svg, mermaid or both |
 | `--no-notes` | Leave speaker notes out of the md, qmd and html exports |
