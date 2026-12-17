@@ -122,7 +122,7 @@ def test_cards_quote_the_book_and_link_its_sections():
     cards = build_cards(STUDY, fm())
     assert [card["kind"] for card in cards] == ["terms"] * 4 + ["pitfalls"] * 2 + ["decisions"]
     assert cards[0]["back"] == "The first thing."
-    assert cards[0]["link"] == "https://example.org/book/chapters/01-basics.html#sec-alpha"
+    assert cards[0]["link"] == "https://example.org/book/manuscript/chapters/01-basics.html#sec-alpha"
     assert cards[4]["back"] == "Run them in CI."
     assert cards[-1]["back"] == "Files: when Few writers; Database: when Many writers"
     table = render_cards(cards, "en")
@@ -149,7 +149,7 @@ def test_quiz_limits_questions_per_chapter():
 def test_section_link_needs_a_book_url():
     chapter = STUDY["chapters"][0]
     assert section_link(chapter, {"id": "sec-x"}, None) is None
-    assert section_link(chapter, {"id": "sec-x"}, "https://e.org/b/").endswith("/b/chapters/01-basics.html#sec-x")
+    assert section_link(chapter, {"id": "sec-x"}, "https://e.org/b/").endswith("/b/manuscript/chapters/01-basics.html#sec-x")
 
 
 def test_load_study_rejects_other_files(tmp_path: Path):
@@ -225,7 +225,7 @@ def test_study_guide_quotes_every_callout():
     assert "## Chapter 1: Basics" in guide
     assert "- A team starts a new service." in guide
     assert "> Start small. Then grow." in guide
-    assert "[1.1 Alpha](https://example.org/book/chapters/01-basics.html#sec-alpha)" in guide
+    assert "[1.1 Alpha](https://example.org/book/manuscript/chapters/01-basics.html#sec-alpha)" in guide
     assert "| Skipping tests | Run them in CI." in guide
     assert "Files: when Few writers" in guide
     assert "- ☐ Releases are small." in guide
@@ -240,7 +240,7 @@ def test_briefing_keeps_the_first_items():
 
 def test_executive_summary_has_one_row_per_chapter():
     table = executive_summary(STUDY, fm())
-    assert ("[1. Basics](https://example.org/book/chapters/01-basics.html#sec-basics) | Start small. "
+    assert ("[1. Basics](https://example.org/book/manuscript/chapters/01-basics.html#sec-basics) | Start small. "
             "| A team starts a new service. | Choose a store. |") in table
     assert "02-empty.html) | — | — | — |" in table
 
@@ -266,7 +266,7 @@ def test_infographic_draws_steps_cycle_and_compare():
         parse_diagram(block.source)
     steps = yaml.safe_load(blocks[0].source)
     assert steps["items"][0] == {"label": "Alpha", "text": "1.1",
-                                 "link": "https://example.org/book/chapters/01-basics.html#sec-alpha"}
+                                 "link": "https://example.org/book/manuscript/chapters/01-basics.html#sec-alpha"}
     compare = yaml.safe_load(blocks[2].source)
     assert compare["title"] == "Choose a store."
     assert compare["items"][0]["text"] == "Choose when: Few writers"

@@ -72,13 +72,12 @@ def missing_chapters(data: Dict[str, Any], wanted: Optional[Sequence[int]]) -> L
 def section_link(chapter: Dict[str, Any], where: Optional[Dict[str, Any]], book_url: Optional[str]) -> Optional[str]:
     """The web address of a section in the book's site, when the book's address is known.
 
-    A Quarto book publishes ``manuscript/chapters/ch06-x.qmd`` as ``chapters/ch06-x.html``.
+    A Quarto book keeps the source path: ``manuscript/chapters/ch06-x.qmd`` is published as
+    ``manuscript/chapters/ch06-x.html``.
     """
     if not book_url:
         return None
     page = str(chapter.get("file", ""))
-    if page.startswith("manuscript/"):
-        page = page[len("manuscript/"):]
     if page.endswith(".qmd"):
         page = page[:-4] + ".html"
     anchor = (where or {}).get("id") or chapter.get("id")
