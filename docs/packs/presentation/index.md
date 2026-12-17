@@ -71,4 +71,5 @@ notes beside the slide, full screen, and the PPTX and PDF as downloads.
 
 The viewer is built after the PDF of the same run; without `pdf` in the list it
 builds its own PDF from the PPTX. It needs LibreOffice and poppler, as the PDF
-and the previews do. Only decks have a viewer.
+and the previews do. Any other document gets the same viewer page by page: see
+[Documents in the browser](../../guides/viewer.md).

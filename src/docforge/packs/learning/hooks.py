@@ -18,16 +18,20 @@ def _source(entry: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def viewer_items(doc_type: str, frontmatter: Dict[str, Any], draft_path: Optional[str], root: Optional[str]) -> Optional[Dict[str, Any]]:
-    """Flashcards as viewer ``cards`` and a quiz as viewer ``quiz`` items (DesignForge DF-DEC-007)."""
+    """Flashcards as viewer ``cards`` and a quiz as viewer ``quiz`` items (DesignForge DF-DEC-007).
+
+    The other learning types give no items (the viewer shows their PDF pages), only ``related``.
+    """
     from docforge.packs.learning.flashcards import build_cards
     from docforge.packs.learning.quiz import build_questions
     from docforge.packs.learning.study import load_study
 
-    if doc_type not in ("flashcards", "quiz"):
-        return None
     fm = SimpleNamespace(**frontmatter)
     data = load_study(fm, Path(draft_path) if draft_path else None, Path(root) if root else None)
     language = t.lang(fm)
+    if doc_type not in ("flashcards", "quiz"):
+        # Reports and the infographic are shown page by page; they still get the References panel.
+        return {"mode": "pages", "items": [], **_related(data, fm, language)}
     items: List[Dict[str, Any]] = []
     if doc_type == "flashcards":
         for card in build_cards(data, fm):

@@ -220,6 +220,23 @@ def test_viewer_shows_cards_and_questions(tmp_path: Path, doc_type: str, mode: s
     assert manifest["related"][0]["title"].startswith("Chapter 6") and manifest["related"][0]["links"][0]["href"].startswith("https://")
 
 
+@pytest.mark.skipif(shutil.which("pdftoppm") is None, reason="poppler draws the pages")
+def test_viewer_shows_a_report_page_by_page_with_references(tmp_path: Path):
+    from docforge.renderers.viewer_renderer import ViewerRenderer
+
+    folder = tmp_path / "infographic"
+    shutil.copytree(EXAMPLES / "infographic", folder, ignore=shutil.ignore_patterns("*.docx", "previews", "*.viewer"))
+    ir = parse_draft_markdown(folder / "draft.md", root=tmp_path)
+    renderer = ViewerRenderer()
+    renderer.source_pdf = folder / "draft.pdf"
+    result = renderer.render(ir, folder / "draft.viewer", folder)
+    assert result.success, result.error_message
+    manifest = json.loads((folder / "draft.viewer" / "viewer.json").read_text(encoding="utf-8"))
+    assert manifest["mode"] == "pages"
+    assert manifest["items"][0]["image"] == "pages/page-01.png"
+    assert manifest["related"][0]["title"].startswith("Chapter 6")
+
+
 def test_study_guide_quotes_every_callout():
     guide = study_guide(STUDY, fm())
     assert "## Chapter 1: Basics" in guide
