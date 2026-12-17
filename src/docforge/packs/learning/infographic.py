@@ -7,8 +7,12 @@ draw the same ones. ``<!-- infographic -->`` expands, per chapter, into ``diagra
 
 - ``steps``: the chapter's numbered sections in reading order, each linked to its section.
 - ``cycle``: the chapter's Key Takeaway split at its semicolons, linked to the chapter.
-- ``compare``: the first ``decisions`` Decision & Trade-off callouts, one option per column with
+- the chapter's Decision & Trade-off questions as a short list, each linked to its section; and
+  the first ``decisions`` of them (default none) as ``compare`` tables, one option per column with
   when to choose it and what follows.
+
+The document is a one-page poster (owner review 2026-12-17: clear before complete): the steps run
+across the top, the takeaway and the decisions sit side by side below.
 
 Each item's ``where`` becomes a link to the section on ``book_url``. Pyramids, timelines and key
 figures need facts the study data does not hold as structure (levels, dates, figures); the author
@@ -28,7 +32,7 @@ from docforge.packs.learning.study import chapters, section_link
 
 
 class InfographicFields(LearningFields):
-    decisions: int = Field(1, ge=0, le=6, description="Decision & Trade-off callouts drawn per chapter")
+    decisions: int = Field(0, ge=0, le=6, description="Decision & Trade-off callouts drawn as comparison tables per chapter")
 
 
 def _diagram(payload: Dict[str, Any]) -> str:
@@ -77,7 +81,18 @@ def infographic(data: Dict[str, Any], fm: Any) -> str:
         if not figures:
             continue
         out = [f"## {t.pick(language, 'Chapter', 'Capítulo')} {chapter.get('number')}: {chapter.get('title', '')}", ""]
-        for figure in figures:
+        for figure in [f for f in figures if f.get("type") != "compare"]:
+            out += [_diagram(linked(figure, chapter, book_url)), ""]
+        questions = [d for d in chapter.get("decisions", []) if d.get("question")]
+        if questions:
+            out += [f"### {t.pick(language, 'Decisions this chapter frames', 'Decisiones que plantea el capítulo')}", ""]
+            for decision in questions:
+                where = decision.get("where") or {}
+                link = section_link(chapter, where or None, book_url)
+                text = f"[{decision['question']}]({link})" if link else decision["question"]
+                out.append(f"- {text}" + (f" ({where['section']})" if where.get("section") else ""))
+            out.append("")
+        for figure in [f for f in figures if f.get("type") == "compare"]:
             out += [_diagram(linked(figure, chapter, book_url)), ""]
         blocks.append("\n".join(out).rstrip())
     if not blocks:

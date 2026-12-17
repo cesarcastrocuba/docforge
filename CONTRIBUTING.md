@@ -49,7 +49,7 @@ or this table drift.
 | Runner | ubuntu-24.04 |
 | CoreForge | v0.19.0 |
 | DesignForge | 48a3bf6054d1 |
-| DiagramForge | 00e4bf0059d9 |
+| DiagramForge | b25710c49954 |
 <!-- coreforge:stack:end -->
 
 ## Versions, links and tests

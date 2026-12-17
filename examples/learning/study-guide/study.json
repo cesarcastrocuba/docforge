@@ -1080,6 +1080,7 @@
     {
      "id": "fig-steps-6",
      "type": "steps",
+     "orientation": "landscape",
      "title": "Chapter 6 in 6 steps",
      "alt": "The numbered sections of chapter 6 in reading order.",
      "items": [

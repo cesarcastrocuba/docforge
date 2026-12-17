@@ -4,10 +4,10 @@ required_frontmatter:
 letter: false
 signature: false
 recipient: false
-cover_page: true
-table_of_contents: true
+cover_page: false
+table_of_contents: false
 toc_depth: 2
-list_of_figures: true
+list_of_figures: false
 list_of_tables: false
 caption_numbering: document
 section_numbering: false

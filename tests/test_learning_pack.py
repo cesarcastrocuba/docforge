@@ -298,7 +298,10 @@ def test_infographic_draws_the_study_data_figures_with_links():
     cycle = yaml.safe_load(blocks[1].source)
     assert cycle["items"][0]["link"] == "https://example.org/book/manuscript/chapters/01-basics.html#sec-basics"
     assert yaml.safe_load(blocks[2].source)["title"] == "Choose a store."
-    # decisions: 2 draws both comparisons; decisions: 0 none.
+    # Every decision is listed as a linked question; decisions: 2 also draws both comparisons.
+    assert ("- [Choose a store.](https://example.org/book/manuscript/chapters/01-basics.html#sec-gamma) (1.3)"
+            in out)
+    assert out.index("### Decisions this chapter frames") < out.index("fig-compare-1-1")
     assert len(find_diagram_blocks(infographic(data, fm(decisions=2)))) == 4
     kinds = [yaml.safe_load(b.source)["type"] for b in find_diagram_blocks(infographic(data, fm(decisions=0)))]
     assert kinds == ["steps", "cycle"]

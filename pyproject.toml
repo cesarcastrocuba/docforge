@@ -36,7 +36,7 @@ dependencies = [
     "designforge @ git+https://github.com/cesarcastrocuba/designforge@48a3bf6054d1aec7751519fec0246f44b9704ddc", # PR 40 head (cards, quiz and pages modes, references panel); repin to the release before merge
     # Diagrams: DiagramForge, which left DocForge with its history (DG-DEC-001).
     # DiagramForge tag v0.4.0 at c9d01d97ae41a38ffedd84b83c6781fb512fb6fd.
-    "diagramforge[docx,pptx,pdf] @ git+https://github.com/cesarcastrocuba/diagramforge.git@00e4bf0059d9de23ac77f6e8b3c832abbfa7a27e", # PR 24 head (mind map, infographic pack); repin to the 0.6.0 release before merge
+    "diagramforge[docx,pptx,pdf] @ git+https://github.com/cesarcastrocuba/diagramforge.git@b25710c499548e8a7f1c559264ea886ee3f73630", # PR 24 head (mind map, infographic pack); repin to the 0.6.0 release before merge
 ]
 
 [project.optional-dependencies]
