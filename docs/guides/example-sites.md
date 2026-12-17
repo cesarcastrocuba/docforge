@@ -252,3 +252,10 @@ deploys the site. The GitHub edition is `docforge site read-edition . OUTPUT
 the links between documents work on github.com, and a README per case and for
 the repository. The CI workflow writes it too, so a case that cannot be read on
 GitHub fails before the release.
+
+The CI workflow's "Site build" job runs the release's site steps on every pull
+request, without the tag, the uploads and the deployment: `docforge site build`
+with a release URL, `docforge site check`, `quarto render` and `docforge site
+audit _site`. A change that would break the release's site therefore fails its
+pull request (CoreForge `CF-DEC-015`); the repository's `main` ruleset requires
+the check. `docforge init-repo` writes this job into new example repositories.

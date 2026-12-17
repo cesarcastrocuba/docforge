@@ -75,6 +75,23 @@ def test_release_workflow_calls_docforge_reusable_release_at_the_lock_commit(tmp
     assert steps[-1]["run"] == 'docforge site read-edition . "$RUNNER_TEMP/read"'
 
 
+def test_ci_site_job_runs_the_release_site_steps(tmp_path):
+    # CoreForge CF-DEC-015: a pull request runs the site build, check, render and audit that the
+    # release runs, so a site that would fail to release fails before the merge.
+    init_repo(tmp_path / "r", ref="a" * 40)
+    ci = yaml.safe_load((tmp_path / "r" / ".github" / "workflows" / "ci.yml").read_text())
+    job = ci["jobs"]["site"]
+    assert job["name"] == "Site build"
+    runs = "\n".join(step.get("run", "") for step in job["steps"])
+    release = Path(__file__).resolve().parents[1] / ".github" / "workflows" / "reusable-cases-release.yml"
+    release_runs = "\n".join(
+        step.get("run", "") for step in yaml.safe_load(release.read_text())["jobs"]["release"]["steps"]
+    )
+    for command in ("docforge site build . --release-url", "docforge site check .", "quarto render",
+                    "docforge site audit _site"):
+        assert command in runs and command in release_runs, command
+
+
 def test_reusable_release_uploads_one_by_one_and_publishes_when_complete():
     # A release of ~470 downloads hit GitHub's secondary rate limit in one
     # `gh release create` and was left a draft without two files.

@@ -2,9 +2,13 @@ name: Pages
 
 # Builds the DocForge site (docs, packages, document types, diagrams and samples) and deploys it
 # to GitHub Pages through CoreForge's reusable-pages.yml, which then checks the deployed pages.
+# Pull requests run the same build and audit without deploying, so a change that would break the
+# deployment fails before the merge (CoreForge CF-DEC-015; "pages / Build the site" is required).
 # GitHub-hosted runners only.
 
 on:
+  # No paths filter: the check is required, and the build reads the whole repository.
+  pull_request:
   push:
     branches: [main]
   # Daily, so a case site the hub's catalog lists shows on the Examples page without a DocForge
@@ -47,6 +51,6 @@ jobs:
         uv run quarto render _docsite
         uv run docforge site audit _docsite/_site
       site-dir: _docsite/_site
-      deploy: ${{ github.ref == 'refs/heads/main' }}
+      deploy: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
       check-pages: examples.html
       product: docforge
