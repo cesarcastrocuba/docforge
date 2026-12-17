@@ -28,7 +28,7 @@ glance, drawn with DiagramForge's `infographic` diagram pack.
 - **Review**: terms, pitfalls and decisions of a book's chapters, one card at a time (`flashcards`).
 - **Self-test**: multiple-choice questions with an answer key that cites each section (`quiz`).
 - **Read and brief**: a chapter's guidance gathered into a study guide, a meeting briefing or a one-table summary of the book (`study-guide`, `briefing`, `executive-summary`).
-- **See at a glance**: a chapter drawn as diagrams, its sections as steps, its key takeaway as a cycle, its decisions side by side (`infographic`).
+- **See at a glance**: a chapter on a one-page poster, its sections as steps, its key takeaway as a cycle and its decisions as a list of questions (`infographic`).
 
 ## Shared frontmatter
 
@@ -48,7 +48,7 @@ glance, drawn with DiagramForge's `infographic` diagram pack.
 | `study-guide` | `<!-- study-guide -->`: per chapter, when to use it, takeaway, outline, terms, pitfalls, decisions, checklist |
 | `briefing` | `<!-- briefing -->`: per chapter, the takeaway and the first `items` decisions, pitfalls and review questions |
 | `executive-summary` | `<!-- executive-summary -->`: one row per chapter with its takeaway, when to read it and the decisions it frames |
-| `infographic` | `<!-- infographic -->`: per chapter, a `steps` diagram of its sections, a `cycle` of its key takeaway's clauses and a `compare` diagram per decision (`decisions`, default 1) |
+| `infographic` | `<!-- infographic -->`: per chapter, on one A3 landscape page, a `steps` diagram of its sections, a `cycle` of its key takeaway's clauses and its decision questions, each linked to its section; `decisions` (default 0) adds that many `compare` tables |
 
 ## In the browser
 
