@@ -122,11 +122,6 @@ div.callout.callout-caution { border-left-color: var(--callout-caution-accent); 
 .df-doc-label { font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: .4rem 0 .2rem; }
 /* A document's one Download menu: a native <details>, its files, then the diagram files by figure. */
 .df-download { margin: .7rem 0; }
-.df-doc-actions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: .5rem; margin: .7rem 0; }
-.df-doc-actions .df-download { margin: 0; }
-.df-view-pages { display: inline-flex; align-items: center; gap: .4rem; padding: .3rem .8rem; border: 1px solid var(--border);
-  border-radius: 6px; font-size: .9rem; font-weight: 600; color: inherit; text-decoration: none; }
-.df-view-pages:hover, .df-view-pages:focus-visible { background: var(--surface); }
 .df-download > summary { display: inline-flex; align-items: center; gap: .4rem; list-style: none; cursor: pointer;
   padding: .3rem .8rem; border: 1px solid var(--border); border-radius: 6px; font-size: .9rem; font-weight: 600; }
 .df-download > summary::-webkit-details-marker { display: none; }

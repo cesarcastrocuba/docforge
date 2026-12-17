@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "docforge"
-version = "0.10.0"
+version = "0.11.0"
 description = "Deterministic-first multi-agent document pipeline for Word and PDF creation"
 readme = "README.md"
 license = "MIT"
@@ -33,7 +33,7 @@ dependencies = [
     # The Handbook look and site chrome: tokens, stylesheets, scripts, fonts, header, sidebar
     # and bars (CF-DEC-005, DF-DEC-002), reused, never copied.
     # DesignForge tag v0.4.1 at cdae3d0b947494f027c8ebcd860365548dbcf1a9 (common footer, DF-DEC-003).
-    "designforge @ git+https://github.com/cesarcastrocuba/designforge@53e30e482b4ded0a13b4e3f1f61276141bd05653", # v0.10.0
+    "designforge @ git+https://github.com/cesarcastrocuba/designforge@7c1cb66149a3e994f56f808ce8a84b9a9d464b0c", # v0.11.0
     # Diagrams: DiagramForge, which left DocForge with its history (DG-DEC-001).
     # DiagramForge tag v0.4.0 at c9d01d97ae41a38ffedd84b83c6781fb512fb6fd.
     "diagramforge[docx,pptx,pdf] @ git+https://github.com/cesarcastrocuba/diagramforge.git@590c7ec7ed26c3a2e9dd706f40dfba5d13b53ce3", # v0.6.0

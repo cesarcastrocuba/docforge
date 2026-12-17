@@ -37,8 +37,7 @@ class Sample:
     problems: List[str] = field(default_factory=list)
     # The document as Quarto Markdown, read by the site to make the sample's own page.
     page: str = ""
-    # DesignForge's viewer of every PDF page (``samples/<path>/viewer/``) and its page count.
-    viewer: str = ""
+    # The PDF's page count, shown under its first page.
     pages: int = 0
 
     @property
@@ -107,31 +106,21 @@ def collect(sample: Sample, out: Path, examples: Path = EXAMPLES) -> None:
         if files.is_dir():
             shutil.copytree(files, target / "draft_files", dirs_exist_ok=True)
     if (target / "draft.pdf").is_file():
-        sample.pages = write_sample_viewer(sample, target, folder)
-        sample.viewer = f"samples/{sample.path}/viewer/"
+        sample.pages = page_count(target / "draft.pdf")
     previews = sorted((folder / "previews").glob("*.png")) if (folder / "previews").is_dir() else []
     for png in previews[:3]:
         shutil.copy2(png, target / png.name)
         sample.previews.append(f"samples/{sample.path}/{png.name}")
 
 
-def write_sample_viewer(sample: Sample, target: Path, folder: Path) -> int:
-    """Every page of the sample's PDF in DesignForge's viewer, with the files as downloads."""
-    from docforge.renderers.viewer_renderer import write_pdf_viewer
+def page_count(pdf: Path) -> int:
+    """How many pages *pdf* has (0 when it cannot be read)."""
+    import pypdf
 
-    meta, _ = front_matter((folder / "draft.md").read_text(encoding="utf-8")) if (folder / "draft.md").is_file() else ({}, "")
-    downloads = [
-        {"href": f"../{Path(path).name}", "format": Path(path).suffix.lstrip("."), "label": label}
-        for label, path in sample.files.items()
-        if label in ("PDF", "Word", "PowerPoint")
-    ]
-    return write_pdf_viewer(
-        target / "draft.pdf",
-        target / "viewer",
-        title=sample.title,
-        language=str(meta.get("language") or "en"),
-        downloads=downloads,
-    )
+    try:
+        return len(pypdf.PdfReader(str(pdf)).pages)
+    except Exception:  # noqa: BLE001 - a PDF pypdf cannot read shows no count
+        return 0
 
 
 def build_samples(out: Path, log=print, only: Optional[str] = None) -> List[Sample]:

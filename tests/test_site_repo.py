@@ -446,17 +446,9 @@ def test_a_case_source_links_the_book_web_edition_not_github():
     assert source_web_url({}) == ""
 
 
-@pytest.mark.skipif(shutil.which("pdftoppm") is None, reason="poppler draws the pages")
-def test_a_document_page_opens_every_pdf_page_in_the_viewer(built):
-    import json
-
+def test_a_document_page_has_no_page_viewer(built):
+    # DesignForge DF-DEC-008: the document's page is its web page; no pictures of its PDF beside it.
     repo, _ = built
-    viewers = sorted((repo / "site" / "bakery").glob("*.viewer"))
-    assert viewers, "no document got a viewer"
-    folder = viewers[0]
-    manifest = json.loads((folder / "viewer.json").read_text(encoding="utf-8"))
-    assert manifest["mode"] == "pages" and manifest["items"]
-    assert all((folder / item["image"]).is_file() for item in manifest["items"])
-    assert any(d["href"].startswith(RELEASE) for d in manifest.get("downloads", []))
-    page = (repo / "site" / "bakery" / (folder.name[: -len(".viewer")] + ".qmd")).read_text(encoding="utf-8")
-    assert f'<a class="df-view-pages" href="{folder.name}/">' in page
+    assert not list((repo / "site" / "bakery").glob("*.viewer"))
+    page = next((repo / "site" / "bakery").glob("*.qmd")).read_text(encoding="utf-8")
+    assert "df-view-pages" not in page

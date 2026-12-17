@@ -10,9 +10,9 @@ A type whose pack defines the ``viewer_items`` hook (the learning pack's flashca
 shown as text instead: the hook gives the viewer mode (``cards``, ``quiz``) and the items, and the
 Word and PDF built in the same run are the downloads.
 
-Any other document is shown page by page (viewer mode ``pages``): one PNG per page of its PDF, with
-the page's words for search and screen readers, and the PDF and Word as downloads. A pack hook may
-still give the References panel (``related``) without giving items.
+Any other document has no viewer: it is read as a web page (``--formats html``, or its page on a
+DocForge site) and its PDF and Word are downloads. The viewer shows only the inner parts that have
+no page of their own (DesignForge ``DF-DEC-008``).
 """
 
 from __future__ import annotations
@@ -29,8 +29,6 @@ from docforge.renderers.base import BaseRenderer
 
 # Slide pictures: 1600 px wide is sharp on a laptop and in full screen, and keeps a deck light.
 SLIDE_WIDTH = 1600
-# Document pages: 1240 px is an A4 page at 150 dpi, sharp on screen and light to load.
-PAGE_WIDTH = 1240
 _PDFTOPPM_TIMEOUT = 300
 _PAGE = re.compile(r"-(\d+)\.png$")
 
@@ -140,87 +138,6 @@ def viewer_manifest(
     return manifest
 
 
-def page_words(pdf: Path) -> List[str]:
-    """The words of each PDF page, in order (empty when the PDF has no text layer)."""
-    import pypdf
-
-    words = []
-    for page in pypdf.PdfReader(str(pdf)).pages:
-        try:
-            text = page.extract_text() or ""
-        except Exception:  # noqa: BLE001 - a page pypdf cannot read keeps its picture
-            text = ""
-        words.append(re.sub(r"[ \t]+", " ", text).strip())
-    return words
-
-
-def pages_manifest(
-    pdf: Path,
-    pictures: List[Path],
-    out_dir: Path,
-    *,
-    title: str,
-    language: str = "en",
-    downloads: Optional[List[Dict[str, str]]] = None,
-) -> Dict[str, Any]:
-    """The DesignForge viewer manifest (mode ``pages``) for the pages of *pdf* in *pictures*."""
-    language = (language or "en").replace("_", "-")
-    label = "Página" if language.startswith("es") else "Page"
-    words = page_words(pdf)
-    if len(words) != len(pictures):
-        words = ["" for _ in pictures]
-    items = []
-    for number, (picture, text) in enumerate(zip(pictures, words, strict=True), start=1):
-        width, height = _png_size(picture)
-        item: Dict[str, Any] = {
-            "image": picture.relative_to(out_dir).as_posix(),
-            "width": width,
-            "height": height,
-            "title": f"{label} {number}",
-        }
-        if text:
-            item["text"] = text
-        items.append(item)
-    width, height = items[0]["width"], items[0]["height"]
-    return {
-        "schema": "designforge.viewer/1",
-        "mode": "pages",
-        "title": title,
-        "language": language,
-        "aspect": f"{width}:{height}",
-        "generator": _generator(),
-        "items": items,
-        **({"downloads": downloads} if downloads else {}),
-    }
-
-
-def write_pdf_viewer(
-    pdf: Path,
-    out_dir: Path,
-    *,
-    title: str,
-    language: str = "en",
-    downloads: Optional[List[Dict[str, str]]] = None,
-    related: Optional[List[Dict[str, Any]]] = None,
-) -> int:
-    """Write DesignForge's viewer for the pages of *pdf* into *out_dir*; return the page count.
-
-    Used by ``--formats viewer`` for a document and by DocForge's site for each sample's pages.
-    """
-    from designforge import viewer
-
-    if out_dir.exists():
-        shutil.rmtree(out_dir)
-    pictures = slide_pictures(pdf, out_dir / "pages", width=PAGE_WIDTH, prefix="page")
-    if not pictures:
-        raise RuntimeError("the PDF has no pages")
-    manifest = pages_manifest(pdf, pictures, out_dir, title=title, language=language, downloads=downloads)
-    if related:
-        manifest["related"] = related
-    viewer.write_viewer(out_dir, manifest)
-    return len(pictures)
-
-
 def _generator() -> str:
     from importlib.metadata import PackageNotFoundError, version
 
@@ -245,8 +162,14 @@ def pack_viewer(ir: DocumentIR) -> Optional[Dict[str, Any]]:
     return hook(doc_type, values, str(ir.source_file) if ir.source_file else None, str(root) if root else None)
 
 
+NO_VIEWER = (
+    "No viewer for this document: it is read as a web page (--formats html, or its page on a DocForge "
+    "site). The viewer shows a deck's slides, flashcards and a quiz (DesignForge DF-DEC-008)."
+)
+
+
 class ViewerRenderer(BaseRenderer):
-    """A document as a folder for the browser: slides, pack items (cards, quiz) or pages."""
+    """A deck or a pack's items (cards, quiz) as a folder for the browser."""
 
     # The PDF built earlier in the same run, when there is one (set by the registry).
     source_pdf: Optional[Path] = None
@@ -262,7 +185,12 @@ class ViewerRenderer(BaseRenderer):
             given = pack_viewer(ir)
             if given and given.get("items"):
                 return self._render_items(ir, output_path, given)
-            return self._render_pages(ir, output_path, template_dir, (given or {}).get("related"))
+            return RenderResult(
+                format="viewer",
+                success=False,
+                output_path=output_path / "index.html",
+                error_message=NO_VIEWER,
+            )
         out_dir = output_path
         index = out_dir / "index.html"
         try:
@@ -292,43 +220,6 @@ class ViewerRenderer(BaseRenderer):
             ]
             viewer.write_viewer(out_dir, viewer_manifest(ir, pictures, out_dir, downloads))
             return RenderResult(format="viewer", success=True, output_path=index, page_count=len(pictures))
-        except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as error:
-            return RenderResult(
-                format="viewer", success=False, output_path=index, error_message=f"Viewer failed: {error}"
-            )
-
-    def _render_pages(
-        self, ir: DocumentIR, output_path: Path, template_dir: Path, related: Optional[List[Dict[str, Any]]]
-    ) -> RenderResult:
-        index = output_path / "index.html"
-        try:
-            with tempfile.TemporaryDirectory(prefix="docforge-viewer-pdf-") as tmp:
-                pdf = self.source_pdf if self.source_pdf and self.source_pdf.is_file() else None
-                if pdf is None:
-                    from docforge.renderers.pdf_renderer import PdfRenderer
-
-                    pdf = Path(tmp) / f"{output_path.stem}.pdf"
-                    built = PdfRenderer().render(ir, pdf, template_dir)
-                    if not built.success:
-                        return RenderResult(
-                            format="viewer", success=False, output_path=index, error_message=built.error_message
-                        )
-                stem = _stem(output_path)
-                downloads = [
-                    {"href": f"../{stem}.{fmt}", "format": fmt, "label": label}
-                    for fmt, label in (("pdf", "PDF"), ("docx", "Word"))
-                    if (output_path.parent / f"{stem}.{fmt}").is_file()
-                ]
-                fm = ir.frontmatter
-                pages = write_pdf_viewer(
-                    pdf,
-                    output_path,
-                    title=fm.title or "Document",
-                    language=fm.language or "en",
-                    downloads=downloads,
-                    related=related,
-                )
-            return RenderResult(format="viewer", success=True, output_path=index, page_count=pages)
         except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as error:
             return RenderResult(
                 format="viewer", success=False, output_path=index, error_message=f"Viewer failed: {error}"
