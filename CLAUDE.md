@@ -40,3 +40,10 @@ When creating or modifying presentations:
 1. Scaffold with `uv run docforge new <slug> --type <type>`. Types (pack `security`): `threat-model`, `control-matrix`, `security-requirements`, `detection-spec`, `ir-playbook`, `exercise-plan`, `incident-report`, `disclosure-policy`.
 2. Fill in the sections and the data files named in the frontmatter (`data.threats`, `data.controls`, `data.requirements`, `data.cases`, `data.steps`, `data.objectives`, `data.injects`, `data.timeline`, `data.notifications`, `data.timelines`) with real facts from the user or their sources, never invented ones. Standards ids are checked: ATT&CK technique ids, ISO/IEC 27001:2022 Annex A ids, CSF 2.0 subcategories, ASVS ids, NIS2 and GDPR notification deadlines, RFC 9116 fields.
 3. Build, then validate, then publish the folder. See [docs/packs/security/index.md](docs/packs/security/index.md).
+
+## Fast Workflow for Study Material (`learning`)
+
+1. In the book, write the edition's study data: `handbookforge study --edition <version> -o study.json`.
+2. Scaffold with `uv run docforge new <slug> --type flashcards` or `--type quiz`, and copy `study.json` beside the draft.
+3. Set `chapters`, `edition` (must match the study file) and `book_url`; write only the short introduction. Cards and questions are generated from the book's own words, never written by hand or by a model.
+4. Build (add `--formats pdf,docx,viewer` for `draft.viewer/`, the cards or quiz in a web page), then validate, then publish the folder. See [docs/packs/learning/index.md](docs/packs/learning/index.md).

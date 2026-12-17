@@ -512,7 +512,7 @@ def home_page(samples: List[Sample]) -> str:
         Door("getting-started.html", "Authors", "Write a document",
              "Install, scaffold, build and check a first draft.", "Get started", "pencil"),
         Door("concepts/packages.html", "Teams", "Pick a pack",
-             "Architecture, security, career, decks, business or generic.", "See the packs", "layout"),
+             "Architecture, security, learning, career, decks, business or generic.", "See the packs", "layout"),
         Door(cases, "Readers", "Read worked cases",
              "Full scenarios written with DocForge.", "Open the cases", "chapter"),
     ])

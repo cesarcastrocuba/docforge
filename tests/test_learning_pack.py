@@ -1,0 +1,196 @@
+"""Tests for the learning pack: flashcards and quiz built from a book's study data."""
+
+from __future__ import annotations
+
+import json
+import shutil
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+
+from docforge.longdoc.validator import LongDocValidator
+from docforge.packs import clear_cache, family_of, pack_for
+from docforge.packs.learning.checks import TYPE_CHECKS
+from docforge.packs.learning.flashcards import (
+    build_cards,
+    expand_flashcards,
+    render_cards,
+)
+from docforge.packs.learning.quiz import build_questions, expand_quiz, masked_meaning
+from docforge.packs.learning.study import StudyError, load_study, section_link
+from docforge.renderers.base import DraftError, parse_draft_markdown
+from docforge.scaffold import create_document_scaffold
+
+EXAMPLES = Path(__file__).resolve().parents[1] / "examples" / "learning"
+TYPES = ("flashcards", "quiz")
+
+STUDY = {
+    "schema": "handbookforge.study/1",
+    "book": {"id": "test-handbook", "title": "Test Handbook", "edition": "1.0.0"},
+    "language": "en",
+    "glossary": [],
+    "chapters": [
+        {
+            "number": 1,
+            "title": "Basics",
+            "file": "manuscript/chapters/01-basics.qmd",
+            "id": "sec-basics",
+            "sections": [
+                {"section": "1.1", "title": "Alpha", "id": "sec-alpha", "level": 2},
+                {"section": "1.2", "title": "Beta", "id": "sec-beta", "level": 2},
+                {"section": "1.3", "title": "Gamma", "id": "sec-gamma", "level": 2},
+                {"section": "1.4", "title": "Delta", "id": "sec-delta", "level": 2},
+            ],
+            "terms": [
+                {"term": "Alpha", "meaning": "The first thing.", "sections": ["1.1"]},
+                {"term": "Beta", "meaning": "The second thing.", "sections": ["1.2"]},
+                {"term": "Gamma", "meaning": "The third thing.", "sections": ["1.3"]},
+                {"term": "Delta", "meaning": "The fourth thing.", "sections": ["1.4"]},
+            ],
+            "pitfalls": [
+                {"name": "Skipping tests", "text": "Teams skip tests. Run them in CI.",
+                 "where": {"section": "1.1", "id": "sec-alpha"}},
+                {"name": "Big releases", "text": "Releases grow. Ship small changes.",
+                 "where": {"section": "1.2", "id": "sec-beta"}},
+            ],
+            "decisions": [
+                {"question": "Choose a store.",
+                 "options": [{"option": "Files", "choose_when": "Few writers"},
+                             {"option": "Database", "choose_when": "Many writers"}],
+                 "where": {"section": "1.3", "id": "sec-gamma"}},
+            ],
+        },
+        {"number": 2, "title": "Empty", "file": "chapters/02-empty.qmd"},
+    ],
+}
+
+
+def fm(**values):
+    base = {"language": "en", "chapters": None, "book_url": "https://example.org/book"}
+    base.update(values)
+    return SimpleNamespace(**base)
+
+
+@pytest.fixture(autouse=True)
+def _fresh_packs():
+    clear_cache()
+    yield
+    clear_cache()
+
+
+def test_types_are_in_the_learning_pack():
+    for doc_type in TYPES:
+        assert pack_for(doc_type).name == "learning", doc_type
+        assert family_of(doc_type).id == "learning", doc_type
+        assert doc_type in TYPE_CHECKS
+
+
+def test_cards_quote_the_book_and_link_its_sections():
+    cards = build_cards(STUDY, fm())
+    assert [card["kind"] for card in cards] == ["terms"] * 4 + ["pitfalls"] * 2 + ["decisions"]
+    assert cards[0]["back"] == "The first thing."
+    assert cards[0]["link"] == "https://example.org/book/chapters/01-basics.html#sec-alpha"
+    assert cards[4]["back"] == "Run them in CI."
+    assert cards[-1]["back"] == "Files: when Few writers; Database: when Many writers"
+    table = render_cards(cards, "en")
+    assert "## Chapter 1: Basics" in table and "Chapter 2" not in table
+
+
+def test_cards_follow_the_chosen_kinds_and_chapters():
+    assert build_cards(STUDY, fm(cards=["decisions"], chapters=[1])) == build_cards(STUDY, fm(cards=["decisions"]))[:1]
+    assert build_cards(STUDY, fm(chapters=[2])) == []
+
+
+def test_quiz_is_reproducible_and_keeps_the_right_answer():
+    first = build_questions(STUDY, fm(seed=3, per_chapter=10))
+    assert first == build_questions(STUDY, fm(seed=3, per_chapter=10))
+    terms = [q for q in first if q["kind"] == "terms"]
+    assert len(terms) == 4
+    for question in terms:
+        assert len(question["options"]) == 4
+        assert question["options"][question["answer"]] in {"Alpha", "Beta", "Gamma", "Delta"}
+    pitfalls = [q for q in first if q["kind"] == "pitfalls"]
+    assert {q["options"][q["answer"]] for q in pitfalls} == {"Run them in CI.", "Ship small changes."}
+
+
+def test_quiz_limits_questions_per_chapter():
+    assert len(build_questions(STUDY, fm(per_chapter=2))) == 2
+
+
+def test_masked_meaning_hides_the_term():
+    assert masked_meaning("Identity provider (IdP)", "Identity provider: the service that an IdP runs.") == (
+        "The service that an ____ runs."
+    )
+
+
+def test_section_link_needs_a_book_url():
+    chapter = STUDY["chapters"][0]
+    assert section_link(chapter, {"id": "sec-x"}, None) is None
+    assert section_link(chapter, {"id": "sec-x"}, "https://e.org/b/").endswith("/b/chapters/01-basics.html#sec-x")
+
+
+def test_load_study_rejects_other_files(tmp_path: Path):
+    (tmp_path / "study.json").write_text(json.dumps({"schema": "other"}), encoding="utf-8")
+    with pytest.raises(StudyError):
+        load_study(fm(study="study.json"), tmp_path / "draft.md", None)
+    with pytest.raises(StudyError):
+        load_study(fm(study="missing.json"), tmp_path / "draft.md", None)
+
+
+def test_markers_expand(tmp_path: Path):
+    (tmp_path / "study.json").write_text(json.dumps(STUDY), encoding="utf-8")
+    draft = tmp_path / "draft.md"
+    cards = expand_flashcards(markdown="<!-- flashcards -->", frontmatter=fm(doc_type="flashcards", study="study.json"),
+                              draft_path=draft)
+    assert "| Term | Alpha | The first thing." in cards
+    quiz = expand_quiz(markdown="<!-- quiz -->\n\n<!-- quiz-answers -->",
+                       frontmatter=fm(doc_type="quiz", study="study.json"), draft_path=draft)
+    assert "**1.**" in quiz and "Answer key" in quiz
+
+
+@pytest.mark.parametrize("doc_type", TYPES)
+@pytest.mark.parametrize("language", ["en", "es"])
+def test_scaffold_has_no_errors(tmp_path: Path, doc_type: str, language: str):
+    draft = create_document_scaffold(tmp_path, "case", doc_type=doc_type, language=language)[0]
+    (draft.parent / "study.json").write_text(json.dumps(STUDY), encoding="utf-8")
+    ir = parse_draft_markdown(draft, root=tmp_path)
+    report = LongDocValidator().validate(ir, root=tmp_path)
+    TYPE_CHECKS[doc_type](ir, tmp_path, report)
+    errors = [issue for issue in report.issues if issue.level == "error"]
+    assert errors == [], errors
+
+
+@pytest.mark.parametrize("doc_type", TYPES)
+def test_example_has_no_findings(tmp_path: Path, doc_type: str):
+    folder = tmp_path / doc_type
+    shutil.copytree(EXAMPLES / doc_type, folder, ignore=shutil.ignore_patterns("*.pdf", "*.docx", "previews"))
+    ir = parse_draft_markdown(folder / "draft.md", root=tmp_path)
+    report = LongDocValidator().validate(ir, root=tmp_path)
+    TYPE_CHECKS[doc_type](ir, tmp_path, report)
+    findings = [issue for issue in report.issues if issue.level in {"error", "warning"}]
+    assert findings == [], findings
+
+
+def test_missing_study_stops_the_build(tmp_path: Path):
+    draft = create_document_scaffold(tmp_path, "case", doc_type="quiz", language="en")[0]
+    with pytest.raises(DraftError, match="handbookforge study"):
+        parse_draft_markdown(draft, root=tmp_path)
+
+
+@pytest.mark.parametrize(("doc_type", "mode"), [("flashcards", "cards"), ("quiz", "quiz")])
+def test_viewer_shows_cards_and_questions(tmp_path: Path, doc_type: str, mode: str):
+    from docforge.renderers.viewer_renderer import ViewerRenderer
+
+    folder = tmp_path / doc_type
+    shutil.copytree(EXAMPLES / doc_type, folder, ignore=shutil.ignore_patterns("*.pdf", "*.docx", "previews", "*.viewer"))
+    (folder / "draft.pdf").write_bytes(b"%PDF-1.7\n")
+    ir = parse_draft_markdown(folder / "draft.md", root=tmp_path)
+    result = ViewerRenderer().render(ir, folder / "draft.viewer", folder)
+    assert result.success, result.error_message
+    manifest = json.loads((folder / "draft.viewer" / "viewer.json").read_text(encoding="utf-8"))
+    assert manifest["mode"] == mode
+    assert manifest["downloads"] == [{"href": "../draft.pdf", "format": "pdf", "label": "PDF"}]
+    first = manifest["items"][0]
+    assert first["cite"] and first["link"].startswith("https://")
+    assert ("front" in first) if mode == "cards" else (first["options"][first["answer"]])

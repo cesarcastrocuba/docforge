@@ -1,0 +1,1309 @@
+{
+  "schema": "handbookforge.study/1",
+  "book": {
+    "id": "security-architecture-handbook",
+    "title": "Security Architecture Handbook",
+    "slug": "security-architecture-handbook",
+    "edition": "1.1.0",
+    "repository": "https://github.com/cesarcastrocuba/handbook-security-architecture"
+  },
+  "language": "en",
+  "chapters": [
+    {
+      "number": 6,
+      "title": "Identity Architecture",
+      "file": "manuscript/chapters/ch06-identity-architecture.qmd",
+      "sections": [
+        {
+          "section": "6.1",
+          "title": "The Identity Fabric",
+          "id": "sec-identity-fabric",
+          "level": 2
+        },
+        {
+          "section": "6.1.1",
+          "title": "Identity Populations and Sources of Truth",
+          "level": 3
+        },
+        {
+          "section": "6.1.2",
+          "title": "Directories, Identity Providers and Brokers",
+          "level": 3
+        },
+        {
+          "section": "6.1.3",
+          "title": "Consolidation and Coexistence",
+          "level": 3
+        },
+        {
+          "section": "6.1.4",
+          "title": "Attribute and Claims Architecture",
+          "level": 3
+        },
+        {
+          "section": "6.1.5",
+          "title": "Identity as a Platform Service",
+          "level": 3
+        },
+        {
+          "section": "6.2",
+          "title": "Authentication Assurance and Phishing-Resistant Methods",
+          "id": "sec-authentication-assurance",
+          "level": 2
+        },
+        {
+          "section": "6.2.1",
+          "title": "Factors, Authenticators and Their Weaknesses",
+          "level": 3
+        },
+        {
+          "section": "6.2.2",
+          "title": "Assurance Levels: IAL, AAL and FAL",
+          "level": 3
+        },
+        {
+          "section": "6.2.3",
+          "title": "FIDO2, WebAuthn and Passkeys",
+          "level": 3
+        },
+        {
+          "section": "6.2.4",
+          "title": "Adaptive and Risk-Based Authentication",
+          "level": 3
+        },
+        {
+          "section": "6.2.5",
+          "title": "Passwordless Transition",
+          "level": 3
+        },
+        {
+          "section": "6.3",
+          "title": "Federation Architecture",
+          "id": "sec-federation-architecture",
+          "level": 2
+        },
+        {
+          "section": "6.3.1",
+          "title": "SAML 2.0",
+          "level": 3
+        },
+        {
+          "section": "6.3.2",
+          "title": "OpenID Connect",
+          "level": 3
+        },
+        {
+          "section": "6.3.3",
+          "title": "OAuth 2.0 and OAuth 2.1 Flows",
+          "level": 3
+        },
+        {
+          "section": "6.3.4",
+          "title": "Token Exchange and Delegation Chains",
+          "level": 3
+        },
+        {
+          "section": "6.3.5",
+          "title": "High-Assurance Profiles: FAPI 2.0",
+          "level": 3
+        },
+        {
+          "section": "6.4",
+          "title": "Session and Token Architecture",
+          "id": "sec-session-token-architecture",
+          "level": 2
+        },
+        {
+          "section": "6.4.1",
+          "title": "Opaque Tokens and Introspection",
+          "level": 3
+        },
+        {
+          "section": "6.4.2",
+          "title": "JSON Web Tokens: Structure and Validation",
+          "level": 3
+        },
+        {
+          "section": "6.4.3",
+          "title": "Access Token Profile and Lifetimes",
+          "level": 3
+        },
+        {
+          "section": "6.4.4",
+          "title": "Refresh Tokens, Proof-of-Possession and Revocation",
+          "level": 3
+        },
+        {
+          "section": "6.4.5",
+          "title": "Browser Applications and the Back End for Front End",
+          "level": 3
+        },
+        {
+          "section": "6.5",
+          "title": "The Identity Attack Surface",
+          "id": "sec-identity-attack-surface",
+          "level": 2
+        },
+        {
+          "section": "6.5.1",
+          "title": "Credential and Authentication Attacks",
+          "level": 3
+        },
+        {
+          "section": "6.5.2",
+          "title": "Token and Session Theft",
+          "level": 3
+        },
+        {
+          "section": "6.5.3",
+          "title": "Recovery, Help Desk and Enrolment Attacks",
+          "level": 3
+        },
+        {
+          "section": "6.5.4",
+          "title": "Federation and Identity Infrastructure Attacks",
+          "level": 3
+        },
+        {
+          "section": "6.5.5",
+          "title": "Designing for Identity Resilience",
+          "level": 3
+        },
+        {
+          "section": "6.6",
+          "title": "Worked Example — Consolidating Three Workforce Directories",
+          "id": "sec-identity-worked-example",
+          "level": 2
+        },
+        {
+          "section": "6.7",
+          "title": "Further Reading",
+          "level": 2
+        }
+      ],
+      "when_to_use": [
+        "The organization runs several directories and identity providers, and nobody owns the whole picture.",
+        "Multi-factor authentication is deployed, but phishing and push-fatigue attacks still succeed.",
+        "Teams implement OAuth 2.0 and OpenID Connect differently and validate tokens inconsistently.",
+        "Dismissed employees or compromised accounts keep access for hours or days after revocation.",
+        "Incident reports increasingly start with \"the attacker logged in with valid credentials\"."
+      ],
+      "key_takeaway": "Design identity as a fabric with one authoritative source per population and a small number of providers; set authentication assurance by risk and make it phishing-resistant for privileged and high-value access; standardize federation on current OAuth 2.0 and OpenID Connect profiles; keep tokens short-lived, audience-bound and, where it matters, sender-constrained; and defend identity systems as the crown jewels they are.",
+      "pitfalls": [
+        {
+          "name": "Email address as the identifier",
+          "text": "Email address as the identifier. Applications key accounts on email addresses, which change and are reassigned, so a new employee inherits a former employee's data or access. Use a stable, opaque identifier per subject and treat email as an attribute.",
+          "fix": "Applications key accounts on email addresses, which change and are reassigned, so a new employee inherits a former employee's data or access. Use a stable, opaque identifier per subject and treat email as an attribute.",
+          "where": {
+            "section": "6.1.5",
+            "title": "Identity as a Platform Service",
+            "id": "sec-identity-fabric"
+          }
+        },
+        {
+          "name": "A strong front door with a weak back door",
+          "text": "A strong front door with a weak back door. Administrators authenticate with security keys, but account recovery falls back to SMS or a help-desk call that only checks the employee number. Design recovery to the same assurance as primary authentication, and test it as an attack path.",
+          "fix": "Administrators authenticate with security keys, but account recovery falls back to SMS or a help-desk call that only checks the employee number. Design recovery to the same assurance as primary authentication, and test it as an attack path.",
+          "where": {
+            "section": "6.2.5",
+            "title": "Passwordless Transition",
+            "id": "sec-authentication-assurance"
+          }
+        },
+        {
+          "name": "ID tokens sent to APIs",
+          "text": "ID tokens sent to APIs. Clients forward the OIDC ID token as a bearer credential, and APIs accept it, ignoring that its audience is the client and its claims describe authentication. Use access tokens with the API as audience, and reject ID tokens at every resource server.",
+          "fix": "Clients forward the OIDC ID token as a bearer credential, and APIs accept it, ignoring that its audience is the client and its claims describe authentication. Use access tokens with the API as audience, and reject ID tokens at every resource server.",
+          "where": {
+            "section": "6.3.5",
+            "title": "High-Assurance Profiles: FAPI 2.0",
+            "id": "sec-federation-architecture"
+          }
+        },
+        {
+          "name": "Validation written by every team",
+          "text": "Validation written by every team. Each service parses JWTs with its own code, some skipping audience checks or accepting any algorithm the header names. Provide one validation library or gateway policy, configured with issuer, audience and algorithms, and test services for token confusion.",
+          "fix": "Each service parses JWTs with its own code, some skipping audience checks or accepting any algorithm the header names. Provide one validation library or gateway policy, configured with issuer, audience and algorithms, and test services for token confusion.",
+          "where": {
+            "section": "6.4.5",
+            "title": "Browser Applications and the Back End for Front End",
+            "id": "sec-session-token-architecture"
+          }
+        },
+        {
+          "name": "Identity systems administered like ordinary servers",
+          "text": "Identity systems administered like ordinary servers. Domain controllers and identity provider consoles are managed from everyday workstations by accounts that also browse the web. Administer identity systems from dedicated tier 0 workstations with phishing-resistant authentication, and monitor every change to trusts, keys and applications.",
+          "fix": "Domain controllers and identity provider consoles are managed from everyday workstations by accounts that also browse the web. Administer identity systems from dedicated tier 0 workstations with phishing-resistant authentication, and monitor every change to trusts, keys and applications.",
+          "where": {
+            "section": "6.5.5",
+            "title": "Designing for Identity Resilience",
+            "id": "sec-identity-attack-surface"
+          }
+        }
+      ],
+      "decisions": [
+        {
+          "question": "Choose the target workforce identity topology.",
+          "options": [
+            {
+              "option": "One cloud identity provider, legacy directory contained",
+              "choose_when": "Mostly cloud and software-as-a-service estate",
+              "consequences": "Modern protocols and one policy point; legacy applications need bridging"
+            },
+            {
+              "option": "On-premises directory as primary, federated to the cloud",
+              "choose_when": "Large legacy estate; strict data residency",
+              "consequences": "Familiar operations; carries legacy protocols and attack paths forward"
+            },
+            {
+              "option": "Broker over several providers",
+              "choose_when": "Frequent acquisitions; federated business units",
+              "consequences": "Flexibility and exit options; additional component to secure and run"
+            }
+          ],
+          "where": {
+            "section": "6.1.5",
+            "title": "Identity as a Platform Service",
+            "id": "sec-identity-fabric"
+          }
+        },
+        {
+          "question": "Choose the passkey type for a population.",
+          "options": [
+            {
+              "option": "Synced passkeys",
+              "choose_when": "Customers and most employees",
+              "consequences": "Easy recovery and good usability; key location depends on the credential manager"
+            },
+            {
+              "option": "Device-bound passkeys on managed devices or security keys",
+              "choose_when": "Administrators; high-risk roles; AAL3",
+              "consequences": "Strong control of key location; lost devices require managed recovery"
+            },
+            {
+              "option": "Mixed by role",
+              "choose_when": "Diverse workforce",
+              "consequences": "Proportionate assurance; more policies to explain and operate"
+            }
+          ],
+          "where": {
+            "section": "6.2.5",
+            "title": "Passwordless Transition",
+            "id": "sec-authentication-assurance"
+          }
+        },
+        {
+          "question": "Choose how user identity travels across a chain of services.",
+          "options": [
+            {
+              "option": "Pass the original token through",
+              "choose_when": "Short chains inside one trust domain",
+              "consequences": "Simple; a compromised service can replay the token anywhere it is accepted"
+            },
+            {
+              "option": "Token exchange per hop with audience restriction",
+              "choose_when": "Many services; sensitive downstream actions",
+              "consequences": "Least privilege per hop and clear audit; more calls to the authorization server"
+            },
+            {
+              "option": "Service identity only, user context as a claim",
+              "choose_when": "Back-end batch or event processing",
+              "consequences": "Simple trust; weaker attribution to the user"
+            }
+          ],
+          "where": {
+            "section": "6.3.5",
+            "title": "High-Assurance Profiles: FAPI 2.0",
+            "id": "sec-federation-architecture"
+          }
+        },
+        {
+          "question": "Choose the access token format for an API tier.",
+          "options": [
+            {
+              "option": "Opaque tokens with introspection",
+              "choose_when": "External clients; immediate revocation required",
+              "consequences": "Private and revocable; runtime dependency on the authorization server"
+            },
+            {
+              "option": "Self-contained JWTs with short lifetimes",
+              "choose_when": "Internal services; high request volumes",
+              "consequences": "Local validation and scale; revocation limited to lifetime unless events are consumed"
+            },
+            {
+              "option": "Opaque at the edge, internal JWTs behind the gateway",
+              "choose_when": "Mixed external and internal consumers",
+              "consequences": "Combines revocation and scale; gateway becomes critical"
+            }
+          ],
+          "where": {
+            "section": "6.4.5",
+            "title": "Browser Applications and the Back End for Front End",
+            "id": "sec-session-token-architecture"
+          }
+        },
+        {
+          "question": "Choose how a critical site authenticates during an identity provider outage.",
+          "options": [
+            {
+              "option": "No offline authentication",
+              "choose_when": "Site can stop without material harm",
+              "consequences": "Simplest and strongest; outage stops the site"
+            },
+            {
+              "option": "Cached authentication with limited scope and duration",
+              "choose_when": "Site must continue critical functions",
+              "consequences": "Business continues; cached credentials extend exposure"
+            },
+            {
+              "option": "Local break-glass accounts",
+              "choose_when": "Rare emergencies; small number of trusted staff",
+              "consequences": "Last-resort access; accounts must be vaulted, monitored and tested"
+            }
+          ],
+          "where": {
+            "section": "6.5.5",
+            "title": "Designing for Identity Resilience",
+            "id": "sec-identity-attack-surface"
+          }
+        }
+      ],
+      "review_checklist": [
+        "Each identity population has one authoritative source, a stable identifier and a defined lifecycle.",
+        "Directories, providers and trusts are inventoried, and two-way trusts are justified or removed.",
+        "Assurance levels are set per transaction, with phishing-resistant authentication for privileged and high-value access.",
+        "Recovery and enrolment processes meet the same assurance as primary authentication.",
+        "Federation follows a published profile: authorization code with PKCE, no implicit or password grants, and a high-assurance profile for sensitive APIs.",
+        "Tokens are validated by shared libraries or gateways, with short lifetimes, rotation and sender constraint where theft is serious.",
+        "Revocation targets are tested end to end for every application serving important services."
+      ],
+      "id": "sec-identity-architecture",
+      "terms": [
+        {
+          "term": "AAL",
+          "meaning": "Authenticator assurance level: the NIST SP 800-63 measure of confidence that the person authenticating controls the authenticator, from AAL1 to AAL3.",
+          "sections": [
+            "6.2.2"
+          ]
+        },
+        {
+          "term": "Back end for front end (BFF)",
+          "meaning": "A server-side component that holds tokens on behalf of a browser application, which keeps only a secure session cookie.",
+          "sections": [
+            "6.4.5"
+          ]
+        },
+        {
+          "term": "DPoP",
+          "meaning": "Demonstrating proof of possession: an OAuth mechanism that binds tokens to a key held by the client.",
+          "sections": [
+            "6.4.4"
+          ]
+        },
+        {
+          "term": "FAPI 2.0",
+          "meaning": "A high-assurance security profile of OAuth and OpenID Connect, originally for financial APIs.",
+          "sections": [
+            "6.3.5"
+          ]
+        },
+        {
+          "term": "Federation",
+          "meaning": "Trust between identity providers and applications so that users authenticate once and present assertions or tokens elsewhere.",
+          "sections": [
+            "6.3"
+          ]
+        },
+        {
+          "term": "IAL",
+          "meaning": "Identity assurance level: the NIST SP 800-63 measure of confidence in identity proofing.",
+          "sections": [
+            "6.2.2"
+          ]
+        },
+        {
+          "term": "Identity provider (IdP)",
+          "meaning": "The service that authenticates users and issues assertions or tokens to applications.",
+          "sections": [
+            "6.1.2"
+          ]
+        },
+        {
+          "term": "Passkey",
+          "meaning": "A FIDO credential that replaces passwords with a key pair bound to a site, synced or bound to a device.",
+          "sections": [
+            "6.2.3"
+          ]
+        },
+        {
+          "term": "Phishing-resistant authentication",
+          "meaning": "Authentication that cannot be relayed by a fake site, such as passkeys or certificate-based methods.",
+          "sections": [
+            "6.2.3"
+          ]
+        },
+        {
+          "term": "Step-up authentication",
+          "meaning": "Requiring stronger or fresher authentication for a risky action.",
+          "sections": [
+            "6.2.4"
+          ]
+        },
+        {
+          "term": "Token exchange",
+          "meaning": "An OAuth flow in which a service exchanges a token for another restricted to a new audience or delegation.",
+          "sections": [
+            "6.3.4"
+          ]
+        }
+      ]
+    }
+  ],
+  "glossary": [
+    {
+      "term": "AAL",
+      "meaning": "Authenticator assurance level: the NIST SP 800-63 measure of confidence that the person authenticating controls the authenticator, from AAL1 to AAL3.",
+      "sections": [
+        "6.2.2"
+      ]
+    },
+    {
+      "term": "ABAC",
+      "meaning": "Attribute-based access control: authorization decided by policies over attributes of the subject, resource, action and context.",
+      "sections": [
+        "7.1.2"
+      ]
+    },
+    {
+      "term": "Abuse case",
+      "meaning": "A description of how a feature can be misused for gain or harm, used to design limits and invariants.",
+      "sections": [
+        "17.5.2"
+      ]
+    },
+    {
+      "term": "Account takeover (ATO)",
+      "meaning": "The use of a customer's or employee's account by an attacker, usually after credential stuffing, phishing or recovery abuse.",
+      "sections": [
+        "8.2.1"
+      ]
+    },
+    {
+      "term": "ACME",
+      "meaning": "Automatic Certificate Management Environment: the protocol for automated issuance and renewal of certificates.",
+      "sections": [
+        "9.4.3"
+      ]
+    },
+    {
+      "term": "Admission control",
+      "meaning": "Policy evaluated when a workload is deployed to a cluster, rejecting images or configurations that break the standard.",
+      "sections": [
+        "13.2.3"
+      ]
+    },
+    {
+      "term": "AI platform",
+      "meaning": "A shared platform that provides a model gateway, approved models, evaluation and curated retrieval to teams building AI features.",
+      "sections": [
+        "20.2.1"
+      ]
+    },
+    {
+      "term": "Assume breach",
+      "meaning": "A design stance that asks what an attacker who controls a component can reach next, and limits it.",
+      "sections": [
+        "21.1.1"
+      ]
+    },
+    {
+      "term": "Attack path",
+      "meaning": "A sequence of identities, permissions, hosts and weaknesses that leads an attacker from an entry point to a crown jewel.",
+      "sections": [
+        "4.4.2"
+      ]
+    },
+    {
+      "term": "Attack surface management",
+      "meaning": "Continuous discovery and assessment of an organization's internet-facing assets and exposures.",
+      "sections": [
+        "19.4.4"
+      ]
+    },
+    {
+      "term": "Attestation",
+      "meaning": "Evidence, produced by hardware or a platform, that a workload or device is what it claims to be and runs in a known state.",
+      "sections": [
+        "9.2.2",
+        "13.4.2"
+      ]
+    },
+    {
+      "term": "Back end for front end (BFF)",
+      "meaning": "A server-side component that holds tokens on behalf of a browser application, which keeps only a secure session cookie.",
+      "sections": [
+        "6.4.5"
+      ]
+    },
+    {
+      "term": "Blast radius",
+      "meaning": "The set of systems, data and identities affected when one component or credential is compromised.",
+      "sections": [
+        "21.1.2"
+      ]
+    },
+    {
+      "term": "BOLA",
+      "meaning": "Broken object-level authorization: an API returns or changes objects the caller is not entitled to, because it checks only the token's scope.",
+      "sections": [
+        "17.2.3"
+      ]
+    },
+    {
+      "term": "Break-glass access",
+      "meaning": "Emergency access used when normal privileged access fails, with sealed credentials, a two-person rule and alerting.",
+      "sections": [
+        "7.4.5"
+      ]
+    },
+    {
+      "term": "Business attribute",
+      "meaning": "A property the business needs from a service, such as available, accurate or auditable, used as a security objective in SABSA.",
+      "sections": [
+        "1.3.5",
+        "3.1.2"
+      ]
+    },
+    {
+      "term": "CASB",
+      "meaning": "Cloud access security broker: a service that discovers and controls the use of cloud applications, now usually part of a security service edge.",
+      "sections": [
+        "10.4.2"
+      ]
+    },
+    {
+      "term": "Cell",
+      "meaning": "An independent partition of a system or estate, so that a failure or compromise affects only part of it.",
+      "sections": [
+        "21.1.3"
+      ]
+    },
+    {
+      "term": "CIAM",
+      "meaning": "Customer identity and access management: the platform for customer registration, sign-in, consent and account recovery.",
+      "sections": [
+        "8.1"
+      ]
+    },
+    {
+      "term": "Clean room (data)",
+      "meaning": "An environment in which parties analyse combined data under agreed rules without seeing each other's records.",
+      "sections": [
+        "14.5.5"
+      ]
+    },
+    {
+      "term": "Clean room (recovery)",
+      "meaning": "An isolated recovery environment in which systems are rebuilt and checked before they return to production.",
+      "sections": [
+        "21.2.4"
+      ]
+    },
+    {
+      "term": "CNAPP",
+      "meaning": "Cloud-native application protection platform: a combination of posture management, workload protection and entitlement analysis for cloud estates.",
+      "sections": [
+        "12.4.4"
+      ]
+    },
+    {
+      "term": "Common control framework",
+      "meaning": "One set of controls, held as data, mapped to every obligation the organization must meet.",
+      "sections": [
+        "5.3.2"
+      ]
+    },
+    {
+      "term": "Compensating control",
+      "meaning": "A control that reduces the risk of a requirement that cannot be met as written.",
+      "sections": [
+        "5.2.5",
+        "22.4.2"
+      ]
+    },
+    {
+      "term": "Conduit",
+      "meaning": "In IEC 62443, the defined communication path between two zones, with its own security requirements.",
+      "sections": [
+        "18.2.1"
+      ]
+    },
+    {
+      "term": "Confidential computing",
+      "meaning": "Processing data inside hardware-based trusted execution environments that protect it from the host.",
+      "sections": [
+        "13.4.1"
+      ]
+    },
+    {
+      "term": "Continuous control monitoring",
+      "meaning": "Automated, frequent testing of controls against their full population, replacing periodic sampling where possible.",
+      "sections": [
+        "5.4.3",
+        "22.3.3"
+      ]
+    },
+    {
+      "term": "Control",
+      "meaning": "A safeguard with a testable statement that treats one or more risks.",
+      "sections": [
+        "1.4.4"
+      ]
+    },
+    {
+      "term": "Crown jewel",
+      "meaning": "An asset whose compromise would cause the greatest harm to the organization.",
+      "sections": [
+        "4.4.1"
+      ]
+    },
+    {
+      "term": "Crypto-agility",
+      "meaning": "The ability to replace algorithms, parameters and keys without redesigning systems.",
+      "sections": [
+        "15.1.4"
+      ]
+    },
+    {
+      "term": "Crypto-shredding",
+      "meaning": "Making data unreadable by destroying the keys that encrypt it, used for deletion in streams and backups.",
+      "sections": [
+        "16.4.2"
+      ]
+    },
+    {
+      "term": "Cryptographic inventory",
+      "meaning": "The record of where algorithms, keys, certificates and libraries are used, with owners and expiry.",
+      "sections": [
+        "15.1.1"
+      ]
+    },
+    {
+      "term": "CSP",
+      "meaning": "Content security policy: a browser mechanism that restricts which scripts, frames and connections a page may use.",
+      "sections": [
+        "17.3.2"
+      ]
+    },
+    {
+      "term": "CSPM",
+      "meaning": "Cloud security posture management: continuous checking of cloud configurations against policies.",
+      "sections": [
+        "12.4.1"
+      ]
+    },
+    {
+      "term": "Data loss prevention (DLP)",
+      "meaning": "Controls that detect and block the movement of sensitive data to unapproved destinations.",
+      "sections": [
+        "14.2.3"
+      ]
+    },
+    {
+      "term": "Data security posture management",
+      "meaning": "Discovery and classification of data stores and their exposure across clouds and SaaS.",
+      "sections": [
+        "14.1.3"
+      ]
+    },
+    {
+      "term": "Defence in depth",
+      "meaning": "Independent layers of controls, so that the failure of one does not expose the asset.",
+      "sections": [
+        "5.2.3"
+      ]
+    },
+    {
+      "term": "Differential privacy",
+      "meaning": "A mathematical guarantee that limits what can be learned about any individual from published statistics.",
+      "sections": [
+        "16.2.2"
+      ]
+    },
+    {
+      "term": "DPIA",
+      "meaning": "Data protection impact assessment: the GDPR assessment required before processing likely to result in high risk.",
+      "sections": [
+        "16.1.4"
+      ]
+    },
+    {
+      "term": "DPoP",
+      "meaning": "Demonstrating proof of possession: an OAuth mechanism that binds tokens to a key held by the client.",
+      "sections": [
+        "6.4.4"
+      ]
+    },
+    {
+      "term": "Enclave gateway",
+      "meaning": "A policy enforcement point at a site, such as a store, that controls access to local systems and caches policy for offline operation.",
+      "sections": [
+        "10.1.3",
+        "10.6"
+      ]
+    },
+    {
+      "term": "Envelope encryption",
+      "meaning": "Encrypting data with data keys that are themselves encrypted by key-encryption keys held in a key management service.",
+      "sections": [
+        "14.3.2"
+      ]
+    },
+    {
+      "term": "Exception",
+      "meaning": "An approved, time-limited departure from a standard or control, with compensating controls.",
+      "sections": [
+        "22.4.1"
+      ]
+    },
+    {
+      "term": "FAIR",
+      "meaning": "Factor Analysis of Information Risk: a model for quantifying risk as the frequency and magnitude of loss.",
+      "sections": [
+        "4.2.2"
+      ]
+    },
+    {
+      "term": "FAPI 2.0",
+      "meaning": "A high-assurance security profile of OAuth and OpenID Connect, originally for financial APIs.",
+      "sections": [
+        "6.3.5"
+      ]
+    },
+    {
+      "term": "Federation",
+      "meaning": "Trust between identity providers and applications so that users authenticate once and present assertions or tokens elsewhere.",
+      "sections": [
+        "6.3"
+      ]
+    },
+    {
+      "term": "Guardrail",
+      "meaning": "A preventive or detective control built into a platform, such as an organization policy in a landing zone.",
+      "sections": [
+        "12.2.2"
+      ]
+    },
+    {
+      "term": "Harvest now, decrypt later",
+      "meaning": "Recording encrypted traffic today to decrypt it once quantum computers can break current public-key cryptography.",
+      "sections": [
+        "15.4.1"
+      ]
+    },
+    {
+      "term": "HSM",
+      "meaning": "Hardware security module: a tamper-resistant device that generates, stores and uses keys.",
+      "sections": [
+        "15.2.2"
+      ]
+    },
+    {
+      "term": "Hybrid key exchange",
+      "meaning": "A key exchange that combines a classical and a post-quantum algorithm, secure if either holds.",
+      "sections": [
+        "15.4.3"
+      ]
+    },
+    {
+      "term": "IAL",
+      "meaning": "Identity assurance level: the NIST SP 800-63 measure of confidence in identity proofing.",
+      "sections": [
+        "6.2.2"
+      ]
+    },
+    {
+      "term": "Identity provider (IdP)",
+      "meaning": "The service that authenticates users and issues assertions or tokens to applications.",
+      "sections": [
+        "6.1.2"
+      ]
+    },
+    {
+      "term": "IGA",
+      "meaning": "Identity governance and administration: joiner, mover and leaver processes, access requests, reviews and separation of duties.",
+      "sections": [
+        "7.3"
+      ]
+    },
+    {
+      "term": "Immutable backup",
+      "meaning": "A backup that cannot be changed or deleted before its retention ends, even by administrators.",
+      "sections": [
+        "21.2.2"
+      ]
+    },
+    {
+      "term": "Impact tolerance",
+      "meaning": "The maximum tolerable disruption to an important business service, expressed as time or volume.",
+      "sections": [
+        "21.4.5"
+      ]
+    },
+    {
+      "term": "Important business service",
+      "meaning": "A service whose disruption would cause intolerable harm to customers, the market or the organization.",
+      "sections": [
+        "1.6",
+        "21.4"
+      ]
+    },
+    {
+      "term": "Key risk indicator (KRI)",
+      "meaning": "A measure that signals a change in the level of a risk, reported to executives and the board.",
+      "sections": [
+        "23.1.2"
+      ]
+    },
+    {
+      "term": "Landing zone",
+      "meaning": "The pre-configured cloud foundation of accounts, networks, identity, logging and guardrails into which workloads are deployed.",
+      "sections": [
+        "12.2"
+      ]
+    },
+    {
+      "term": "Least privilege",
+      "meaning": "Granting each identity only the permissions needed for its task, for only as long as needed.",
+      "sections": [
+        "1.1.5",
+        "12.3.2"
+      ]
+    },
+    {
+      "term": "LINDDUN",
+      "meaning": "A privacy threat modelling method covering linking, identifying, non-repudiation, detecting, data disclosure, unawareness and non-compliance.",
+      "sections": [
+        "16.1.2"
+      ]
+    },
+    {
+      "term": "Microsegmentation",
+      "meaning": "Fine-grained segmentation that controls traffic between individual workloads rather than between networks.",
+      "sections": [
+        "11.1.3"
+      ]
+    },
+    {
+      "term": "Minimum viable company (MVC)",
+      "meaning": "The smallest set of services, data and people the organization needs to keep operating after a severe attack.",
+      "sections": [
+        "21.4.1"
+      ]
+    },
+    {
+      "term": "ML-KEM, ML-DSA, SLH-DSA",
+      "meaning": "The post-quantum key encapsulation and signature algorithms standardized in FIPS 203, 204 and 205.",
+      "sections": [
+        "15.4.2"
+      ]
+    },
+    {
+      "term": "Model gateway",
+      "meaning": "A component through which all calls to AI models pass, applying authentication, guardrails, logging and quotas.",
+      "sections": [
+        "20.2.1"
+      ]
+    },
+    {
+      "term": "mTLS",
+      "meaning": "Mutual TLS: TLS in which both client and server authenticate with certificates.",
+      "sections": [
+        "9.4.4"
+      ]
+    },
+    {
+      "term": "NAC",
+      "meaning": "Network access control: admission of devices to a network segment based on their identity and posture.",
+      "sections": [
+        "11.6"
+      ]
+    },
+    {
+      "term": "Non-human identity (NHI)",
+      "meaning": "An identity used by software rather than a person: service accounts, workload identities, API keys, certificates and agents.",
+      "sections": [
+        "9.1.1"
+      ]
+    },
+    {
+      "term": "OSCAL",
+      "meaning": "Open Security Controls Assessment Language: NIST formats for control catalogues, component definitions and assessment results.",
+      "sections": [
+        "22.3.1"
+      ]
+    },
+    {
+      "term": "OT",
+      "meaning": "Operational technology: systems that monitor and control physical processes, such as warehouse automation and building management.",
+      "sections": [
+        "18.1.2"
+      ]
+    },
+    {
+      "term": "P2PE",
+      "meaning": "Point-to-point encryption: card data encrypted in a validated terminal and decrypted only by the payment provider.",
+      "sections": [
+        "18.3.2"
+      ]
+    },
+    {
+      "term": "PAM",
+      "meaning": "Privileged access management: vaulting, brokering, just-in-time elevation and session control for privileged accounts.",
+      "sections": [
+        "7.4.3"
+      ]
+    },
+    {
+      "term": "Passkey",
+      "meaning": "A FIDO credential that replaces passwords with a key pair bound to a site, synced or bound to a device.",
+      "sections": [
+        "6.2.3"
+      ]
+    },
+    {
+      "term": "Paved road",
+      "meaning": "A supported, secure-by-default way to build or run something, offered as a platform or template.",
+      "sections": [
+        "2.3.3",
+        "5.5.4"
+      ]
+    },
+    {
+      "term": "PAW",
+      "meaning": "Privileged access workstation: a dedicated, hardened device used only for administration.",
+      "sections": [
+        "7.4.2"
+      ]
+    },
+    {
+      "term": "PDP and PEP",
+      "meaning": "Policy decision point and policy enforcement point: the components that decide and enforce access.",
+      "sections": [
+        "7.2.1",
+        "10.1"
+      ]
+    },
+    {
+      "term": "Phishing-resistant authentication",
+      "meaning": "Authentication that cannot be relayed by a fake site, such as passkeys or certificate-based methods.",
+      "sections": [
+        "6.2.3"
+      ]
+    },
+    {
+      "term": "PKI",
+      "meaning": "Public key infrastructure: the hierarchy of certificate authorities, policies and services that issue and revoke certificates.",
+      "sections": [
+        "15.3"
+      ]
+    },
+    {
+      "term": "Policy as code",
+      "meaning": "Policies expressed in a machine-readable language, versioned, tested and enforced automatically.",
+      "sections": [
+        "10.1.5",
+        "22.3.2"
+      ]
+    },
+    {
+      "term": "Post-quantum cryptography (PQC)",
+      "meaning": "Public-key algorithms believed secure against quantum computers.",
+      "sections": [
+        "15.4"
+      ]
+    },
+    {
+      "term": "Prompt injection",
+      "meaning": "Instructions placed in input or retrieved content that cause an AI model to act against its intended use.",
+      "sections": [
+        "20.1.2"
+      ]
+    },
+    {
+      "term": "Protect surface",
+      "meaning": "In zero trust, a small set of critical data, applications, assets and services around which controls are designed first.",
+      "sections": [
+        "10.5.1"
+      ]
+    },
+    {
+      "term": "Pseudonymization",
+      "meaning": "Replacing identifiers with pseudonyms so that data cannot be attributed to a person without separately held information.",
+      "sections": [
+        "14.4.3"
+      ]
+    },
+    {
+      "term": "Purple team",
+      "meaning": "A joint exercise in which attackers and defenders work together to test and improve detection and controls.",
+      "sections": [
+        "21.5.3"
+      ]
+    },
+    {
+      "term": "ReBAC",
+      "meaning": "Relationship-based access control: authorization decided by relationships between subjects and objects.",
+      "sections": [
+        "7.1.3"
+      ]
+    },
+    {
+      "term": "Recovery vault",
+      "meaning": "An isolated environment, with its own identity, that holds immutable copies of the data and configuration needed for recovery.",
+      "sections": [
+        "21.2.3"
+      ]
+    },
+    {
+      "term": "Reference security architecture",
+      "meaning": "A reusable design for a recurring type of system, with threats, controls and patterns.",
+      "sections": [
+        "3.5.1"
+      ]
+    },
+    {
+      "term": "Residual risk",
+      "meaning": "The risk that remains after treatment, compared with appetite and accepted by an authorized owner.",
+      "sections": [
+        "4.5.3"
+      ]
+    },
+    {
+      "term": "Retrieval-augmented generation (RAG)",
+      "meaning": "Supplying an AI model with documents retrieved at query time, which makes retrieval a security boundary.",
+      "sections": [
+        "20.2.4"
+      ]
+    },
+    {
+      "term": "Risk appetite",
+      "meaning": "The amount and type of risk an organization is willing to take, expressed in terms that guide design.",
+      "sections": [
+        "4.1.4"
+      ]
+    },
+    {
+      "term": "SABSA",
+      "meaning": "A business-driven method for security architecture that derives controls from business attributes across layers.",
+      "sections": [
+        "3.1"
+      ]
+    },
+    {
+      "term": "SASE",
+      "meaning": "Secure access service edge: networking and security services delivered together from the cloud.",
+      "sections": [
+        "10.4.3"
+      ]
+    },
+    {
+      "term": "SBOM",
+      "meaning": "Software bill of materials: an inventory of the components in a software product.",
+      "sections": [
+        "19.1.5"
+      ]
+    },
+    {
+      "term": "SCIM",
+      "meaning": "System for Cross-domain Identity Management: the standard API for provisioning and deprovisioning accounts.",
+      "sections": [
+        "7.3.5"
+      ]
+    },
+    {
+      "term": "Secrets manager",
+      "meaning": "A service that stores, issues and rotates secrets, ideally as short-lived dynamic credentials.",
+      "sections": [
+        "9.3.2"
+      ]
+    },
+    {
+      "term": "Security architecture",
+      "meaning": "The design of the controls an organization relies on: which risks they treat, where they sit, how they depend on each other and how they are assured.",
+      "sections": [
+        "1.1.1"
+      ]
+    },
+    {
+      "term": "Security champion",
+      "meaning": "A member of a delivery team who spends part of their time on security and is the first point of contact for the practice.",
+      "sections": [
+        "2.2.3"
+      ]
+    },
+    {
+      "term": "Security debt",
+      "meaning": "Known gaps between the security architecture as built and the target, recorded with risk, interest and a repayment plan.",
+      "sections": [
+        "2.5.1"
+      ]
+    },
+    {
+      "term": "Security level (SL)",
+      "meaning": "In IEC 62443, the target strength of protection of a zone or conduit against attackers of increasing capability.",
+      "sections": [
+        "18.2.2"
+      ]
+    },
+    {
+      "term": "Security service",
+      "meaning": "A reusable security capability, such as identity and access or key management, provided to many systems.",
+      "sections": [
+        "1.4.4"
+      ]
+    },
+    {
+      "term": "Separation of duties",
+      "meaning": "Dividing tasks so that no single identity can complete a sensitive action alone.",
+      "sections": [
+        "7.3.4"
+      ]
+    },
+    {
+      "term": "Service mesh",
+      "meaning": "An infrastructure layer that handles service-to-service traffic, typically with mutual TLS and authorization.",
+      "sections": [
+        "11.2.3"
+      ]
+    },
+    {
+      "term": "Shadow SaaS",
+      "meaning": "SaaS adopted without review, often discovered through network or identity logs.",
+      "sections": [
+        "19.2.1"
+      ]
+    },
+    {
+      "term": "Shared responsibility model",
+      "meaning": "The division of security responsibilities between a cloud or SaaS provider and its customer.",
+      "sections": [
+        "12.1.1"
+      ]
+    },
+    {
+      "term": "SPIFFE",
+      "meaning": "Secure Production Identity Framework for Everyone: a standard for workload identities across platforms.",
+      "sections": [
+        "9.2.4"
+      ]
+    },
+    {
+      "term": "SSE",
+      "meaning": "Security service edge: cloud-delivered secure web gateway, CASB and zero trust network access.",
+      "sections": [
+        "10.4.2"
+      ]
+    },
+    {
+      "term": "SSPM",
+      "meaning": "SaaS security posture management: continuous checking of SaaS configurations and integrations.",
+      "sections": [
+        "19.2.2"
+      ]
+    },
+    {
+      "term": "Statement of Applicability (SoA)",
+      "meaning": "The ISO/IEC 27001 document that lists the Annex A controls, whether they apply and why.",
+      "sections": [
+        "3.3.2"
+      ]
+    },
+    {
+      "term": "Step-up authentication",
+      "meaning": "Requiring stronger or fresher authentication for a risky action.",
+      "sections": [
+        "6.2.4"
+      ]
+    },
+    {
+      "term": "Threat model",
+      "meaning": "A structured analysis of what can go wrong with a system and what the design does about it.",
+      "sections": [
+        "4.3"
+      ]
+    },
+    {
+      "term": "Tiering (privilege)",
+      "meaning": "Separating administrative identities and devices by the control planes they manage, so that lower tiers cannot reach higher ones.",
+      "sections": [
+        "7.4.1"
+      ]
+    },
+    {
+      "term": "Token exchange",
+      "meaning": "An OAuth flow in which a service exchanges a token for another restricted to a new audience or delegation.",
+      "sections": [
+        "6.3.4"
+      ]
+    },
+    {
+      "term": "Tokenization",
+      "meaning": "Replacing a sensitive value with a token that has no exploitable meaning, with a controlled service to recover the value.",
+      "sections": [
+        "14.4.1"
+      ]
+    },
+    {
+      "term": "Tool gateway",
+      "meaning": "A component that mediates an AI agent's use of tools, applying policy and delegated credentials.",
+      "sections": [
+        "20.3.2"
+      ]
+    },
+    {
+      "term": "Trust boundary",
+      "meaning": "A point at which data or control passes between parties or components with different levels of trust.",
+      "sections": [
+        "4.3.1",
+        "11.1"
+      ]
+    },
+    {
+      "term": "WAAP",
+      "meaning": "Web application and API protection: edge services that combine web application firewall, API protection, bot management and DDoS protection.",
+      "sections": [
+        "11.3.2"
+      ]
+    },
+    {
+      "term": "Workload identity",
+      "meaning": "An identity issued by a platform to a running workload, used instead of static secrets.",
+      "sections": [
+        "9.2.1"
+      ]
+    },
+    {
+      "term": "Zero trust architecture",
+      "meaning": "An architecture in which no request is trusted because of its network location; each is decided on identity, device and context.",
+      "sections": [
+        "10.1.1"
+      ]
+    },
+    {
+      "term": "Zone",
+      "meaning": "A group of systems with similar risk, function and trust, separated from others by enforcement points.",
+      "sections": [
+        "11.1.1",
+        "18.2.1"
+      ]
+    },
+    {
+      "term": "ZTNA",
+      "meaning": "Zero trust network access: access to individual applications based on identity and device, without network-level access.",
+      "sections": [
+        "10.4.1"
+      ]
+    }
+  ]
+}

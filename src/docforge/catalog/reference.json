@@ -2,6 +2,7 @@
   "families": {
     "architecture": "Architecture",
     "career": "Career",
+    "learning": "Learning",
     "decks": "Presentations",
     "business": "Business",
     "security": "Security"
@@ -1568,6 +1569,49 @@
         }
       ]
     },
+    "flashcards": {
+      "family": "learning",
+      "title": "Flashcards",
+      "purpose": "Review cards for a book's chapters - terms, pitfalls and decisions quoted from one edition, each citing its section.",
+      "sections": [
+        {
+          "title": "How to Use Them",
+          "required": true
+        },
+        {
+          "title": "Cards",
+          "required": true
+        }
+      ],
+      "standards": [],
+      "checks": [
+        {
+          "code": "flashcards_study",
+          "level": "error",
+          "when": "The study file is missing, unreadable or not `handbookforge.study/1`"
+        },
+        {
+          "code": "flashcards_chapter_unknown",
+          "level": "error",
+          "when": "A chapter in `chapters` is not in the study file"
+        },
+        {
+          "code": "flashcards_edition",
+          "level": "error",
+          "when": "`edition` differs from the study file's edition"
+        },
+        {
+          "code": "flashcards_book_url",
+          "level": "error",
+          "when": "`book_url` is not an `https://` address"
+        },
+        {
+          "code": "flashcards_empty",
+          "level": "warning",
+          "when": "The chosen chapters and kinds give no card"
+        }
+      ]
+    },
     "gap-analysis": {
       "family": "architecture",
       "title": "Gap Analysis",
@@ -2633,6 +2677,63 @@
           "code": "qas_no_high_priority",
           "level": "warning",
           "when": "No scenario is rated high importance"
+        }
+      ]
+    },
+    "quiz": {
+      "family": "learning",
+      "title": "Quiz",
+      "purpose": "A multiple-choice quiz built from a book's chapters with a fixed seed and an answer key that cites each section.",
+      "sections": [
+        {
+          "title": "Instructions",
+          "required": true
+        },
+        {
+          "title": "Questions",
+          "required": true
+        },
+        {
+          "title": "Answers",
+          "required": true
+        }
+      ],
+      "standards": [],
+      "checks": [
+        {
+          "code": "quiz_study",
+          "level": "error",
+          "when": "The study file is missing, unreadable or not `handbookforge.study/1`"
+        },
+        {
+          "code": "quiz_chapter_unknown",
+          "level": "error",
+          "when": "A chapter in `chapters` is not in the study file"
+        },
+        {
+          "code": "quiz_edition",
+          "level": "error",
+          "when": "`edition` differs from the study file's edition"
+        },
+        {
+          "code": "quiz_book_url",
+          "level": "error",
+          "when": "`book_url` is not an `https://` address"
+        },
+        {
+          "code": "quiz_empty",
+          "level": "warning",
+          "when": "The chosen chapters and kinds give no question"
+        },
+        {
+          "code": "quiz_answers_missing",
+          "level": "warning",
+          "when": "The draft has `<!-- quiz -->` but no `<!-- quiz-answers -->`"
+        },
+        {
+          "code": "quiz_few_options",
+          "level": "warning",
+          "when": "A question has fewer than three options"
         }
       ]
     },

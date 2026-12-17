@@ -1,0 +1,51 @@
+# Learning pack (`learning`)
+
+The `learning` pack turns a handbook into study material without a language model. A book writes
+its study data once per edition with HandbookForge (`handbookforge study --edition <version>`,
+schema `handbookforge.study/1`): the glossary, and the callouts every chapter carries (When to
+Use, Key Takeaway, Common Pitfall, Decision & Trade-off, Review Checklist), each with the section
+it comes from. DocForge reads that file and builds the same Word, PDF and site outputs as for any
+other document. Every card and question quotes the edition and cites its section, linked to the
+book's site when `book_url` is set; nothing is paraphrased or invented, and the same edition and
+seed always give the same document.
+
+## How to run it
+
+| Step | Command | Result |
+| --- | --- | --- |
+| 1. Study data | `handbookforge study --edition <version> -o study.json` in the book | The edition's glossary and callouts |
+| 2. Scaffold | `uv run docforge new <slug> --type <type>` | `workspace/<type>/<slug>/draft.md` |
+| 3. Write | copy `study.json` beside the draft, choose `chapters`, write the short introduction | Every section marked `[TODO]` until written |
+| 4. Build | `uv run docforge build workspace/<type>/<slug>/` | Word and PDF in the Handbook style |
+| 5. Check | `uv run docforge validate …` | The study file, its edition and the chapters |
+| 6. Publish | `uv run docforge publish workspace/<type>/<slug>/` | An immutable version with checksums |
+
+## Phases
+
+- **Review**: terms, pitfalls and decisions of a book's chapters, one card at a time (`flashcards`).
+- **Self-test**: multiple-choice questions with an answer key that cites each section (`quiz`).
+
+## Shared frontmatter
+
+| Field | Meaning |
+| --- | --- |
+| `study` | The book's `study.json`, beside the draft or from the project root (required) |
+| `chapters` | Chapter numbers to cover; all chapters when empty |
+| `book`, `edition` | Shown on the cover; `edition` must match the study file's |
+| `book_url` | The book's site (`https://`); each section reference links to it |
+
+## Generated content
+
+| Type | Markers |
+| --- | --- |
+| `flashcards` | `<!-- flashcards -->`: one table per chapter (kind, front, back, section) |
+| `quiz` | `<!-- quiz -->`: the questions; `<!-- quiz-answers -->`: the answer key |
+
+## In the browser
+
+`uv run docforge build <folder> --formats pdf,docx,viewer` also writes `draft.viewer/`, a page that
+works on its own (DesignForge's viewer, `DF-DEC-007`). Flashcards show one card at a time: flip it
+with a click or Space, mark it known (`2`) or to repeat (`1`, back to the end of the pile), shuffle
+with `S`. A quiz takes one answer per question, shows the right option and a link to the section,
+and ends with the score and the sections to reread. The PDF and Word built in the same run are the
+downloads. No answer leaves the reader's browser.

@@ -1,0 +1,31 @@
+pack_api: 1
+name: learning
+version: 1.0.0
+description: Study products made from a book's study data with no AI - flashcards and quizzes that quote the edition and cite its sections
+doc_types:
+  - flashcards
+  - quiz
+default_doc_type: flashcards
+family:
+  id: learning
+  title: Learning
+  new_command: true
+purposes:
+  flashcards: Review cards for a book's chapters - terms, pitfalls and decisions quoted from one edition, each citing its section.
+  quiz: A multiple-choice quiz built from a book's chapters with a fixed seed and an answer key that cites each section.
+site:
+  title: Learning
+  colour: "#0F766E"
+  phases:
+    - title: Review
+      summary: Terms, pitfalls and decisions of a book's chapters, to review one card at a time.
+      types: [flashcards]
+    - title: Self-test
+      summary: Multiple-choice questions built from the chapters, with an answer key that cites each section.
+      types: [quiz]
+  roles:
+    flashcards: Reader or trainer
+    quiz: Reader or trainer
+  order:
+    - flashcards
+    - quiz

@@ -108,7 +108,7 @@ def test_a_document_that_is_not_a_deck_is_refused(tmp_path: Path):
     ir = parse_draft_markdown(adr, root=REPO_ROOT)
     result = ViewerRenderer().render(ir, tmp_path / "draft.viewer", REPO_ROOT / "templates")
     assert not result.success
-    assert "not a deck" in (result.error_message or "")
+    assert "neither" in (result.error_message or "")
     assert not (tmp_path / "draft.viewer").exists()
 
 

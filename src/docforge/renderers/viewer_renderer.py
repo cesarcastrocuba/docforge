@@ -1,10 +1,14 @@
-"""The deck viewer: a presentation's slides in the browser, through DesignForge's viewer.
+"""The viewer: a document in the browser, through DesignForge's viewer (``DF-DEC-007``).
 
 ``docforge build <deck> --formats viewer`` writes ``<stem>.viewer/``: one PNG per slide, taken
 from the PDF of the same PPTX (so the browser shows exactly what PowerPoint shows), a viewer
 manifest with each slide's title, words and speaker notes, and DesignForge's stand-alone viewer page
 (``DF-DEC-007``). The words come from the draft, so a search or a screen reader gets the text that
 the picture shows. The PPTX and PDF built in the same run are offered as downloads.
+
+A type whose pack defines the ``viewer_items`` hook (the learning pack's flashcards and quiz) is
+shown as text instead: the hook gives the viewer mode (``cards``, ``quiz``) and the items, and the
+Word and PDF built in the same run are the downloads.
 """
 
 from __future__ import annotations
@@ -99,13 +103,6 @@ def viewer_manifest(
     ir: DocumentIR, pictures: List[Path], out_dir: Path, downloads: List[Dict[str, str]]
 ) -> Dict[str, Any]:
     """The DesignForge viewer manifest for the slides in *pictures*."""
-    from importlib.metadata import PackageNotFoundError, version
-
-    try:
-        __version__ = version("docforge")
-    except PackageNotFoundError:  # pragma: no cover - source checkout without install
-        __version__ = "unknown"
-
     fm = ir.frontmatter
     words = deck_items(ir)
     if len(words) != len(pictures):
@@ -129,7 +126,7 @@ def viewer_manifest(
         "title": fm.title or "Presentation",
         "language": (fm.language or "en").replace("_", "-"),
         "aspect": "16:9" if abs(width / height - 16 / 9) < 0.02 else f"{width}:{height}",
-        "generator": f"DocForge {__version__}",
+        "generator": _generator(),
         "items": items,
     }
     if downloads:
@@ -137,8 +134,32 @@ def viewer_manifest(
     return manifest
 
 
+def _generator() -> str:
+    from importlib.metadata import PackageNotFoundError, version
+
+    try:
+        return f"DocForge {version('docforge')}"
+    except PackageNotFoundError:  # pragma: no cover - source checkout without install
+        return "DocForge"
+
+
+def pack_viewer(ir: DocumentIR) -> Optional[Dict[str, Any]]:
+    """The viewer mode and items a pack gives for the draft's type, or None."""
+    from docforge.packs import pack_hook
+    from docforge.project import find_project_root
+
+    fm = ir.frontmatter
+    doc_type = getattr(fm, "doc_type", "") or ""
+    root = find_project_root(ir.source_file.parent) if ir.source_file else None
+    hook = pack_hook(doc_type, "viewer_items", root)
+    if hook is None:
+        return None
+    values = fm.model_dump() if hasattr(fm, "model_dump") else dict(vars(fm))
+    return hook(doc_type, values, str(ir.source_file) if ir.source_file else None, str(root) if root else None)
+
+
 class ViewerRenderer(BaseRenderer):
-    """A presentation as a folder that shows its slides in the browser."""
+    """A presentation, or a type whose pack gives viewer items, as a folder for the browser."""
 
     # The PDF built earlier in the same run, when there is one (set by the registry).
     source_pdf: Optional[Path] = None
@@ -151,12 +172,7 @@ class ViewerRenderer(BaseRenderer):
         from docforge.renderers.text_exports import is_deck
 
         if not is_deck(ir):
-            return RenderResult(
-                format="viewer",
-                success=False,
-                output_path=output_path,
-                error_message="The viewer shows presentations; this draft is not a deck.",
-            )
+            return self._render_items(ir, output_path)
         out_dir = output_path
         index = out_dir / "index.html"
         try:
@@ -187,6 +203,46 @@ class ViewerRenderer(BaseRenderer):
             viewer.write_viewer(out_dir, viewer_manifest(ir, pictures, out_dir, downloads))
             return RenderResult(format="viewer", success=True, output_path=index, page_count=len(pictures))
         except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as error:
+            return RenderResult(
+                format="viewer", success=False, output_path=index, error_message=f"Viewer failed: {error}"
+            )
+
+    def _render_items(self, ir: DocumentIR, output_path: Path) -> RenderResult:
+        index = output_path / "index.html"
+        try:
+            given = pack_viewer(ir)
+            if not given or not given.get("items"):
+                return RenderResult(
+                    format="viewer",
+                    success=False,
+                    output_path=output_path,
+                    error_message="The viewer shows presentations and the types whose pack gives viewer items; "
+                    "this draft is neither.",
+                )
+            from designforge import viewer
+
+            fm = ir.frontmatter
+            stem = output_path.name[: -len(".viewer")] if output_path.name.endswith(".viewer") else output_path.stem
+            downloads = [
+                {"href": f"../{stem}.{fmt}", "format": fmt, "label": label}
+                for fmt, label in (("pdf", "PDF"), ("docx", "Word"))
+                if (output_path.parent / f"{stem}.{fmt}").is_file()
+            ]
+            manifest: Dict[str, Any] = {
+                "schema": "designforge.viewer/1",
+                "mode": given["mode"],
+                "title": fm.title or "Document",
+                "language": (fm.language or "en").replace("_", "-"),
+                "generator": _generator(),
+                "items": given["items"],
+            }
+            if downloads:
+                manifest["downloads"] = downloads
+            if output_path.exists():
+                shutil.rmtree(output_path)
+            viewer.write_viewer(output_path, manifest)
+            return RenderResult(format="viewer", success=True, output_path=index, page_count=len(given["items"]))
+        except (OSError, RuntimeError, ValueError) as error:
             return RenderResult(
                 format="viewer", success=False, output_path=index, error_message=f"Viewer failed: {error}"
             )
