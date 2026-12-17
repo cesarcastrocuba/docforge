@@ -195,6 +195,21 @@ def _html(block: str) -> str:
 # --------------------------------------------------------------------------- pieces
 
 
+# The link to a sample in DesignForge's viewer (DF-DEC-008).
+VIEWER_LABEL = "Try it in the viewer"
+
+
+def _viewer_embed(sample: Sample, depth: int) -> str:
+    """The sample in DesignForge's viewer, inside the page, with a link to open it on its own."""
+    up = "../" * depth
+    href = f"{up}{escape(sample.viewer)}"
+    return (
+        f'<figure class="df-viewer-embed"><iframe src="{href}index.html" '
+        f'title="{escape(sample.title)}: in the viewer" loading="lazy"></iframe>'
+        f'<figcaption>The sample in the viewer. <a href="{href}">Open it full screen</a>.</figcaption></figure>'
+    )
+
+
 def _sample_card(sample: Sample, wide: bool = False, depth: int = 0) -> str:
     up = "../" * depth
     alt = f"First page of {escape(sample.title)}"
@@ -213,6 +228,8 @@ def _sample_card(sample: Sample, wide: bool = False, depth: int = 0) -> str:
         if image:
             image = f'<a href="{page}" tabindex="-1" aria-hidden="true">{image}</a>'
         links.insert(0, f'<a href="{page}">Read</a>')
+    if sample.viewer:
+        links.insert(0, f'<a href="{up}{escape(sample.viewer)}">{VIEWER_LABEL}</a>')
     return (
         f'<article class="df-sample{" df-wide" if wide else ""}" data-package="{escape(sample.package)}" '
         f'data-type="{escape(sample.doc_type)}">{image}<div><b>{title}</b>'
@@ -302,6 +319,8 @@ def sample_page(sample: Sample, out: Path, examples: Path = EXAMPLES) -> Optiona
             preview_block = f'<div class="df-doc-preview"><span class="df-preview-btn">{picture}</span></div>'
     head_cls = "df-doc-head df-has-preview" if sample.previews else "df-doc-head"
     card = f'<section class="{head_cls}"{style}>{main}{preview_block}</section>'
+    if sample.viewer:
+        card += _viewer_embed(sample, sample.path.count("/") + 2)
     header: Dict[str, Any] = {"title": sample.title}
     if meta.get("subtitle"):
         header["subtitle"] = meta["subtitle"]
@@ -637,6 +656,9 @@ def type_extras(doc_type: str, samples: List[Sample], text: str = "") -> Tuple[s
     mine = [s for s in samples if s.doc_type == doc_type and s.package != CORE]
     if mine:
         parts.append("\n## Sample\n")
+        for sample in mine:
+            if sample.viewer:
+                parts.append(_html(_viewer_embed(sample, 3)))
         parts.append(_html(_samples_grid(mine, 3)))
     worked = worked_examples().get(doc_type, [])
     if worked:
