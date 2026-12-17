@@ -33,10 +33,10 @@ dependencies = [
     # The Handbook look and site chrome: tokens, stylesheets, scripts, fonts, header, sidebar
     # and bars (CF-DEC-005, DF-DEC-002), reused, never copied.
     # DesignForge tag v0.4.1 at cdae3d0b947494f027c8ebcd860365548dbcf1a9 (common footer, DF-DEC-003).
-    "designforge @ git+https://github.com/cesarcastrocuba/designforge@48a3bf6054d1aec7751519fec0246f44b9704ddc", # PR 40 head (cards, quiz and pages modes, references panel); repin to the release before merge
+    "designforge @ git+https://github.com/cesarcastrocuba/designforge@53e30e482b4ded0a13b4e3f1f61276141bd05653", # v0.10.0
     # Diagrams: DiagramForge, which left DocForge with its history (DG-DEC-001).
     # DiagramForge tag v0.4.0 at c9d01d97ae41a38ffedd84b83c6781fb512fb6fd.
-    "diagramforge[docx,pptx,pdf] @ git+https://github.com/cesarcastrocuba/diagramforge.git@b25710c499548e8a7f1c559264ea886ee3f73630", # PR 24 head (mind map, infographic pack); repin to the 0.6.0 release before merge
+    "diagramforge[docx,pptx,pdf] @ git+https://github.com/cesarcastrocuba/diagramforge.git@590c7ec7ed26c3a2e9dd706f40dfba5d13b53ce3", # v0.6.0
 ]
 
 [project.optional-dependencies]
