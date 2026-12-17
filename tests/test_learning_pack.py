@@ -167,7 +167,7 @@ def test_markers_expand(tmp_path: Path):
     assert "| Term | Alpha | The first thing." in cards
     quiz = expand_quiz(markdown="<!-- quiz -->\n\n<!-- quiz-answers -->",
                        frontmatter=fm(doc_type="quiz", study="study.json"), draft_path=draft)
-    assert "*1.1 Alpha*" in quiz and "**1.**" in quiz and "Answer key" in quiz
+    assert "**1.** Which term is this? The first thing. *(1.1 Alpha)*" in quiz and "Answer key" in quiz
     assert "Files: Simple / Database: Queries" in quiz
 
 
@@ -238,5 +238,6 @@ def test_briefing_keeps_the_first_items():
 
 def test_executive_summary_has_one_row_per_chapter():
     table = executive_summary(STUDY, fm())
-    assert "[1. Basics](https://example.org/book/chapters/01-basics.html#sec-basics) | Start small. | 1 | 2 |" in table
-    assert "02-empty.html) | — | 0 | 0 |" in table
+    assert ("[1. Basics](https://example.org/book/chapters/01-basics.html#sec-basics) | Start small. "
+            "| A team starts a new service. | Choose a store. |") in table
+    assert "02-empty.html) | — | — | — |" in table

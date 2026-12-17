@@ -45,7 +45,7 @@ guide, a briefing and an executive summary to read.
 | `quiz` | `<!-- quiz -->`: the questions; `<!-- quiz-answers -->`: the answer key |
 | `study-guide` | `<!-- study-guide -->`: per chapter, when to use it, takeaway, outline, terms, pitfalls, decisions, checklist |
 | `briefing` | `<!-- briefing -->`: per chapter, the takeaway and the first `items` decisions, pitfalls and review questions |
-| `executive-summary` | `<!-- executive-summary -->`: one row per chapter with its takeaway and its counts |
+| `executive-summary` | `<!-- executive-summary -->`: one row per chapter with its takeaway, when to read it and the decisions it frames |
 
 ## In the browser
 

@@ -91,9 +91,8 @@ def render_questions(questions: List[Dict[str, Any]], language: str) -> str:
         if question["chapter"] != chapter:
             chapter = question["chapter"]
             lines += [f"## {t.pick(language, 'Chapter', 'Capítulo')} {chapter}: {question['chapter_title']}", ""]
-        if question.get("context"):
-            lines += [f"*{question['context']}*", ""]
-        lines += [f"**{number}.** {question['question']}", ""]
+        where = f" *({question['context']})*" if question.get("context") else ""
+        lines += [f"**{number}.** {question['question']}{where}", ""]
         lines += [f"{LETTERS[i]}. {option}  " for i, option in enumerate(question["options"])]
         lines.append("")
     return "\n".join(lines).rstrip()

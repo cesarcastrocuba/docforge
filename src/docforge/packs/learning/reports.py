@@ -10,7 +10,7 @@ book's own words and cites each section. The author writes only the short framin
 - ``briefing`` (``<!-- briefing -->``): per chapter, the takeaway, the first ``items`` decisions and
   pitfalls and the first ``items`` checklist questions; one or two pages for a meeting.
 - ``executive-summary`` (``<!-- executive-summary -->``): one row per chapter with the first
-  sentence of its takeaway and how many decisions and pitfalls it holds.
+  sentence of its takeaway, the first situation it is for and the decisions it frames.
 """
 
 from __future__ import annotations
@@ -151,21 +151,22 @@ def executive_summary(data: Dict[str, Any], fm: Any) -> str:
     for chapter in chapters(data, getattr(fm, "chapters", None)):
         link = section_link(chapter, None, book_url)
         title = f"{chapter.get('number')}. {chapter.get('title', '')}"
+        when = chapter.get("when_to_use") or [""]
+        questions = [d["question"] for d in chapter.get("decisions", []) if d.get("question")]
         rows.append([
             f"[{title}]({link})" if link else title,
             first_sentence(chapter.get("key_takeaway", "")),
-            str(len([d for d in chapter.get("decisions", []) if d.get("question")])),
-            str(len(chapter.get("pitfalls", []))),
+            when[0],
+            " ".join(questions),
         ])
     if not rows:
         return _empty(language)
     return t.table(
-        [t.pick(language, "Chapter", "Capítulo"), t.pick(language, "What it says", "Qué dice"),
-         t.pick(language, "Decisions", "Decisiones"), t.pick(language, "Pitfalls", "Errores")],
+        [t.pick(language, "Chapter", "Capítulo"), t.pick(language, "Key takeaway", "Idea clave"),
+         t.pick(language, "Read it when", "Léelo cuando"), t.pick(language, "Decisions it frames", "Decisiones que plantea")],
         rows,
         t.pick(language, "The book chapter by chapter", "El libro capítulo a capítulo"),
         "tbl-executive-summary",
-        aligns=["left", "left", "right", "right"],
     )
 
 

@@ -1,6 +1,6 @@
 # Executive Summary (`executive-summary`)
 
-An executive summary gives a sponsor the whole book in one table: each chapter with the first sentence of its key takeaway and how many decisions and pitfalls it works through. Leave `chapters` empty to cover the book.
+An executive summary gives a sponsor the whole book in one table: each chapter with the first sentence of its key takeaway, when to read it (its first When to Use item) and the decisions it frames. Leave `chapters` empty to cover the book.
 
 ## Frontmatter
 
