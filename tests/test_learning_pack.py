@@ -217,6 +217,7 @@ def test_viewer_shows_cards_and_questions(tmp_path: Path, doc_type: str, mode: s
     first = manifest["items"][0]
     assert first["cite"] and first["link"].startswith("https://")
     assert ("front" in first) if mode == "cards" else (first["options"][first["answer"]])
+    assert manifest["related"][0]["title"].startswith("Chapter 6") and manifest["related"][0]["links"][0]["href"].startswith("https://")
 
 
 def test_study_guide_quotes_every_callout():

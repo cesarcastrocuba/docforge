@@ -238,6 +238,8 @@ class ViewerRenderer(BaseRenderer):
             }
             if downloads:
                 manifest["downloads"] = downloads
+            if given.get("related"):
+                manifest["related"] = given["related"]
             if output_path.exists():
                 shutil.rmtree(output_path)
             viewer.write_viewer(output_path, manifest)

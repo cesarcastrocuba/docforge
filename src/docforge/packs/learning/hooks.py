@@ -33,7 +33,7 @@ def viewer_items(doc_type: str, frontmatter: Dict[str, Any], draft_path: Optiona
         for card in build_cards(data, fm):
             items.append({"kind": t.pick(language, *KIND_LABELS[card["kind"]]), "front": card["front"],
                           "back": card["back"], **_source(card)})
-        return {"mode": "cards", "items": items}
+        return {"mode": "cards", "items": items, **_related(data, fm, language)}
     for question in build_questions(data, fm):
         item = {"kind": t.pick(language, *KIND_LABELS[question["kind"]]), "question": question["question"],
                 "options": question["options"], "answer": question["answer"], **_source(question)}
@@ -41,4 +41,21 @@ def viewer_items(doc_type: str, frontmatter: Dict[str, Any], draft_path: Optiona
             if question.get(key):
                 item[key] = question[key]
         items.append(item)
-    return {"mode": "quiz", "items": items}
+    return {"mode": "quiz", "items": items, **_related(data, fm, language)}
+
+
+def _related(data: Dict[str, Any], fm: Any, language: str) -> Dict[str, Any]:
+    """The chapters' numbered sections on the book's site, for the viewer's References panel."""
+    from docforge.packs.learning.study import chapters, section_link
+
+    book_url = getattr(fm, "book_url", None)
+    if not book_url:
+        return {}
+    groups = []
+    for chapter in chapters(data, getattr(fm, "chapters", None)):
+        links = [{"title": f"{s.get('section')} {s.get('title', '')}".strip(), "href": section_link(chapter, s, book_url)}
+                 for s in chapter.get("sections", []) if s.get("level") == 2 and s.get("id")]
+        if links:
+            title = f"{t.pick(language, 'Chapter', 'Capítulo')} {chapter.get('number')}: {chapter.get('title', '')}"
+            groups.append({"title": title, "links": links})
+    return {"related": groups} if groups else {}
