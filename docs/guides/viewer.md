@@ -34,3 +34,10 @@ The viewer needs poppler (`pdftoppm`), as the previews do.
 Each sample on DocForge's site opens in the same viewer: its first page is the link, and the viewer
 shows every page of the sample's PDF (`python -m docforge.docsite samples` writes
 `samples/<path>/viewer/`).
+
+## On example sites
+
+On a case site (`docforge site build`), each document page that has a PDF gets a **View pages**
+button beside its Download menu. It opens `<document>.viewer/`, written next to the page, with every
+page of the PDF and the release's PDF and Word files as downloads. Decks keep their slides on the
+page itself.
