@@ -24,3 +24,6 @@ for search and screen readers.
 
 Each sample on DocForge's site, and each document on a case site (`docforge site build`), is its own
 web page. On DocForge's site the sample's first page, under its page count, opens the sample's PDF.
+The samples of a deck, flashcards and a quiz are also built in the viewer: their type page and their
+own page show the viewer inside the page, with a link to open it full screen, so you can play the
+slides, flip the cards or take the quiz before building anything.

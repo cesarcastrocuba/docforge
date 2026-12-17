@@ -214,3 +214,11 @@ div.callout.callout-caution { border-left-color: var(--callout-caution-accent); 
 .df-doc-principles section.level4 > h4 { margin: .8rem 0 .2rem; font-size: .72rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
 .df-doc-principles section.level4 > h4 .anchorjs-link { display: none; }
 .df-doc-principles section.level4 > p { margin-bottom: .5rem; }
+
+/* A sample in DesignForge's viewer, inside its type page or its own page (DF-DEC-008). */
+.df-viewer-embed { margin: 1rem 0 1.5rem; }
+.df-viewer-embed iframe {
+    display: block; width: 100%; height: min(78vh, 640px); border: 1px solid var(--border);
+    border-radius: 12px; background: var(--surface);
+}
+.df-viewer-embed figcaption { margin-top: .4rem; font-size: .9rem; color: var(--muted); }

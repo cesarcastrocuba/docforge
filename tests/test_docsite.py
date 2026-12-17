@@ -294,6 +294,46 @@ def test_sample_page_opens_every_page_in_the_designforge_viewer(tmp_path):
     assert head.count('<details class="df-download">') == 1 and "btn-outline-primary" not in head
 
 
+def test_cards_quiz_and_deck_samples_show_their_viewer(tmp_path):
+    from docforge.docsite.build import _sample_card, sample_page, type_extras
+    from docforge.docsite.samples import Sample, collect
+
+    examples = tmp_path / "examples"
+    folder = examples / "learning" / "quiz"
+    (folder / "draft.viewer").mkdir(parents=True)
+    (folder / "draft.viewer" / "index.html").write_text("<!doctype html>", encoding="utf-8")
+    (folder / "draft.viewer" / "viewer.json").write_text("{}", encoding="utf-8")
+    sample = Sample(path="learning/quiz", package="learning", doc_type="quiz", title="A quiz")
+    out = tmp_path / "site"
+    collect(sample, out, examples)
+    # The viewer is copied beside the sample's files (its downloads point at ../draft.pdf).
+    assert sample.viewer == "samples/learning/quiz/viewer/"
+    assert (out / "samples" / "learning" / "quiz" / "viewer" / "index.html").is_file()
+    assert '<a href="../../../samples/learning/quiz/viewer/">Take the quiz</a>' in _sample_card(sample, depth=3)
+    # The type page shows the sample inside the viewer, then its card.
+    _, after = type_extras("quiz", [sample])
+    assert '<iframe src="../../../samples/learning/quiz/viewer/index.html"' in after
+    assert after.index("df-viewer-embed") < after.index("df-samples")
+    # So does the sample's own page.
+    target = out / "samples" / "learning" / "quiz"
+    (target / "document.qmd.src").write_text("---\ntitle: A quiz\n---\n\nBody.\n", encoding="utf-8")
+    sample.page = "samples/learning/quiz/document.qmd.src"
+    page = sample_page(sample, out, examples)
+    assert '<iframe src="../../../samples/learning/quiz/viewer/index.html"' in page
+
+
+def test_a_report_sample_has_no_viewer(tmp_path):
+    from docforge.docsite.samples import Sample, collect
+
+    examples = tmp_path / "examples"
+    folder = examples / "learning" / "briefing"
+    (folder / "draft.viewer").mkdir(parents=True)
+    (folder / "draft.viewer" / "index.html").write_text("<!doctype html>", encoding="utf-8")
+    sample = Sample(path="learning/briefing", package="learning", doc_type="briefing", title="A briefing")
+    collect(sample, tmp_path / "site", examples)
+    assert sample.viewer == ""
+
+
 def test_sample_page_count_reads_the_pdf(tmp_path):
     import pypdf
 

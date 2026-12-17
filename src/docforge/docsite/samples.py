@@ -21,6 +21,8 @@ REPO = Path(__file__).resolve().parents[3]
 EXAMPLES = REPO / "examples"
 SKIP = ("resources", "previews", "qmd")
 CORE = "core"
+# The types whose sample is also built for DesignForge's viewer (DF-DEC-008).
+VIEWER_TYPES = ("presentation", "flashcards", "quiz")
 
 
 @dataclass
@@ -39,6 +41,9 @@ class Sample:
     page: str = ""
     # The PDF's page count, shown under its first page.
     pages: int = 0
+    # DesignForge's viewer (``samples/<path>/viewer/``) for the types that have one: a deck's
+    # slides, flashcards and a quiz (DF-DEC-008). Empty for every other type.
+    viewer: str = ""
 
     @property
     def source_url(self) -> str:
@@ -107,6 +112,11 @@ def collect(sample: Sample, out: Path, examples: Path = EXAMPLES) -> None:
             shutil.copytree(files, target / "draft_files", dirs_exist_ok=True)
     if (target / "draft.pdf").is_file():
         sample.pages = page_count(target / "draft.pdf")
+    viewer = folder / "draft.viewer"
+    if sample.doc_type in VIEWER_TYPES and (viewer / "index.html").is_file():
+        # Its downloads point at ``../draft.pdf``, which sits beside it here too.
+        shutil.copytree(viewer, target / "viewer", dirs_exist_ok=True)
+        sample.viewer = f"samples/{sample.path}/viewer/"
     previews = sorted((folder / "previews").glob("*.png")) if (folder / "previews").is_dir() else []
     for png in previews[:3]:
         shutil.copy2(png, target / png.name)
@@ -136,6 +146,9 @@ def build_samples(out: Path, log=print, only: Optional[str] = None) -> List[Samp
         # whose page previews a later build would clear).
         exported = api.build(folder, ["qmd"])
         sample.problems += [str(p) for p in getattr(exported, "problems", []) if getattr(p, "severity", "") == "error"]
+        if sample.doc_type in VIEWER_TYPES:
+            viewed = api.build(folder, ["viewer"])
+            sample.problems += [str(p) for p in getattr(viewed, "problems", []) if getattr(p, "severity", "") == "error"]
         checked = api.validate(folder)
         sample.problems += [
             f"{p.rule}: {p.message}" for p in checked.problems if p.severity == "error"
