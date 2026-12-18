@@ -29,7 +29,7 @@ jobs:
       contents: read
       pages: write
       id-token: write
-    uses: cesarcastrocuba/coreforge/.github/workflows/reusable-pages.yml@8094625ffc6342efaed8aae8dfdf79a8526260d5 # v0.22.0
+    uses: cesarcastrocuba/coreforge/.github/workflows/reusable-pages.yml@9d8ca7679ff2edf2a5784c87643c46ed81dece78 # v0.23.0
     with:
       timeout-minutes: 60
       uv-version: "0.13.14"
