@@ -327,6 +327,14 @@ def sample_page(sample: Sample, out: Path, examples: Path = EXAMPLES) -> Optiona
         header["aliases"] = MOVED_SAMPLES[sample.path]
     # The body sits in a div named after its type, as on the example sites (principles read as cards).
     body = f"::: {{.df-doc-{sample.doc_type}}}\n\n{body.strip()}\n\n:::\n"
+    if sample.viewer:
+        # The viewer above holds the document; its text stays in the page, folded, for search
+        # engines, the site's search and readers who prefer text (owner review 2026-12-17).
+        body = (
+            '```{=html}\n<details class="df-doc-text"><summary>The document as text</summary>\n```\n\n'
+            + body
+            + '\n```{=html}\n</details>\n```\n'
+        )
     return "---\n" + yaml.safe_dump(header, sort_keys=False, allow_unicode=True) + "---\n" + _html(card) + "\n" + body
 
 

@@ -282,7 +282,7 @@ def test_sample_page_opens_every_page_in_the_designforge_viewer(tmp_path):
     # The sample's page is its web page; the first page opens the PDF (DesignForge DF-DEC-008).
     assert '<a class="df-preview-btn" href="draft.pdf"><img src="page-1.png" alt="Page 1 of Use a queue" loading="lazy">' in page
     assert "5 pages · PDF" in page and "viewer/" not in page
-    assert "<dialog" not in page
+    assert "<dialog" not in page and "<details class=\"df-doc-text\"" not in page
     # The files are in one Download menu, not a row of buttons.
     head = page.split("</section>", 1)[0]
     assert head.count('<details class="df-download">') == 1 and "btn-outline-primary" not in head
@@ -314,6 +314,10 @@ def test_cards_quiz_and_deck_samples_show_their_viewer(tmp_path):
     sample.page = "samples/learning/quiz/document.qmd.src"
     page = sample_page(sample, out, examples)
     assert '<iframe src="../../../samples/learning/quiz/viewer/index.html"' in page
+    # The document's text stays in the page, folded under the viewer.
+    assert '<details class="df-doc-text"><summary>The document as text</summary>' in page
+    start = page.index("<details class=\"df-doc-text\"")
+    assert start < page.index("Body.", start) < page.index("</details>", start)
 
 
 def test_a_sample_without_a_built_viewer_has_none(tmp_path):
