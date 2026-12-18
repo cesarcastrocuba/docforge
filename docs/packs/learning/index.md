@@ -10,7 +10,7 @@ other document. Every card and question quotes the edition and cites its section
 book's site when `book_url` is set; nothing is paraphrased or invented, and the same edition and
 seed always give the same document. Six types: flashcards and a quiz to practise, a study
 guide, a briefing and an executive summary to read, and an infographic to see a chapter at a
-glance, drawn with DiagramForge's `infographic` diagram pack.
+glance, drawn as a DesignForge poster (`designforge.poster`, `DF-DEC-012`).
 
 ## How to run it
 
@@ -28,7 +28,7 @@ glance, drawn with DiagramForge's `infographic` diagram pack.
 - **Review**: terms, pitfalls and decisions of a book's chapters, one card at a time (`flashcards`).
 - **Self-test**: multiple-choice questions with an answer key that cites each section (`quiz`).
 - **Read and brief**: a chapter's guidance gathered into a study guide, a meeting briefing or a one-table summary of the book (`study-guide`, `briefing`, `executive-summary`).
-- **See at a glance**: a chapter on a one-page poster, its sections as steps, its key takeaway as a cycle and its decisions as a list of questions (`infographic`).
+- **See at a glance**: a chapter on a one-page poster in one of five models: its sections as a road, its key takeaway as a cycle, a decision as a comparison, a worked example as a timeline or a ladder of levels (`infographic`).
 
 ## Shared frontmatter
 
@@ -48,7 +48,29 @@ glance, drawn with DiagramForge's `infographic` diagram pack.
 | `study-guide` | `<!-- study-guide -->`: per chapter, when to use it, takeaway, outline, terms, pitfalls, decisions, checklist |
 | `briefing` | `<!-- briefing -->`: per chapter, the takeaway and the first `items` decisions, pitfalls and review questions |
 | `executive-summary` | `<!-- executive-summary -->`: one row per chapter with its takeaway, when to read it and the decisions it frames |
-| `infographic` | `<!-- infographic -->`: per chapter, on one A3 landscape page, a `steps` diagram of its sections, a `cycle` of its key takeaway's clauses and its decision questions, each linked to its section; `decisions` (default 0) adds that many `compare` tables |
+| `infographic` | `<!-- infographic -->`: per chapter, one A3 landscape page per poster `model` (see below), every element linked to its section |
+
+## Infographic posters
+
+HandbookForge writes each chapter's posters into the study file (`chapters[].posters`, `HF-DEC-014`):
+`road`, `cycle` and `compare` from the chapter's callouts, and `timeline` and `levels` when the book's
+`study.yaml` names the section they come from, every text quoted from that section. DocForge draws
+them with DesignForge's poster component, the same markup and stylesheet as the book's study page,
+one sheet per chapter and model.
+
+| `model` | The poster |
+| --- | --- |
+| (empty) | The chapter's own default, usually `road` |
+| `road` | One stop per section: what it teaches and the decision it frames |
+| `cycle` | The key takeaway clause by clause, each tagged with its section |
+| `compare` | The chapter's first decision: its options side by side, when to choose each |
+| `timeline` | A worked example's phases on one axis, with its figures |
+| `levels` | A ladder of levels from one section, with what each requires |
+
+`model` takes one name or a list (`model: [road, timeline]`), one sheet each; a chapter without that
+poster is skipped. A study file written before HandbookForge's posters still draws the earlier
+DiagramForge figures (`decisions`, default 0, adds that many `compare` tables). The Word version keeps
+the posters' text, without drawings.
 
 ## In the browser
 
@@ -61,4 +83,6 @@ downloads. No answer leaves the reader's browser.
 
 The reports and the infographic have no viewer: they are read as web pages (`--formats html`, or
 their page on a DocForge site), with the PDF and Word as downloads. With `book_url` set, the cards
-and quiz viewers have a References button (`R`) that lists the chapters' sections on the book's site.
+and quiz viewers have a References button (`R`) that lists the chapters' sections on the book's site;
+when the study file carries each section's opening text (`sections[].text`), a section reference
+opens a preview panel with that text and a link to read the section in the book (`DF-DEC-011`).

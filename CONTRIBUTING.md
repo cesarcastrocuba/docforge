@@ -48,7 +48,7 @@ or this table drift.
 | uv | 0.13.14 |
 | Runner | ubuntu-24.04 |
 | CoreForge | v0.23.0 |
-| DesignForge | v0.13.2 |
+| DesignForge | v0.14.0 |
 | DiagramForge | v0.7.0 |
 <!-- coreforge:stack:end -->
 

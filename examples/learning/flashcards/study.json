@@ -19,198 +19,403 @@
      "title": "The Identity Fabric",
      "id": "sec-identity-fabric",
      "level": 2,
-     "summary": "An identity fabric is the set of directories, identity providers, governance tools and protocols that together establish, authenticate and describe every identity the organization deals with."
+     "summary": "An identity fabric is the set of directories, identity providers, governance tools and protocols that together establish, authenticate and describe every identity the organization deals with.",
+     "text": [
+      "An identity fabric is the set of directories, identity providers, governance tools and protocols that together establish, authenticate and describe every identity the organization deals with. Designing it deliberately, rather than letting it grow one application at a time, is the foundation of every other identity decision."
+     ]
     },
     {
      "section": "6.1.1",
      "title": "Identity Populations and Sources of Truth",
      "level": 3,
-     "summary": "Definition."
+     "summary": "Definition.",
+     "text": [
+      "**Definition.** Identity populations are the distinct groups of identities the organization manages — workforce, contractors, partners, customers, devices and workloads — each with an authoritative source of truth for its attributes and lifecycle.",
+      "**Purpose.** Naming populations and their sources decides where identities are created, changed and removed.",
+      "**What it includes.** Employees, with the human resources system as the usual source of truth. Contractors and temporary staff, often sourced from a vendor management system or a sponsor process. Partner users, whose identity is owned by the partner and federated. Customers, who register themselves (Chapter 8). Devices, enrolled through device management (Chapter 10). Workloads and services, created by deployment pipelines and platforms (Chapter 9). For each population: the source, the identifier, the lifecycle events and the attributes other systems may rely on.",
+      "**Why it is needed.** Most identity failures trace back to unclear sources: accounts created by hand in an application, contractors with no end date, service accounts nobody owns. When each population has one source and one lifecycle, joiner, mover and leaver events propagate reliably.",
+      "Populations also differ in risk and in user experience. Applying workforce controls to customers drives them away; applying customer conventions to administrators invites compromise. The fabric should allow different assurance, session and recovery policies per population, while sharing the underlying platforms where that is safe."
+     ]
     },
     {
      "section": "6.1.2",
      "title": "Directories, Identity Providers and Brokers",
      "level": 3,
-     "summary": "Definition."
+     "summary": "Definition.",
+     "text": [
+      "**Definition.** A directory stores identities and their attributes; an identity provider authenticates identities and issues assertions or tokens about them; a broker mediates between providers and the applications that rely on them.",
+      "**Purpose.** Separating these roles allows each to be designed, scaled and replaced independently.",
+      "**What it includes.** Directories such as on-premises directory services used by legacy applications and devices, and cloud directories used by software-as-a-service applications. Identity providers that support modern protocols, such as SAML 2.0 and OpenID Connect. Brokers that accept identities from several providers — for example a partner's provider or a social login — and present them to applications in one format. Synchronization between directories, with a declared direction and authority for each attribute.",
+      "**Why it is needed.** Organizations that treat \"the directory\" as a single thing end up with legacy protocols reaching cloud applications, cloud administrators managed in an on-premises domain, or the reverse. Distinguishing the roles lets the architecture keep legacy dependencies contained while new applications use modern federation.",
+      "Brokers are also an exit strategy. When applications trust a broker rather than a specific provider, the organization can change providers, add a partner's provider or migrate a population without touching every application. That flexibility is worth its additional component for organizations that expect mergers, acquisitions or provider changes."
+     ]
     },
     {
      "section": "6.1.3",
      "title": "Consolidation and Coexistence",
      "level": 3,
-     "summary": "Definition."
+     "summary": "Definition.",
+     "text": [
+      "**Definition.** Consolidation reduces the number of directories and providers; coexistence designs how several of them operate together while consolidation proceeds or where it is not possible.",
+      "**Purpose.** It reduces attack surface and operating cost without breaking access.",
+      "**What it includes.** An inventory of directories, providers, trust relationships and the applications bound to each. A target state, usually one workforce provider and one customer provider, with legacy directories reduced to the applications that cannot move. Coexistence mechanisms: synchronization, federation trusts, and attribute mapping. Sequencing by application dependency and risk. Decommissioning criteria for each retired directory.",
+      "**Why it is needed.** Every directory is a separate place where accounts can be created, privileges granted and attackers persist. Mergers and acquisitions multiply them. Consolidation is one of the most effective security investments available, but it touches every application and needs careful sequencing.",
+      "Trust relationships between directories deserve special attention during coexistence. A two-way trust between an acquired domain and the main one, created to ease migration, can give an attacker in the weaker domain a path into the stronger one. Trusts should be one-way where possible, limited in scope and removed as soon as migration allows."
+     ]
     },
     {
      "section": "6.1.4",
      "title": "Attribute and Claims Architecture",
      "level": 3,
-     "summary": "Definition."
+     "summary": "Definition.",
+     "text": [
+      "**Definition.** The attribute and claims architecture defines which identity attributes exist, who is authoritative for each, and which of them are released to which applications as claims in assertions or tokens.",
+      "**Purpose.** It ensures that applications receive the information they need, accurately and no more.",
+      "**What it includes.** An attribute catalogue: identifier, name, department, role, location, employment type, clearance and others, each with its source and update latency. Stable, non-reassignable identifiers for subjects, distinct from email addresses. Release policies per application, following data minimization. Claim formats and naming per protocol. Freshness expectations, since claims in a token reflect the state when it was issued.",
+      "**Why it is needed.** Applications make authorization decisions on claims. A stale department claim, a reassigned email used as identifier or a claim released to an application that should not see it all create security and privacy failures.",
+      "Identifiers are the subtle part. Email addresses change and are sometimes reassigned to new people; using them as the primary key in applications means that a new employee can inherit a former employee's data or permissions. A stable, opaque identifier per subject, with email as an attribute, avoids a class of failures that is hard to detect later."
+     ]
     },
     {
      "section": "6.1.5",
      "title": "Identity as a Platform Service",
      "level": 3,
-     "summary": "Definition."
+     "summary": "Definition.",
+     "text": [
+      "**Definition.** Identity as a platform service delivers authentication, federation, lifecycle and directory functions as a managed internal service with defined interfaces, onboarding and service levels.",
+      "**Purpose.** It lets application teams consume identity safely without becoming identity experts.",
+      "**What it includes.** Standard integration patterns and libraries for each application type: web application, single-page application, mobile application, API and batch job. Self-service onboarding of applications with secure defaults. Published claim sets and token profiles. Availability targets matching the most critical consumer, since identity outages stop everything. A product owner and a roadmap.",
+      "**Why it is needed.** When every team integrates identity its own way, the estate accumulates insecure flows, inconsistent token validation and unsupported libraries. A platform service with paved-road integrations, as Chapter 5 describes for patterns, makes correct integration the easiest path.",
+      "The availability target deserves emphasis. An identity provider that fails takes down every application that depends on it; the store sales service in the reference retailer tolerates only two hours of disruption, and its staff sign-in therefore depends on cached decisions at the store, as Chapter 10 describes. Identity platforms need resilience designs proportionate to the services that rely on them.",
+      "**Example.** The reference retailer's identity fabric listed six populations: employees sourced from the human resources system, contractors sourced from a sponsor process with mandatory end dates, partner users federated from their own providers, customers, devices and workloads. After the acquisition it ran three workforce directories, two identity providers and 11 trust relationships between them. The target state was one workforce identity provider, one on-premises directory for legacy applications only and no two-way trusts."
+     ]
     },
     {
      "section": "6.2",
      "title": "Authentication Assurance and Phishing-Resistant Methods",
      "id": "sec-authentication-assurance",
      "level": 2,
-     "summary": "Authentication establishes that the person or system presenting an identifier is the one it belongs to."
+     "summary": "Authentication establishes that the person or system presenting an identifier is the one it belongs to.",
+     "text": [
+      "Authentication establishes that the person or system presenting an identifier is the one it belongs to. How strongly it must do so depends on the risk of the transaction. Attackers have adapted to traditional multi-factor authentication with real-time phishing proxies and push-fatigue attacks; phishing-resistant methods close that gap."
+     ]
     },
     {
      "section": "6.2.1",
      "title": "Factors, Authenticators and Their Weaknesses",
      "level": 3,
-     "summary": "Definition."
+     "summary": "Definition.",
+     "text": [
+      "**Definition.** Authentication factors are categories of evidence — something you know, something you have and something you are; authenticators are the concrete mechanisms that provide them.",
+      "**Purpose.** Understanding each authenticator's strengths and weaknesses lets architects choose combinations that resist the threats that matter.",
+      "**What it includes.** Memorized secrets: passwords and PINs, vulnerable to phishing, reuse and credential stuffing. One-time codes by SMS or voice, vulnerable to phishing, SIM swapping and interception. Time-based one-time passwords from apps, vulnerable to real-time phishing. Push approvals, vulnerable to fatigue attacks unless combined with number matching and context. Cryptographic authenticators such as smart cards, security keys and platform authenticators, which can be resistant to phishing. Biometrics, usually used locally to unlock a cryptographic key rather than sent to a server.",
+      "**Why it is needed.** \"Multi-factor\" is not one level of security. A password and an SMS code stop password reuse but not a phishing proxy; a security key stops both. Designs that treat all multi-factor methods as equal leave the organization exposed to attacks that are now routine.",
+      "The weakest authenticator an account can fall back to determines its real strength. An administrator with a security key who can also recover access by SMS has the strength of SMS. Recovery and fallback paths must therefore be designed with the same rigour as the primary method, as Section 6.5 discusses."
+     ]
     },
     {
      "section": "6.2.2",
      "title": "Assurance Levels: IAL, AAL and FAL",
      "level": 3,
-     "summary": "Definition."
+     "summary": "Definition.",
+     "text": [
+      "**Definition.** NIST SP 800-63-4, *Digital Identity Guidelines*, defines three dimensions of assurance: identity assurance level (IAL) for proofing, authentication assurance level (AAL) for authentication and federation assurance level (FAL) for assertions, each with three levels.",
+      "**Purpose.** Separate dimensions let an organization choose the assurance it needs for each aspect of a transaction.",
+      "**What it includes.** IAL1 to IAL3, from self-asserted or lightly verified identity to rigorous proofing with strong evidence and, at the highest level, supervised verification. AAL1 to AAL3, from single-factor authentication to multi-factor authentication with a phishing-resistant, hardware-bound cryptographic authenticator at AAL3; at AAL2, Revision 4 requires that a phishing-resistant option be offered and accepts syncable authenticators such as synced passkeys. FAL1 to FAL3, from signed bearer assertions to assertions bound to the subscriber's authenticator or key. A risk-based process for selecting levels per transaction, with documented compensating controls when a level cannot be met. Companion volumes SP 800-63A, B and C for proofing, authentication and federation.",
+      "**Why it is needed.** Assurance levels give architects and auditors a common, testable language. \"Admin access requires AAL3\" is a precise requirement; \"admin access requires strong authentication\" is not.",
+      "Organizations outside the United States federal context use the levels as a reference rather than an obligation, often alongside regional frameworks such as the eIDAS assurance levels in the European Union. The value is the separation of dimensions: knowing who someone is, how strongly they authenticate and how safely that is conveyed are different questions with different controls."
+     ]
     },
     {
      "section": "6.2.3",
      "title": "FIDO2, WebAuthn and Passkeys",
      "level": 3,
-     "summary": "Definition."
+     "summary": "Definition.",
+     "text": [
+      "**Definition.** FIDO2 is a set of specifications from the FIDO Alliance and the W3C — the Web Authentication (WebAuthn) API and the Client to Authenticator Protocol (CTAP) — for public-key authentication bound to the website or application origin; passkeys are FIDO credentials designed for everyday use.",
+      "**Purpose.** They provide authentication that resists phishing and eliminates shared secrets on the server.",
+      "**What it includes.** A key pair per account and relying party, with the private key held by an authenticator. Origin binding: the browser or platform includes the relying party's identity in the signed challenge, so a credential cannot be used on a look-alike site. Platform authenticators built into devices and roaming authenticators such as security keys. Device-bound passkeys, which never leave the authenticator, and synced passkeys, which are backed up and synchronized across a user's devices by a credential manager. Attestation, which can identify the authenticator model for high-assurance use.",
+      "**Why it is needed.** Origin binding is what makes FIDO2 phishing-resistant: the user cannot be tricked into giving the credential to the wrong site, because the browser will not produce a valid signature for it. No server-side secret means a breach of the relying party yields no reusable credentials.",
+      "The choice between device-bound and synced passkeys is a trade-off between assurance and recovery. Synced passkeys survive a lost phone and suit customers and most employees; device-bound keys, often on security keys, suit administrators and other high-risk roles where the organization must control exactly where the key lives. Many organizations use both, by population."
+     ]
     },
     {
      "section": "6.2.4",
      "title": "Adaptive and Risk-Based Authentication",
      "level": 3,
-     "summary": "Definition."
+     "summary": "Definition.",
+     "text": [
+      "**Definition.** Adaptive authentication adjusts the authentication required according to signals about the context and risk of each attempt.",
+      "**Purpose.** It applies stronger checks where risk is higher and reduces friction where it is lower.",
+      "**What it includes.** Signals such as device posture and management state, network and location, behavioural patterns, impossible travel, threat intelligence on addresses and credentials, and the sensitivity of the resource requested. Responses: allow, require step-up, restrict the session, or deny. Step-up authentication for sensitive actions within a session, such as changing payment details or approving a refund. Integration with the policy decision service of the zero trust architecture (Chapter 10).",
+      "**Why it is needed.** A single authentication policy is either too weak for sensitive actions or too strong for routine ones. Adaptive policies let the organization demand phishing-resistant authentication for an administrator's console while allowing a store employee to check stock on a shared handheld with a badge and PIN.",
+      "Risk signals should strengthen, not replace, the baseline. A low risk score must never downgrade an administrator below phishing-resistant authentication, because attackers can manipulate signals such as location. Adaptive policies are safest when they only add requirements above a floor set by the transaction's assurance level."
+     ]
     },
     {
      "section": "6.2.5",
      "title": "Passwordless Transition",
      "level": 3,
-     "summary": "Definition."
+     "summary": "Definition.",
+     "text": [
+      "**Definition.** A passwordless transition moves populations from passwords to phishing-resistant authenticators as the primary method and eventually removes passwords from their accounts.",
+      "**Purpose.** It removes the most attacked credential.",
+      "**What it includes.** Population-by-population sequencing, usually starting with administrators and high-risk roles. Enrolment journeys that bind new authenticators to existing, verified identities. Recovery processes that do not fall back to passwords or weaker factors. Handling of legacy applications that require passwords, through federation, password vaulting or isolation. Shared devices and frontline workers, who may need badges, PINs bound to devices or kiosk modes. Metrics: share of sign-ins that are phishing-resistant, share of accounts with no usable password.",
+      "**Why it is needed.** As long as a password exists and can be used somewhere, attackers will phish it and try it. Adding factors on top of passwords reduces the risk; removing passwords eliminates whole classes of attack.",
+      "Legacy applications are the long tail of every passwordless programme. A few applications that only understand passwords keep passwords alive for everyone who uses them. Federating those applications through a gateway or isolating their users is often the critical path, and it should be planned from the start rather than discovered at the end.",
+      "**Example.** The reference retailer set AAL3 for administrators and payment-environment access, using device-bound passkeys on security keys; AAL2 with phishing-resistant methods for office staff, using platform passkeys on managed laptops; and shift sign-in with badge and PIN on enrolled shared devices for store staff (Chapter 10). After 18 months, 93% of workforce sign-ins were phishing-resistant, and passwords had been removed from all administrator accounts."
+     ]
     },
     {
      "section": "6.3",
      "title": "Federation Architecture",
      "id": "sec-federation-architecture",
      "level": 2,
-     "summary": "Federation lets one system rely on another's authentication."
+     "summary": "Federation lets one system rely on another's authentication.",
+     "text": [
+      "Federation lets one system rely on another's authentication. It is what makes single sign-on, partner access and API delegation possible, and it is also where many identity vulnerabilities live. The protocols are mature; the risks come from choosing the wrong flow, configuring it loosely or trusting assertions without validating them."
+     ]
     },
     {
      "section": "6.3.1",
      "title": "SAML 2.0",
      "level": 3,
-     "summary": "Definition."
+     "summary": "Definition.",
+     "text": [
+      "**Definition.** Security Assertion Markup Language (SAML) 2.0, an OASIS standard, is an XML-based framework for exchanging authentication and attribute assertions between an identity provider and a service provider.",
+      "**Purpose.** It enables browser-based single sign-on, particularly for enterprise and software-as-a-service applications.",
+      "**What it includes.** Signed XML assertions containing the subject, authentication context, attributes, audience and validity period. Bindings, such as HTTP redirect and HTTP POST, and profiles, such as the web browser single sign-on profile. Metadata exchange describing endpoints and signing certificates. Identity-provider-initiated and service-provider-initiated flows. Optional assertion encryption.",
+      "**Why it is needed.** SAML remains the most widely supported federation protocol for enterprise applications. Architects will run it for years and must configure it safely even when newer protocols are preferred for new development.",
+      "SAML's complexity is a source of vulnerabilities. XML signature wrapping, acceptance of unsigned assertions, weak audience checks and long-lived signing keys have all been exploited. Applications should use well-maintained libraries, validate signatures over the whole assertion, check audience and validity strictly and prefer service-provider-initiated flows, which bind the response to a request."
+     ]
     },
     {
      "section": "6.3.2",
      "title": "OpenID Connect",
      "level": 3,
-     "summary": "Definition."
+     "summary": "Definition.",
+     "text": [
+      "**Definition.** OpenID Connect (OIDC) is an identity layer built on OAuth 2.0 that lets clients verify a user's identity through an ID token and obtain profile information.",
+      "**Purpose.** It provides modern, JSON-based authentication for web, mobile and single-page applications.",
+      "**What it includes.** The ID token, a JSON Web Token (JWT) asserting the user's authentication to a specific client, with issuer, subject, audience, expiry, issue time, nonce and authentication context claims. The authorization code flow, used with Proof Key for Code Exchange (PKCE) for all client types. Discovery and dynamic metadata, including the provider's signing keys. The UserInfo endpoint. Logout mechanisms: front-channel, back-channel and session management.",
+      "**Why it is needed.** OIDC is the default for new applications because it is simpler than SAML, works natively for mobile and single-page applications and shares its token model with API authorization.",
+      "The ID token is for the client, not for APIs. A common error is to send ID tokens to APIs as if they were access tokens; their audience is the client, their claims describe authentication rather than authorization, and accepting them at an API breaks the audience model. Access to APIs uses access tokens, as the next unit describes."
+     ]
     },
     {
      "section": "6.3.3",
      "title": "OAuth 2.0 and OAuth 2.1 Flows",
      "level": 3,
-     "summary": "Definition."
+     "summary": "Definition.",
+     "text": [
+      "**Definition.** OAuth 2.0, defined in RFC 6749 and extended by many later specifications, is a framework for delegated authorization in which a client obtains an access token from an authorization server to call a resource server; OAuth 2.1 is a draft consolidation that removes insecure options.",
+      "**Purpose.** It lets applications act on behalf of users or themselves without sharing passwords.",
+      "**What it includes.** The authorization code grant with PKCE for user-delegated access by any client. The client credentials grant for service-to-service access. The device authorization grant (RFC 8628) for devices with limited input. Refresh tokens for obtaining new access tokens. Deprecated grants: the implicit grant and the resource owner password credentials grant, both discouraged by the OAuth 2.0 Security Best Current Practice (RFC 9700) and omitted from OAuth 2.1. Pushed authorization requests (RFC 9126) and rich authorization requests (RFC 9396) for high-assurance and fine-grained cases.",
+      "**Why it is needed.** Choosing the wrong grant is a design flaw that no implementation can fix. The implicit grant exposes tokens in browser history and logs; the password grant trains users to give passwords to applications. RFC 9700 collects a decade of lessons into current requirements.",
+      "A practical standard is short: authorization code with PKCE for every interactive client, client credentials with strong client authentication for services, exact redirect URI matching, no implicit or password grants, and sender-constrained tokens where theft would be serious. Teams that follow those rules avoid most OAuth vulnerabilities seen in practice."
+     ]
     },
     {
      "section": "6.3.4",
      "title": "Token Exchange and Delegation Chains",
      "level": 3,
-     "summary": "Definition."
+     "summary": "Definition.",
+     "text": [
+      "**Definition.** Token exchange, defined in RFC 8693, lets a service exchange one token for another with a different audience, scope or subject, for example to call a downstream service on behalf of a user.",
+      "**Purpose.** It preserves the user's identity across service calls while limiting each token to its destination.",
+      "**What it includes.** Impersonation, where the new token represents the user alone, and delegation, where it records both the user and the acting service through an actor claim. Audience restriction: each token is valid only for the next service. Scope reduction along the chain. Policies at the authorization server deciding which services may exchange which tokens. Alternatives such as passing the original token through, which is simpler but lets every service in the chain reuse it anywhere it is accepted.",
+      "**Why it is needed.** In microservice and API architectures, a request may cross many services. Passing one broadly scoped token through all of them means a compromise of any service yields a token valid everywhere. Exchange limits each token to one hop.",
+      "Delegation chains also improve auditability. When each token records who acted on whose behalf, logs at the payment service can show that a refund was requested by a store employee through the store application and the order service, rather than only by \"the order service\". That trail matters for fraud investigation and for non-repudiation."
+     ]
     },
     {
      "section": "6.3.5",
      "title": "High-Assurance Profiles: FAPI 2.0",
      "level": 3,
-     "summary": "Definition."
+     "summary": "Definition.",
+     "text": [
+      "**Definition.** The Financial-grade API (FAPI) 2.0 Security Profile, published by the OpenID Foundation, is a hardened profile of OAuth 2.0 for APIs that need high security, such as open banking, payments and health data.",
+      "**Purpose.** It provides a tested set of choices that remove optional, weaker features.",
+      "**What it includes.** Pushed authorization requests, so that request parameters are not exposed in the browser. Authorization code with PKCE. Sender-constrained access tokens using mutual TLS (RFC 8705) or DPoP (RFC 9449). Strong client authentication with private-key JWTs or mutual TLS. Strict redirect URI handling and issuer identification in responses. An attacker model stating what the profile defends against. Conformance testing by the OpenID Foundation.",
+      "**Why it is needed.** OAuth's flexibility lets each implementer make different, sometimes weak choices. A profile with a formal attacker model and conformance tests lets organizations require a known level of security from their own services and from partners.",
+      "FAPI 2.0 is useful beyond finance. Any API that moves money, exposes sensitive personal data or grants partners significant authority benefits from its choices. Organizations can adopt it as the standard for their highest API tier while keeping a simpler profile for internal, low-risk APIs.",
+      "**Example.** The reference retailer published two federation standards. The baseline profile required OIDC with authorization code and PKCE for all interactive applications, client credentials with private-key JWT authentication for services, token exchange for calls between order, payment and customer services, and SAML only for software-as-a-service applications without OIDC support. The high profile, based on FAPI 2.0, applied to the payment provider integration and to partner APIs that could change orders or refunds."
+     ]
     },
     {
      "section": "6.4",
      "title": "Session and Token Architecture",
      "id": "sec-session-token-architecture",
      "level": 2,
-     "summary": "Authentication happens once; sessions and tokens carry its result through every request afterwards."
+     "summary": "Authentication happens once; sessions and tokens carry its result through every request afterwards.",
+     "text": [
+      "Authentication happens once; sessions and tokens carry its result through every request afterwards. Their design decides how long a stolen credential is useful, how fast access can be revoked and whether the browser or mobile client holds anything worth stealing."
+     ]
     },
     {
      "section": "6.4.1",
      "title": "Opaque Tokens and Introspection",
      "level": 3,
-     "summary": "Definition."
+     "summary": "Definition.",
+     "text": [
+      "**Definition.** An opaque token is a random reference that carries no readable information; the resource server learns its meaning by asking the authorization server through token introspection (RFC 7662) or by looking it up in a shared store.",
+      "**Purpose.** It keeps token contents private and allows immediate revocation.",
+      "**What it includes.** Random, high-entropy token values. An introspection endpoint returning whether the token is active and its subject, scope, audience and expiry. Caching of introspection results for a short period to limit load. Revocation (RFC 7009) that takes effect at the next introspection. Use at gateways, which can introspect and pass a signed internal token to services behind them.",
+      "**Why it is needed.** Opaque tokens leak nothing if logged or intercepted beyond their use as bearer tokens, and revocation is immediate because every use is checked. They suit external clients and high-risk resources.",
+      "The cost is a dependency on the authorization server for every request, or for every cache period. Gateways that introspect once and issue short-lived internal tokens to downstream services — sometimes called the phantom token pattern — combine immediate revocation at the edge with local validation inside."
+     ]
     },
     {
      "section": "6.4.2",
      "title": "JSON Web Tokens: Structure and Validation",
      "level": 3,
-     "summary": "Definition."
+     "summary": "Definition.",
+     "text": [
+      "**Definition.** A JSON Web Token (JWT), defined in RFC 7519, is a compact, URL-safe set of claims, usually signed as a JSON Web Signature (JWS, RFC 7515) and occasionally encrypted as a JSON Web Encryption (JWE, RFC 7516).",
+      "**Purpose.** It lets resource servers validate tokens locally, without calling the issuer.",
+      "**What it includes.** A header naming the algorithm and key identifier; a payload of claims such as issuer (iss), subject (sub), audience (aud), expiry (exp), not-before (nbf), issued-at (iat) and token identifier (jti); and a signature. Validation steps: accept only allow-listed algorithms and never none; select the key by identifier from the issuer's published key set; verify the signature; check issuer, audience, expiry and not-before with small clock tolerance; check the token type; then check scopes and claims for the requested action. The JWT Best Current Practices (RFC 8725) for further guidance.",
+      "**Why it is needed.** Local validation scales and removes a runtime dependency, but every step skipped is a vulnerability. Algorithm confusion, missing audience checks and acceptance of expired tokens have all led to serious breaches.",
+      "Validation should be centralized in libraries or gateways, not written by each team. A shared, well-tested validation library with a configuration that names the issuer, the audience and the algorithms removes the most common errors and lets the security team fix a flaw once."
+     ]
     },
     {
      "section": "6.4.3",
      "title": "Access Token Profile and Lifetimes",
      "level": 3,
-     "summary": "Definition."
+     "summary": "Definition.",
+     "text": [
+      "**Definition.** An access token profile standardizes the format and claims of access tokens; lifetimes set how long each kind of token remains valid.",
+      "**Purpose.** A profile makes tokens interoperable and predictable; short lifetimes limit the value of stolen tokens.",
+      "**What it includes.** The JWT profile for OAuth 2.0 access tokens (RFC 9068), with a specific token type header (at+jwt) and required claims including iss, exp, aud, sub, client_id, iat and jti. Scope and authorization claims. Lifetimes by risk: minutes for access tokens to sensitive resources, longer only where revocation is otherwise assured. Refresh token lifetimes and idle timeouts. Session lifetimes at the identity provider, separate from token lifetimes.",
+      "**Why it is needed.** A self-contained token cannot be revoked before it expires unless every resource server checks a revocation list. Its lifetime is therefore the window during which a stolen or over-privileged token can be used. Short lifetimes are the simplest revocation mechanism.",
+      "The type header matters more than it appears. Without it, a resource server might accept an ID token or a token issued for another purpose that happens to share the same issuer and signing key. Checking at+jwt and the audience together makes such token confusion much harder."
+     ]
     },
     {
      "section": "6.4.4",
      "title": "Refresh Tokens, Proof-of-Possession and Revocation",
      "level": 3,
-     "summary": "Definition."
+     "summary": "Definition.",
+     "text": [
+      "**Definition.** Refresh tokens obtain new access tokens without re-authentication; proof-of-possession binds tokens to a key held by the client; revocation ends a token's or session's validity before expiry.",
+      "**Purpose.** Together they allow short access tokens without constant sign-in, make stolen tokens useless without the key, and let the organization end access quickly.",
+      "**What it includes.** Refresh token rotation, issuing a new refresh token with each use and invalidating the old one, so that reuse of a stolen token is detected; RFC 9700 requires public clients' refresh tokens to be either rotated or sender-constrained. Sender-constrained tokens with mutual TLS (RFC 8705) or DPoP (RFC 9449), in which the client proves possession of a private key with each request and the token carries a confirmation of that key. Revocation endpoints, session termination at the identity provider, and event-based revocation through shared security signals, such as the OpenID Shared Signals Framework and its Continuous Access Evaluation Profile. Revocation targets by risk.",
+      "**Why it is needed.** Bearer tokens work for whoever holds them. Attackers increasingly steal tokens and session cookies rather than passwords, bypassing multi-factor authentication entirely. Sender constraint and fast revocation are the controls that address token theft.",
+      "Revocation is only as fast as its slowest consumer. If one software-as-a-service application ignores revocation events and honours its own long session, a dismissed employee keeps access there. Revocation targets — for example five minutes for administrative and payment access, as Chapter 10 set — must be tested end to end, application by application."
+     ]
     },
     {
      "section": "6.4.5",
      "title": "Browser Applications and the Back End for Front End",
      "level": 3,
-     "summary": "Definition."
+     "summary": "Definition.",
+     "text": [
+      "**Definition.** The back end for front end (BFF) pattern places a server-side component, owned by the application, between a browser application and the authorization server, so that tokens are held on the server and the browser holds only a secure session cookie.",
+      "**Purpose.** It keeps tokens out of the browser, where cross-site scripting and malicious extensions can steal them.",
+      "**What it includes.** The BFF acting as a confidential OAuth client, performing the authorization code flow and storing tokens server-side. Session cookies with Secure, HttpOnly and SameSite attributes. Cross-site request forgery protection. The BFF proxying API calls and attaching tokens. Alternatives: token-mediating back ends, which obtain tokens and pass them to the browser, and pure browser clients, which hold tokens in memory and rely on short lifetimes and sender constraint. Guidance in the IETF's work on OAuth 2.0 for browser-based applications.",
+      "**Why it is needed.** Single-page applications that store tokens in browser storage expose them to any script that runs on the page, including injected ones. The card-skimming incident of Chapter 1 showed how easily third-party scripts reach checkout pages; tokens in the browser would be just as easy to take.",
+      "The BFF adds a server component and couples the front end to it, which some teams resist. For applications that handle payments, personal data or administrative functions, the security gain is worth it; for low-risk public applications, in-memory tokens with short lifetimes may be acceptable. The choice should be recorded per application tier."
+     ]
     },
     {
      "section": "6.5",
      "title": "The Identity Attack Surface",
      "id": "sec-identity-attack-surface",
      "level": 2,
-     "summary": "Identity systems are the most valuable target in a modern estate: compromise them and every application that trusts them follows."
+     "summary": "Identity systems are the most valuable target in a modern estate: compromise them and every application that trusts them follows.",
+     "text": [
+      "Identity systems are the most valuable target in a modern estate: compromise them and every application that trusts them follows. Attackers target users, authenticators, recovery processes, tokens, federation trusts and the identity infrastructure itself. Defending identity is therefore a design discipline, not only a monitoring task; *Detection and Incident Response* covers identity threat detection and response in depth."
+     ]
     },
     {
      "section": "6.5.1",
      "title": "Credential and Authentication Attacks",
      "level": 3,
-     "summary": "Definition."
+     "summary": "Definition.",
+     "text": [
+      "**Definition.** Credential and authentication attacks obtain or bypass the evidence a user presents to authenticate.",
+      "**Purpose.** Understanding them shows which authenticators and policies resist which attacks.",
+      "**What it includes.** Password spraying and credential stuffing using leaked passwords. Phishing, including adversary-in-the-middle proxies that capture passwords, one-time codes and session cookies in real time. Multi-factor fatigue, in which repeated push requests are sent until a user approves. SIM swapping to capture SMS codes. Device code phishing, which tricks users into authorizing an attacker's device. Defences: phishing-resistant authenticators, number matching and context in push approvals, rate limiting and anomaly detection, breached-password screening and removal of passwords where possible.",
+      "**Why it is needed.** These attacks are cheap, automated and widely sold as services. Organizations that rely on passwords plus one-time codes are exposed to them daily, whatever their other defences.",
+      "Each defence should be mapped to the attacks it stops. Number matching stops blind push approval but not an adversary-in-the-middle proxy; breached-password screening stops credential stuffing but not phishing. Only origin-bound authenticators stop real-time phishing, which is why Section 6.2 makes them the target for high-risk access."
+     ]
     },
     {
      "section": "6.5.2",
      "title": "Token and Session Theft",
      "level": 3,
-     "summary": "Definition."
+     "summary": "Definition.",
+     "text": [
+      "**Definition.** Token and session theft obtains session cookies, access tokens or refresh tokens after authentication and replays them from the attacker's environment.",
+      "**Purpose.** It bypasses authentication entirely, including multi-factor authentication.",
+      "**What it includes.** Theft by information-stealing malware on endpoints, by malicious browser extensions, by cross-site scripting and by adversary-in-the-middle proxies. Theft of refresh tokens from mobile devices or developer machines. Defences: sender-constrained tokens, short lifetimes, refresh rotation with reuse detection, binding sessions to device posture, re-evaluation of sessions on context change, endpoint protection against information stealers and the BFF pattern for browsers.",
+      "**Why it is needed.** As phishing-resistant authentication spreads, attackers shift to stealing what authentication produces. Designs that protect only the sign-in moment leave the following hours open.",
+      "Detection complements prevention here. A session suddenly used from a new country, a new device or an unusual network, or a refresh token reused after rotation, are strong signals. Continuous access evaluation, which re-checks risk during a session and can revoke it, connects identity architecture to the policy decision service of Chapter 10."
+     ]
     },
     {
      "section": "6.5.3",
      "title": "Recovery, Help Desk and Enrolment Attacks",
      "level": 3,
-     "summary": "Definition."
+     "summary": "Definition.",
+     "text": [
+      "**Definition.** Recovery, help desk and enrolment attacks exploit the processes by which users regain access or register new authenticators.",
+      "**Purpose.** They target the weakest link around strong authentication.",
+      "**What it includes.** Social engineering of help desks to reset passwords or multi-factor authentication, often with information gathered from social media. Abuse of self-service recovery with weak questions or SMS. Registration of an attacker's authenticator after a successful phishing attempt. Defences: identity verification for recovery at the same assurance as the account, such as video verification against a photo record or in-person checks for privileged users; waiting periods and notifications for authenticator changes; requiring an existing strong authenticator to add a new one; help desk scripts and tools that prevent agents from bypassing controls.",
+      "**Why it is needed.** Several widely reported intrusions against large companies began with a call to the help desk. Strong authentication with weak recovery is weak authentication.",
+      "Recovery design should be tested like any other attack path. Red team exercises that call the help desk, attempt self-service recovery or try to register a new authenticator after a phishing simulation find gaps that design reviews miss, and they give help desk staff experience of real social engineering."
+     ]
     },
     {
      "section": "6.5.4",
      "title": "Federation and Identity Infrastructure Attacks",
      "level": 3,
-     "summary": "Definition."
+     "summary": "Definition.",
+     "text": [
+      "**Definition.** Federation and infrastructure attacks compromise the identity provider, its signing keys, its configuration or the trusts between providers.",
+      "**Purpose.** They give attackers the ability to mint identities or tokens accepted everywhere.",
+      "**What it includes.** Theft of token-signing keys, allowing forged SAML assertions or JWTs, as in attacks known as Golden SAML. Malicious changes to federation trusts, such as adding an attacker-controlled identity provider. Abuse of on-premises directory weaknesses, such as credential theft from domain controllers or abuse of Kerberos. Consent phishing that tricks users into granting broad permissions to malicious applications. Defences: signing keys in hardware security modules, tier 0 administration of identity systems (Chapter 7), change monitoring and approval for trusts and applications, restricted user consent and regular review of application permissions.",
+      "**Why it is needed.** Compromise of the identity infrastructure defeats every control built on it. Recovering from it is among the hardest incidents an organization can face, often requiring a rebuild of the identity estate.",
+      "Identity systems should be the first entries on the crown jewels list (Chapter 4) and the most tightly administered systems in the estate. Their administrators, their servers, their keys and their configuration changes need controls stronger than any application they protect."
+     ]
     },
     {
      "section": "6.5.5",
      "title": "Designing for Identity Resilience",
      "level": 3,
-     "summary": "Definition."
+     "summary": "Definition.",
+     "text": [
+      "**Definition.** Identity resilience is the ability of the identity fabric to resist attack, continue critical functions during outages and recover a trustworthy state after compromise.",
+      "**Purpose.** It ensures that identity failures do not become business failures.",
+      "**What it includes.** Redundancy and regional failover for identity providers. Cached or offline authentication for critical sites, such as stores, with limited scope and duration. Break-glass accounts stored securely, monitored and tested. Recovery plans for compromise: rotating signing keys, resetting privileged credentials, revoking sessions and tokens at scale, and rebuilding directories from trusted backups. Exercises that test these plans.",
+      "**Why it is needed.** Identity outages stop everything that depends on them, and identity compromises can force rebuilds measured in weeks. Resilience planning shortens both.",
+      "The two goals pull in different directions. Caching and offline authentication keep stores running during an outage but extend the life of credentials an attacker might hold; aggressive revocation limits attackers but risks locking out legitimate users. The architecture must decide, per service, which way to lean, using the tolerances from Chapter 4, as Chapter 10 did with fail-closed refunds and cached stock lookups.",
+      "**Example.** The reference retailer's identity threat review found that its help desk could reset multi-factor authentication for any employee after checking the employee number and date of birth. Recovery for administrators was changed to in-person verification or video verification against the badge photo, with a 24-hour delay and a notification to the line manager; for office staff, recovery required verification against the human resources photo record. Signing keys of both identity providers moved to hardware security modules, and a compromise recovery exercise rotated them in under four hours."
+     ]
     },
     {
      "section": "6.6",
      "title": "Worked Example — Consolidating Three Workforce Directories",
      "id": "sec-identity-worked-example",
      "level": 2,
-     "summary": "Context and constraints."
+     "summary": "Context and constraints.",
+     "text": [
+      "**Context and constraints.** After the acquisition described in Chapter 2, the reference retailer operated three workforce directories: its own on-premises directory, the acquired company's on-premises directory and a cloud directory that served office software-as-a-service applications. Two identity providers issued tokens, and 11 trust and synchronization relationships connected the directories, two of them two-way forest trusts created to ease the first integration tranche. About 16,500 workforce identities existed across the three, for roughly 13,800 people; the difference was duplicates, orphaned accounts and service accounts used by people. The estate had about 150 applications, of which 23 supported important business services. The consolidation had to finish within the 24-month integration programme, could not interrupt store trading, and had to respect the two-hour offline tolerance of store sales.",
+      "**Alternatives considered.** Three target topologies were compared.",
+      "**Outcome.** The retailer chose the second option. The human resources system became the single source for employees and the sponsor process for contractors, provisioning one identity per person with a stable opaque identifier. The cloud identity provider became the only provider for interactive sign-in, with the authentication levels of Section 6.2. Applications were migrated in waves by dependency: 108 federated to the cloud provider through OIDC or SAML, 24 legacy applications remained bound to the retained on-premises directory, now synchronized from the cloud identity, and 18 were retired. The acquired company's directory was decommissioned in month 19 after 30 days without authentication traffic. Both two-way trusts were removed by month 9; the remaining synchronization ran one way from the authoritative source."
+     ]
     },
     {
      "section": "6.7",
      "title": "Further Reading",
      "level": 2,
-     "summary": "800-63-4, 2025."
+     "summary": "800-63-4, 2025.",
+     "text": [
+      "800-63-4, 2025.",
+      "2nd ed. Packt, 2023. (Labelled product example.)",
+      "Security*. IETF RFC 9700, 2025.",
+      "Proof of Possession (DPoP)*. IETF RFC 9449, 2023."
+     ]
     }
    ],
    "when_to_use": [
@@ -1359,7 +1564,449 @@
       }
      ]
     }
-   ]
+   ],
+   "posters": {
+    "default": "road",
+    "models": {
+     "road": {
+      "model": "road",
+      "title": "Identity Architecture at a glance",
+      "subtitle": "One stop per section: what it teaches and the decision it frames",
+      "items": [
+       {
+        "label": "The Identity Fabric",
+        "tag": "6.1",
+        "where": {
+         "section": "6.1",
+         "title": "The Identity Fabric",
+         "id": "sec-identity-fabric"
+        },
+        "text": "An identity fabric is the set of directories, identity providers, governance tools and protocols that together establish, authenticate and describe every identity the organization deals with.",
+        "detail": {
+         "label": "Decision 6.1.5",
+         "text": "Choose the target workforce identity topology.",
+         "where": {
+          "section": "6.1.5",
+          "title": "Identity as a Platform Service",
+          "id": "sec-identity-fabric"
+         }
+        }
+       },
+       {
+        "label": "Authentication Assurance and Phishing-Resistant Methods",
+        "tag": "6.2",
+        "where": {
+         "section": "6.2",
+         "title": "Authentication Assurance and Phishing-Resistant Methods",
+         "id": "sec-authentication-assurance"
+        },
+        "text": "Authentication establishes that the person or system presenting an identifier is the one it belongs to.",
+        "detail": {
+         "label": "Decision 6.2.5",
+         "text": "Choose the passkey type for a population.",
+         "where": {
+          "section": "6.2.5",
+          "title": "Passwordless Transition",
+          "id": "sec-authentication-assurance"
+         }
+        }
+       },
+       {
+        "label": "Federation Architecture",
+        "tag": "6.3",
+        "where": {
+         "section": "6.3",
+         "title": "Federation Architecture",
+         "id": "sec-federation-architecture"
+        },
+        "text": "Federation lets one system rely on another's authentication.",
+        "detail": {
+         "label": "Decision 6.3.5",
+         "text": "Choose how user identity travels across a chain of services.",
+         "where": {
+          "section": "6.3.5",
+          "title": "High-Assurance Profiles: FAPI 2.0",
+          "id": "sec-federation-architecture"
+         }
+        }
+       },
+       {
+        "label": "Session and Token Architecture",
+        "tag": "6.4",
+        "where": {
+         "section": "6.4",
+         "title": "Session and Token Architecture",
+         "id": "sec-session-token-architecture"
+        },
+        "text": "Authentication happens once; sessions and tokens carry its result through every request afterwards.",
+        "detail": {
+         "label": "Decision 6.4.5",
+         "text": "Choose the access token format for an API tier.",
+         "where": {
+          "section": "6.4.5",
+          "title": "Browser Applications and the Back End for Front End",
+          "id": "sec-session-token-architecture"
+         }
+        }
+       },
+       {
+        "label": "The Identity Attack Surface",
+        "tag": "6.5",
+        "where": {
+         "section": "6.5",
+         "title": "The Identity Attack Surface",
+         "id": "sec-identity-attack-surface"
+        },
+        "text": "Identity systems are the most valuable target in a modern estate: compromise them and every application that trusts them follows.",
+        "detail": {
+         "label": "Decision 6.5.5",
+         "text": "Choose how a critical site authenticates during an identity provider outage.",
+         "where": {
+          "section": "6.5.5",
+          "title": "Designing for Identity Resilience",
+          "id": "sec-identity-attack-surface"
+         }
+        }
+       },
+       {
+        "label": "Worked Example — Consolidating Three Workforce Directories",
+        "tag": "6.6",
+        "where": {
+         "section": "6.6",
+         "title": "Worked Example — Consolidating Three Workforce Directories",
+         "id": "sec-identity-worked-example"
+        },
+        "text": "After the acquisition described in Chapter 2, the reference retailer operated three workforce directories: its own on-premises directory, the acquired company's on-premises directory and a cloud directory that served…"
+       }
+      ]
+     },
+     "cycle": {
+      "model": "cycle",
+      "title": "Identity Architecture in one turn",
+      "subtitle": "The key takeaway, clause by clause",
+      "center": {
+       "label": "Key takeaway",
+       "text": "Identity Architecture"
+      },
+      "items": [
+       {
+        "label": "Design identity as a fabric with one authoritative source per population and a small number of providers",
+        "detail": {
+         "label": "Decision 6.1.5",
+         "text": "Choose the target workforce identity topology.",
+         "where": {
+          "section": "6.1.5",
+          "title": "Identity as a Platform Service",
+          "id": "sec-identity-fabric"
+         }
+        },
+        "tag": "6.1 The Identity Fabric",
+        "where": {
+         "section": "6.1",
+         "title": "The Identity Fabric",
+         "id": "sec-identity-fabric"
+        }
+       },
+       {
+        "label": "Set authentication assurance by risk and make it phishing-resistant for privileged and high-value access",
+        "detail": {
+         "label": "Decision 6.2.5",
+         "text": "Choose the passkey type for a population.",
+         "where": {
+          "section": "6.2.5",
+          "title": "Passwordless Transition",
+          "id": "sec-authentication-assurance"
+         }
+        },
+        "tag": "6.2 Authentication Assurance and Phishing-Resistant Methods",
+        "where": {
+         "section": "6.2",
+         "title": "Authentication Assurance and Phishing-Resistant Methods",
+         "id": "sec-authentication-assurance"
+        }
+       },
+       {
+        "label": "Standardize federation on current OAuth 2.0 and OpenID Connect profiles",
+        "detail": {
+         "label": "Decision 6.3.5",
+         "text": "Choose how user identity travels across a chain of services.",
+         "where": {
+          "section": "6.3.5",
+          "title": "High-Assurance Profiles: FAPI 2.0",
+          "id": "sec-federation-architecture"
+         }
+        },
+        "tag": "6.3 Federation Architecture",
+        "where": {
+         "section": "6.3",
+         "title": "Federation Architecture",
+         "id": "sec-federation-architecture"
+        }
+       },
+       {
+        "label": "Keep tokens short-lived, audience-bound and, where it matters, sender-constrained",
+        "detail": {
+         "label": "Decision 6.4.5",
+         "text": "Choose the access token format for an API tier.",
+         "where": {
+          "section": "6.4.5",
+          "title": "Browser Applications and the Back End for Front End",
+          "id": "sec-session-token-architecture"
+         }
+        },
+        "tag": "6.4 Session and Token Architecture",
+        "where": {
+         "section": "6.4",
+         "title": "Session and Token Architecture",
+         "id": "sec-session-token-architecture"
+        }
+       },
+       {
+        "label": "Defend identity systems as the crown jewels they are",
+        "detail": {
+         "label": "Decision 6.5.5",
+         "text": "Choose how a critical site authenticates during an identity provider outage.",
+         "where": {
+          "section": "6.5.5",
+          "title": "Designing for Identity Resilience",
+          "id": "sec-identity-attack-surface"
+         }
+        },
+        "tag": "6.5 The Identity Attack Surface",
+        "where": {
+         "section": "6.5",
+         "title": "The Identity Attack Surface",
+         "id": "sec-identity-attack-surface"
+        }
+       }
+      ]
+     },
+     "compare": {
+      "model": "compare",
+      "title": "Choose the target workforce identity topology",
+      "items": [
+       {
+        "label": "One cloud identity provider, legacy directory contained",
+        "text": "Mostly cloud and software-as-a-service estate",
+        "tag": "Choose when",
+        "detail": {
+         "label": "Consequences",
+         "text": "Modern protocols and one policy point; legacy applications need bridging"
+        },
+        "where": {
+         "section": "6.1.5",
+         "title": "Identity as a Platform Service",
+         "id": "sec-identity-fabric"
+        }
+       },
+       {
+        "label": "On-premises directory as primary, federated to the cloud",
+        "text": "Large legacy estate; strict data residency",
+        "tag": "Choose when",
+        "detail": {
+         "label": "Consequences",
+         "text": "Familiar operations; carries legacy protocols and attack paths forward"
+        },
+        "where": {
+         "section": "6.1.5",
+         "title": "Identity as a Platform Service",
+         "id": "sec-identity-fabric"
+        }
+       },
+       {
+        "label": "Broker over several providers",
+        "text": "Frequent acquisitions; federated business units",
+        "tag": "Choose when",
+        "detail": {
+         "label": "Consequences",
+         "text": "Flexibility and exit options; additional component to secure and run"
+        },
+        "where": {
+         "section": "6.1.5",
+         "title": "Identity as a Platform Service",
+         "id": "sec-identity-fabric"
+        }
+       }
+      ],
+      "subtitle": "Decision 6.1.5 side by side; the chapter's other decisions below",
+      "others": [
+       {
+        "label": "Choose the passkey type for a population.",
+        "options": [
+         "Synced passkeys",
+         "Device-bound passkeys on managed devices or security keys",
+         "Mixed by role"
+        ],
+        "tag": "Decision 6.2.5",
+        "where": {
+         "section": "6.2.5",
+         "title": "Passwordless Transition",
+         "id": "sec-authentication-assurance"
+        }
+       },
+       {
+        "label": "Choose how user identity travels across a chain of services.",
+        "options": [
+         "Pass the original token through",
+         "Token exchange per hop with audience restriction",
+         "Service identity only, user context as a claim"
+        ],
+        "tag": "Decision 6.3.5",
+        "where": {
+         "section": "6.3.5",
+         "title": "High-Assurance Profiles: FAPI 2.0",
+         "id": "sec-federation-architecture"
+        }
+       },
+       {
+        "label": "Choose the access token format for an API tier.",
+        "options": [
+         "Opaque tokens with introspection",
+         "Self-contained JWTs with short lifetimes",
+         "Opaque at the edge, internal JWTs behind the gateway"
+        ],
+        "tag": "Decision 6.4.5",
+        "where": {
+         "section": "6.4.5",
+         "title": "Browser Applications and the Back End for Front End",
+         "id": "sec-session-token-architecture"
+        }
+       },
+       {
+        "label": "Choose how a critical site authenticates during an identity provider outage.",
+        "options": [
+         "No offline authentication",
+         "Cached authentication with limited scope and duration",
+         "Local break-glass accounts"
+        ],
+        "tag": "Decision 6.5.5",
+        "where": {
+         "section": "6.5.5",
+         "title": "Designing for Identity Resilience",
+         "id": "sec-identity-attack-surface"
+        }
+       }
+      ]
+     },
+     "timeline": {
+      "title": "Consolidating Three Workforce Directories",
+      "subtitle": "Worked example 6.6: the 24-month integration programme",
+      "axis": {
+       "start": 0,
+       "end": 24,
+       "step": 3,
+       "prefix": "M",
+       "limit": {
+        "at": 24,
+        "label": "24-month integration programme"
+       }
+      },
+      "items": [
+       {
+        "at": 0,
+        "tag": "Start",
+        "label": "Three directories, two identity providers",
+        "text": "11 trust and synchronization relationships connected the directories",
+        "where": {
+         "section": "6.6",
+         "title": "Worked Example — Consolidating Three Workforce Directories",
+         "id": "sec-identity-worked-example"
+        }
+       },
+       {
+        "at": 9,
+        "tag": "By month 9",
+        "label": "Two-way trusts removed",
+        "text": "Both two-way trusts were removed by month 9",
+        "where": {
+         "section": "6.6",
+         "title": "Worked Example — Consolidating Three Workforce Directories",
+         "id": "sec-identity-worked-example"
+        }
+       },
+       {
+        "at": 19,
+        "tag": "Month 19",
+        "label": "Acquired directory decommissioned",
+        "text": "The acquired company's directory was decommissioned in month 19 after 30 days without authentication traffic",
+        "where": {
+         "section": "6.6",
+         "title": "Worked Example — Consolidating Three Workforce Directories",
+         "id": "sec-identity-worked-example"
+        }
+       },
+       {
+        "at": 20,
+        "tag": "Month 20",
+        "label": "Programme complete",
+        "text": "The programme took 20 months and about 9,000 days of effort across identity, application and store teams",
+        "where": {
+         "section": "6.6",
+         "title": "Worked Example — Consolidating Three Workforce Directories",
+         "id": "sec-identity-worked-example"
+        }
+       }
+      ],
+      "figures": [
+       {
+        "value": "16,500 → 13,900",
+        "label": "Workforce identities"
+       },
+       {
+        "value": "108 / 24 / 18",
+        "label": "Applications federated / legacy / retired"
+       },
+       {
+        "value": "3 days → 22 minutes",
+        "label": "Leaver deprovisioning, median"
+       }
+      ],
+      "callout": {
+       "label": "Failure scenario",
+       "text": "a leaver test found that a dismissed employee could still use a merchandising planning application for up to 30 days"
+      },
+      "model": "timeline"
+     },
+     "levels": {
+      "title": "Authentication Assurance Levels",
+      "subtitle": "Section 6.2.2: choose the level per transaction",
+      "items": [
+       {
+        "short": "AAL3",
+        "label": "Phishing-resistant and hardware-bound",
+        "text": "multi-factor authentication with a phishing-resistant, hardware-bound cryptographic authenticator at AAL3",
+        "where": {
+         "section": "6.2.2",
+         "title": "Assurance Levels: IAL, AAL and FAL"
+        }
+       },
+       {
+        "short": "AAL2",
+        "label": "Multi-factor",
+        "text": "Revision 4 requires that a phishing-resistant option be offered and accepts syncable authenticators such as synced passkeys",
+        "where": {
+         "section": "6.2.2",
+         "title": "Assurance Levels: IAL, AAL and FAL"
+        }
+       },
+       {
+        "short": "AAL1",
+        "label": "Single factor",
+        "text": "single-factor authentication",
+        "where": {
+         "section": "6.2.2",
+         "title": "Assurance Levels: IAL, AAL and FAL"
+        }
+       }
+      ],
+      "callout": {
+       "label": "Why it is needed",
+       "text": "\"Admin access requires AAL3\" is a precise requirement; \"admin access requires strong authentication\" is not"
+      },
+      "model": "levels"
+     }
+    }
+   }
   }
  ],
  "glossary": [

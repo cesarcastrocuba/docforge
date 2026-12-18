@@ -218,6 +218,11 @@ def test_viewer_shows_cards_and_questions(tmp_path: Path, doc_type: str, mode: s
     assert first["cite"] and first["link"].startswith("https://")
     assert ("front" in first) if mode == "cards" else (first["options"][first["answer"]])
     assert manifest["related"][0]["title"].startswith("Chapter 6") and manifest["related"][0]["links"][0]["href"].startswith("https://")
+    # A cited section and every listed section open a preview of the book's own text.
+    assert manifest["book"]["title"] == "Security Architecture Handbook"
+    preview = manifest["sections"][first["cite"]]
+    assert preview["trail"].startswith("Chapter 6") and preview["text"] and preview["href"].startswith("https://")
+    assert all(link["section"] in manifest["sections"] for link in manifest["related"][0]["links"])
 
 
 def test_a_report_has_no_viewer(tmp_path: Path):
@@ -302,3 +307,47 @@ def test_infographic_draws_the_study_data_figures_with_links():
 
 def test_infographic_asks_for_a_newer_study_file():
     assert "handbookforge study" in infographic(STUDY, fm())
+
+
+def _poster_study() -> dict:
+    return json.loads((EXAMPLES / "infographic-models" / "study.json").read_text(encoding="utf-8"))
+
+
+def test_infographic_draws_the_chapter_posters():
+    data = _poster_study()
+    out = infographic(data, fm(chapters=[6]))
+    # One sheet in the chapter's default model, styled once, its headings kept out of the TOC.
+    assert out.count('class="df-poster-sheet df-own-headings"') == 1
+    assert out.count("<style>") == 1
+    assert "site-poster-model-road" in out
+    five = infographic(data, fm(chapters=[6], model=["road", "cycle", "compare", "timeline", "levels"]))
+    for model in ("road", "cycle", "compare", "timeline", "levels"):
+        assert f"site-poster-model-{model}" in five
+    assert five.count('class="df-poster-sheet df-own-headings"') == 5
+    assert "https://example.org/book/" in five
+
+
+def test_infographic_skips_a_model_the_chapter_lacks():
+    data = _poster_study()
+    for chapter in data["chapters"]:
+        chapter.get("posters", {}).get("models", {}).pop("timeline", None)
+    out = infographic(data, fm(chapters=[6], model=["road", "timeline"]))
+    assert "site-poster-model-road" in out
+    assert "site-poster-model-timeline" not in out
+
+
+def test_poster_docx_keeps_the_text_without_styles_or_drawings(tmp_path: Path):
+    import docx
+
+    from docforge.renderers.docx_renderer import DocxRenderer
+
+    folder = tmp_path / "infographic"
+    shutil.copytree(EXAMPLES / "infographic", folder,
+                    ignore=shutil.ignore_patterns("*.pdf", "*.docx", "previews", "*.viewer"))
+    ir = parse_draft_markdown(folder / "draft.md", root=tmp_path)
+    result = DocxRenderer().render(ir, folder / "draft.docx", folder)
+    assert result.success, result.error_message
+    text = "\n".join(p.text for p in docx.Document(folder / "draft.docx").paragraphs)
+    assert "Choose the target workforce identity topology." in text
+    assert "--pc:" not in text and ".site-poster" not in text
+    assert "123456" not in text

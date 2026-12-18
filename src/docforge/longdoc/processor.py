@@ -235,6 +235,19 @@ def extract_table_captions_from_markdown(
     return "\n".join(output_lines), table_captions
 
 
+OWN_HEADINGS_CLASS = "df-own-headings"
+
+
+def _keeps_own_headings(el: Any) -> bool:
+    """True when the heading sits inside a block marked ``df-own-headings``."""
+    parent = el.getparent()
+    while parent is not None:
+        if OWN_HEADINGS_CLASS in (parent.get("class") or "").split():
+            return True
+        parent = parent.getparent()
+    return False
+
+
 def process_longdoc_headings_and_captions(
     html_str: str,
     ir: DocumentIR,
@@ -307,8 +320,9 @@ def process_longdoc_headings_and_captions(
     for el in root.iter():
         tag = el.tag
 
-        # 1. Headings
-        if tag in HEADING_TAGS:
+        # 1. Headings (not those of a block that keeps its own, such as a poster: they are
+        # neither numbered nor listed in the table of contents)
+        if tag in HEADING_TAGS and not _keeps_own_headings(el):
             level = int(tag[1])
             full_raw = el.text_content().strip()
 
