@@ -890,6 +890,25 @@ def docsite_llms(samples: List[Sample]) -> str:
     )
 
 
+NOT_FOUND = """---
+title: "Page not found"
+description: "This page is not on the DocForge site."
+search: false
+sitemap: false
+---
+
+The address may be old or mistyped. Search the site, or go back to the home page.
+
+::: {.site-actions}
+<button class="site-btn" type="button" data-handbook-search>Search the site</button>
+[Home](index.qmd){.site-btn .site-btn-ghost}
+:::
+"""
+"""The site's ``404.html``, as on the other Quarto sites (HandbookForge ``404.qmd``). GitHub Pages
+serves it for any missing address; Quarto writes its links from the site root, so they work at
+any depth."""
+
+
 def build_site(out: Path, log=print) -> Dict[str, int]:
     from docforge.design.web import write_theme
 
@@ -953,6 +972,7 @@ def build_site(out: Path, log=print) -> Dict[str, int]:
         if sample_qmd:
             pages[out / "samples" / sample.path / "index.qmd"] = sample_qmd
     pages[out / "types" / "index.qmd"] = types_index()
+    pages[out / "404.qmd"] = NOT_FOUND
     for folder in SECTION_INTROS:
         pages[out / folder / "index.qmd"] = section_index(folder)
     for old, new in MOVED_DIAGRAM_PAGES.items():

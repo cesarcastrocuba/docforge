@@ -99,3 +99,17 @@ def test_a_site_without_site_url_is_left_alone(tmp_path):
     before = (project / "_site" / "index.html").read_text(encoding="utf-8")
     assert apply_seo(project / "_site") == 0
     assert (project / "_site" / "index.html").read_text(encoding="utf-8") == before
+
+
+def test_the_404_page_gets_no_metadata_and_leaves_the_sitemap(tmp_path):
+    project = _project(tmp_path)
+    site = project / "_site"
+    (site / "404.html").write_text(_page("Page not found – Bakery", URL + "404.html"), encoding="utf-8")
+    sitemap = (site / "sitemap.xml").read_text(encoding="utf-8")
+    (site / "sitemap.xml").write_text(
+        sitemap.replace("</urlset>", f"<url><loc>{URL}404.html</loc></url></urlset>"), encoding="utf-8"
+    )
+    assert apply_seo(site) == 2
+    assert "og:url" not in (site / "404.html").read_text(encoding="utf-8")
+    root = ElementTree.parse(site / "sitemap.xml").getroot()
+    assert URL + "404.html" not in {url.findtext(f"{NS}loc") for url in root}

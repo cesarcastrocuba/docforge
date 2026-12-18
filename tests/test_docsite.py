@@ -73,6 +73,12 @@ def test_the_site_has_a_page_per_package_and_per_type(site):
     assert not (site / "specs").exists()
 
 
+def test_the_site_has_a_404_page_with_search_and_home(site):
+    page = (site / "404.qmd").read_text(encoding="utf-8")
+    assert page.startswith('---\ntitle: "Page not found"\n')
+    assert "search: false" in page and "data-handbook-search" in page and "[Home](index.qmd)" in page
+
+
 def test_the_architecture_overview_links_a_page_per_phase_and_lists_no_type(site):
     page = (site / "packs" / "architecture" / "index.md").read_text(encoding="utf-8")
     assert "- **[Define](phases/define.qmd)**:" in page and "- **[Across every phase](phases/across-every-phase.qmd)**:" in page
