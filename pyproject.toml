@@ -36,7 +36,7 @@ dependencies = [
     "designforge @ git+https://github.com/cesarcastrocuba/designforge@8874e7036076f8bccbeb6bca5cd9c6dd2d40c75b", # v0.12.1
     # Diagrams: DiagramForge, which left DocForge with its history (DG-DEC-001).
     # DiagramForge tag v0.4.0 at c9d01d97ae41a38ffedd84b83c6781fb512fb6fd.
-    "diagramforge[docx,pptx,pdf] @ git+https://github.com/cesarcastrocuba/diagramforge.git@590c7ec7ed26c3a2e9dd706f40dfba5d13b53ce3", # v0.6.0
+    "diagramforge[docx,pptx,pdf] @ git+https://github.com/cesarcastrocuba/diagramforge.git@35ee54944650a7c819488332f499c8ec435e9142", # v0.7.0
 ]
 
 [project.optional-dependencies]

@@ -31,7 +31,7 @@ diagram product, which it installs at a released commit. It needs no Graphviz,
 Java or browser. Output is SVG, PNG and PDF, and diagrams export to draw.io,
 Mermaid and PlantUML. Cloud icon packs (AWS, Azure, Google Cloud, Kubernetes)
 are downloaded with `docforge icons sync` (or `diagramforge icons sync`) after
-their terms are accepted and are never committed. See [Diagrams](../diagrams/index.md).
+their terms are accepted and are never committed. See [Diagrams in documents](https://cesarcastrocuba.github.io/diagramforge/in-documents.html).
 
 ## Shared forges
 

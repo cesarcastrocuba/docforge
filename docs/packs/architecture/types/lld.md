@@ -96,7 +96,8 @@ it does not apply rather than dropping the section.
 The composition diagram is the component as a white box: a `c4-component`
 diagram whose boundary is the component and whose elements are its internal
 parts. The interaction diagrams show the key scenarios as `sequence` diagrams. See
-the [diagrams](../../../diagrams/index.md) section of the README for both notations.
+DiagramForge's [Diagram types](https://cesarcastrocuba.github.io/diagramforge/types.html) for both notations, and
+[Diagrams in documents](https://cesarcastrocuba.github.io/diagramforge/in-documents.html) for the block in a draft.
 
 ## Generated content
 

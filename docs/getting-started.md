@@ -61,5 +61,5 @@ give the same result from the root or from any subfolder.
 - Read the page of your pack: [Architecture](packs/architecture/index.md),
   [Career](packs/curriculum/index.md), [Presentations](packs/presentation/index.md),
   [Business](packs/proposal/index.md) or [Generic](packs/generic/index.md).
-- Add diagrams: [Diagrams](diagrams/index.md).
+- Add diagrams: [Diagrams in documents](https://cesarcastrocuba.github.io/diagramforge/in-documents.html), and DiagramForge's [guide](https://cesarcastrocuba.github.io/diagramforge/writing.html) for the YAML.
 - Apply your own colours and fonts: [Brand tokens](guides/brand-tokens.md).

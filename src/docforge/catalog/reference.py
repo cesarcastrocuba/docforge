@@ -140,9 +140,18 @@ def _local_links(text: str) -> str:
     return re.sub(r"\[([^\]]+)\]\((?!https?://)[^)]+\)", r"\1", text)
 
 
+VENDOR_GUIDANCE = (
+    "DocForge's diagrams are drawn by DiagramForge, which follows the diagram advice of the cloud "
+    "vendors (Azure Well-Architected, Azure, AWS and Google Cloud icons, AWS networking conventions): "
+    "https://cesarcastrocuba.github.io/diagramforge/writing.html#vendor-diagram-guidance"
+)
+
+
 def _guidance(docs: Path) -> Dict[str, Any]:
-    """The vendor diagram advice and, per icon pack, the terms DocForge quotes."""
-    diagrams = docs / "diagrams" / "index.md"
+    """Where the vendor diagram advice is and, per icon pack, the terms DocForge quotes.
+
+    The advice itself is documented once, in DiagramForge's guide (DiagramForge DG-DEC-007).
+    """
     import diagramforge.icons
 
     packs = Path(diagramforge.icons.__file__).resolve().parent / "packs"
@@ -156,9 +165,7 @@ def _guidance(docs: Path) -> Dict[str, Any]:
         link = re.search(r"\*\*Source\*\*:\s*<(https?://[^>]+)>", text)
         terms.append({"pack": source.parent.name, "title": title, "source": link.group(1) if link else None, "terms": quoted})
     return {
-        "vendor": _section(diagrams.read_text(encoding="utf-8"), "## Vendor diagram guidance")
-        if diagrams.is_file()
-        else "",
+        "vendor": VENDOR_GUIDANCE,
         "icon_terms": terms,
     }
 

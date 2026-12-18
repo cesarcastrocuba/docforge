@@ -12,7 +12,6 @@ from pathlib import Path
 
 import pytest
 from diagramforge.importers import DiagramImportError, import_file
-from diagramforge.recognise import with_confidence
 
 from docforge.api import diagram
 
@@ -87,12 +86,3 @@ def test_the_same_picture_gives_the_same_yaml(picture, tmp_path):
 
     assert first.read_text(encoding="utf-8") == second.read_text(encoding="utf-8")
     assert "# confidence:" in first.read_text(encoding="utf-8")
-
-
-def test_confidence_comments_follow_each_element_and_relation():
-    text = "type: c4-container\nelements:\n  - id: a\n    label: A\n  - id: b\n    label: B\nrelations:\n  - from: a\n    to: b\n"
-    out = with_confidence(text, {"element:a": 92.4, "element:b": 61.0, "relation:0": None})
-
-    assert "  - id: a\n    # confidence: 92%\n" in out
-    assert "  - id: b\n    # confidence: 61%\n" in out
-    assert "  - from: a\n    # confidence: shape only\n" in out
