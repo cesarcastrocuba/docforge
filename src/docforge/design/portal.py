@@ -85,18 +85,33 @@ def example_label(entry: Dict[str, str]) -> str:
     return f"{titles.get(entry.get('pack', ''), entry.get('title', 'Example'))} examples"
 
 
+def project_menu(repository: str) -> Dict[str, Any]:
+    """The Project menu of the common top bar: releases, contributing and security."""
+    base = repository.rstrip("/")
+    return {
+        "text": "Project",
+        "icon": "journal-text",
+        "menu": [
+            {"text": "Releases", "href": f"{base}/releases"},
+            {"text": "Contributing", "href": "contributing.md"},
+            {"text": "Security", "href": f"{base}/blob/main/SECURITY.md"},
+        ],
+    }
+
+
 def site_links(current: str) -> List[Dict[str, Any]]:
     """The navbar's links to the other DocForge sites, drawn on the right with the site's own items.
 
-    Every site ends with the Forge Platform home (``PLAT-DEC-006``). DocForge's own site has
-    nothing else: its brand is its home and its Examples page lists the example sites. An
-    example site links DocForge and that Examples page, so a reader can reach the tool and the
-    other example sites without a site switcher (owner review, 2026-12-09).
+    DocForge's own site has the common top bar (Forge Platform ``PLAT-DEC-012``, DesignForge
+    ``DF-DEC-009``): a Project menu and the Forges menu, every site of the family. An example site
+    keeps its own look: it links DocForge, that Examples page and the Forge Platform home
+    (``PLAT-DEC-006``), so a reader can reach the tool and the other example sites without a site
+    switcher (owner review, 2026-12-09).
     """
     title, href = site_chrome.PLATFORM_LINK
     platform = {"text": title, "href": href, "icon": "signpost-split"}
     if current == "docforge":
-        return [platform]
+        return [project_menu(sites()["docforge"]["repository"]), site_chrome.family_menu()]
     url = sites()["docforge"]["url"].rstrip("/")
     return [
         {"text": "More examples", "href": f"{url}/examples.html", "icon": "collection"},
@@ -124,8 +139,10 @@ class Footer:
             links.append(f'<a href="{escape(data["docforge"]["url"])}">DocForge</a>')
         if current != "examples":
             links += [f'<a href="{escape(e["url"])}">{escape(example_label(e))}</a>' for e in data["examples"]]
-        # The bold first line is the forges' common footer lead (DesignForge DF-DEC-003).
-        return f'<strong class="footer-lead">{escape(self.about)}</strong><br>' + " · ".join(links)
+        # The bold first line is the forges' common footer lead (DesignForge DF-DEC-003); DocForge's
+        # own site ends with the family line (DF-DEC-009).
+        family = site_chrome.family_footer(data["docforge"]["url"]) if current == "docforge" else ""
+        return f'<strong class="footer-lead">{escape(self.about)}</strong><br>' + " · ".join(links) + family
 
 
 def licence_fact(repo: Path, label: str = "Licence") -> Optional[str]:
@@ -186,7 +203,7 @@ def quarto_config(
         "title": title,
         "page-navigation": True,
         "search": {"location": "navbar", "type": "overlay"},
-        "navbar": {"right": right},
+        "navbar": {"right": right, **({"pinned": True} if current == "docforge" else {})},
         "page-footer": {"center": footer.html(current)},
         "favicon": f"{theme_dir}/favicon.svg",
     }

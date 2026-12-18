@@ -45,13 +45,17 @@ def test_no_site_switcher_and_example_sites_link_docforge_on_the_right():
         assert "source-link" in navbar["right"][-1]["text"]
         assert any(f'dfSite = "{current}"' in item["text"] for item in config["format"]["html"]["include-in-header"])
     assert [item["text"] for item in _config("docforge")["website"]["navbar"]["right"][:-1]] == [
-        "Cases", "Forge Platform"]
+        "Cases", "Project", "Forges"]
+    assert _config("docforge")["website"]["navbar"]["pinned"] is True
+    assert "pinned" not in _config("examples")["website"]["navbar"]
     assert [item["text"] for item in _config("examples")["website"]["navbar"]["right"][:-1]] == [
         "Cases", "More examples", "DocForge", "Forge Platform"]
 
 
 def test_the_footer_links_the_other_sites_and_the_fonts():
-    footer = _config("docforge")["website"]["page-footer"]["center"]
+    footer, family = _config("docforge")["website"]["page-footer"]["center"].split('<span class="site-footer-family">')
+    assert '<span aria-current="page">DocForge</span>' in family and ">MediaForge</a>" in family
+    assert "site-footer-family" not in _config("examples")["website"]["page-footer"]["center"]
     assert ">Solutions architecture cases</a>" in footer and ">Enterprise architecture cases</a>" in footer
     assert ">DocForge</a>" not in footer and "Hub" not in footer
     assert ">DocForge</a>" in _config("examples")["website"]["page-footer"]["center"]
@@ -62,7 +66,9 @@ def test_the_footer_links_the_other_sites_and_the_fonts():
 def test_the_links_to_docforge_come_from_the_registry():
     url = sites()["docforge"]["url"].rstrip("/")
     platform = "https://cesarcastrocuba.github.io/forge-platform/"
-    assert [item["href"] for item in site_links("docforge")] == [platform]
+    project, forges = site_links("docforge")
+    assert project["text"] == "Project" and [i["text"] for i in project["menu"]] == ["Releases", "Contributing", "Security"]
+    assert forges["text"] == "Forges" and forges["menu"][0]["href"] == platform
     assert [item["href"] for item in site_links("examples")] == [
         f"{url}/examples.html", f"{url}/", platform]
 
