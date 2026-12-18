@@ -50,7 +50,7 @@ Each pack page starts with its own version of these steps. See
 | Area | What you get | Docs |
 | --- | --- | --- |
 | Long documents | Cover, document control, table of contents, lists of figures and tables, numbered captions, cross-references, glossary, annexes, required sections | [Long documents](docs/guides/long-documents.md) |
-| Diagrams | C4 at three levels, deployment, sequence, data flow, swimlanes, capability maps, DDD context maps, ArchiMate-style layered views, value streams, class and entity-relationship diagrams, state machines, module dependencies and unit charts from YAML; cloud icons; import from Mermaid, D2, draw.io and PlantUML | [Diagrams](docs/diagrams/index.md) |
+| Diagrams | C4 at three levels, deployment, sequence, data flow, swimlanes, capability maps, DDD context maps, ArchiMate-style layered views, value streams, class and entity-relationship diagrams, state machines, module dependencies and unit charts from YAML; cloud icons; import from Mermaid, D2, draw.io and PlantUML | [Diagrams in documents](https://cesarcastrocuba.github.io/diagramforge/in-documents.html) (DiagramForge) |
 | Data and sources | Tables and figures read from CSV, JSON, YAML or spreadsheets; citations checked against a source registry | [Data](docs/guides/data-bound-documents.md), [Sources](docs/guides/sources-and-citations.md) |
 | Look | One set of design tokens for Word, PDF, PowerPoint and diagrams, with contrast checks | [Brand tokens](docs/guides/brand-tokens.md) |
 | Checks | `validate` blocks on errors, `lint` only warns | [Commands](docs/reference/commands.md) |

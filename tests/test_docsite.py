@@ -73,6 +73,12 @@ def test_the_site_has_a_page_per_package_and_per_type(site):
     assert not (site / "specs").exists()
 
 
+def test_the_site_has_a_404_page_with_search_and_home(site):
+    page = (site / "404.qmd").read_text(encoding="utf-8")
+    assert page.startswith('---\ntitle: "Page not found"\n')
+    assert "search: false" in page and "data-handbook-search" in page and "[Home](index.qmd)" in page
+
+
 def test_the_architecture_overview_links_a_page_per_phase_and_lists_no_type(site):
     page = (site / "packs" / "architecture" / "index.md").read_text(encoding="utf-8")
     assert "- **[Define](phases/define.qmd)**:" in page and "- **[Across every phase](phases/across-every-phase.qmd)**:" in page
@@ -141,11 +147,21 @@ def test_the_old_samples_and_gallery_urls_redirect():
     assert "aliases:\n  - ../samples.html\n" in types_index()
 
 
-def test_the_moved_diagram_pages_redirect_to_the_diagrams_page(site):
-    index = (site / "diagrams" / "index.md").read_text(encoding="utf-8")
-    for old in ("types.html", "gallery.html", "embedding-and-layout.html", "icons.html"):
-        assert f"- {old}\n" in index, old
-    assert not (site / "diagrams" / "types.md").exists()
+def test_the_diagram_pages_redirect_to_diagramforge(site):
+    from docforge.docsite.build import DIAGRAMFORGE_SITE, MOVED_DIAGRAM_PAGES
+
+    assert not list((site / "diagrams").glob("*.md"))
+    for old, new in MOVED_DIAGRAM_PAGES.items():
+        page = (site / "diagrams" / old).read_text(encoding="utf-8")
+        assert f'content="0; url={DIAGRAMFORGE_SITE}{new}"' in page, old
+        assert f'<link rel="canonical" href="{DIAGRAMFORGE_SITE}{new}">' in page, old
+    assert "diagrams/*.html" in (site / "_quarto.yml").read_text(encoding="utf-8")
+
+
+def test_the_reference_menu_links_diagrams_to_diagramforge(site):
+    config = (site / "_quarto.yml").read_text(encoding="utf-8")
+    assert "https://cesarcastrocuba.github.io/diagramforge/in-documents.html" in config
+    assert "diagrams/index.md" not in config
 
 
 def test_every_link_resolves_and_a_broken_one_is_reported(site):
@@ -164,26 +180,10 @@ def test_the_site_writes_robots_and_an_llms_guide(site):
     assert guide.startswith("# DocForge\n") and "## Packs" in guide and "/packs/architecture/types/adr.html" in guide
 
 
-def test_the_diagrams_page_draws_its_example_beside_its_yaml(site):
-    index = (site / "diagrams" / "index.md").read_text(encoding="utf-8")
-    assert "::: {.panel-tabset .df-example}\n\n###### Preview\n\n![](index-diagram-1.svg)" in index
-    assert (site / "diagrams" / "index-diagram-1.svg").read_text(encoding="utf-8").startswith("<svg")
-    assert "https://cesarcastrocuba.github.io/diagramforge/types.html" in index
-
-
-def test_diagram_docs_log_no_unrendered_examples(tmp_path):
-    from docforge.docsite.build import DOCS, draw_examples
-
-    logs = []
-    for source in sorted((DOCS / "diagrams").glob("*.md")):
-        draw_examples(source.read_text(encoding="utf-8"), tmp_path / source.name, log=logs.append)
-    assert not [line for line in logs if "not drawn" in line], logs
-
-
 def test_the_architecture_overview_shows_every_diagram_kind(site):
     package = (site / "packs" / "architecture" / "index.md").read_text(encoding="utf-8")
     assert "## Diagrams" in package and "diagramforge/types.html" in package
-    assert "`context-map`" in package and "../../diagrams/index.md" in package
+    assert "`context-map`" in package and "diagramforge/in-documents.html" in package
     assert "gallery.html" not in package
 
 

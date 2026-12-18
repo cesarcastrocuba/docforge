@@ -1,3 +1,0 @@
-type: dataflow
-elements:
-  - {id: a, kind: database, label: Not a data flow kind}
