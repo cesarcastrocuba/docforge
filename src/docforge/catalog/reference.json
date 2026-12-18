@@ -4129,7 +4129,7 @@
     }
   },
   "guidance": {
-    "vendor": "DocForge's diagrams follow the diagram advice of the three cloud vendors:\n\n- [Azure Well-Architected: architecture design diagrams](https://learn.microsoft.com/azure/well-architected/architect-role/design-diagrams)\n- [Azure architecture icons](https://learn.microsoft.com/azure/architecture/icons/)\n- [AWS architecture icons](https://aws.amazon.com/architecture/icons/)\n- [AWS networking conventions](https://aws.github.io/aws-networking-best-practices/community/conventions/)\n- [Google Cloud icons](https://cloud.google.com/icons)\n\nThe optional fields that carry it (`version`, `updated`, `author`, `contrast: aa`, `alt`,\n`arrows: open`) and the notices it adds (`diagram_icon_product_unnamed`,\n`diagram_context_vendor_icon`, `diagram_bidirectional_arrow`, `diagram_public_address`,\n`diagram_text_small`, none of which fails a build) are described in DiagramForge's\n[Writing diagrams](https://cesarcastrocuba.github.io/diagramforge/writing.html#vendor-diagram-guidance).",
+    "vendor": "DocForge's diagrams are drawn by DiagramForge, which follows the diagram advice of the cloud vendors (Azure Well-Architected, Azure, AWS and Google Cloud icons, AWS networking conventions): https://cesarcastrocuba.github.io/diagramforge/writing.html#vendor-diagram-guidance",
     "icon_terms": [
       {
         "pack": "aws",

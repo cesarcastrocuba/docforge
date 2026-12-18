@@ -101,6 +101,7 @@ def test_every_architecture_type_has_a_purpose_sections_and_standards():
 def test_the_guidance_names_the_vendor_advice_and_the_icon_terms():
     guidance = load_reference()["guidance"]
     assert "Well-Architected" in guidance["vendor"]
+    assert "diagramforge/writing.html#vendor-diagram-guidance" in guidance["vendor"]
     assert {item["pack"] for item in guidance["icon_terms"]} >= {"aws", "azure", "gcp"}
     assert "](" not in guidance["vendor"].replace("](https://", "")  # no link into the private repository
 
