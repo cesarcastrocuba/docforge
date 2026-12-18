@@ -73,6 +73,8 @@ HEADING_TAGS = {"h1", "h2", "h3", "h4", "h5", "h6"}
 BLOCK_TAGS = HEADING_TAGS | LIST_TAGS | {
     "p", "table", "blockquote", "pre", "hr", "dl", "div", "section", "article",
 }
+# Elements that carry no reading text: a stylesheet, a script, an inline drawing.
+NON_TEXT_TAGS = {"style", "script", "svg", "template"}
 BOLD_TAGS = {"strong", "b"}
 ITALIC_TAGS = {"em", "i"}
 CODE_TAGS = {"code", "kbd", "samp"}
@@ -401,7 +403,9 @@ class _DocxBuilder:
             tag = child.tag
             is_element = isinstance(tag, str)  # comments and processing instructions are not
             skipped = is_element and (
-                (skip_blocks and tag in BLOCK_TAGS) or "footnote-backref" in child.get("class", "")
+                (skip_blocks and tag in BLOCK_TAGS)
+                or tag in NON_TEXT_TAGS
+                or "footnote-backref" in child.get("class", "")
             )
             if is_element and not skipped:
                 if tag == "br":
@@ -483,6 +487,8 @@ class _DocxBuilder:
     def render_block(self, node) -> None:
         """Render one block, keeping the landscape run open around its figures."""
         tag = node.tag
+        if tag in NON_TEXT_TAGS:
+            return
         classes = (node.get("class") or "").split()
         if tag == "div" and LANDSCAPE_BLOCK_CLASS in classes:
             self._render_landscape_block(node)
@@ -540,7 +546,7 @@ class _DocxBuilder:
             self._render_preformatted(node)
         elif tag == "dl":
             self._render_definition_list(node)
-        elif any(child.tag in BLOCK_TAGS for child in node):
+        elif any(child.tag in BLOCK_TAGS | NON_TEXT_TAGS for child in node):
             self._render_container(node)
         else:
             self._render_paragraph(node)

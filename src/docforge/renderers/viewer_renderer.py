@@ -247,8 +247,9 @@ class ViewerRenderer(BaseRenderer):
             }
             if downloads:
                 manifest["downloads"] = downloads
-            if given.get("related"):
-                manifest["related"] = given["related"]
+            for key in ("related", "book", "sections"):
+                if given.get(key):
+                    manifest[key] = given[key]
             if output_path.exists():
                 shutil.rmtree(output_path)
             viewer.write_viewer(output_path, manifest)

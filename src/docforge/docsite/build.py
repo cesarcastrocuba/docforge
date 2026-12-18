@@ -205,8 +205,8 @@ def _viewer_embed(sample: Sample, depth: int) -> str:
     href = f"{up}{escape(sample.viewer)}"
     return (
         f'<figure class="df-viewer-embed"><iframe src="{href}index.html" '
-        f'title="{escape(sample.title)}: in the viewer" loading="lazy"></iframe>'
-        f'<figcaption>The sample in the viewer. <a href="{href}">Open it full screen</a>.</figcaption></figure>'
+        f'title="{escape(sample.title)}: in the viewer" loading="lazy" allow="fullscreen" allowfullscreen></iframe>'
+        f'<figcaption>The sample in the viewer. <a href="{href}" target="_blank" rel="noopener">Open it on its own page</a>.</figcaption></figure>'
     )
 
 
