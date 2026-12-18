@@ -10,7 +10,7 @@ other document. Every card and question quotes the edition and cites its section
 book's site when `book_url` is set; nothing is paraphrased or invented, and the same edition and
 seed always give the same document. Six types: flashcards and a quiz to practise, a study
 guide, a briefing and an executive summary to read, and an infographic to see a chapter at a
-glance, drawn as a DesignForge poster (`designforge.poster`, `DF-DEC-010`).
+glance, drawn as a DesignForge poster (`designforge.poster`, `DF-DEC-012`).
 
 ## How to run it
 

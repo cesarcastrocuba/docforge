@@ -1,6 +1,6 @@
 """The learning pack's infographic: a chapter at a glance, from a book's study data, with no AI.
 
-Posters (HandbookForge ``HF-DEC-014``, DesignForge ``DF-DEC-010``): when the study data carries
+Posters (HandbookForge ``HF-DEC-014``, DesignForge ``DF-DEC-012``): when the study data carries
 ``chapters[].posters`` (HandbookForge 0.41.0 or later), ``<!-- infographic -->`` becomes one
 DesignForge poster per chapter, in the model the frontmatter names (``model``: ``road``,
 ``cycle``, ``compare``, ``timeline`` or ``levels``, or a list of them, each on its own sheet) or
