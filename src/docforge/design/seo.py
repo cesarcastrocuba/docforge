@@ -39,6 +39,8 @@ from coreforge.site import (
 
 LASTMOD_FILE = "_lastmod.json"
 SKIPPED = ("site_libs/",)
+NOT_FOUND = "404.html"
+"""The page GitHub Pages serves for a missing address: no canonical URL, not in the sitemap."""
 _TITLE = re.compile(r"<title>(.*?)</title>", re.IGNORECASE | re.DOTALL)
 
 
@@ -117,7 +119,7 @@ def apply_seo(site: Path, project: Optional[Path] = None) -> int:
     changed = 0
     for path in sorted(site.rglob("*.html")):
         relative = path.relative_to(site).as_posix()
-        if relative.startswith(SKIPPED):
+        if relative.startswith(SKIPPED) or relative == NOT_FOUND:
             continue
         markup = path.read_text(encoding="utf-8")
         page = canonical_url(markup)
@@ -138,4 +140,22 @@ def apply_seo(site: Path, project: Optional[Path] = None) -> int:
             lastmod=git_lastmod(project, _read_sources(project)),
             add_missing=False,
         )
+        _drop_from_sitemap(site / "sitemap.xml", url + NOT_FOUND)
     return changed
+
+
+def _drop_from_sitemap(path: Path, loc: str) -> None:
+    """Remove one URL (the 404 page, which Quarto lists) from a sitemap; keep the file otherwise."""
+    from xml.etree import ElementTree
+
+    namespace = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
+    tree = ElementTree.parse(path)
+    root = tree.getroot()
+    gone = [entry for entry in root.findall(f"{namespace}url") if entry.findtext(f"{namespace}loc") == loc]
+    if not gone:
+        return
+    for entry in gone:
+        root.remove(entry)
+    ElementTree.register_namespace("", namespace[1:-1])
+    ElementTree.indent(tree)
+    tree.write(path, encoding="utf-8", xml_declaration=True)
