@@ -7,7 +7,7 @@ from pathlib import Path
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(prog="python -m docforge.docsite")
-    parser.add_argument("command", choices=["samples", "build", "check", "refresh-examples", "sync-hub"])
+    parser.add_argument("command", choices=["samples", "build", "check", "refresh-examples", "sync-hub", "fetch-project"])
     parser.add_argument("--catalog", type=Path, default=None, help="refresh-examples: a hub catalog.json")
     parser.add_argument("--hub", default=None, help="sync-hub: the hub's catalog.json, a path or URL (default: the hub's main)")
     parser.add_argument("--out", type=Path, default=None, help="Output folder (default: <repo>/_docsite)")
@@ -21,6 +21,11 @@ def main(argv=None) -> int:
 
         samples = build_samples(out, only=args.only)
         return 1 if any(s.problems for s in samples) else 0
+    if args.command == "fetch-project":
+        from docforge.docsite.project import fetch_project
+
+        fetch_project(out)
+        return 0
     from docforge.docsite.build import build_site, check_site, refresh_worked
 
     if args.command == "sync-hub":
