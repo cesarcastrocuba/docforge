@@ -6,6 +6,11 @@ shows them after the changes below, which are not released yet.
 
 ## Unreleased
 
+### Changed
+
+- DesignForge pinned at v0.15.0: the phone menu opens from the left, the Forges menu follows the
+  family order and pages with a hero no longer scroll sideways.
+
 ### Added
 
 - The site's Project pages are generated from data at every build (`DOC-DEC-001`): Roadmap,
