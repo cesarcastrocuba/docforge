@@ -97,21 +97,23 @@ def test_the_config_has_no_switcher_and_has_the_package_menu(site):
     assert "left" not in navbar
     menu = next(item for item in navbar["right"] if item.get("text") == "Packs")["menu"]
     assert menu[0]["text"] == "All packs" and menu[0]["href"] == "concepts/packages.md"
-    assert len(menu) == len(load_packs()) + 1
+    assert menu[1] == {"text": "All document types", "href": "types/index.qmd", "icon": "file-earmark-text"}
+    assert len(menu) == len(load_packs()) + 3
     # The common template's order: Get started, Packs, Guides, Examples, Reference, then Project and Forges.
     texts = [item.get("text") for item in navbar["right"]]
     assert texts[:7] == ["Get started", "Packs", "Guides", "Examples", "Reference", "Project", "Forges"]
     assert navbar["right"][3]["href"] == "examples.qmd"
     reference = navbar["right"][4]["menu"]
-    assert [item["text"] for item in reference] == ["Commands", "Document types", "Pack API", "Dependencies and versions", "Glossary"]
+    assert [item["text"] for item in reference] == ["Commands", "Pack API", "Dependencies and versions", "Glossary"]
     sidebar = config["website"]["sidebar"]
     assert sidebar["style"] == "floating"
     titles = [entry["section"] for entry in sidebar["contents"]]
     assert titles == ["Get started", "Packs", "Guides", "Examples", "Reference", "Project"]
     packages = sidebar["contents"][1]
     assert packages["contents"][0] == {"href": "concepts/packages.md", "text": "All packs"}
+    assert packages["contents"][1] == {"href": "types/index.qmd", "text": "All document types"}
     order = sorted(load_packs(), key=lambda p: (p.family is None, -len(p.doc_types), p.name))
-    assert [entry["section"] for entry in packages["contents"][1:]] == [p.display_title for p in order]
+    assert [entry["section"] for entry in packages["contents"][2:]] == [p.display_title for p in order]
 
 
 def test_sidebar_has_no_samples_page_and_no_gallery(site):
@@ -133,13 +135,16 @@ def test_sidebar_has_no_samples_page_and_no_gallery(site):
 
     hrefs = list(_walk_hrefs(sidebar))
     assert "samples.qmd" not in hrefs and "diagrams/gallery.qmd" not in hrefs
-    for pack_entry in packages["contents"][1:]:
+    for pack_entry in packages["contents"][2:]:
         assert not [item for item in pack_entry["contents"] if isinstance(item, dict) and item.get("section") == "Samples"]
 
 
 def test_guides_and_automation_have_an_index_of_their_pages(site):
     guides = (site / "guides" / "index.qmd").read_text(encoding="utf-8")
     assert 'href="callouts.html"' in guides and "<b>Callouts</b>" in guides
+    # The guides follow the sidebar's groups and order.
+    heads = [guides.index(f"## {g}") for g in ("Writing", "Publishing", "Automation", "Extending")]
+    assert heads == sorted(heads) and 'href="../automation/mcp.html"' in guides
     assert 'href="mcp.html"' in (site / "automation" / "index.qmd").read_text(encoding="utf-8")
 
 
@@ -433,18 +438,23 @@ def test_mermaid_blocks_are_drawn_on_the_site():
     assert "```{mermaid}\nflowchart LR" in out and "```yaml\nkey: value" in out
 
 
-def test_the_project_section_lists_the_eight_project_pages_then_the_contributor_pages(site):
+def test_the_project_section_has_four_groups_as_the_top_bar(site):
     config = yaml.safe_load((site / "_quarto.yml").read_text(encoding="utf-8"))
     project = config["website"]["sidebar"]["contents"][5]
     assert project["section"] == "Project"
-    assert [i["text"] for i in project["contents"][:8]] == [
-        "Roadmap", "Releases", "Status", "Changelog", "Decisions", "Contributing", "Security", "Licences"]
-    assert all((site / i["href"]).is_file() for i in project["contents"][:8])
-    assert project["contents"][8] == {"section": "Inside DocForge",
-                                      "contents": ["onboarding.md", "architecture.qmd", "codebase-guide.md"]}
+    groups = {g["section"]: [i["href"] for i in g["contents"]] for g in project["contents"]}
+    assert groups == {
+        "Status": ["project/status.qmd", "project/roadmap.qmd"],
+        "Changes": ["project/releases.qmd", "project/changelog.qmd", "project/decisions.qmd"],
+        "Contribute": ["contributing.md", "onboarding.md", "architecture.qmd", "codebase-guide.md"],
+        "Policies": ["project/security.qmd", "project/licences.qmd"],
+    }
+    assert all((site / href).is_file() for hrefs in groups.values() for href in hrefs)
+    # The top bar's Project menu lists the same pages in the same order.
+    menu = next(i for i in config["website"]["navbar"]["right"] if i.get("text") == "Project")["menu"]
+    assert [i["href"] for i in menu if "href" in i] == [h for hrefs in groups.values() for h in hrefs]
     reference = config["website"]["sidebar"]["contents"][4]["contents"]
-    assert reference == ["reference/commands.md", "types/index.qmd", "packs/pack-api.md",
-                         "reference/dependencies.qmd", "glossary.md"]
+    assert reference == ["reference/commands.md", "packs/pack-api.md", "reference/dependencies.qmd", "glossary.md"]
     assert "```{mermaid}" in (site / "architecture.qmd").read_text(encoding="utf-8")
 
 
@@ -503,7 +513,7 @@ def test_every_guide_is_in_one_guides_group_and_every_menu_item_has_an_icon(site
                 assert any(item.startswith(f"{folder}/{page.stem}.") for item in listed), page.name
     for item in config["website"]["navbar"]["right"]:
         for entry in item.get("menu", []):
-            if item.get("text") != "Forges":  # DesignForge's family menu, icons added there (F2)
+            if item.get("text") != "Forges" and "href" in entry:  # Forges: DesignForge's menu (F2)
                 assert entry.get("icon"), (item.get("text"), entry.get("text"))
 
 
@@ -513,17 +523,24 @@ def test_get_started_reads_in_order_and_every_page_is_on_the_site(site):
     assert section["section"] == "Get started"
     assert section["contents"][:4] == ["getting-started.md", "get-started/what-is-docforge.md",
                                        "get-started/install.md", "get-started/quickstart.md"]
+    assert section["contents"][4] == {"section": "Concepts", "contents": [
+        "concepts/core.md", "concepts/document-types.md", "concepts/samples-and-cases.md", "concepts/stack.md"]}
     assert section["contents"][-2:] == ["get-started/faq.md", "get-started/troubleshooting.md"]
+    # The top bar's menu lists the same pages in the same order (owner review, 2026-12-20).
     menu = config["website"]["navbar"]["right"][0]["menu"]
-    assert [i["text"] for i in menu] == ["Overview", "What is DocForge", "Install", "Quickstart", "FAQ",
-                                         "Troubleshooting"]
-    assert all((site / i["href"]).is_file() and i["icon"] for i in menu)
+    assert [i["text"] for i in menu] == ["Overview", "What is DocForge", "Install", "Quickstart", "---", "Concepts",
+                                         "The core", "Document types and profiles", "Samples and worked cases",
+                                         "Tech stack", "---", "FAQ", "Troubleshooting"]
+    flat = [*section["contents"][:4], *section["contents"][4]["contents"], *section["contents"][5:]]
+    assert [i["href"] for i in menu if "href" in i] == flat
+    assert all((site / i["href"]).is_file() and i["icon"] for i in menu if "href" in i)
 
 
 def test_a_type_page_opens_with_its_actions_and_ends_with_related_types(site):
     page = (site / "packs" / "architecture" / "types" / "adr.md").read_text(encoding="utf-8")
-    assert 'href="#commands">Start a draft</a>' in page and 'href="#sample">See the sample</a>' in page
-    assert "Copy its Markdown</a>" in page
+    assert 'href="#commands"><i class="bi bi-pencil-square" aria-hidden="true"></i>Start a draft</a>' in page
+    assert 'href="#sample"><i class="bi bi-eye" aria-hidden="true"></i>See the sample</a>' in page
+    assert "Its Markdown source</a>" in page and 'class="site-btn"' in page
     related = page.split("## Related types", 1)[1]
     assert "Written in the same phase of an initiative." in related
     assert 'href="../../../packs/architecture/types/sad.html"' in related

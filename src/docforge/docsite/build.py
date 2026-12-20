@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import os
+import posixpath
 import re
 from html import escape
 from pathlib import Path
@@ -32,8 +33,13 @@ from docforge.design.portal import (
 from docforge.design.seo import write_lastmod_sources
 from docforge.docsite.links import LINK, rewrite
 from docforge.docsite.pagetools import last_changed, page_meta, page_tools
-from docforge.docsite.project import DEPENDENCIES, giscus, load_facts, project_pages
-from docforge.docsite.project import PAGES as PROJECT_PAGES
+from docforge.docsite.project import (
+    DEPENDENCIES,
+    giscus,
+    load_facts,
+    project_groups,
+    project_pages,
+)
 from docforge.docsite.samples import (
     CORE,
     EXAMPLES,
@@ -362,22 +368,23 @@ def _pack_card(pack, reference, samples: List[Sample], depth: int = 0) -> str:
         facts.append(f"{len(templates)} {'template' if len(templates) == 1 else 'templates'}")
     count = sum(1 for s in samples if s.package == pack.name)
     facts.append(f"{count} {'sample' if count == 1 else 'samples'}")
-    names = ", ".join(type_title(t) for t in types[:3])
-    more = f" and {len(types) - 3} more" if len(types) > 3 else ""
     up = "../" * depth
     page = f"{up}packs/{pack.name}/index.html"
+    # A compact card, as the platform's Library: chips, title, one line and the links (owner
+    # review, 2026-12-20). The type list and the templates stay on the pack's page.
+    chips = [facts[0], facts[-1]] + ([f"{len(worked)} worked {'case' if len(worked) == 1 else 'cases'}"] if worked else [])
     links = [f'<a href="{page}">Overview</a>']
-    links += [f'<a href="{escape(e["url"])}">{escape(e["title"])}</a>' for e in worked]
+    if worked:
+        links.append(f'<a href="{up}examples.html">Worked cases</a>')
     body = (
+        f'<div class="df-chips">{"".join(f"<span>{escape(c)}</span>" for c in chips)}</div>'
         f'<h3><a href="{page}">{escape(pack.display_title)}</a></h3>'
-        f'<div class="df-meta">{escape(pack.name)} · {" · ".join(facts)}</div>'
         f"<p>{escape(pack.description or '')}</p>"
-        f'<div class="df-meta">{escape(names + more)}</div>'
         f'<div class="df-links">{"".join(links)}</div>'
     )
     colour = pack.site.colour if pack.site else None
     return cover_card(href=page, kicker="Pack", title=pack.display_title, foot=facts[0], body=body,
-                      colour=colour, classes=f"df-pack-{pack.name}")
+                      colour=colour, classes=f"df-pack-{pack.name} df-ficha")
 
 
 def package_cards(samples: List[Sample], depth: int = 0) -> str:
@@ -398,13 +405,12 @@ def phase_path(pack, phase) -> str:
 def _type_card(doc_type: str, up: str, pack_name: str) -> str:
     item = _reference()["types"].get(doc_type, {})
     purpose = re.sub(r"[`*]", "", item.get("purpose", "")).strip()
-    follows = "".join(f"<span>{escape(s['name'])}</span>" for s in item.get("standards", []))
+    # A compact card: the standards a type follows are on its own page (owner review, 2026-12-20).
     return (
         f'<a class="df-type df-pack-{escape(pack_name)}" href="{up}{type_path(doc_type)[:-3]}.html">'
         f"<b>{escape(type_title(doc_type))}</b><span class=\"df-tag\">{escape(doc_type)}</span>"
         f'<span class="df-purpose">{escape(purpose)}</span>'
-        + (f'<span class="df-follows">{follows}</span>' if follows else "")
-        + "</a>"
+        "</a>"
     )
 
 
@@ -685,12 +691,14 @@ def type_extras(doc_type: str, samples: List[Sample], text: str = "") -> Tuple[s
     mine = [s for s in samples if s.doc_type == doc_type and s.package != CORE]
     actions = []
     if re.search(r"^## Commands\s*$", text, re.M):
-        actions.append('<a class="btn btn-primary" href="#commands">Start a draft</a>')
+        actions.append('<a class="site-btn" href="#commands"><i class="bi bi-pencil-square" aria-hidden="true"></i>'
+                       "Start a draft</a>")
     if mine:
-        actions.append('<a class="btn btn-outline-secondary" href="#sample">See the sample</a>')
+        actions.append('<a class="site-btn site-btn-ghost" href="#sample"><i class="bi bi-eye" aria-hidden="true"></i>'
+                       "See the sample</a>")
         if mine[0].source_url:
-            actions.append(f'<a class="btn btn-outline-secondary" href="{escape(mine[0].source_url)}">'
-                           "Copy its Markdown</a>")
+            actions.append(f'<a class="site-btn site-btn-ghost" href="{escape(mine[0].source_url)}">'
+                           '<i class="bi bi-markdown" aria-hidden="true"></i>Its Markdown source</a>')
     if actions:
         before += _html(f'<div class="df-actions">{"".join(actions)}</div>')
     parts = []
@@ -743,11 +751,11 @@ SECTION_INTROS = {
 }
 
 
-def section_index(folder: str) -> str:
-    """A generated index of a docs folder: each page with its title and opening sentence."""
-    title, intro = SECTION_INTROS[folder]
-    cards = []
-    for relative in _pages(folder):
+def _page_card(relative: str, here: str) -> str:
+    """One docs page as a card: its title and opening sentence, linked from the page at *here*."""
+    if relative.endswith(".qmd"):
+        name, summary = SECTION_INTROS[relative.split("/")[0]]
+    else:
         text = (DOCS / relative).read_text(encoding="utf-8")
         match = re.match(r"\A#\s+(.+?)\s*\n+", text)
         name = re.sub(r"\s*\(`[^`]+`\)$", "", match.group(1)) if match else relative
@@ -756,13 +764,24 @@ def section_index(folder: str) -> str:
             # A paragraph that introduces a list or example: keep its complete sentences.
             sentences = re.split(r"(?<=[.!?])\s+", summary)
             summary = " ".join(sentences[:-1]) or summary.rstrip(":") + "."
-        href = Path(relative).with_suffix(".html").name
-        cards.append(
-            f'<a class="df-type" href="{escape(href)}"><b>{escape(name)}</b>'
-            f'<span class="df-purpose">{escape(summary)}</span></a>'
-        )
+    href = posixpath.relpath(str(Path(relative).with_suffix(".html")), posixpath.dirname(here))
+    return (f'<a class="df-type" href="{escape(href)}"><b>{escape(name)}</b>'
+            f'<span class="df-purpose">{escape(summary)}</span></a>')
+
+
+def section_index(folder: str) -> str:
+    """A generated index of a docs folder: each page with its title and opening sentence. The
+    guides follow the sidebar's groups and order (Writing, Publishing, Automation, Extending)."""
+    title, intro = SECTION_INTROS[folder]
+    here = f"{folder}/index.qmd"
     header = yaml.safe_dump({"title": title, "description": intro}, sort_keys=False, allow_unicode=True)
-    return f"---\n{header}---\n\n{intro}\n" + _html('<div class="df-grid">' + "".join(cards) + "</div>")
+    page = f"---\n{header}---\n\n{intro}\n"
+    if folder == "guides":
+        for group in _guides()[1:]:
+            cards = "".join(_page_card(p, here) for p in group["contents"])
+            page += f"\n## {group['section']}\n" + _html('<div class="df-grid">' + cards + "</div>")
+        return page
+    return page + _html('<div class="df-grid">' + "".join(_page_card(p, here) for p in _pages(folder)) + "</div>")
 
 
 FRONTMATTER_FENCE = re.compile(r"^```yaml\n(?=---\n)", re.M)
@@ -782,10 +801,22 @@ def label_frontmatter(text: str) -> str:
 
 
 # The Get started section, in reading order (Forge Platform site alignment plan, F1).
-GET_STARTED = ["getting-started.md", "get-started/what-is-docforge.md", "get-started/install.md",
-               "get-started/quickstart.md", "concepts/core.md", "concepts/document-types.md",
-               "concepts/samples-and-cases.md", "concepts/stack.md", "get-started/faq.md",
-               "get-started/troubleshooting.md"]
+GET_STARTED: List[Tuple[str, str, str]] = [
+    ("getting-started.md", "Overview", "signpost"),
+    ("get-started/what-is-docforge.md", "What is DocForge", "info-circle"),
+    ("get-started/install.md", "Install", "download"),
+    ("get-started/quickstart.md", "Quickstart", "lightning"),
+    ("get-started/faq.md", "FAQ", "question-circle"),
+    ("get-started/troubleshooting.md", "Troubleshooting", "wrench"),
+]
+CONCEPTS: List[Tuple[str, str, str]] = [
+    ("concepts/core.md", "The core", "cpu"),
+    ("concepts/document-types.md", "Document types and profiles", "file-earmark-text"),
+    ("concepts/samples-and-cases.md", "Samples and worked cases", "collection"),
+    ("concepts/stack.md", "Tech stack", "stack"),
+]
+"""Get started and its Concepts group, the same in the sidebar and in the top bar's menu (owner
+review, 2026-12-20): the concepts sit between Quickstart and FAQ."""
 
 GUIDE_GROUPS = (
     ("Writing", ["guides/long-documents.md", "guides/callouts.md", "guides/sources-and-citations.md",
@@ -817,10 +848,14 @@ def _sidebar(samples: Optional[List[Sample]] = None) -> List[Any]:
     """The sections of the navbar, in its order: Get started, Packs, Guides, Examples, Reference,
     Project (the common template of the forge sites, Forge Platform site alignment plan)."""
     have = lambda p: (DOCS / p).is_file()  # noqa: E731
+    start = [p for p, _, _ in GET_STARTED if have(p)]
+    concepts = [p for p, _, _ in CONCEPTS if have(p)]
+    split = start.index("get-started/faq.md") if "get-started/faq.md" in start else len(start)
     contents: List[Any] = [
         {
             "section": "Get started",
-            "contents": [p for p in GET_STARTED if have(p)],
+            "contents": [*start[:split], *([{"section": "Concepts", "contents": concepts}] if concepts else []),
+                         *start[split:]],
         }
     ]
     packages: List[Any] = []
@@ -838,17 +873,17 @@ def _sidebar(samples: Optional[List[Sample]] = None) -> List[Any]:
             items += [type_path(t) for t in pack.doc_types if have(type_path(t))]
         overview = {"href": f"packs/{pack.name}/index.md", "text": "Overview"}
         packages.append({"section": pack.display_title, "contents": [overview, *items]})
-    contents.append({"section": "Packs", "contents": [{"href": "concepts/packages.md", "text": "All packs"}, *packages]})
+    contents.append({"section": "Packs", "contents": [{"href": "concepts/packages.md", "text": "All packs"},
+                                                      {"href": "types/index.qmd", "text": "All document types"},
+                                                      *packages]})
     contents.append({"section": "Guides", "contents": _guides()})
     contents.append(_examples_section(samples or []))
     contents.append({"section": "Reference", "contents": [
-        p for p in ["reference/commands.md", "types/index.qmd", "packs/pack-api.md", DEPENDENCIES, "glossary.md"]
+        p for p in ["reference/commands.md", "packs/pack-api.md", DEPENDENCIES, "glossary.md"]
         if p.endswith(".qmd") or have(p)]})
-    inside = [p for p in ["onboarding.md", "architecture.md", "codebase-guide.md"] if have(p)]
     contents.append({"section": "Project", "contents": [
-        *[{"href": path, "text": title} for path, title, _ in PROJECT_PAGES if path.endswith(".qmd") or have(path)],
-        *([{"section": "Inside DocForge", "contents": inside}] if inside else []),
-    ]})
+        {"section": title, "contents": [{"href": i["href"], "text": i["text"]} for i in items]}
+        for title, items in project_groups(published)]})
     return _site_paths(contents)
 
 
@@ -876,6 +911,14 @@ def _site_paths(item: Any) -> Any:
     return item
 
 
+def _get_started_menu() -> List[Dict[str, Any]]:
+    """The top bar's Get started menu: the sidebar's section, with Concepts as a group."""
+    item = lambda entry: {"text": entry[1], "href": entry[0], "icon": entry[2]}  # noqa: E731
+    split = next((i for i, e in enumerate(GET_STARTED) if e[0] == "get-started/faq.md"), len(GET_STARTED))
+    return [*map(item, GET_STARTED[:split]), {"text": "---"}, {"text": "Concepts"}, *map(item, CONCEPTS),
+            {"text": "---"}, *map(item, GET_STARTED[split:])]
+
+
 def site_config(samples: Optional[List[Sample]] = None, project: Optional[Dict[str, Any]] = None) -> str:
     data = sites()
     repository = data["docforge"]["repository"]
@@ -885,7 +928,9 @@ def site_config(samples: Optional[List[Sample]] = None, project: Optional[Dict[s
     licence = licence_fact(REPO, "Code")
     if licence:
         facts.append(licence)
-    packages = [{"text": "All packs", "href": "concepts/packages.md", "icon": "grid-3x3-gap"}] + [
+    packages = [{"text": "All packs", "href": "concepts/packages.md", "icon": "grid-3x3-gap"},
+                {"text": "All document types", "href": "types/index.qmd", "icon": "file-earmark-text"},
+                {"text": "---"}] + [
         {"text": p.display_title, "href": f"packs/{p.name}/index.md", "icon": (p.site.icon if p.site else None) or "box"}
         for p in _packs()
     ]
@@ -898,14 +943,7 @@ def site_config(samples: Optional[List[Sample]] = None, project: Optional[Dict[s
             {
                 "text": "Get started",
                 "icon": "rocket-takeoff",
-                "menu": [
-                    {"text": "Overview", "href": "getting-started.md", "icon": "signpost"},
-                    {"text": "What is DocForge", "href": "get-started/what-is-docforge.md", "icon": "info-circle"},
-                    {"text": "Install", "href": "get-started/install.md", "icon": "download"},
-                    {"text": "Quickstart", "href": "get-started/quickstart.md", "icon": "lightning"},
-                    {"text": "FAQ", "href": "get-started/faq.md", "icon": "question-circle"},
-                    {"text": "Troubleshooting", "href": "get-started/troubleshooting.md", "icon": "wrench"},
-                ],
+                "menu": _get_started_menu(),
             },
             {"text": "Packs", "icon": "boxes", "menu": packages},
             {
@@ -923,7 +961,6 @@ def site_config(samples: Optional[List[Sample]] = None, project: Optional[Dict[s
                 "icon": "journal-code",
                 "menu": [
                     {"text": "Commands", "href": "reference/commands.md", "icon": "terminal"},
-                    {"text": "Document types", "href": "types/index.qmd", "icon": "file-earmark-text"},
                     {"text": "Pack API", "href": "packs/pack-api.md", "icon": "plug"},
                     {"text": "Dependencies and versions", "href": DEPENDENCIES, "icon": "diagram-3"},
                     {"text": "Glossary", "href": "glossary.md", "icon": "alphabet"},

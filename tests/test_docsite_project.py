@@ -117,9 +117,11 @@ def test_every_forge_pin_shows_its_commit():
 
 def test_the_project_menu_links_the_eight_pages_on_the_site():
     menu = project_menu("https://github.com/x/docforge")
-    assert [i["text"] for i in menu["menu"]] == [
-        "Roadmap", "Releases", "Status", "Changelog", "Decisions", "Contributing", "Security", "Licences"]
-    assert all(not i["href"].startswith("http") and i["icon"] for i in menu["menu"])
+    links = [i for i in menu["menu"] if "href" in i]
+    assert [i["text"] for i in links] == [
+        "Status", "Roadmap", "Releases", "Changelog", "Decisions", "Contributing", "Onboarding", "Architecture",
+        "Codebase guide", "Security", "Licences"]
+    assert all(not i["href"].startswith("http") and i["icon"] for i in links)
 
 
 def test_the_hand_written_part_of_the_status_is_whats_next():

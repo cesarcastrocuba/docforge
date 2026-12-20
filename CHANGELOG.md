@@ -8,6 +8,13 @@ shows them after the changes below, which are not released yet.
 
 ### Changed
 
+- Site review fixes (owner review, 2026-12-20): the phone drawer of the home lists every menu
+  and the Forges; the collapsed bar keeps the theme switch beside search; Get started is the same
+  in the sidebar and the top bar, with a Concepts group; All document types moves from Reference
+  to Packs; Project has four groups (Status, Changes, Contribute, Policies) in both menus; the
+  guides index follows the sidebar's groups; pack cards are compact (cover, chips, title, one
+  line, links) and a phase's type cards drop the standards list; a type page's actions are
+  buttons with icons; a link in a table no longer breaks inside a word.
 - DesignForge pinned at v0.15.0: the phone menu opens from the left, the Forges menu follows the
   family order and pages with a hero no longer scroll sideways.
 
