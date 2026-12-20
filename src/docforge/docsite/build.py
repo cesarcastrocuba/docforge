@@ -382,7 +382,7 @@ def _pack_card(pack, reference, samples: List[Sample], depth: int = 0) -> str:
 def package_cards(samples: List[Sample], depth: int = 0) -> str:
     """Every pack as a card, in the hub's card grid."""
     reference = _reference()
-    return '<div class="df-cards">' + "".join(_pack_card(p, reference, samples, depth) for p in _packs()) + "</div>"
+    return '<div class="df-cards df-cards-3">' + "".join(_pack_card(p, reference, samples, depth) for p in _packs()) + "</div>"
 
 
 def phase_slug(title: str) -> str:
@@ -681,12 +681,22 @@ def type_extras(doc_type: str, samples: List[Sample], text: str = "") -> Tuple[s
     if item.get("checks"):
         chips.append(f"<span>{len(item['checks'])} type checks</span>")
     before = _html(f'<div class="df-chiprow df-pack-{pack.name}">{"".join(chips)}</div>')
+    mine = [s for s in samples if s.doc_type == doc_type and s.package != CORE]
+    actions = []
+    if re.search(r"^## Commands\s*$", text, re.M):
+        actions.append('<a class="btn btn-primary" href="#commands">Start a draft</a>')
+    if mine:
+        actions.append('<a class="btn btn-outline-secondary" href="#sample">See the sample</a>')
+        if mine[0].source_url:
+            actions.append(f'<a class="btn btn-outline-secondary" href="{escape(mine[0].source_url)}">'
+                           "Copy its Markdown</a>")
+    if actions:
+        before += _html(f'<div class="df-actions">{"".join(actions)}</div>')
     parts = []
     templates = templates_of(pack, doc_type)
     # A page that describes its templates itself keeps its own section.
     if templates and not re.search(r"^## Templates?\s*$", text, re.M):
         parts.append("\n## Templates\n\n" + ", ".join(f"`{t}`" for t in templates) + ".\n")
-    mine = [s for s in samples if s.doc_type == doc_type and s.package != CORE]
     if mine:
         parts.append("\n## Sample\n")
         for sample in mine:
@@ -697,7 +707,25 @@ def type_extras(doc_type: str, samples: List[Sample], text: str = "") -> Tuple[s
     if worked:
         lines = "\n".join(f"- [{w['title']}]({w['url']}) ({w['case']}, {w['site']})" for w in worked)
         parts.append(f"\n## Worked examples\n\n{lines}\n")
+    related = related_types(pack, doc_type)
+    if related:
+        cards = "".join(_type_card(t, "../../../", pack.name) for t in related)
+        parts.append("\n## Related types\n\n" + RELATED_INTRO[bool(pack.site and pack.site.phases)] + "\n"
+                     + _html(f'<div class="df-grid">{cards}</div>'))
     return before, "\n".join(parts)
+
+
+RELATED_INTRO = {True: "Written in the same phase of an initiative.", False: "The other types of this pack."}
+
+
+def related_types(pack, doc_type: str, limit: int = 6) -> List[str]:
+    """The other types of the type's phase (or of its pack when it has no phases), at most ``limit``."""
+    group = list(pack.doc_types)
+    for phase in (pack.site.phases if pack.site else None) or []:
+        if doc_type in phase.types:
+            group = list(phase.types)
+            break
+    return [t for t in group if t != doc_type][:limit]
 
 
 # --------------------------------------------------------------------------- the site

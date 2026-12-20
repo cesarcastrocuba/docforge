@@ -21,6 +21,10 @@ shows them after the changes below, which are not released yet.
 
 ### Changed
 
+- Packs, document types and samples show three by three on wide screens (two on tablets, one on
+  phones); the pack cards stand their cover above their details. A type page opens with its
+  actions (Start a draft, See the sample, Copy its Markdown) under its chips and ends with the
+  related types of its phase.
 - The site's menu follows the common template of the forge sites: Get started, Packs, Guides,
   Examples, Reference, Project, with an icon on every item; guides are grouped (Writing,
   Publishing, Automation, Extending) and every sample has its page under Examples.
