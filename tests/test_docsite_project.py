@@ -14,7 +14,7 @@ REGISTER = """# Decisions
 
 | ID | Status | Decision | Rationale |
 | --- | --- | --- | --- |
-| XF-DEC-001 | Approved | Owner decision 2026-12-01: DocForge draws with it. More text. | Why. |
+| XF-DEC-001 | Approved | Owner decision 2026-12-01: DocForge draws with it ([testing](testing.md)). More text. | Why. |
 | XF-DEC-002 | Approved | Owner decision 2026-12-02: nothing about the document tool. | Why. |
 """
 
@@ -63,7 +63,7 @@ def test_fetch_project_keeps_what_answered_and_names_what_did_not(tmp_path):
     assert facts["runs"] == [{"workflow": "CI", "conclusion": "success", "date": "2026-12-20", "url": "https://r/1"}]
     assert facts["registry"]["used_by"] == [{"name": "docforge-cases", "title": "Cases", "site": "https://x/cases/"}]
     assert facts["decisions"]["coreforge"] == [
-        {"id": "XF-DEC-001", "status": "Approved", "summary": "DocForge draws with it."}]
+        {"id": "XF-DEC-001", "status": "Approved", "summary": "DocForge draws with it ([testing](testing.md))."}]
     assert "decisions designforge: OSError" in facts["missing"]
     assert project.load_facts(tmp_path) == facts
 
@@ -87,6 +87,8 @@ def test_the_pages_show_the_gathered_facts(tmp_path):
     assert "### Notes" in text["project/changelog.qmd"] and "A 404 page." in text["project/changelog.qmd"]
     decisions = text["project/decisions.qmd"]
     assert "DOC-DEC-001" in decisions and "XF-DEC-001" in decisions and "XF-DEC-002" not in decisions
+    # A register's relative link points at its own repository, so the site has no broken link.
+    assert "[testing](https://github.com/cesarcastrocuba/coreforge/blob/main/docs/testing.md)" in decisions
     assert "Not checked in this build: [its register](https://github.com/cesarcastrocuba/designforge/" in decisions
     assert "/security)" in text["project/security.qmd"]
     assert "| CoreForge |" not in text["project/licences.qmd"] and "| coreforge |" in text["project/licences.qmd"]

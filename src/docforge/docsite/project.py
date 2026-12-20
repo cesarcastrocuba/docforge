@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import json
 import os
+import posixpath
 import re
 from datetime import UTC, datetime
 from html import escape
@@ -439,7 +440,8 @@ def changelog_page(facts: Dict[str, Any]) -> str:
     releases = facts.get("releases") or []
     for release in releases:
         page += f"\n## {release['name']}\n\n*{release['date']}*, [{release['tag']}]({release['url']})\n\n"
-        page += _demote(release["notes"].strip() or "No notes.", 2) + "\n"
+        notes = absolute_links(release["notes"].strip(), "docforge", ".") or "No notes."
+        page += _demote(notes, 2) + "\n"
     page += _gathered(facts, "releases", "GitHub's release notes")
     return page
 
@@ -465,10 +467,25 @@ def decisions_page(facts: Dict[str, Any]) -> str:
         if not rows:
             continue
         page += f"\n### {title}\n\n| Decision | Status | What it says |\n|---|---|---|\n"
-        page += "".join(f"| [{r['id']}]({register}) | {_cell(r['status'])} | {_cell(r['summary'])} |\n" for r in rows)
+        page += "".join(f"| [{r['id']}]({register}) | {_cell(r['status'])} | {_cell(absolute_links(r['summary'], repo))} |\n"
+                        for r in rows)
     if "decisions" in facts:
         page += f"\n*Gathered from each register on {facts['gathered']}.*\n"
     return page
+
+
+def absolute_links(markdown: str, repo: str, folder: str = "docs") -> str:
+    """Relative links of text read from a repository (a register in ``docs/``, release notes at
+    the root) point into that repository on GitHub, so the site has no broken link."""
+
+    def fix(match: re.Match) -> str:
+        label, href = match.group(1), match.group(2)
+        if re.match(r"^[a-z][a-z0-9+.-]*:", href) or href.startswith("#"):
+            return match.group(0)
+        path = posixpath.normpath(posixpath.join(folder, href))
+        return f"[{label}](https://github.com/{OWNER}/{repo}/blob/main/{path})"
+
+    return re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", fix, markdown)
 
 
 def security_page() -> str:
