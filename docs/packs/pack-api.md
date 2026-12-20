@@ -63,7 +63,8 @@ init --family` and the catalog schema accept the families with
 
 ### `site`
 
-How the sites show the pack: its name and colour, its types grouped by phase,
+How the sites show the pack: its name, colour and menu icon (a
+[Bootstrap Icons](https://icons.getbootstrap.com/) name), its types grouped by phase,
 the role that usually writes each type, and the reading order of a case's
 documents when its `site.yaml` gives none.
 
@@ -71,6 +72,7 @@ documents when its `site.yaml` gives none.
 site:
   title: Architecture
   colour: "#0B5D5F"
+  icon: building
   diagrams: true
   phases:
     - title: Design

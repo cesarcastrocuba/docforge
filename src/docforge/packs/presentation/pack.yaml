@@ -15,4 +15,5 @@ purposes:
 site:
   title: Presentations
   colour: "#CE3901"
+  icon: easel
   order: [presentation]
