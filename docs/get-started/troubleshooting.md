@@ -42,4 +42,4 @@ The vendor packs are not bundled. Run `uv run docforge icons sync <pack> --accep
 
 Open an [issue](https://github.com/cesarcastrocuba/docforge/issues) with the command, its output
 with `--json` when it has it, and what `doctor` printed. For a vulnerability, follow
-[Security](../project/security.qmd) instead.
+[Security](https://cesarcastrocuba.github.io/docforge/project/security.html) instead.
