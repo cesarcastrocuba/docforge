@@ -107,6 +107,7 @@ class SiteSpec(BaseModel):
     order: List[str] = Field(default_factory=list, description="Example site reading order")
     title: Optional[str] = Field(None, description="Display name on the DocForge site")
     colour: Optional[str] = Field(None, pattern=r"^#[0-9A-Fa-f]{6}$", description="Package colour")
+    icon: Optional[str] = Field(None, pattern=r"^[a-z0-9-]+$", description="Bootstrap Icons name in the site menus")
     phases: List[PhaseSpec] = Field(default_factory=list, description="Types grouped on the site")
     diagrams: bool = Field(False, description="The package overview shows the diagram types its documents draw")
     roles: Dict[str, str] = Field(

@@ -752,17 +752,6 @@ def label_frontmatter(text: str) -> str:
     return FRONTMATTER_FENCE.sub('```{.yaml filename="draft.md · frontmatter"}\n', text)
 
 
-PACK_ICONS = {
-    "architecture": "building",
-    "security": "shield-lock",
-    "learning": "mortarboard",
-    "curriculum": "person-badge",
-    "presentation": "easel",
-    "proposal": "briefcase",
-    "generic": "file-earmark",
-}
-"""The icon of each pack in the Packs menu (Bootstrap Icons names); every menu item has one."""
-
 GUIDE_GROUPS = (
     ("Writing", ["guides/long-documents.md", "guides/callouts.md", "guides/sources-and-citations.md",
                  "guides/data-bound-documents.md", "guides/brand-tokens.md", "guides/import-and-convert.md"]),
@@ -863,7 +852,7 @@ def site_config(samples: Optional[List[Sample]] = None) -> str:
     if licence:
         facts.append(licence)
     packages = [{"text": "All packs", "href": "concepts/packages.md", "icon": "grid-3x3-gap"}] + [
-        {"text": p.display_title, "href": f"packs/{p.name}/index.md", "icon": PACK_ICONS.get(p.name, "box")}
+        {"text": p.display_title, "href": f"packs/{p.name}/index.md", "icon": (p.site.icon if p.site else None) or "box"}
         for p in _packs()
     ]
     return quarto_config(

@@ -21,6 +21,7 @@ family:
 site:
   title: Security
   colour: "#9B2C2C"
+  icon: shield-lock
   # The pack overview shows the diagram types of DiagramForge's security pack.
   diagrams: true
   # Grouped like the functions of the NIST Cybersecurity Framework 2.0 that each type serves;
