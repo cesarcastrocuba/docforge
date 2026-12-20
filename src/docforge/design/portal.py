@@ -86,17 +86,11 @@ def example_label(entry: Dict[str, str]) -> str:
 
 
 def project_menu(repository: str) -> Dict[str, Any]:
-    """The Project menu of the common top bar: releases, contributing and security."""
-    base = repository.rstrip("/")
-    return {
-        "text": "Project",
-        "icon": "journal-text",
-        "menu": [
-            {"text": "Releases", "href": f"{base}/releases", "icon": "tag"},
-            {"text": "Contributing", "href": "contributing.md", "icon": "people"},
-            {"text": "Security", "href": f"{base}/blob/main/SECURITY.md", "icon": "shield-check"},
-        ],
-    }
+    """The Project menu of the common top bar: the eight Project pages, on DocForge's own site
+    (generated from data, ``DOC-DEC-001``)."""
+    from docforge.docsite.project import project_menu as pages
+
+    return pages()
 
 
 def site_links(current: str) -> List[Dict[str, Any]]:

@@ -103,7 +103,7 @@ def test_the_config_has_no_switcher_and_has_the_package_menu(site):
     assert texts[:7] == ["Get started", "Packs", "Guides", "Examples", "Reference", "Project", "Forges"]
     assert navbar["right"][3]["href"] == "examples.qmd"
     reference = navbar["right"][4]["menu"]
-    assert [item["text"] for item in reference] == ["Commands", "Document types", "Pack API", "Glossary"]
+    assert [item["text"] for item in reference] == ["Commands", "Document types", "Pack API", "Dependencies and versions", "Glossary"]
     sidebar = config["website"]["sidebar"]
     assert sidebar["style"] == "floating"
     titles = [entry["section"] for entry in sidebar["contents"]]
@@ -433,13 +433,18 @@ def test_mermaid_blocks_are_drawn_on_the_site():
     assert "```{mermaid}\nflowchart LR" in out and "```yaml\nkey: value" in out
 
 
-def test_the_contributor_pages_are_in_the_project_section(site):
+def test_the_project_section_lists_the_eight_project_pages_then_the_contributor_pages(site):
     config = yaml.safe_load((site / "_quarto.yml").read_text(encoding="utf-8"))
     project = config["website"]["sidebar"]["contents"][5]
     assert project["section"] == "Project"
-    assert project["contents"] == ["contributing.md", "onboarding.md", "architecture.qmd", "codebase-guide.md"]
+    assert [i["text"] for i in project["contents"][:8]] == [
+        "Roadmap", "Releases", "Status", "Changelog", "Decisions", "Contributing", "Security", "Licences"]
+    assert all((site / i["href"]).is_file() for i in project["contents"][:8])
+    assert project["contents"][8] == {"section": "Inside DocForge",
+                                      "contents": ["onboarding.md", "architecture.qmd", "codebase-guide.md"]}
     reference = config["website"]["sidebar"]["contents"][4]["contents"]
-    assert reference == ["reference/commands.md", "types/index.qmd", "packs/pack-api.md", "glossary.md"]
+    assert reference == ["reference/commands.md", "types/index.qmd", "packs/pack-api.md",
+                         "reference/dependencies.qmd", "glossary.md"]
     assert "```{mermaid}" in (site / "architecture.qmd").read_text(encoding="utf-8")
 
 

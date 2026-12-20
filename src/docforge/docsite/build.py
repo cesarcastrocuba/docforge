@@ -31,6 +31,8 @@ from docforge.design.portal import (
 )
 from docforge.design.seo import write_lastmod_sources
 from docforge.docsite.links import LINK, rewrite
+from docforge.docsite.project import DEPENDENCIES, project_pages
+from docforge.docsite.project import PAGES as PROJECT_PAGES
 from docforge.docsite.samples import (
     CORE,
     EXAMPLES,
@@ -148,6 +150,9 @@ def published(path: str) -> Optional[str]:
         return None
     if path == "index.md":
         return "index.qmd"
+    if path == "decisions.md":
+        # The register is shown on the generated Decisions page (docforge.docsite.project).
+        return "project/decisions.qmd"
     # Quarto draws a mermaid block only in a .qmd page; a .md page with one fails to render.
     if MERMAID_FENCE.search((DOCS / path).read_text(encoding="utf-8")):
         return path[: -len(".md")] + ".qmd"
@@ -814,10 +819,13 @@ def _sidebar(samples: Optional[List[Sample]] = None) -> List[Any]:
     contents.append({"section": "Guides", "contents": _guides()})
     contents.append(_examples_section(samples or []))
     contents.append({"section": "Reference", "contents": [
-        p for p in ["reference/commands.md", "types/index.qmd", "packs/pack-api.md", "glossary.md"]
+        p for p in ["reference/commands.md", "types/index.qmd", "packs/pack-api.md", DEPENDENCIES, "glossary.md"]
         if p.endswith(".qmd") or have(p)]})
+    inside = [p for p in ["onboarding.md", "architecture.md", "codebase-guide.md"] if have(p)]
     contents.append({"section": "Project", "contents": [
-        p for p in ["contributing.md", "onboarding.md", "architecture.md", "codebase-guide.md"] if have(p)]})
+        *[{"href": path, "text": title} for path, title, _ in PROJECT_PAGES if path.endswith(".qmd") or have(path)],
+        *([{"section": "Inside DocForge", "contents": inside}] if inside else []),
+    ]})
     return _site_paths(contents)
 
 
@@ -883,6 +891,7 @@ def site_config(samples: Optional[List[Sample]] = None) -> str:
                     {"text": "Commands", "href": "reference/commands.md", "icon": "terminal"},
                     {"text": "Document types", "href": "types/index.qmd", "icon": "file-earmark-text"},
                     {"text": "Pack API", "href": "packs/pack-api.md", "icon": "plug"},
+                    {"text": "Dependencies and versions", "href": DEPENDENCIES, "icon": "diagram-3"},
                     {"text": "Glossary", "href": "glossary.md", "icon": "alphabet"},
                 ],
             },
@@ -1014,6 +1023,9 @@ def build_site(out: Path, log=print) -> Dict[str, int]:
             pages[out / "samples" / sample.path / "index.qmd"] = sample_qmd
     pages[out / "types" / "index.qmd"] = types_index()
     pages[out / "404.qmd"] = NOT_FOUND
+    # Roadmap, releases, status, changelog, decisions, security, licences and dependencies, from
+    # this checkout and the facts `fetch-project` gathered (DOC-DEC-001).
+    pages.update(project_pages(out))
     for folder in SECTION_INTROS:
         pages[out / folder / "index.qmd"] = section_index(folder)
     for old, new in MOVED_DIAGRAM_PAGES.items():
