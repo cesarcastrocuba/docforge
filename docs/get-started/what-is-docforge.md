@@ -41,5 +41,5 @@ DocForge is one of the forges of the [Forge Platform](https://cesarcastrocuba.gi
 It pins three of them by a released commit: CoreForge (shared site and SDLC utilities),
 DesignForge (the look: tokens, fonts, site theme, viewer and posters) and DiagramForge (diagrams
 from YAML). The six case repositories build their example sites with DocForge.
-[Dependencies and versions](../reference/dependencies.qmd) lists the pins and the users at the
+[Dependencies and versions](https://cesarcastrocuba.github.io/docforge/reference/dependencies.html) lists the pins and the users at the
 site's last build.
