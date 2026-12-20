@@ -310,8 +310,14 @@ def _gathered(facts: Dict[str, Any], key: str, source: str) -> str:
             "built. The next build (every six hours) tries again.\n:::\n")
 
 
-def _demote(markdown: str, levels: int = 2) -> str:
-    return re.sub(r"^(#{1,4}) ", lambda m: "#" * min(6, len(m.group(1)) + levels) + " ", markdown, flags=re.M)
+def _demote(markdown: str, top: int = 3) -> str:
+    """Shift the headings of ``markdown`` so its highest one becomes ``top`` (no level skipped
+    under the page's own headings; ``docforge site audit`` checks it)."""
+    levels = [len(m) for m in re.findall(r"^(#{1,6}) ", markdown, flags=re.M)]
+    if not levels:
+        return markdown
+    shift = top - min(levels)
+    return re.sub(r"^(#{1,6}) ", lambda m: "#" * max(1, min(6, len(m.group(1)) + shift)) + " ", markdown, flags=re.M)
 
 
 def _belongs(row: Dict[str, Any]) -> bool:
@@ -436,12 +442,12 @@ def changelog_page(facts: Dict[str, Any]) -> str:
         text = path.read_text(encoding="utf-8")
         unreleased = re.search(r"^## Unreleased\s*\n(.*?)(?=^## |\Z)", text, re.S | re.M)
         if unreleased and unreleased.group(1).strip():
-            page += "## Not released yet\n\n" + _demote(unreleased.group(1).strip(), 1) + "\n"
+            page += "## Not released yet\n\n" + _demote(unreleased.group(1).strip(), 3) + "\n"
     releases = facts.get("releases") or []
     for release in releases:
         page += f"\n## {release['name']}\n\n*{release['date']}*, [{release['tag']}]({release['url']})\n\n"
         notes = absolute_links(release["notes"].strip(), "docforge", ".") or "No notes."
-        page += _demote(notes, 2) + "\n"
+        page += _demote(notes, 3) + "\n"
     page += _gathered(facts, "releases", "GitHub's release notes")
     return page
 
@@ -453,7 +459,7 @@ def decisions_page(facts: Dict[str, Any]) -> str:
     if path.is_file():
         text = path.read_text(encoding="utf-8")
         text = re.sub(r"\A#\s+.+?\n+", "", text)
-        page += "## DocForge's register\n\n" + _demote(text.strip(), 1) + "\n"
+        page += "## DocForge's register\n\n" + _demote(text.strip(), 3) + "\n"
     page += "\n## Decisions elsewhere that name DocForge\n\n"
     page += ("A decision that spans repositories lives in the register of the repository that owns it "
              "(forge-platform `PLAT-DEC-001`). These rows name DocForge; each id links its register.\n")
@@ -492,7 +498,7 @@ def security_page() -> str:
     text = (REPO / "SECURITY.md").read_text(encoding="utf-8")
     text = re.sub(r"\A#\s+.+?\n+", "", text)
     page = _header("Security", "How to report a vulnerability in DocForge and which versions get fixes.")
-    return page + _demote(text.strip(), 0).replace("this repository's **Security** tab",
+    return page + _demote(text.strip(), 2).replace("this repository's **Security** tab",
                                                    f"[this repository's **Security** tab]({REPOSITORY}/security)") + "\n"
 
 
