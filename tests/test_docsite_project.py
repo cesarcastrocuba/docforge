@@ -120,3 +120,9 @@ def test_the_project_menu_links_the_eight_pages_on_the_site():
 
 def test_the_hand_written_part_of_the_status_is_whats_next():
     assert project.whats_next()
+
+
+def test_headings_read_from_files_never_skip_a_level():
+    assert project._demote("## Notes\n\n#### Detail\n", 3) == "### Notes\n\n##### Detail\n"
+    assert project._demote("# A\n\n## B\n", 3) == "### A\n\n#### B\n"
+    assert project._demote("No heading.", 3) == "No heading."
