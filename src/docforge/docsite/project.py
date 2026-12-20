@@ -352,7 +352,7 @@ def roadmap_page(facts: Dict[str, Any]) -> str:
             if not mine:
                 continue
             page += f"\n## {column}\n\n| Work | Repositories | State |\n|---|---|---|\n"
-            page += "".join(f"| {_cell(r['work'])} | {_cell(r['repositories'])} | {_cell(r['state'])} |\n" for r in mine)
+            page += "".join(f"| {_cell(site_links(r['work'], PLATFORM))} | {_cell(r['repositories'])} | {_cell(r['state'])} |\n" for r in mine)
     elif "roadmap" in facts:
         page += "\nNo row of the platform's roadmap names DocForge today.\n"
     page += _gathered(facts, "roadmap", "the platform's roadmap.json")
@@ -504,6 +504,21 @@ def absolute_links(markdown: str, repo: str, folder: str = "docs") -> str:
             return match.group(0)
         path = posixpath.normpath(posixpath.join(folder, href))
         return f"[{label}](https://github.com/{OWNER}/{repo}/blob/main/{path})"
+
+    return re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", fix, markdown)
+
+
+def site_links(markdown: str, site: str) -> str:
+    """Relative links of text published by another site (a row of the platform's roadmap names
+    ``testing.md``) point to that site's page, so this site has no broken link."""
+
+    def fix(match: re.Match) -> str:
+        label, href = match.group(1), match.group(2)
+        if re.match(r"^[a-z][a-z0-9+.-]*:", href) or href.startswith("#"):
+            return match.group(0)
+        path, _, anchor = href.partition("#")
+        path = re.sub(r"\.(md|qmd)$", ".html", posixpath.normpath(path))
+        return f"[{label}]({site}{path}{'#' + anchor if anchor else ''})"
 
     return re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", fix, markdown)
 

@@ -141,3 +141,14 @@ def test_headings_read_from_files_never_skip_a_level():
     assert project._demote("## Notes\n\n#### Detail\n", 3) == "### Notes\n\n##### Detail\n"
     assert project._demote("# A\n\n## B\n", 3) == "### A\n\n#### B\n"
     assert project._demote("No heading.", 3) == "No heading."
+
+
+def test_roadmap_rows_link_to_the_platform_site():
+    facts = {"gathered": "2026-12-20 12:00 UTC", "roadmap": {"rows": [{
+        "work": "Builds on PRs ([Delivery](delivery.md#a-pull-request), [Testing](testing.md), "
+                "[DF](https://example.org/x.md))",
+        "repositories": "DocForge", "column": "Done", "state": "Done 2026-12-17"}]}}
+    page = project.roadmap_page(facts)
+    assert f"[Delivery]({project.PLATFORM}delivery.html#a-pull-request)" in page
+    assert f"[Testing]({project.PLATFORM}testing.html)" in page
+    assert "[DF](https://example.org/x.md)" in page
