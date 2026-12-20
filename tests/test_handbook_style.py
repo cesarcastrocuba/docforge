@@ -161,3 +161,14 @@ def test_a_package_section_takes_its_package_colour():
     page = SIDEBAR_PAGE.replace(">Get started<", f">{pack.display_title}<")
     assert f"--handbook-nav-mark: {pack.site.colour}" in chrome_page(page)
     assert "--handbook-nav-mark: var(--callout-" in chrome_page(SIDEBAR_PAGE)
+
+
+def test_the_phone_drawer_of_a_page_without_sidebar_lists_every_menu():
+    from docforge.design.web import drawer_menus
+
+    html = ('<ul class="navbar-nav navbar-nav-scroll ms-auto"><li class="nav-item dropdown">'
+            '<a class="nav-link dropdown-toggle" href="#" id="nav-menu-a"><span class="menu-text">Get started</span>\n</a>'
+            '<ul class="dropdown-menu"><li><a class="dropdown-item" href="./install.html"><i class="bi"></i> '
+            '<span class="dropdown-text">Install</span></a></li></ul></li>'
+            '<li class="nav-item"><a class="nav-link" href="./examples.html"><span class="menu-text">Examples</span></a></li></ul>')
+    assert drawer_menus(html) == [("Get started", [("Install", "./install.html")])]

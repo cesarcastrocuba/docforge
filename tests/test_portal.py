@@ -68,7 +68,9 @@ def test_the_links_to_docforge_come_from_the_registry():
     platform = "https://cesarcastrocuba.github.io/forge-platform/"
     project, forges = site_links("docforge")
     assert project["text"] == "Project" and [i["text"] for i in project["menu"]] == [
-        "Roadmap", "Releases", "Status", "Changelog", "Decisions", "Contributing", "Security", "Licences"]
+        "Status", "Status", "Roadmap", "---", "Changes", "Releases", "Changelog", "Decisions", "---",
+        "Contribute", "Contributing", "Onboarding", "Architecture", "Codebase guide", "---",
+        "Policies", "Security", "Licences"]
     assert forges["text"] == "Forges" and forges["menu"][0]["href"] == platform
     assert [item["href"] for item in site_links("examples")] == [
         f"{url}/examples.html", f"{url}/", platform]

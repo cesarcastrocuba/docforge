@@ -157,6 +157,30 @@ def drawer_links(html: str) -> List[Tuple[str, str]]:
     return own + others
 
 
+_MENU = re.compile(r'<a class="nav-link dropdown-toggle"[^>]*>.*?<span class="menu-text">(.*?)</span>\s*</a>\s*'
+                   r'<ul class="dropdown-menu[^"]*"[^>]*>(.*?)</ul>', re.S)
+_MENU_ITEM = re.compile(r'<a class="dropdown-item" href="([^"]+)"[^>]*>.*?<span class="dropdown-text">(.*?)</span>', re.S)
+
+
+def drawer_menus(html: str) -> List[Tuple[str, List[Tuple[str, str]]]]:
+    """The navbar's drop-down menus (Get started, Packs, ... Forges), each with its links, so the
+    phone drawer offers what the desktop bar does (owner review, 2026-12-20: on the home the
+    drawer showed only the plain links)."""
+    menus: List[Tuple[str, List[Tuple[str, str]]]] = []
+    for start, end, switcher in _lists(html):
+        if switcher:
+            continue
+        for label, body in _MENU.findall(html[start:end]):
+            items = [(site_chrome.plain_text(text), unescape(href)) for href, text in _MENU_ITEM.findall(body)]
+            if items:
+                menus.append((site_chrome.plain_text(label), items))
+    return menus
+
+
+def _drawer_menus(menus: List[Tuple[str, List[Tuple[str, str]]]]) -> str:
+    return "".join(site_chrome.site_links(items, label, icons=False) for label, items in menus)
+
+
 def _plain_switcher(html: str) -> str:
     """The toolkit gives known words an icon (Hub gets a house); the switcher stays text only."""
     for start, end, switcher in _lists(html):
@@ -212,7 +236,10 @@ def chrome_page(html: str) -> str:
         return html
     title = _site_title(html)
     links = drawer_links(html)
+    menus = drawer_menus(html)
     if 'id="quarto-sidebar"' in html and 'class="sidebar-menu-container"' in html:
+        # The sidebar already lists the site's own sections: the drawer adds the other sites.
+        menus = [m for m in menus if m[0] == site_chrome.FAMILY_MENU]
         html = pack_marks(site_chrome.apply_book_chrome(html))
     else:
         home = _home_href(html) or "index.html"
@@ -221,7 +248,7 @@ def chrome_page(html: str) -> str:
         # The portal bar names the Hub and links its index; here it is this site's home.
         html = html.replace('href="index.html" title="Handbook Hub">Handbook Hub</a>',
                             f'href="{home}" title="{escape(title)}">{escape(title)}</a>', 1)
-    html = _SITE_LINKS.sub(lambda m: site_chrome.site_links(links, title), html, count=1)
+    html = _SITE_LINKS.sub(lambda m: site_chrome.site_links(links, title) + _drawer_menus(menus), html, count=1)
     return _plain_switcher(_source_icon(_one_title(_site_hero(html))))
 
 

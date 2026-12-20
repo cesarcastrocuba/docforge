@@ -83,12 +83,30 @@ div.callout.callout-caution { border-left-color: var(--callout-caution-accent); 
 .df-sample div { padding: .7rem .9rem; font-size: .86rem; }
 .df-sample b { display: block; font-size: .95rem; }
 .df-sample .df-links { margin-top: .4rem; gap: .6rem; font-size: .8rem; }
-/* Three by three: packs, types and samples (the common template of the forge sites). The pack
-   cards stand their cover above their details, so three fit the content column. */
+/* Three by three: packs, types and samples (the common template of the forge sites). A pack is a
+   compact card ("ficha"), as the platform's Library: a small cover on the left, then chips, title,
+   one line and the links (owner review, 2026-12-20). */
 .df-cards-3, .df-grid, .df-samples { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.df-cards-3 > .book { grid-template-columns: minmax(0, 1fr); align-content: start; }
-.df-cards-3 .cover { aspect-ratio: auto; min-height: 6.5rem; }
-.df-cards-3 .cover-link { align-self: stretch; }
+.df-cards-3 > .book { grid-template-columns: 6.5rem minmax(0, 1fr); gap: .9rem; align-items: start; padding: .9rem; }
+.df-cards-3 .cover { aspect-ratio: 3 / 4; min-height: 0; padding: .5rem .55rem; }
+.df-cards-3 .cover { overflow-wrap: normal; }
+.df-cards-3 .cover .cover-title { font-size: .78rem; line-height: 1.15; -webkit-line-clamp: 3; overflow-wrap: normal; word-break: normal; }
+.df-cards-3 .cover .cover-kicker, .df-cards-3 .cover .cover-foot { font-size: .62rem; }
+.df-ficha h3 { font-size: 1.05rem; margin: .35rem 0 .2rem; }
+.df-ficha p { margin: 0 0 .45rem; font-size: .86rem; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.df-ficha .df-links { gap: .4rem .9rem; font-size: .84rem; }
+.df-chips { display: flex; flex-wrap: wrap; gap: .3rem; }
+.df-chips span { border: 1px solid var(--border, #DDD3C0); border-radius: 999px; padding: 0 .5rem; font-size: .72rem; line-height: 1.6; color: var(--muted, #55666A); }
+.df-type span.df-purpose { -webkit-line-clamp: 2; }
+/* A link in a table breaks between words only, so a short first column ("Architecture") keeps
+   its word whole; Bootstrap's .table a breaks inside words. */
+#quarto-document-content .table a { word-break: normal; overflow-wrap: break-word; }
+/* Between the phone bar and the full bar, the collapsed bar keeps the theme switch and search on
+   the right, as the full bar does. */
+@media (min-width: 768px) and (max-width: 991.98px) {
+  .navbar .navbar-container .quarto-navbar-tools { margin-left: auto; }
+  .navbar .navbar-container #quarto-search { margin-left: .25rem; }
+}
 @media (max-width: 767.98px) { .df-cards-3, .df-grid, .df-samples { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 479.98px) { .df-cards-3, .df-grid, .df-samples { grid-template-columns: minmax(0, 1fr); } }
 /* Page components: the metadata line under the title, the edit links at the end. */
@@ -101,7 +119,9 @@ div.callout.callout-caution { border-left-color: var(--callout-caution-accent); 
 .df-pagetools a:hover { color: var(--accent, #0B5D5F); text-decoration: underline; }
 /* A type page's first actions, under its chips. */
 .df-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin: -.6rem 0 1.6rem; }
-.df-actions .btn { min-height: 40px; display: inline-flex; align-items: center; font-weight: 600; }
+.df-actions .site-btn { min-height: 40px; padding: .5rem 1rem; font-weight: 600; text-decoration: none; }
+#quarto-document-content .df-actions .site-btn:not(.site-btn-ghost) { color: var(--on-solid, #fff); }
+#quarto-document-content .df-actions .site-btn-ghost { color: var(--accent); }
 .df-chiprow { display: flex; flex-wrap: wrap; gap: .4rem; margin: .4rem 0 1.4rem; }
 .df-chiprow span, .df-chiprow a { border: 1px solid var(--border); background: var(--surface); border-radius: 6px; padding: .2rem .6rem; font-size: .82rem; color: inherit; text-decoration: none; }
 

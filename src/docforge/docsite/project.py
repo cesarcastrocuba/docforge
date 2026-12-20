@@ -54,9 +54,9 @@ SCHEMA = "docforge.project/1"
 
 # Site path, title and icon of each Project page, in the menu's order (forge-platform PLAT-DEC-012).
 PAGES: Tuple[Tuple[str, str, str], ...] = (
+    ("project/status.qmd", "Status", "activity"),
     ("project/roadmap.qmd", "Roadmap", "signpost-2"),
     ("project/releases.qmd", "Releases", "tag"),
-    ("project/status.qmd", "Status", "activity"),
     ("project/changelog.qmd", "Changelog", "clock-history"),
     ("project/decisions.qmd", "Decisions", "check2-square"),
     ("contributing.md", "Contributing", "people"),
@@ -64,6 +64,22 @@ PAGES: Tuple[Tuple[str, str, str], ...] = (
     ("project/licences.qmd", "Licences", "file-earmark-ruled"),
 )
 DEPENDENCIES = "reference/dependencies.qmd"
+CONTRIBUTE: Tuple[Tuple[str, str, str], ...] = (
+    ("contributing.md", "Contributing", "people"),
+    ("onboarding.md", "Onboarding", "person-plus"),
+    ("architecture.md", "Architecture", "diagram-2"),
+    ("codebase-guide.md", "Codebase guide", "code-square"),
+)
+GROUPS: Tuple[Tuple[str, Tuple[str, ...]], ...] = (
+    ("Status", ("project/status.qmd", "project/roadmap.qmd")),
+    ("Changes", ("project/releases.qmd", "project/changelog.qmd", "project/decisions.qmd")),
+    ("Contribute", tuple(path for path, _, _ in CONTRIBUTE)),
+    ("Policies", ("project/security.qmd", "project/licences.qmd")),
+)
+"""The Project section in four groups, the same in the top bar and the sidebar and the pattern of
+every forge site (owner review, 2026-12-20): how it is and where it goes, what changed and why,
+how to take part, the rules. Contribute holds Contributing and the pages for whoever changes
+DocForge."""
 
 
 # --------------------------------------------------------------------------- gathering
@@ -602,6 +618,29 @@ def giscus(facts: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def project_menu() -> Dict[str, Any]:
-    """The Project menu of the top bar: every Project page, on this site."""
-    return {"text": "Project", "icon": "journal-text",
-            "menu": [{"text": title, "href": path, "icon": icon} for path, title, icon in PAGES]}
+    """The Project menu of the top bar, as the sidebar's Project section: Contribute first, then
+    the other common Project pages."""
+    from docforge.docsite.build import (
+        published,  # the site path of a docs page (.md or .qmd)
+    )
+
+    menu: List[Dict[str, Any]] = []
+    for title, items in project_groups(published):
+        menu += ([{"text": "---"}] if menu else []) + [{"text": title}] + items
+    return {"text": "Project", "icon": "journal-text", "menu": menu}
+
+
+def project_groups(published: Callable[[str], Optional[str]]) -> List[Tuple[str, List[Dict[str, Any]]]]:
+    """The Project groups with their pages (text, site path, icon); a docs page that is missing
+    (``published`` gives None) is left out. A generated page (.qmd) is always there."""
+    known = {path: (title, icon) for path, title, icon in (*PAGES, *CONTRIBUTE)}
+    groups = []
+    for title, paths in GROUPS:
+        items = []
+        for path in paths:
+            site = path if path.endswith(".qmd") else published(path)
+            if site:
+                items.append({"text": known[path][0], "href": site, "icon": known[path][1]})
+        if items:
+            groups.append((title, items))
+    return groups
