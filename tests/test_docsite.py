@@ -505,3 +505,16 @@ def test_every_guide_is_in_one_guides_group_and_every_menu_item_has_an_icon(site
         for entry in item.get("menu", []):
             if item.get("text") != "Forges":  # DesignForge's family menu, icons added there (F2)
                 assert entry.get("icon"), (item.get("text"), entry.get("text"))
+
+
+def test_get_started_reads_in_order_and_every_page_is_on_the_site(site):
+    config = yaml.safe_load((site / "_quarto.yml").read_text(encoding="utf-8"))
+    section = config["website"]["sidebar"]["contents"][0]
+    assert section["section"] == "Get started"
+    assert section["contents"][:4] == ["getting-started.md", "get-started/what-is-docforge.md",
+                                       "get-started/install.md", "get-started/quickstart.md"]
+    assert section["contents"][-2:] == ["get-started/faq.md", "get-started/troubleshooting.md"]
+    menu = config["website"]["navbar"]["right"][0]["menu"]
+    assert [i["text"] for i in menu] == ["Overview", "What is DocForge", "Install", "Quickstart", "FAQ",
+                                         "Troubleshooting"]
+    assert all((site / i["href"]).is_file() and i["icon"] for i in menu)

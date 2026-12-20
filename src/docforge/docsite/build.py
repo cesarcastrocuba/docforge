@@ -752,6 +752,12 @@ def label_frontmatter(text: str) -> str:
     return FRONTMATTER_FENCE.sub('```{.yaml filename="draft.md · frontmatter"}\n', text)
 
 
+# The Get started section, in reading order (Forge Platform site alignment plan, F1).
+GET_STARTED = ["getting-started.md", "get-started/what-is-docforge.md", "get-started/install.md",
+               "get-started/quickstart.md", "concepts/core.md", "concepts/document-types.md",
+               "concepts/samples-and-cases.md", "concepts/stack.md", "get-started/faq.md",
+               "get-started/troubleshooting.md"]
+
 PACK_ICONS = {
     "architecture": "building",
     "security": "shield-lock",
@@ -796,8 +802,7 @@ def _sidebar(samples: Optional[List[Sample]] = None) -> List[Any]:
     contents: List[Any] = [
         {
             "section": "Get started",
-            "contents": [p for p in ["getting-started.md", "concepts/core.md", "concepts/document-types.md",
-                                     "concepts/samples-and-cases.md", "concepts/stack.md"] if have(p)],
+            "contents": [p for p in GET_STARTED if have(p)],
         }
     ]
     packages: List[Any] = []
@@ -872,7 +877,18 @@ def site_config(samples: Optional[List[Sample]] = None) -> str:
         render=["*.qmd", "*.md", "**/*.qmd", "**/*.md"],
         resources=["samples/**", "diagrams/*.html"],
         nav=[
-            {"text": "Get started", "href": "getting-started.md", "icon": "rocket-takeoff"},
+            {
+                "text": "Get started",
+                "icon": "rocket-takeoff",
+                "menu": [
+                    {"text": "Overview", "href": "getting-started.md", "icon": "signpost"},
+                    {"text": "What is DocForge", "href": "get-started/what-is-docforge.md", "icon": "info-circle"},
+                    {"text": "Install", "href": "get-started/install.md", "icon": "download"},
+                    {"text": "Quickstart", "href": "get-started/quickstart.md", "icon": "lightning"},
+                    {"text": "FAQ", "href": "get-started/faq.md", "icon": "question-circle"},
+                    {"text": "Troubleshooting", "href": "get-started/troubleshooting.md", "icon": "wrench"},
+                ],
+            },
             {"text": "Packs", "icon": "boxes", "menu": packages},
             {
                 "text": "Guides",
