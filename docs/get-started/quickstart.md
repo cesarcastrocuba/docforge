@@ -53,5 +53,5 @@ result from the root or from any subfolder.
 ## Next
 
 - Your pack's page under [Packs](../concepts/packages.md), with its types, samples and phases.
-- [Examples](../examples.qmd): full worked cases, one site per pack.
+- [Examples](https://cesarcastrocuba.github.io/docforge/examples.html): full worked cases, one site per pack.
 - [Commands](../reference/commands.md): every command and option.

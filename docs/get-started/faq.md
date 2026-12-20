@@ -1,5 +1,7 @@
 # FAQ
 
+Short answers to the questions people ask before and after their first document.
+
 ## Does DocForge send my documents anywhere?
 
 No. Building, checking and publishing run on your machine and need no network. `docforge icons
@@ -39,4 +41,4 @@ DiagramForge's site.
 
 ## What licence does it use?
 
-MIT. See [Licences](../project/licences.qmd), with the licence of every package it installs.
+MIT. See [Licences](https://cesarcastrocuba.github.io/docforge/project/licences.html), with the licence of every package it installs.
