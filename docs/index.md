@@ -23,7 +23,7 @@ the Career pack.
 
 ## Where to start
 
-- [Getting started](getting-started.md): install, check the environment, build a first document.
+- [Get started](getting-started.md): what DocForge is, install, a quickstart, FAQ and troubleshooting.
 - [The core](concepts/core.md): how a draft becomes a checked, versioned release.
 - [Packs](concepts/packages.md): what a pack contains and how to pick one.
 - [Samples and worked cases](concepts/samples-and-cases.md): what DocForge shows for each pack.

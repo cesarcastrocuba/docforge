@@ -24,6 +24,7 @@ purposes:
 site:
   title: Learning
   colour: "#0F766E"
+  icon: mortarboard
   phases:
     - title: Review
       summary: Terms, pitfalls and decisions of a book's chapters, to review one card at a time.

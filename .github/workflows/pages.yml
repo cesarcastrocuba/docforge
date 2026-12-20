@@ -11,10 +11,11 @@ on:
   pull_request:
   push:
     branches: [main]
-  # Daily, so a case site the hub's catalog lists shows on the Examples page without a DocForge
-  # change (hub HUB-DEC-068).
+  # Every six hours, so a case site the hub's catalog lists shows on the Examples page without a
+  # DocForge change (hub HUB-DEC-068) and the Project pages (releases, status, roadmap, decisions,
+  # dependencies) follow their sources (DOC-DEC-001).
   schedule:
-    - cron: "40 5 * * *"
+    - cron: "40 */6 * * *"
   workflow_dispatch:
 
 permissions: {}
@@ -41,15 +42,20 @@ jobs:
       # Vendor icons are downloaded after accepting their terms; they are never committed.
       # `uv run` puts docforge on PATH for Quarto's post-render step (docforge site chrome).
       # `sync-hub` lists the case sites the hub's catalog publishes, at their latest release.
+      # `fetch-project` gathers the Project pages' facts (GitHub, the platform's roadmap.json, the
+      # CoreForge registry, the other registers); a source that fails is named on its page.
       build-command: |
         uv sync --locked --extra dev
         for pack in azure aws gcp k8s; do uv run docforge icons sync "$pack" --accept-terms; done
         uv run python -m docforge.docsite sync-hub
+        uv run python -m docforge.docsite fetch-project
         uv run python -m docforge.docsite samples
         uv run python -m docforge.docsite build
         uv run python -m docforge.docsite check
         uv run quarto render _docsite
         uv run docforge site audit _docsite/_site
+      # The run's read-only token, so the GitHub API reads of fetch-project are not rate-limited.
+      expose-token: true
       site-dir: _docsite/_site
       deploy: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
       check-pages: examples.html
