@@ -31,7 +31,8 @@ from docforge.design.portal import (
 )
 from docforge.design.seo import write_lastmod_sources
 from docforge.docsite.links import LINK, rewrite
-from docforge.docsite.project import DEPENDENCIES, project_pages
+from docforge.docsite.pagetools import last_changed, page_meta, page_tools
+from docforge.docsite.project import DEPENDENCIES, giscus, load_facts, project_pages
 from docforge.docsite.project import PAGES as PROJECT_PAGES
 from docforge.docsite.samples import (
     CORE,
@@ -875,7 +876,7 @@ def _site_paths(item: Any) -> Any:
     return item
 
 
-def site_config(samples: Optional[List[Sample]] = None) -> str:
+def site_config(samples: Optional[List[Sample]] = None, project: Optional[Dict[str, Any]] = None) -> str:
     data = sites()
     repository = data["docforge"]["repository"]
     facts = [f"DocForge {_version()}"]
@@ -933,6 +934,7 @@ def site_config(samples: Optional[List[Sample]] = None) -> str:
         repository=repository,
         sidebar={"style": "floating", "search": False, "collapse-level": 1, "contents": _sidebar(samples)},
         theme_dir="_theme",
+        extra_format=giscus(project or {}),
         site_url=data["docforge"]["url"],
         description=DESCRIPTION,
     )
@@ -1037,10 +1039,13 @@ def build_site(out: Path, log=print) -> Dict[str, int]:
         if match:
             before, after = type_extras(match.group(2), samples, text)
         page = _title_header(text, extra)
-        if before:
-            head, _, body = page.partition("---\n\n")
-            page = head + "---\n\n" + before + "\n" + body
-        pages[out / target] = page.rstrip() + "\n" + after
+        source_path = f"docs/{relative}"
+        raw = source.read_text(encoding="utf-8")
+        before = _html(page_meta(source_path, raw, last_changed(REPO, source_path))) + before
+        head, _, body = page.partition("---\n\n")
+        page = head + "---\n\n" + before + "\n" + body
+        title = yaml.safe_load(head.strip("-\n") or "{}").get("title", "")
+        pages[out / target] = page.rstrip() + "\n" + after + "\n" + _html(page_tools(source_path, title))
     for pack in by_pack.values():
         for phase in (pack.site.phases if pack.site else None) or []:
             pages[out / phase_path(pack, phase)] = phase_page(pack, phase, samples)
@@ -1063,7 +1068,8 @@ def build_site(out: Path, log=print) -> Dict[str, int]:
         pages[out / folder / "index.qmd"] = section_index(folder)
     for old, new in MOVED_DIAGRAM_PAGES.items():
         pages[out / "diagrams" / old] = redirect_page(DIAGRAMFORGE_SITE + new)
-    pages[out / "_quarto.yml"] = site_config([s for s in samples if (out / "samples" / s.path / "index.qmd") in pages])
+    pages[out / "_quarto.yml"] = site_config([s for s in samples if (out / "samples" / s.path / "index.qmd") in pages],
+                                             load_facts(out))
     write_root_files(out, sites()["docforge"]["url"], docsite_llms(samples))
     write_lastmod_sources(out, dated)
     for path, text in pages.items():

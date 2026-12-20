@@ -21,6 +21,10 @@ shows them after the changes below, which are not released yet.
 
 ### Changed
 
+- Every docs page opens with a metadata line (last updated, from the source's last commit; reading
+  time; Copy page; View as Markdown) and ends with Edit this page, View source and Report an
+  issue. Reactions and comments (giscus) turn on by themselves once the repository has
+  Discussions and the giscus app answers (`fetch-project` checks at each build).
 - Packs, document types and samples show three by three on wide screens (two on tablets, one on
   phones); the pack cards stand their cover above their details. A type page opens with its
   actions (Start a draft, See the sample, Copy its Markdown) under its chips and ends with the

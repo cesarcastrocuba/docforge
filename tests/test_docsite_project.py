@@ -20,6 +20,10 @@ REGISTER = """# Decisions
 
 
 def _fake(url, token=None):
+    if url == f"{project.API}/docforge":
+        return {"has_discussions": True}
+    if url.startswith(project.GISCUS_API):
+        return {"repositoryId": "R_1", "categories": [{"id": "C_9", "name": "Announcements"}]}
     if url.endswith("/releases?per_page=100"):
         return [{"tag_name": "v0.12.0", "name": "DocForge 0.12.0", "published_at": "2026-12-18T10:02:28Z",
                  "html_url": "https://github.com/x/docforge/releases/tag/v0.12.0", "body": "# Notes\\n\\nA 404 page.",
@@ -120,6 +124,17 @@ def test_the_project_menu_links_the_eight_pages_on_the_site():
 
 def test_the_hand_written_part_of_the_status_is_whats_next():
     assert project.whats_next()
+
+
+def test_reactions_come_with_the_repositorys_discussions(tmp_path):
+    facts = _facts(tmp_path)
+    assert facts["discussions"] is True
+    giscus = project.giscus(facts)["comments"]["giscus"]
+    assert giscus["repo"] == "cesarcastrocuba/docforge" and giscus["reactions-enabled"] is True
+    assert giscus["mapping"] == "pathname" and giscus["repo-id"] == "R_1" and giscus["category-id"] == "C_9"
+    assert project.giscus({}) == {} and project.giscus({"discussions": False}) == {}
+    # Discussions on but the giscus app not answering: no widget, the build does not depend on it.
+    assert project.giscus({"discussions": True}) == {}
 
 
 def test_headings_read_from_files_never_skip_a_level():

@@ -543,3 +543,10 @@ def test_related_types_stay_in_the_phase_and_leave_the_type_out():
 def test_the_packs_page_lays_the_pack_cards_three_by_three(site):
     page = (site / "concepts" / "packages.md").read_text(encoding="utf-8")
     assert '<div class="df-cards df-cards-3">' in page
+
+
+def test_every_docs_page_has_its_metadata_line_and_edit_links(site):
+    page = (site / "glossary.md").read_text(encoding="utf-8")
+    assert '<div class="df-pagemeta">' in page and "min read" in page
+    assert "/edit/main/docs/glossary.md" in page and "Report an issue" in page
+    assert page.index("df-pagemeta") < page.index("df-pagetools")
