@@ -96,16 +96,18 @@ def test_the_config_has_no_switcher_and_has_the_package_menu(site):
     navbar = config["website"]["navbar"]
     assert "left" not in navbar
     menu = next(item for item in navbar["right"] if item.get("text") == "Packs")["menu"]
-    assert menu[0] == {"text": "All packs", "href": "concepts/packages.md"} and len(menu) == len(load_packs()) + 1
-    # Get started, Packages, Examples (the example sites, round 3), Reference.
-    assert [item.get("text") for item in navbar["right"][:4]] == ["Get started", "Packs", "Examples", "Reference"]
-    assert navbar["right"][2]["href"] == "examples.qmd"
-    reference = navbar["right"][3]["menu"]
-    assert [item["text"] for item in reference] == ["Document types", "Diagrams", "Guides", "Automation", "Commands"]
+    assert menu[0]["text"] == "All packs" and menu[0]["href"] == "concepts/packages.md"
+    assert len(menu) == len(load_packs()) + 1
+    # The common template's order: Get started, Packs, Guides, Examples, Reference, then Project and Forges.
+    texts = [item.get("text") for item in navbar["right"]]
+    assert texts[:7] == ["Get started", "Packs", "Guides", "Examples", "Reference", "Project", "Forges"]
+    assert navbar["right"][3]["href"] == "examples.qmd"
+    reference = navbar["right"][4]["menu"]
+    assert [item["text"] for item in reference] == ["Commands", "Document types", "Pack API", "Glossary"]
     sidebar = config["website"]["sidebar"]
     assert sidebar["style"] == "floating"
     titles = [entry["section"] for entry in sidebar["contents"]]
-    assert titles == ["Get started", "Packs", "Reference"]
+    assert titles == ["Get started", "Packs", "Guides", "Examples", "Reference", "Project"]
     packages = sidebar["contents"][1]
     assert packages["contents"][0] == {"href": "concepts/packages.md", "text": "All packs"}
     order = sorted(load_packs(), key=lambda p: (p.family is None, -len(p.doc_types), p.name))
@@ -115,7 +117,7 @@ def test_the_config_has_no_switcher_and_has_the_package_menu(site):
 def test_sidebar_has_no_samples_page_and_no_gallery(site):
     config = yaml.safe_load((site / "_quarto.yml").read_text(encoding="utf-8"))
     sidebar = config["website"]["sidebar"]["contents"]
-    get_started, packages, reference = sidebar
+    get_started, packages = sidebar[0], sidebar[1]
     assert "samples.qmd" not in get_started["contents"]
     assert not (site / "samples.qmd").exists() and not (site / "diagrams" / "gallery.qmd").exists()
 
@@ -158,9 +160,10 @@ def test_the_diagram_pages_redirect_to_diagramforge(site):
     assert "diagrams/*.html" in (site / "_quarto.yml").read_text(encoding="utf-8")
 
 
-def test_the_reference_menu_links_diagrams_to_diagramforge(site):
+def test_diagrams_are_left_to_diagramforge_and_not_in_the_menus(site):
+    # Diagrams are DiagramForge's product: no DocForge menu lists them; pack pages link there.
     config = (site / "_quarto.yml").read_text(encoding="utf-8")
-    assert "https://cesarcastrocuba.github.io/diagramforge/in-documents.html" in config
+    assert "diagramforge/in-documents.html" not in config
     assert "diagrams/index.md" not in config
 
 
@@ -430,11 +433,13 @@ def test_mermaid_blocks_are_drawn_on_the_site():
     assert "```{mermaid}\nflowchart LR" in out and "```yaml\nkey: value" in out
 
 
-def test_the_contributor_pages_are_in_the_sidebar(site):
+def test_the_contributor_pages_are_in_the_project_section(site):
     config = yaml.safe_load((site / "_quarto.yml").read_text(encoding="utf-8"))
-    reference = config["website"]["sidebar"]["contents"][2]["contents"]
-    contributors = next(item for item in reference if isinstance(item, dict) and item.get("section") == "Contributors")
-    assert contributors["contents"] == ["onboarding.md", "architecture.qmd", "codebase-guide.md", "glossary.md"]
+    project = config["website"]["sidebar"]["contents"][5]
+    assert project["section"] == "Project"
+    assert project["contents"] == ["contributing.md", "onboarding.md", "architecture.qmd", "codebase-guide.md"]
+    reference = config["website"]["sidebar"]["contents"][4]["contents"]
+    assert reference == ["reference/commands.md", "types/index.qmd", "packs/pack-api.md", "glossary.md"]
     assert "```{mermaid}" in (site / "architecture.qmd").read_text(encoding="utf-8")
 
 
@@ -461,10 +466,10 @@ def test_docs_pages_with_mermaid_are_published_as_qmd():
     assert "architecture.qmd" in json.dumps(_sidebar())
 
 
-def test_every_sample_page_is_in_the_reference_examples_section(site):
+def test_every_sample_page_is_in_the_examples_section(site):
     config = yaml.safe_load((site / "_quarto.yml").read_text(encoding="utf-8"))
-    reference = config["website"]["sidebar"]["contents"][2]["contents"]
-    examples = next(item for item in reference if isinstance(item, dict) and item.get("section") == "Examples")
+    examples = config["website"]["sidebar"]["contents"][3]
+    assert examples["section"] == "Examples"
     assert examples["contents"][0]["href"] == "examples.qmd"
     hrefs = [page["href"] for group in examples["contents"][1:] for page in group["contents"]]
     pages = sorted(p.relative_to(site).as_posix() for p in (site / "samples").rglob("index.qmd"))
@@ -478,3 +483,20 @@ def test_mirrored_docs_pages_are_dated_by_their_source(site):
     for page, paths in sources.items():
         assert all((site / path).is_file() for path in paths), page
     assert "index.html" not in sources
+
+
+def test_every_guide_is_in_one_guides_group_and_every_menu_item_has_an_icon(site):
+    config = yaml.safe_load((site / "_quarto.yml").read_text(encoding="utf-8"))
+    guides = config["website"]["sidebar"]["contents"][2]
+    assert guides["section"] == "Guides"
+    assert [group["section"] for group in guides["contents"][1:]] == ["Writing", "Publishing", "Automation", "Extending"]
+    listed = [page for group in guides["contents"][1:] for page in group["contents"]]
+    assert len(listed) == len(set(listed))
+    for folder in ("guides", "automation"):
+        for page in (DOCS / folder).glob("*.md"):
+            if page.name != "index.md":
+                assert any(item.startswith(f"{folder}/{page.stem}.") for item in listed), page.name
+    for item in config["website"]["navbar"]["right"]:
+        for entry in item.get("menu", []):
+            if item.get("text") != "Forges":  # DesignForge's family menu, icons added there (F2)
+                assert entry.get("icon"), (item.get("text"), entry.get("text"))

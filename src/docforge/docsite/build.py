@@ -747,13 +747,51 @@ def label_frontmatter(text: str) -> str:
     return FRONTMATTER_FENCE.sub('```{.yaml filename="draft.md · frontmatter"}\n', text)
 
 
+PACK_ICONS = {
+    "architecture": "building",
+    "security": "shield-lock",
+    "learning": "mortarboard",
+    "curriculum": "person-badge",
+    "presentation": "easel",
+    "proposal": "briefcase",
+    "generic": "file-earmark",
+}
+"""The icon of each pack in the Packs menu (Bootstrap Icons names); every menu item has one."""
+
+GUIDE_GROUPS = (
+    ("Writing", ["guides/long-documents.md", "guides/callouts.md", "guides/sources-and-citations.md",
+                 "guides/data-bound-documents.md", "guides/brand-tokens.md", "guides/import-and-convert.md"]),
+    ("Publishing", ["guides/sharing.md", "guides/releases-and-provenance.md", "guides/example-sites.md",
+                    "guides/viewer.md", "guides/initiatives.md"]),
+    ("Automation", ["automation/index.qmd", "automation/agents.md", "automation/json-output.md", "automation/mcp.md"]),
+    ("Extending", ["packs/authoring.md", "packs/plugins.md"]),
+)
+"""Guides by task, the order of the sidebar's Guides section. A guide in ``docs/guides/`` or
+``docs/automation/`` that no group names goes to the end of its folder's group (``_guides``)."""
+
+
+def _guides() -> List[Any]:
+    """The Guides section: every guide, by task. A guide no group names joins Writing (``guides/``)
+    or Automation (``automation/``), so a new page is never left out of the menu."""
+    named = {page for _, pages in GUIDE_GROUPS for page in pages}
+    spare = {"Writing": "guides", "Automation": "automation"}
+    groups: List[Any] = []
+    for title, pages in GUIDE_GROUPS:
+        listed = [p for p in pages if p.endswith(".qmd") or (DOCS / p).is_file()]
+        if title in spare:
+            listed += [p for p in _pages(spare[title]) if p not in named]
+        groups.append({"section": title, "contents": listed})
+    return [{"href": "guides/index.qmd", "text": "All guides"}, *groups]
+
+
 def _sidebar(samples: Optional[List[Sample]] = None) -> List[Any]:
-    """Three sections, as the navbar: Get started, Packs (one section per pack), Reference."""
+    """The sections of the navbar, in its order: Get started, Packs, Guides, Examples, Reference,
+    Project (the common template of the forge sites, Forge Platform site alignment plan)."""
     have = lambda p: (DOCS / p).is_file()  # noqa: E731
     contents: List[Any] = [
         {
             "section": "Get started",
-            "contents": [p for p in ["getting-started.md", "concepts/core.md",
+            "contents": [p for p in ["getting-started.md", "concepts/core.md", "concepts/document-types.md",
                                      "concepts/samples-and-cases.md", "concepts/stack.md"] if have(p)],
         }
     ]
@@ -773,24 +811,18 @@ def _sidebar(samples: Optional[List[Sample]] = None) -> List[Any]:
         overview = {"href": f"packs/{pack.name}/index.md", "text": "Overview"}
         packages.append({"section": pack.display_title, "contents": [overview, *items]})
     contents.append({"section": "Packs", "contents": [{"href": "concepts/packages.md", "text": "All packs"}, *packages]})
-    # Reference: everything that is not a package, grouped as the navbar's Reference menu.
-    reference: List[Any] = [
-        {"section": "Document types", "contents": ["types/index.qmd", "concepts/document-types.md"]},
-        {"section": "Diagrams", "contents": [{"text": "Diagrams in documents", "href": DIAGRAMS_IN_DOCUMENTS}]},
-        _examples_section(samples or []),
-        {"section": "Guides", "contents": ["guides/index.qmd", *_pages("guides")]},
-        {"section": "Automation", "contents": ["automation/index.qmd", *_pages("automation")]},
-        {"section": "Commands", "contents": [p for p in ["reference/commands.md", "packs/authoring.md",
-                                                       "packs/pack-api.md", "packs/plugins.md", "contributing.md"] if have(p)]},
-        {"section": "Contributors", "contents": [p for p in ["onboarding.md", "architecture.md", "codebase-guide.md",
-                                                           "glossary.md"] if have(p)]},
-    ]
-    contents.append({"section": "Reference", "contents": reference})
+    contents.append({"section": "Guides", "contents": _guides()})
+    contents.append(_examples_section(samples or []))
+    contents.append({"section": "Reference", "contents": [
+        p for p in ["reference/commands.md", "types/index.qmd", "packs/pack-api.md", "glossary.md"]
+        if p.endswith(".qmd") or have(p)]})
+    contents.append({"section": "Project", "contents": [
+        p for p in ["contributing.md", "onboarding.md", "architecture.md", "codebase-guide.md"] if have(p)]})
     return _site_paths(contents)
 
 
 def _examples_section(samples: List[Sample]) -> Dict[str, Any]:
-    """Reference > Examples: the worked cases, then every sample page by package, so a sample's
+    """The Examples section: the worked cases, then every sample page by package, so a sample's
     page is marked in the sidebar like any other page (owner review, 2026-12-09)."""
     titles = {p.name: p.display_title for p in _packs()}
     groups: List[Any] = []
@@ -822,8 +854,9 @@ def site_config(samples: Optional[List[Sample]] = None) -> str:
     licence = licence_fact(REPO, "Code")
     if licence:
         facts.append(licence)
-    packages = [{"text": "All packs", "href": "concepts/packages.md"}] + [
-        {"text": p.display_title, "href": f"packs/{p.name}/index.md"} for p in _packs()
+    packages = [{"text": "All packs", "href": "concepts/packages.md", "icon": "grid-3x3-gap"}] + [
+        {"text": p.display_title, "href": f"packs/{p.name}/index.md", "icon": PACK_ICONS.get(p.name, "box")}
+        for p in _packs()
     ]
     return quarto_config(
         current="docforge",
@@ -833,16 +866,24 @@ def site_config(samples: Optional[List[Sample]] = None) -> str:
         nav=[
             {"text": "Get started", "href": "getting-started.md", "icon": "rocket-takeoff"},
             {"text": "Packs", "icon": "boxes", "menu": packages},
+            {
+                "text": "Guides",
+                "icon": "book",
+                "menu": [
+                    {"text": "All guides", "href": "guides/index.qmd", "icon": "book"},
+                    {"text": "Automation", "href": "automation/index.qmd", "icon": "robot"},
+                    {"text": "Write a pack", "href": "packs/authoring.md", "icon": "puzzle"},
+                ],
+            },
             {"text": "Examples", "href": "examples.qmd", "icon": "collection"},
             {
                 "text": "Reference",
                 "icon": "journal-code",
                 "menu": [
-                    {"text": "Document types", "href": "types/index.qmd", "icon": "file-earmark-text"},
-                    {"text": "Diagrams", "href": DIAGRAMS_IN_DOCUMENTS, "icon": "diagram-3"},
-                    {"text": "Guides", "href": "guides/index.qmd", "icon": "book"},
-                    {"text": "Automation", "href": "automation/index.qmd", "icon": "robot"},
                     {"text": "Commands", "href": "reference/commands.md", "icon": "terminal"},
+                    {"text": "Document types", "href": "types/index.qmd", "icon": "file-earmark-text"},
+                    {"text": "Pack API", "href": "packs/pack-api.md", "icon": "plug"},
+                    {"text": "Glossary", "href": "glossary.md", "icon": "alphabet"},
                 ],
             },
         ],

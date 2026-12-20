@@ -92,9 +92,9 @@ def project_menu(repository: str) -> Dict[str, Any]:
         "text": "Project",
         "icon": "journal-text",
         "menu": [
-            {"text": "Releases", "href": f"{base}/releases"},
-            {"text": "Contributing", "href": "contributing.md"},
-            {"text": "Security", "href": f"{base}/blob/main/SECURITY.md"},
+            {"text": "Releases", "href": f"{base}/releases", "icon": "tag"},
+            {"text": "Contributing", "href": "contributing.md", "icon": "people"},
+            {"text": "Security", "href": f"{base}/blob/main/SECURITY.md", "icon": "shield-check"},
         ],
     }
 
