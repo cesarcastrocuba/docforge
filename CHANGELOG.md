@@ -14,9 +14,21 @@ shows them after the changes below, which are not released yet.
   that use DocForge). `python -m docforge.docsite fetch-project` gathers the network facts; the
   site rebuilds every six hours.
 - This changelog, `STATUS.md` and the decision register (`docs/decisions.md`).
+- Get started has its own pages: What is DocForge, Install, Quickstart (a first ADR from draft to
+  release, and the first command of all seven packs), FAQ and Troubleshooting (what
+  `unresolved_placeholders`, `stale_artifact` and the other common messages mean), with a menu in
+  the top bar.
 
 ### Changed
 
+- Every docs page opens with a metadata line (last updated, from the source's last commit; reading
+  time; Copy page; View as Markdown) and ends with Edit this page, View source and Report an
+  issue. Reactions and comments (giscus) turn on by themselves once the repository has
+  Discussions and the giscus app answers (`fetch-project` checks at each build).
+- Packs, document types and samples show three by three on wide screens (two on tablets, one on
+  phones); the pack cards stand their cover above their details. A type page opens with its
+  actions (Start a draft, See the sample, Copy its Markdown) under its chips and ends with the
+  related types of its phase.
 - The site's menu follows the common template of the forge sites: Get started, Packs, Guides,
   Examples, Reference, Project, with an icon on every item; guides are grouped (Writing,
   Publishing, Automation, Extending) and every sample has its page under Examples.

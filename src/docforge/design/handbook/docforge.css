@@ -83,6 +83,25 @@ div.callout.callout-caution { border-left-color: var(--callout-caution-accent); 
 .df-sample div { padding: .7rem .9rem; font-size: .86rem; }
 .df-sample b { display: block; font-size: .95rem; }
 .df-sample .df-links { margin-top: .4rem; gap: .6rem; font-size: .8rem; }
+/* Three by three: packs, types and samples (the common template of the forge sites). The pack
+   cards stand their cover above their details, so three fit the content column. */
+.df-cards-3, .df-grid, .df-samples { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.df-cards-3 > .book { grid-template-columns: minmax(0, 1fr); align-content: start; }
+.df-cards-3 .cover { aspect-ratio: auto; min-height: 6.5rem; }
+.df-cards-3 .cover-link { align-self: stretch; }
+@media (max-width: 767.98px) { .df-cards-3, .df-grid, .df-samples { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 479.98px) { .df-cards-3, .df-grid, .df-samples { grid-template-columns: minmax(0, 1fr); } }
+/* Page components: the metadata line under the title, the edit links at the end. */
+.df-pagemeta { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1rem; margin: 0 0 1.2rem; font-size: .82rem; color: var(--muted, #55666A); }
+.df-pagemeta a, .df-pagemeta button { color: inherit; text-decoration: none; }
+.df-pagemeta button { min-height: 32px; padding: 0 .6rem; border: 1px solid var(--border, #DDD3C0); border-radius: 6px; background: var(--surface, #FFFDF8); font: inherit; cursor: pointer; }
+.df-pagemeta a:hover, .df-pagemeta button:hover { color: var(--accent, #0B5D5F); }
+.df-pagetools { display: flex; flex-wrap: wrap; gap: .5rem 1.4rem; margin: 2.5rem 0 0; padding-top: 1rem; border-top: 1px solid var(--border, #DDD3C0); font-size: .88rem; }
+.df-pagetools a { color: var(--muted, #55666A); text-decoration: none; }
+.df-pagetools a:hover { color: var(--accent, #0B5D5F); text-decoration: underline; }
+/* A type page's first actions, under its chips. */
+.df-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin: -.6rem 0 1.6rem; }
+.df-actions .btn { min-height: 40px; display: inline-flex; align-items: center; font-weight: 600; }
 .df-chiprow { display: flex; flex-wrap: wrap; gap: .4rem; margin: .4rem 0 1.4rem; }
 .df-chiprow span, .df-chiprow a { border: 1px solid var(--border); background: var(--surface); border-radius: 6px; padding: .2rem .6rem; font-size: .82rem; color: inherit; text-decoration: none; }
 

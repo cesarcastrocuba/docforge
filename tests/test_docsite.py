@@ -505,3 +505,48 @@ def test_every_guide_is_in_one_guides_group_and_every_menu_item_has_an_icon(site
         for entry in item.get("menu", []):
             if item.get("text") != "Forges":  # DesignForge's family menu, icons added there (F2)
                 assert entry.get("icon"), (item.get("text"), entry.get("text"))
+
+
+def test_get_started_reads_in_order_and_every_page_is_on_the_site(site):
+    config = yaml.safe_load((site / "_quarto.yml").read_text(encoding="utf-8"))
+    section = config["website"]["sidebar"]["contents"][0]
+    assert section["section"] == "Get started"
+    assert section["contents"][:4] == ["getting-started.md", "get-started/what-is-docforge.md",
+                                       "get-started/install.md", "get-started/quickstart.md"]
+    assert section["contents"][-2:] == ["get-started/faq.md", "get-started/troubleshooting.md"]
+    menu = config["website"]["navbar"]["right"][0]["menu"]
+    assert [i["text"] for i in menu] == ["Overview", "What is DocForge", "Install", "Quickstart", "FAQ",
+                                         "Troubleshooting"]
+    assert all((site / i["href"]).is_file() and i["icon"] for i in menu)
+
+
+def test_a_type_page_opens_with_its_actions_and_ends_with_related_types(site):
+    page = (site / "packs" / "architecture" / "types" / "adr.md").read_text(encoding="utf-8")
+    assert 'href="#commands">Start a draft</a>' in page and 'href="#sample">See the sample</a>' in page
+    assert "Copy its Markdown</a>" in page
+    related = page.split("## Related types", 1)[1]
+    assert "Written in the same phase of an initiative." in related
+    assert 'href="../../../packs/architecture/types/sad.html"' in related
+    assert 'href="../../../packs/architecture/types/adr.html"' not in related
+
+
+def test_related_types_stay_in_the_phase_and_leave_the_type_out():
+    from docforge.docsite.build import related_types
+
+    pack = next(p for p in load_packs() if p.site and p.site.phases)
+    phase = pack.site.phases[0]
+    for doc_type in phase.types:
+        related = related_types(pack, doc_type)
+        assert doc_type not in related and set(related) <= set(phase.types) and len(related) <= 6
+
+
+def test_the_packs_page_lays_the_pack_cards_three_by_three(site):
+    page = (site / "concepts" / "packages.md").read_text(encoding="utf-8")
+    assert '<div class="df-cards df-cards-3">' in page
+
+
+def test_every_docs_page_has_its_metadata_line_and_edit_links(site):
+    page = (site / "glossary.md").read_text(encoding="utf-8")
+    assert '<div class="df-pagemeta">' in page and "min read" in page
+    assert "/edit/main/docs/glossary.md" in page and "Report an issue" in page
+    assert page.index("df-pagemeta") < page.index("df-pagetools")

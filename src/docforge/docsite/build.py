@@ -31,7 +31,8 @@ from docforge.design.portal import (
 )
 from docforge.design.seo import write_lastmod_sources
 from docforge.docsite.links import LINK, rewrite
-from docforge.docsite.project import DEPENDENCIES, project_pages
+from docforge.docsite.pagetools import last_changed, page_meta, page_tools
+from docforge.docsite.project import DEPENDENCIES, giscus, load_facts, project_pages
 from docforge.docsite.project import PAGES as PROJECT_PAGES
 from docforge.docsite.samples import (
     CORE,
@@ -382,7 +383,7 @@ def _pack_card(pack, reference, samples: List[Sample], depth: int = 0) -> str:
 def package_cards(samples: List[Sample], depth: int = 0) -> str:
     """Every pack as a card, in the hub's card grid."""
     reference = _reference()
-    return '<div class="df-cards">' + "".join(_pack_card(p, reference, samples, depth) for p in _packs()) + "</div>"
+    return '<div class="df-cards df-cards-3">' + "".join(_pack_card(p, reference, samples, depth) for p in _packs()) + "</div>"
 
 
 def phase_slug(title: str) -> str:
@@ -681,12 +682,22 @@ def type_extras(doc_type: str, samples: List[Sample], text: str = "") -> Tuple[s
     if item.get("checks"):
         chips.append(f"<span>{len(item['checks'])} type checks</span>")
     before = _html(f'<div class="df-chiprow df-pack-{pack.name}">{"".join(chips)}</div>')
+    mine = [s for s in samples if s.doc_type == doc_type and s.package != CORE]
+    actions = []
+    if re.search(r"^## Commands\s*$", text, re.M):
+        actions.append('<a class="btn btn-primary" href="#commands">Start a draft</a>')
+    if mine:
+        actions.append('<a class="btn btn-outline-secondary" href="#sample">See the sample</a>')
+        if mine[0].source_url:
+            actions.append(f'<a class="btn btn-outline-secondary" href="{escape(mine[0].source_url)}">'
+                           "Copy its Markdown</a>")
+    if actions:
+        before += _html(f'<div class="df-actions">{"".join(actions)}</div>')
     parts = []
     templates = templates_of(pack, doc_type)
     # A page that describes its templates itself keeps its own section.
     if templates and not re.search(r"^## Templates?\s*$", text, re.M):
         parts.append("\n## Templates\n\n" + ", ".join(f"`{t}`" for t in templates) + ".\n")
-    mine = [s for s in samples if s.doc_type == doc_type and s.package != CORE]
     if mine:
         parts.append("\n## Sample\n")
         for sample in mine:
@@ -697,7 +708,25 @@ def type_extras(doc_type: str, samples: List[Sample], text: str = "") -> Tuple[s
     if worked:
         lines = "\n".join(f"- [{w['title']}]({w['url']}) ({w['case']}, {w['site']})" for w in worked)
         parts.append(f"\n## Worked examples\n\n{lines}\n")
+    related = related_types(pack, doc_type)
+    if related:
+        cards = "".join(_type_card(t, "../../../", pack.name) for t in related)
+        parts.append("\n## Related types\n\n" + RELATED_INTRO[bool(pack.site and pack.site.phases)] + "\n"
+                     + _html(f'<div class="df-grid">{cards}</div>'))
     return before, "\n".join(parts)
+
+
+RELATED_INTRO = {True: "Written in the same phase of an initiative.", False: "The other types of this pack."}
+
+
+def related_types(pack, doc_type: str, limit: int = 6) -> List[str]:
+    """The other types of the type's phase (or of its pack when it has no phases), at most ``limit``."""
+    group = list(pack.doc_types)
+    for phase in (pack.site.phases if pack.site else None) or []:
+        if doc_type in phase.types:
+            group = list(phase.types)
+            break
+    return [t for t in group if t != doc_type][:limit]
 
 
 # --------------------------------------------------------------------------- the site
@@ -752,6 +781,12 @@ def label_frontmatter(text: str) -> str:
     return FRONTMATTER_FENCE.sub('```{.yaml filename="draft.md · frontmatter"}\n', text)
 
 
+# The Get started section, in reading order (Forge Platform site alignment plan, F1).
+GET_STARTED = ["getting-started.md", "get-started/what-is-docforge.md", "get-started/install.md",
+               "get-started/quickstart.md", "concepts/core.md", "concepts/document-types.md",
+               "concepts/samples-and-cases.md", "concepts/stack.md", "get-started/faq.md",
+               "get-started/troubleshooting.md"]
+
 GUIDE_GROUPS = (
     ("Writing", ["guides/long-documents.md", "guides/callouts.md", "guides/sources-and-citations.md",
                  "guides/data-bound-documents.md", "guides/brand-tokens.md", "guides/import-and-convert.md"]),
@@ -785,8 +820,7 @@ def _sidebar(samples: Optional[List[Sample]] = None) -> List[Any]:
     contents: List[Any] = [
         {
             "section": "Get started",
-            "contents": [p for p in ["getting-started.md", "concepts/core.md", "concepts/document-types.md",
-                                     "concepts/samples-and-cases.md", "concepts/stack.md"] if have(p)],
+            "contents": [p for p in GET_STARTED if have(p)],
         }
     ]
     packages: List[Any] = []
@@ -842,7 +876,7 @@ def _site_paths(item: Any) -> Any:
     return item
 
 
-def site_config(samples: Optional[List[Sample]] = None) -> str:
+def site_config(samples: Optional[List[Sample]] = None, project: Optional[Dict[str, Any]] = None) -> str:
     data = sites()
     repository = data["docforge"]["repository"]
     facts = [f"DocForge {_version()}"]
@@ -861,7 +895,18 @@ def site_config(samples: Optional[List[Sample]] = None) -> str:
         render=["*.qmd", "*.md", "**/*.qmd", "**/*.md"],
         resources=["samples/**", "diagrams/*.html"],
         nav=[
-            {"text": "Get started", "href": "getting-started.md", "icon": "rocket-takeoff"},
+            {
+                "text": "Get started",
+                "icon": "rocket-takeoff",
+                "menu": [
+                    {"text": "Overview", "href": "getting-started.md", "icon": "signpost"},
+                    {"text": "What is DocForge", "href": "get-started/what-is-docforge.md", "icon": "info-circle"},
+                    {"text": "Install", "href": "get-started/install.md", "icon": "download"},
+                    {"text": "Quickstart", "href": "get-started/quickstart.md", "icon": "lightning"},
+                    {"text": "FAQ", "href": "get-started/faq.md", "icon": "question-circle"},
+                    {"text": "Troubleshooting", "href": "get-started/troubleshooting.md", "icon": "wrench"},
+                ],
+            },
             {"text": "Packs", "icon": "boxes", "menu": packages},
             {
                 "text": "Guides",
@@ -889,6 +934,7 @@ def site_config(samples: Optional[List[Sample]] = None) -> str:
         repository=repository,
         sidebar={"style": "floating", "search": False, "collapse-level": 1, "contents": _sidebar(samples)},
         theme_dir="_theme",
+        extra_format=giscus(project or {}),
         site_url=data["docforge"]["url"],
         description=DESCRIPTION,
     )
@@ -993,10 +1039,13 @@ def build_site(out: Path, log=print) -> Dict[str, int]:
         if match:
             before, after = type_extras(match.group(2), samples, text)
         page = _title_header(text, extra)
-        if before:
-            head, _, body = page.partition("---\n\n")
-            page = head + "---\n\n" + before + "\n" + body
-        pages[out / target] = page.rstrip() + "\n" + after
+        source_path = f"docs/{relative}"
+        raw = source.read_text(encoding="utf-8")
+        before = _html(page_meta(source_path, raw, last_changed(REPO, source_path))) + before
+        head, _, body = page.partition("---\n\n")
+        page = head + "---\n\n" + before + "\n" + body
+        title = yaml.safe_load(head.strip("-\n") or "{}").get("title", "")
+        pages[out / target] = page.rstrip() + "\n" + after + "\n" + _html(page_tools(source_path, title))
     for pack in by_pack.values():
         for phase in (pack.site.phases if pack.site else None) or []:
             pages[out / phase_path(pack, phase)] = phase_page(pack, phase, samples)
@@ -1019,7 +1068,8 @@ def build_site(out: Path, log=print) -> Dict[str, int]:
         pages[out / folder / "index.qmd"] = section_index(folder)
     for old, new in MOVED_DIAGRAM_PAGES.items():
         pages[out / "diagrams" / old] = redirect_page(DIAGRAMFORGE_SITE + new)
-    pages[out / "_quarto.yml"] = site_config([s for s in samples if (out / "samples" / s.path / "index.qmd") in pages])
+    pages[out / "_quarto.yml"] = site_config([s for s in samples if (out / "samples" / s.path / "index.qmd") in pages],
+                                             load_facts(out))
     write_root_files(out, sites()["docforge"]["url"], docsite_llms(samples))
     write_lastmod_sources(out, dated)
     for path, text in pages.items():
