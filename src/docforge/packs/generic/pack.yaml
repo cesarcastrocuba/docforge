@@ -8,3 +8,4 @@ default_doc_type: generic
 site:
   title: Generic
   colour: "#55666A"
+  icon: file-earmark
