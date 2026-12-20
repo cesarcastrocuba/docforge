@@ -48,6 +48,8 @@ REGISTERS = {
     "handbooks-hub": "Handbook Hub",
 }
 FACTS = "project.json"
+GISCUS_API = "https://giscus.app/api/discussions/categories"
+GISCUS_CATEGORY = "Announcements"
 SCHEMA = "docforge.project/1"
 
 # Site path, title and icon of each Project page, in the menu's order (forge-platform PLAT-DEC-012).
@@ -76,7 +78,8 @@ def _get(url: str, token: Optional[str] = None) -> Any:
     request = urllib.request.Request(url, headers=headers)  # noqa: S310 - fixed https URLs
     with urllib.request.urlopen(request, timeout=30) as response:  # noqa: S310
         body = response.read().decode("utf-8")
-    return json.loads(body) if url.endswith(".json") or url.startswith("https://api.") else body
+        kind = response.headers.get("Content-Type", "")
+    return json.loads(body) if "json" in kind or url.endswith(".json") or url.startswith("https://api.") else body
 
 
 def fetch_project(out: Path, fetch: Callable[..., Any] = _get, token: Optional[str] = None,
@@ -95,6 +98,17 @@ def fetch_project(out: Path, fetch: Callable[..., Any] = _get, token: Optional[s
             log(f"not gathered: {key} ({url}): {error}")
             return None
 
+    repo = get("repository", f"{API}/docforge")
+    if repo is not None:
+        # Reactions and comments (giscus) need the repository's Discussions (DOC-DEC-001, D3).
+        facts["discussions"] = bool(repo.get("has_discussions"))
+        if facts["discussions"]:
+            # The ids giscus needs; Quarto would ask for them at render time and fail the build when
+            # the giscus app is not installed yet, so they are looked up here and left out on failure.
+            found = get("giscus", f"{GISCUS_API}?repo={OWNER}/docforge")
+            category = next((c for c in (found or {}).get("categories", []) if c.get("name") == GISCUS_CATEGORY), None)
+            if found and found.get("repositoryId") and category:
+                facts["giscus"] = {"repo-id": found["repositoryId"], "category-id": category["id"]}
     releases = get("releases", f"{API}/docforge/releases?per_page=100")
     if releases is not None:
         facts["releases"] = [
@@ -378,7 +392,7 @@ def status_page(facts: Dict[str, Any], deps: Optional[List[Dict[str, Any]]] = No
     page += _gathered(facts, "releases", "GitHub")
     page += "\n## Checks on main\n\n"
     if facts.get("runs"):
-        page += "The latest finished run of each workflow on `main`.\n\n| Workflow | Result | Date |\n|---|---|---|\n"
+        page += "The latest finished run of each workflow on `main`.\n\n| Workflow | Result | Date |\n|------|--|--|\n"
         page += "".join(f"| {_cell(r['workflow'])} | [{_conclusion(r['conclusion'])}]({r['url']}) | {r['date']} |\n"
                         for r in facts["runs"])
     page += _gathered(facts, "runs", "GitHub Actions")
@@ -551,6 +565,19 @@ def project_pages(out: Path, facts: Optional[Dict[str, Any]] = None) -> Dict[Pat
         out / "project" / "licences.qmd": licences_page(deps),
         out / DEPENDENCIES: dependencies_page(facts, deps),
     }
+
+
+
+
+def giscus(facts: Dict[str, Any]) -> Dict[str, Any]:
+    """Quarto's ``comments`` option: giscus reactions and comments on every page, mapped by path,
+    once the repository has Discussions and the giscus app answers; nothing before."""
+    if not facts.get("discussions") or not facts.get("giscus"):
+        return {}
+    return {"comments": {"giscus": {"repo": f"{OWNER}/docforge", "category": GISCUS_CATEGORY, **facts["giscus"],
+                                    "mapping": "pathname", "reactions-enabled": True,
+                                    "input-position": "top", "loading": "lazy",
+                                    "theme": {"light": "light", "dark": "dark"}}}}
 
 
 def project_menu() -> Dict[str, Any]:
