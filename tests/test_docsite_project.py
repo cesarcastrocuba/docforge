@@ -135,3 +135,9 @@ def test_reactions_come_with_the_repositorys_discussions(tmp_path):
     assert project.giscus({}) == {} and project.giscus({"discussions": False}) == {}
     # Discussions on but the giscus app not answering: no widget, the build does not depend on it.
     assert project.giscus({"discussions": True}) == {}
+
+
+def test_headings_read_from_files_never_skip_a_level():
+    assert project._demote("## Notes\n\n#### Detail\n", 3) == "### Notes\n\n##### Detail\n"
+    assert project._demote("# A\n\n## B\n", 3) == "### A\n\n#### B\n"
+    assert project._demote("No heading.", 3) == "No heading."
