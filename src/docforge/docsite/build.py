@@ -19,13 +19,13 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 import yaml
+from coreforge import quartosite as qs
 from coreforge.site import Link, llms_txt
 
 from docforge.callouts import to_quarto
 from docforge.design.portal import (
     Footer,
     example_sites,
-    quarto_config,
     sites,
     type_page,
     write_root_files,
@@ -37,8 +37,8 @@ from docforge.docsite.project import (
     DEPENDENCIES,
     giscus,
     load_facts,
-    project_groups,
     project_pages,
+    project_section,
 )
 from docforge.docsite.samples import (
     CORE,
@@ -373,7 +373,7 @@ def _pack_card(pack, reference, samples: List[Sample], depth: int = 0) -> str:
     links = [("Overview", page)] + ([("Worked cases", f"{up}examples.html")] if worked else [])
     colour = pack.site.colour if pack.site else None
     return shelf_card(href=page, kicker="Pack", title=pack.display_title, heading=pack.display_title, chips=chips,
-                      text=pack.description or "", links=links, colour=colour, classes=f"df-pack-{pack.name}")
+                      text_line=pack.description or "", links=links, colour=colour, classes=f"df-pack-{pack.name}")
 
 
 def package_cards(samples: List[Sample], depth: int = 0) -> str:
@@ -465,15 +465,15 @@ def _shelf(samples: List[Sample]) -> list:
 
 def home_page(samples: List[Sample]) -> str:
     """The DocForge home with DesignForge's shared components: hero and covers, doors, packages, features."""
-    from docforge.design.home import (
+    from designforge.quartosite import (
         Door,
         doors,
         feature_cards,
         front_matter,
-        html,
-        page,
         site_hero,
     )
+
+    from docforge.design.home import html, page
 
     packs = _packs()
     index = (DOCS / "index.md").read_text(encoding="utf-8")
@@ -505,7 +505,7 @@ def home_page(samples: List[Sample]) -> str:
         ("door", "Local and open", "Runs on your machine with no network to build. MIT licence."),
     ])
     return page([
-        front_matter("DocForge", DESCRIPTION),
+        front_matter("DocForge", DESCRIPTION, body_classes="portal-home site-portal df-portal"),
         html(top + routes),
         "## Packs {#packages}\n",
         html(package_cards(samples)),
@@ -850,28 +850,22 @@ def _guides() -> List[Any]:
     return [{"href": "guides/index.qmd", "text": "All guides"}, *groups]
 
 
-def _sidebar(samples: Optional[List[Sample]] = None) -> List[Any]:
-    """The sections of the navbar, in its order: Get started, Packs, Guides, Examples, Reference,
-    Project (the common template of the forge sites, Forge Platform site alignment plan)."""
+def _get_started() -> qs.Section:
+    """Get started: the overview, then First steps, How it works and Help, as Project's groups."""
+    groups = [qs.Group(title, tuple(qs.Link(p, t, i) for p, t, i in pages if (DOCS / p).is_file()))
+              for title, pages in GET_STARTED_GROUPS]
+    return qs.Section("Get started", "rocket-takeoff", tuple(groups))
+
+
+def _packs_section() -> qs.Section:
+    """Packs: the catalogue pages and every pack in the menu; in the sidebar, each pack with its
+    pages and types (by phase when the pack has phases)."""
     have = lambda p: (DOCS / p).is_file()  # noqa: E731
-    # Each entry carries the menu's text, so the sidebar and the top bar name a page alike.
-    start: List[Any] = []
-    for title, pages in GET_STARTED_GROUPS:
-        entries: List[Any] = [{"href": p, "text": t} for p, t, _ in pages if have(p)]
-        start += entries if not title else ([{"section": title, "contents": entries}] if entries else [])
-    contents: List[Any] = [
-        {
-            "section": "Get started",
-            "contents": start,
-        }
-    ]
     packages: List[Any] = []
     for pack in _packs():
-        items: List[Any] = []
-        extras = sorted(
+        items: List[Any] = sorted(
             p.relative_to(DOCS).as_posix() for p in (DOCS / "packs" / pack.name).glob("*.md") if p.name != "index.md"
         )
-        items += extras
         if pack.site and pack.site.phases:
             for phase in pack.site.phases:
                 items.append({"section": phase.title, "href": phase_path(pack, phase),
@@ -880,30 +874,52 @@ def _sidebar(samples: Optional[List[Sample]] = None) -> List[Any]:
             items += [type_path(t) for t in pack.doc_types if have(type_path(t))]
         overview = {"href": f"packs/{pack.name}/index.md", "text": "Overview"}
         packages.append({"section": pack.display_title, "contents": [overview, *items]})
-    contents.append({"section": "Packs", "contents": [{"href": "concepts/packages.md", "text": "All packs"},
-                                                      {"href": "types/index.qmd", "text": "All document types"},
-                                                      *packages]})
-    contents.append({"section": "Guides", "contents": _guides()})
-    contents.append(_examples_section(samples or []))
-    contents.append({"section": "Reference", "contents": [
-        p for p in ["reference/commands.md", "packs/pack-api.md", DEPENDENCIES, "glossary.md"]
-        if p.endswith(".qmd") or have(p)]})
-    contents.append({"section": "Project", "contents": [
-        {"section": title, "contents": [{"href": i["href"], "text": i["text"]} for i in items]}
-        for title, items in project_groups(published)]})
-    return _site_paths(contents)
+    catalogue = (qs.Link("concepts/packages.md", "All packs", "grid-3x3-gap"),
+                 qs.Link("types/index.qmd", "All document types", "file-earmark-text"))
+    each = tuple(qs.Link(f"packs/{p.name}/index.md", p.display_title, (p.site.icon if p.site else None) or "box")
+                 for p in _packs())
+    return qs.Section(
+        "Packs", "boxes", (qs.Group("", catalogue), qs.Group("", each)),
+        sidebar_contents=(*({"href": link.href, "text": link.text} for link in catalogue), *packages),
+    )
 
 
-def _examples_section(samples: List[Sample]) -> Dict[str, Any]:
-    """The Examples section: the worked cases, then every sample page by package, so a sample's
-    page is marked in the sidebar like any other page (owner review, 2026-12-09)."""
-    groups = [{"section": title, "contents": [{"href": f"samples/{s.path}/index.qmd", "text": s.title} for s in group]}
-              for _, title, group in sample_groups(samples)]
-    contents: List[Any] = [{"href": published(p) or p, "text": t} for p, t, _ in EXAMPLES_MENU]
-    for entry in contents:
-        if entry["href"] == "samples/index.qmd":
-            entry.update(section=entry.pop("text"), contents=groups)
-    return {"section": "Examples", "contents": contents}
+def _guides_section() -> qs.Section:
+    """Guides: the entry points in the menu, every guide by task in the sidebar."""
+    entry = (qs.Link("guides/index.qmd", "All guides", "book"), qs.Link("automation/index.qmd", "Automation", "robot"),
+             qs.Link("packs/authoring.md", "Write a pack", "puzzle"))
+    return qs.Section("Guides", "book", (qs.Group("", entry),), sidebar_contents=tuple(_guides()))
+
+
+def _reference_section() -> qs.Section:
+    """Reference: the sidebar names each page by its own title."""
+    pages = [("reference/commands.md", "Commands", "terminal"), ("packs/pack-api.md", "Pack API", "plug"),
+             (DEPENDENCIES, "Dependencies and versions", "diagram-3"), ("glossary.md", "Glossary", "alphabet")]
+    pages = [page for page in pages if page[0].endswith(".qmd") or (DOCS / page[0]).is_file()]
+    return qs.Section("Reference", "journal-code", (qs.Group("", tuple(qs.Link(*page) for page in pages)),),
+                      sidebar_contents=tuple(p for p, _, _ in pages))
+
+
+def _sections(samples: Optional[List[Sample]] = None) -> List[qs.Section]:
+    """The sections of the top bar and the sidebar, in their order: Get started, Packs, Guides,
+    Examples, Reference, Project (the common template of the forge sites, ``CF-DEC-017``)."""
+    return [_get_started(), _packs_section(), _guides_section(), _examples_section(samples or []),
+            _reference_section(), project_section(published)]
+
+
+def _sidebar(samples: Optional[List[Sample]] = None) -> List[Any]:
+    """The sidebar's sections, the top bar's in the same order; docs pages by their site path."""
+    return _site_paths([qs.sidebar(section) for section in _sections(samples)])
+
+
+def _examples_section(samples: List[Sample]) -> qs.Section:
+    """Examples: the overview, Samples (in the sidebar, every sample page by pack, so a sample's page
+    is marked like any other page, owner review 2026-12-09) and the worked cases."""
+    groups = tuple({"section": title, "contents": [{"href": f"samples/{s.path}/index.qmd", "text": s.title} for s in group]}
+                   for _, title, group in sample_groups(samples))
+    links = tuple(qs.Link(published(p) or p, t, i, groups if p == "samples/index.qmd" else ())
+                  for p, t, i in EXAMPLES_MENU)
+    return qs.Section("Examples", "collection", (qs.Group("", links),))
 
 
 def sample_groups(samples: List[Sample]) -> List[Tuple[str, str, List[Sample]]]:
@@ -945,78 +961,41 @@ def _site_paths(item: Any) -> Any:
 SAMPLES_AND_CASES = "concepts/samples-and-cases.md"
 
 
-def _get_started_menu() -> List[Dict[str, Any]]:
-    """The top bar's Get started menu: the sidebar's section, its groups under headings."""
-    menu: List[Dict[str, Any]] = []
-    for title, pages in GET_STARTED_GROUPS:
-        if menu:
-            menu.append({"text": "---"})
-        if title:
-            menu.append({"text": title})
-        menu += [{"text": t, "href": p, "icon": i} for p, t, i in pages]
-    return menu
-
-
-def _examples_menu() -> List[Dict[str, Any]]:
-    return [{"text": t, "href": published(p) or p, "icon": i} for p, t, i in EXAMPLES_MENU]
-
-
 def site_config(samples: Optional[List[Sample]] = None, project: Optional[Dict[str, Any]] = None) -> str:
+    """DocForge's ``_quarto.yml`` on the common template (``coreforge.quartosite``)."""
+    from designforge.sitechrome import family_menu, source_item
+
+    from docforge.design.portal import IMAGE_SIZE, licence_fact
+    from docforge.design.web import theme_format, theme_resources
+
     data = sites()
     repository = data["docforge"]["repository"]
     facts = [f"DocForge {_version()}"]
-    from docforge.design.portal import licence_fact
-
     licence = licence_fact(REPO, "Code")
     if licence:
         facts.append(licence)
-    packages = [{"text": "All packs", "href": "concepts/packages.md", "icon": "grid-3x3-gap"},
-                {"text": "All document types", "href": "types/index.qmd", "icon": "file-earmark-text"},
-                {"text": "---"}] + [
-        {"text": p.display_title, "href": f"packs/{p.name}/index.md", "icon": (p.site.icon if p.site else None) or "box"}
-        for p in _packs()
-    ]
-    return quarto_config(
-        current="docforge",
+    html = theme_format("_theme", "docforge")
+    html.update(giscus(project or {}))
+    site = qs.Site(
         title="DocForge",
-        render=["*.qmd", "*.md", "**/*.qmd", "**/*.md"],
-        resources=["samples/**", "diagrams/*.html"],
-        nav=[
-            {
-                "text": "Get started",
-                "icon": "rocket-takeoff",
-                "menu": _get_started_menu(),
-            },
-            {"text": "Packs", "icon": "boxes", "menu": packages},
-            {
-                "text": "Guides",
-                "icon": "book",
-                "menu": [
-                    {"text": "All guides", "href": "guides/index.qmd", "icon": "book"},
-                    {"text": "Automation", "href": "automation/index.qmd", "icon": "robot"},
-                    {"text": "Write a pack", "href": "packs/authoring.md", "icon": "puzzle"},
-                ],
-            },
-            {"text": "Examples", "icon": "collection", "menu": _examples_menu()},
-            {
-                "text": "Reference",
-                "icon": "journal-code",
-                "menu": [
-                    {"text": "Commands", "href": "reference/commands.md", "icon": "terminal"},
-                    {"text": "Pack API", "href": "packs/pack-api.md", "icon": "plug"},
-                    {"text": "Dependencies and versions", "href": DEPENDENCIES, "icon": "diagram-3"},
-                    {"text": "Glossary", "href": "glossary.md", "icon": "alphabet"},
-                ],
-            },
-        ],
-        footer=Footer("DocForge: Markdown in, checked Word, PDF and PowerPoint out.", facts, repository),
-        repository=repository,
-        sidebar={"style": "floating", "search": False, "collapse-level": 1, "contents": _sidebar(samples)},
-        theme_dir="_theme",
-        extra_format=giscus(project or {}),
-        site_url=data["docforge"]["url"],
+        url=data["docforge"]["url"],
         description=DESCRIPTION,
+        repository=repository,
+        favicon="_theme/favicon.svg",
+        social_image="_theme/og-docforge.png",
+        social_size=IMAGE_SIZE,
+        footer=Footer("DocForge: Markdown in, checked Word, PDF and PowerPoint out.", facts, repository).html("docforge"),
+        post_render=("docforge site chrome",),
     )
+    config = qs.quarto_config(
+        site,
+        _sections(samples),
+        html=html,
+        after=[family_menu(), source_item(repository)],
+        resources=[*theme_resources("_theme"), "robots.txt", "llms.txt", "samples/**", "diagrams/*.html"],
+    )
+    config["website"]["sidebar"]["contents"] = _site_paths(config["website"]["sidebar"]["contents"])
+    return yaml.safe_dump(config, sort_keys=False, allow_unicode=True, width=120)
 
 
 DESCRIPTION = (

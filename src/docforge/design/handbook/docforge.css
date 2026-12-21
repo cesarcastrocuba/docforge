@@ -12,8 +12,6 @@ div.callout.callout-caution { border-left-color: var(--callout-caution-accent); 
 
 /* A portal page draws its own hero instead of Quarto's title block. */
 .df-portal #title-block-header { display: none; }
-/* The page description feeds the meta tags; the body already opens with it. */
-.quarto-title .description, #title-block-header .description { display: none; }
 
 /* ---- DocForge components ---- */
 .df-chips { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 1.25rem; }
@@ -104,25 +102,8 @@ div.callout.callout-caution { border-left-color: var(--callout-caution-accent); 
 .df-chips { display: flex; flex-wrap: wrap; gap: .3rem; }
 .df-chips span { white-space: nowrap; border: 1px solid var(--border, #DDD3C0); border-radius: 999px; padding: 0 .5rem; font-size: .72rem; line-height: 1.6; color: var(--muted, #55666A); }
 .df-type span.df-purpose { -webkit-line-clamp: 2; }
-/* A link in a table breaks between words only, so a short first column ("Architecture") keeps
-   its word whole; Bootstrap's .table a breaks inside words. */
-#quarto-document-content .table a { word-break: normal; overflow-wrap: break-word; }
-/* Between the phone bar and the full bar, the collapsed bar keeps the theme switch and search on
-   the right, as the full bar does. */
-@media (min-width: 768px) and (max-width: 991.98px) {
-  .navbar .navbar-container .quarto-navbar-tools { margin-left: auto; }
-  .navbar .navbar-container #quarto-search { margin-left: .25rem; }
-}
 @media (max-width: 767.98px) { .df-cards-3, .df-grid, .df-samples { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 479.98px) { .df-cards-3, .df-grid, .df-samples { grid-template-columns: minmax(0, 1fr); } }
-/* Page components: the metadata line under the title, the edit links at the end. */
-.df-pagemeta { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1rem; margin: 0 0 1.2rem; font-size: .82rem; color: var(--muted, #55666A); }
-.df-pagemeta a, .df-pagemeta button { color: inherit; text-decoration: none; }
-.df-pagemeta button { min-height: 32px; padding: 0 .6rem; border: 1px solid var(--border, #DDD3C0); border-radius: 6px; background: var(--surface, #FFFDF8); font: inherit; cursor: pointer; }
-.df-pagemeta a:hover, .df-pagemeta button:hover { color: var(--accent, #0B5D5F); }
-.df-pagetools { display: flex; flex-wrap: wrap; gap: .5rem 1.4rem; margin: 2.5rem 0 0; padding-top: 1rem; border-top: 1px solid var(--border, #DDD3C0); font-size: .88rem; }
-.df-pagetools a { color: var(--muted, #55666A); text-decoration: none; }
-.df-pagetools a:hover { color: var(--accent, #0B5D5F); text-decoration: underline; }
 /* A type page's first actions, under its chips. */
 .df-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin: -.6rem 0 1.6rem; }
 .df-actions .site-btn { min-height: 40px; padding: .5rem 1rem; font-weight: 600; text-decoration: none; }
@@ -189,27 +170,6 @@ div.callout.callout-caution { border-left-color: var(--callout-caution-accent); 
 /* ---- Reading width on portal pages: prose keeps the reading measure, cards keep the column. ---- */
 .df-portal #quarto-document-content > :is(p, ul, ol) { max-width: var(--measure); }
 
-/* ---- Code: a card with a header bar naming the language or the file, and Quarto's copy button. ---- */
-#quarto-document-content div.sourceCode { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 0; overflow: hidden; }
-#quarto-document-content div.sourceCode pre.sourceCode { background: transparent; border: 0; border-radius: 0; margin: 0; padding: .85rem 1rem; }
-#quarto-document-content div.sourceCode::before { display: block; padding: .4rem 1rem; border-bottom: 1px solid var(--border); background: color-mix(in srgb, var(--code) 55%, var(--surface)); color: var(--muted); font: 700 .7rem/1.4 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; }
-#quarto-document-content div.sourceCode:has(> pre.yaml)::before { content: "YAML"; }
-#quarto-document-content div.sourceCode:has(> pre.bash)::before, #quarto-document-content div.sourceCode:has(> pre.sh)::before { content: "Shell"; }
-#quarto-document-content div.sourceCode:has(> pre.markdown)::before, #quarto-document-content div.sourceCode:has(> pre.md)::before { content: "Markdown"; }
-#quarto-document-content div.sourceCode:has(> pre.json)::before { content: "JSON"; }
-#quarto-document-content div.sourceCode:has(> pre.python)::before { content: "Python"; }
-#quarto-document-content div.sourceCode:has(> pre.toml)::before { content: "TOML"; }
-#quarto-document-content div.sourceCode:has(> pre.html)::before { content: "HTML"; }
-#quarto-document-content div.sourceCode:has(> pre.css)::before { content: "CSS"; }
-/* A block with a file name: the name is the header bar. */
-#quarto-document-content .code-with-filename { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface); margin: 0 0 1rem; }
-#quarto-document-content .code-with-filename-file { margin: 0; padding: .4rem 1rem; border-bottom: 1px solid var(--border); background: color-mix(in srgb, var(--code) 55%, var(--surface)); }
-#quarto-document-content .code-with-filename-file pre { margin: 0; padding: 0; background: none; font-size: .74rem; color: var(--muted); }
-#quarto-document-content .code-with-filename div.sourceCode { border: 0; border-radius: 0; margin: 0; }
-#quarto-document-content .code-with-filename div.sourceCode:has(> pre)::before { content: none; }
-/* Quarto's copy button sits on the header bar. */
-#quarto-document-content .code-copy-button { top: .15rem; right: .35rem; }
-
 /* ---- A drawn example: Preview and source as tabs in one card. ---- */
 #quarto-document-content .panel-tabset.df-example { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface); margin: .6rem 0 2.2rem; }
 #quarto-document-content .df-example .nav-tabs { margin: 0; padding: .45rem .7rem 0; gap: .2rem; border-bottom: 1px solid var(--border); background: color-mix(in srgb, var(--code) 55%, var(--surface)); }
@@ -220,10 +180,6 @@ div.callout.callout-caution { border-left-color: var(--callout-caution-accent); 
 #quarto-document-content .df-example .tab-pane:first-child img { max-width: 100%; height: auto; }
 #quarto-document-content .df-example .tab-pane div.sourceCode { border: 0; border-radius: 0; margin: 0; }
 #quarto-document-content .df-example .tab-pane div.sourceCode:has(> pre)::before { content: none; }
-
-/* ---- A plain quote is a note box, as the Handbooks Hub's .guide-note: not a grey bar. ---- */
-#quarto-document-content blockquote:not(.callout) { margin: 1.2rem 0; padding: .9rem 1.1rem; background: var(--surface); color: var(--text); font-size: inherit; border: 1px solid var(--border); border-inline-start: 4px solid var(--accent); border-radius: 8px; }
-#quarto-document-content blockquote:not(.callout) > :last-child { margin-bottom: 0; }
 
 /* ---- Sample viewer (unit B+C) ---- */
 .df-breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; list-style: none; margin: 0 0 .6rem; padding: 0; font-size: .8rem; color: var(--muted, var(--text)); }
@@ -271,35 +227,3 @@ div.callout.callout-caution { border-left-color: var(--callout-caution-accent); 
 /* The text of a sample shown in the viewer, folded under it. */
 .df-doc-text { margin: 1.5rem 0; border-top: 1px solid var(--border); padding-top: .75rem; }
 .df-doc-text > summary { cursor: pointer; font-weight: 600; color: var(--accent); }
-/* The platform Library's card (forge-platform library.html), the one card for books, products,
-   packs and example sites (owner review, 2026-12-21): a book cover on the left, then chips, title,
-   one line and the links. Generic class names, ready to move to DesignForge (F2). */
-.site-shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22.5rem), 1fr)); gap: 1.4rem; margin: 1.2rem 0 2rem; }
-.site-book { display: flex; flex-flow: row wrap; gap: 1.3rem; }
-.site-book-cover { flex: 0 0 140px; max-width: 140px; height: 190px; box-sizing: border-box; padding: 1rem .8rem; border-radius: 4px 12px 12px 4px; display: flex; flex-direction: column; background: var(--accent-solid); color: #FFFDF8; text-decoration: none; box-shadow: inset 7px 0 0 rgba(0, 0, 0, .25), 0 10px 20px rgba(11, 59, 60, .18); }
-#quarto-document-content .site-book-cover { color: #FFFDF8; text-decoration: none; }
-.site-book-cover small { font-family: var(--font-mono); font-size: .7rem; opacity: .85; }
-.site-book-cover strong { margin-top: auto; font-size: 1rem; line-height: 1.15; }
-.site-book-cover:hover, .site-book-cover:focus-visible { box-shadow: inset 7px 0 0 rgba(0, 0, 0, .25), 0 0 0 3px var(--cover, var(--accent)); }
-.site-book-body { flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; gap: .55rem; }
-#quarto-document-content .site-book-body h3 { margin: 0; font-size: 1.2rem; line-height: 1.3; border: 0; }
-#quarto-document-content .site-book-body h3 a { color: var(--heading); text-decoration: none; }
-#quarto-document-content .site-book-body h3 a:hover { text-decoration: underline; text-underline-offset: 3px; }
-.site-book-body p { margin: 0; font-size: .92rem; line-height: 1.5; color: var(--muted); }
-.site-book-links { margin-top: auto; display: flex; flex-wrap: wrap; gap: .4rem 1rem; font-size: .9rem; font-weight: 600; }
-.site-book .site-chips { gap: .35rem; }
-
-/* Phone drawer (owner review, 2026-12-21): it scrolls when its links outgrow the screen, and a
-   menu's headings (Get started > First steps, How it works, Help) are sub-groups under the
-   menu's name instead of repeating it. */
-@media (max-width: 767.98px) {
-  .handbook-guide-sidebar { overflow-y: auto; overscroll-behavior: contain; }
-  .handbook-site-links:has(+ .df-drawer-sub:not(.df-drawer-first)) { margin-bottom: 0; padding-bottom: 0; border-bottom: 0; }
-  .handbook-site-links.df-drawer-sub { padding-left: .75rem; }
-  .df-drawer-sub .handbook-site-links-label { color: var(--heading); text-transform: none; letter-spacing: 0;
-    font-size: var(--text-sm); font-weight: 600; margin-top: .25rem; }
-}
-@media (max-width: 767.98px) {
-  .df-drawer-sub .df-drawer-menu { margin: 0 0 .25rem -.75rem; color: var(--muted); text-transform: uppercase;
-    letter-spacing: .08em; font-size: var(--text-xs); font-weight: 500; }
-}

@@ -8,6 +8,15 @@ shows them after the changes below, which are not released yet.
 
 ### Changed
 
+- The site is built on the common template of the forge sites (`DOC-DEC-002`, Forge Platform site
+  alignment plan, phase F2): `_quarto.yml` comes from CoreForge's `coreforge.quartosite` (the top
+  bar and the sidebar from the same sections), the Project pages from `coreforge.projectsite`, and
+  the look, the phone drawer, the Library card, the page tools and the code cards from
+  DesignForge's `designforge.quartosite` (`quartosite.css`). DocForge keeps only its own parts
+  (packs, types, samples, the case sites' look) in `docforge.css`. No visible change: the
+  configuration is the same except for the new stylesheet. Page classes are now `site-pagemeta`,
+  `site-pagetools` and `site-drawer-*` (were `df-*`). CoreForge pinned at v0.24.0, DesignForge at
+  v0.16.0.
 - Phone drawer (owner review, 2026-12-21): it scrolls to its last link (it stopped at Guides), and
   a menu's headings are sub-groups under the menu's name, written once (Get started, then First
   steps, How it works, Help; Project, then Status, Changes, Contribute, Policies).
