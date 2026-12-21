@@ -33,7 +33,7 @@ A project or an installed Python package can add its own pack: [Write your own p
 4. `docforge validate` blocks on errors (placeholders left, missing sections, the checks of the type, outputs older than the draft); `docforge lint` only warns.
 5. `docforge publish` copies the draft and its outputs into `published/<type>/<slug>/v<N>/` with a manifest that `docforge verify` rebuilds.
 
-[The core](../concepts/core.md) explains each step.
+[From draft to document](../concepts/core.md) explains each step.
 
 ## Where DocForge sits
 

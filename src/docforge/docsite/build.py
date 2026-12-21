@@ -253,7 +253,8 @@ def _sample_breadcrumb(sample: Sample, depth: str, title: str) -> str:
     """Where the sample sits, up to its type; the page's h1, just above, is the last step."""
     if sample.package == CORE:
         items = [
-            f'<li><a href="{depth}concepts/core.html">The core</a></li>',
+            f'<li><a href="{depth}samples/index.html">Samples</a></li>',
+            f'<li><a href="{depth}samples/index.html#core">{CORE_SAMPLES}</a></li>',
         ]
     else:
         pack = next((p for p in _packs() if p.name == sample.package), None)
@@ -798,7 +799,7 @@ GET_STARTED_GROUPS: List[Tuple[str, List[Page]]] = [
         ("get-started/quickstart.md", "Quickstart", "lightning"),
     ]),
     ("How it works", [
-        ("concepts/core.md", "The core", "cpu"),
+        ("concepts/core.md", "From draft to document", "cpu"),
         ("concepts/document-types.md", "Document types and profiles", "file-earmark-text"),
         ("concepts/stack.md", "Tech stack", "stack"),
     ]),
@@ -811,11 +812,17 @@ GET_STARTED_GROUPS: List[Tuple[str, List[Page]]] = [
 review, 2026-12-21): the overview, then First steps, How it works and Help, as Project's groups.
 The page on samples and worked cases opens the Examples section, so Examples is not listed twice."""
 EXAMPLES_MENU: List[Page] = [
+    ("concepts/samples-and-cases.md", "Overview", "info-circle"),
+    ("samples/index.qmd", "Samples", "images"),
     ("examples.qmd", "Worked cases", "collection"),
-    ("concepts/samples-and-cases.md", "Samples and worked cases", "images"),
 ]
-"""The Examples menu: the worked cases and the page on how samples and cases work. The sidebar
-lists the same pages, then every sample by pack."""
+"""The Examples menu, the same in the sidebar (owner review, 2026-12-21): one word per thing. A
+*sample* is one short document of a type, built on this site; a *worked case* is a site of its
+own with a whole scenario; *Examples* names only the section. The sidebar's Samples lists every
+sample by pack."""
+CORE_SAMPLES = "Core samples"
+"""The samples of the core, the first group of Samples (the core page itself is "From draft to
+document")."""
 
 GUIDE_GROUPS = (
     ("Writing", ["guides/long-documents.md", "guides/callouts.md", "guides/sources-and-citations.md",
@@ -890,15 +897,38 @@ def _sidebar(samples: Optional[List[Sample]] = None) -> List[Any]:
 def _examples_section(samples: List[Sample]) -> Dict[str, Any]:
     """The Examples section: the worked cases, then every sample page by package, so a sample's
     page is marked in the sidebar like any other page (owner review, 2026-12-09)."""
-    titles = {p.name: p.display_title for p in _packs()}
-    groups: List[Any] = []
-    for package in [CORE, *titles]:
-        pages = [{"href": f"samples/{s.path}/index.qmd", "text": s.title}
-                 for s in sorted(samples, key=lambda s: s.title.lower()) if s.package == package]
-        if pages:
-            groups.append({"section": "The core" if package == CORE else titles[package], "contents": pages})
-    about = [{"href": published(SAMPLES_AND_CASES), "text": "Samples and worked cases"}] if published(SAMPLES_AND_CASES) else []
-    return {"section": "Examples", "contents": [{"href": "examples.qmd", "text": "Worked cases"}, *about, *groups]}
+    groups = [{"section": title, "contents": [{"href": f"samples/{s.path}/index.qmd", "text": s.title} for s in group]}
+              for _, title, group in sample_groups(samples)]
+    contents: List[Any] = [{"href": published(p) or p, "text": t} for p, t, _ in EXAMPLES_MENU]
+    for entry in contents:
+        if entry["href"] == "samples/index.qmd":
+            entry.update(section=entry.pop("text"), contents=groups)
+    return {"section": "Examples", "contents": contents}
+
+
+def sample_groups(samples: List[Sample]) -> List[Tuple[str, str, List[Sample]]]:
+    """The samples by package, the core's first: (anchor, title, samples sorted by title)."""
+    titles = {CORE: CORE_SAMPLES, **{p.name: p.display_title for p in _packs()}}
+    groups = []
+    for package, title in titles.items():
+        group = sorted((s for s in samples if s.package == package), key=lambda s: s.title.lower())
+        if group:
+            groups.append((package, title, group))
+    return groups
+
+
+def samples_index(samples: List[Sample]) -> str:
+    """The Samples page: every sample, by package, as on each pack's page."""
+    parts = [
+        "---\ntitle: Samples\ndescription: One short invented document per type and template, built "
+        "with this release of DocForge, by pack.\npage-layout: full\n---\n\n"
+        "One short invented document per type and template, built with this release. For whole "
+        "scenarios with many documents, see the [worked cases](../examples.qmd); the "
+        f"[overview](../{published(SAMPLES_AND_CASES) or SAMPLES_AND_CASES}) explains the difference.\n"
+    ]
+    for anchor, title, group in sample_groups(samples):
+        parts.append(f"\n## {title} {{#{anchor}}}\n\n" + _html(_samples_grid(group, 1)))
+    return "\n".join(parts)
 
 
 def _site_paths(item: Any) -> Any:
@@ -1075,7 +1105,7 @@ def build_site(out: Path, log=print) -> Dict[str, int]:
         if relative == "concepts/core.md":
             core = [s for s in samples if s.package == CORE]
             if core:
-                after = ("\n## Samples of the core\n\nTwo invented documents that show what every pack "
+                after = (f"\n## {CORE_SAMPLES}\n\nTwo invented documents that show what every pack "
                          "shares: cover, contents, lists of figures and tables, glossary and annexes.\n"
                          + _html(_samples_grid(core, 1)))
         match = re.fullmatch(r"packs/([^/]+)/index\.md", relative)
@@ -1108,6 +1138,7 @@ def build_site(out: Path, log=print) -> Dict[str, int]:
         sample_qmd = sample_page(sample, out)
         if sample_qmd:
             pages[out / "samples" / sample.path / "index.qmd"] = sample_qmd
+    pages[out / "samples" / "index.qmd"] = samples_index(samples)
     pages[out / "types" / "index.qmd"] = types_index()
     pages[out / "404.qmd"] = NOT_FOUND
     # Roadmap, releases, status, changelog, decisions, security, licences and dependencies, from

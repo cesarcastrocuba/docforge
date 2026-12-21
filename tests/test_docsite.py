@@ -102,7 +102,8 @@ def test_the_config_has_no_switcher_and_has_the_package_menu(site):
     # The common template's order: Get started, Packs, Guides, Examples, Reference, then Project and Forges.
     texts = [item.get("text") for item in navbar["right"]]
     assert texts[:7] == ["Get started", "Packs", "Guides", "Examples", "Reference", "Project", "Forges"]
-    assert [i["href"] for i in navbar["right"][3]["menu"]] == ["examples.qmd", "concepts/samples-and-cases.md"]
+    assert [i["href"] for i in navbar["right"][3]["menu"]] == [
+        "concepts/samples-and-cases.md", "samples/index.qmd", "examples.qmd"]
     reference = navbar["right"][4]["menu"]
     assert [item["text"] for item in reference] == ["Commands", "Pack API", "Dependencies and versions", "Glossary"]
     sidebar = config["website"]["sidebar"]
@@ -203,7 +204,7 @@ def test_samples_live_on_their_type_page_only(site):
     assert "## Samples" not in decide and "types/rfc.html" in decide
 
     core = (site / "concepts" / "core.md").read_text(encoding="utf-8")
-    assert "## Samples of the core" in core and "samples/data-report/index.html" in core
+    assert "## Core samples" in core and "samples/data-report/index.html" in core
 
     adr = (site / "packs" / "architecture" / "types" / "adr.md").read_text(encoding="utf-8")
     assert "## Sample" in adr and 'samples/architecture/adr/0001-use-postgresql/index.html"' in adr
@@ -259,7 +260,12 @@ def test_sample_page_breadcrumb_for_phased_unphased_and_core(site):
 
     core = (site / "samples" / "data-report" / "index.qmd").read_text(encoding="utf-8")
     assert '<nav aria-label="Breadcrumb"><ol class="df-breadcrumb"><li><a href="' in core
-    assert 'concepts/core.html">The core</a>' in core
+    assert 'samples/index.html#core">Core samples</a>' in core
+
+    index = (site / "samples" / "index.qmd").read_text(encoding="utf-8")
+    assert "## Core samples {#core}" in index and "## Architecture {#architecture}" in index
+    assert index.index("## Core samples") < index.index("## Architecture")
+    assert 'href="../samples/data-report/index.html"' in index
 
 
 def test_no_two_samples_share_a_displayed_title(site):
@@ -485,11 +491,14 @@ def test_every_sample_page_is_in_the_examples_section(site):
     config = yaml.safe_load((site / "_quarto.yml").read_text(encoding="utf-8"))
     examples = config["website"]["sidebar"]["contents"][3]
     assert examples["section"] == "Examples"
-    assert examples["contents"][0]["href"] == "examples.qmd"
-    # The page on samples and worked cases opens the section (it left Get started, 2026-12-20).
-    assert examples["contents"][1] == {"href": "concepts/samples-and-cases.md", "text": "Samples and worked cases"}
-    hrefs = [page["href"] for group in examples["contents"][2:] for page in group["contents"]]
-    pages = sorted(p.relative_to(site).as_posix() for p in (site / "samples").rglob("index.qmd"))
+    # One word per thing (owner review, 2026-12-21): Overview, Samples by pack, Worked cases.
+    overview, samples, worked = examples["contents"]
+    assert overview == {"href": "concepts/samples-and-cases.md", "text": "Overview"}
+    assert samples["section"] == "Samples" and samples["href"] == "samples/index.qmd"
+    assert samples["contents"][0]["section"] == "Core samples"
+    assert worked == {"href": "examples.qmd", "text": "Worked cases"}
+    hrefs = [page["href"] for group in samples["contents"] for page in group["contents"]]
+    pages = sorted(p.relative_to(site).as_posix() for p in (site / "samples").rglob("*/index.qmd"))
     assert sorted(hrefs) == pages
 
 

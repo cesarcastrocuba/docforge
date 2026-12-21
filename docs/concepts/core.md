@@ -1,4 +1,4 @@
-# The core
+# From draft to document
 
 The core is everything that does not depend on the kind of document. Packs
 plug into it; the core never names a pack.
