@@ -102,7 +102,8 @@ def test_the_config_has_no_switcher_and_has_the_package_menu(site):
     # The common template's order: Get started, Packs, Guides, Examples, Reference, then Project and Forges.
     texts = [item.get("text") for item in navbar["right"]]
     assert texts[:7] == ["Get started", "Packs", "Guides", "Examples", "Reference", "Project", "Forges"]
-    assert navbar["right"][3]["href"] == "examples.qmd"
+    assert [i["href"] for i in navbar["right"][3]["menu"]] == [
+        "concepts/samples-and-cases.md", "samples/index.qmd", "examples.qmd"]
     reference = navbar["right"][4]["menu"]
     assert [item["text"] for item in reference] == ["Commands", "Pack API", "Dependencies and versions", "Glossary"]
     sidebar = config["website"]["sidebar"]
@@ -203,7 +204,7 @@ def test_samples_live_on_their_type_page_only(site):
     assert "## Samples" not in decide and "types/rfc.html" in decide
 
     core = (site / "concepts" / "core.md").read_text(encoding="utf-8")
-    assert "## Samples of the core" in core and "samples/data-report/index.html" in core
+    assert "## Core samples" in core and "samples/data-report/index.html" in core
 
     adr = (site / "packs" / "architecture" / "types" / "adr.md").read_text(encoding="utf-8")
     assert "## Sample" in adr and 'samples/architecture/adr/0001-use-postgresql/index.html"' in adr
@@ -259,7 +260,12 @@ def test_sample_page_breadcrumb_for_phased_unphased_and_core(site):
 
     core = (site / "samples" / "data-report" / "index.qmd").read_text(encoding="utf-8")
     assert '<nav aria-label="Breadcrumb"><ol class="df-breadcrumb"><li><a href="' in core
-    assert 'concepts/core.html">The core</a>' in core
+    assert 'samples/index.html#core">Core samples</a>' in core
+
+    index = (site / "samples" / "index.qmd").read_text(encoding="utf-8")
+    assert "## Core samples {#core}" in index and "## Architecture {#architecture}" in index
+    assert index.index("## Core samples") < index.index("## Architecture")
+    assert 'href="../samples/data-report/index.html"' in index
 
 
 def test_no_two_samples_share_a_displayed_title(site):
@@ -408,10 +414,10 @@ def test_sample_page_wraps_drawn_diagrams_in_preview_and_yaml_tabs(tmp_path):
 
 def test_the_packages_page_shows_each_package_as_a_card(site):
     page = (site / "concepts" / "packages.md").read_text(encoding="utf-8")
-    assert page.count('<article class="book df-card df-pack-') == len(load_packs())
+    assert page.count('<article class="site-card site-book df-pack-') == len(load_packs())
     assert "| Architecture | `architecture` |" not in page
     home = (site / "index.qmd").read_text(encoding="utf-8")
-    assert home.count('<article class="book df-card df-pack-') == len(load_packs())
+    assert home.count('<article class="site-card site-book df-pack-') == len(load_packs())
 
 
 def test_frontmatter_blocks_are_labelled_on_the_site():
@@ -485,9 +491,14 @@ def test_every_sample_page_is_in_the_examples_section(site):
     config = yaml.safe_load((site / "_quarto.yml").read_text(encoding="utf-8"))
     examples = config["website"]["sidebar"]["contents"][3]
     assert examples["section"] == "Examples"
-    assert examples["contents"][0]["href"] == "examples.qmd"
-    hrefs = [page["href"] for group in examples["contents"][1:] for page in group["contents"]]
-    pages = sorted(p.relative_to(site).as_posix() for p in (site / "samples").rglob("index.qmd"))
+    # One word per thing (owner review, 2026-12-21): Overview, Samples by pack, Worked cases.
+    overview, samples, worked = examples["contents"]
+    assert overview == {"href": "concepts/samples-and-cases.md", "text": "Overview"}
+    assert samples["section"] == "Samples" and samples["href"] == "samples/index.qmd"
+    assert samples["contents"][0]["section"] == "Core samples"
+    assert worked == {"href": "examples.qmd", "text": "Worked cases"}
+    hrefs = [page["href"] for group in samples["contents"] for page in group["contents"]]
+    pages = sorted(p.relative_to(site).as_posix() for p in (site / "samples").rglob("*/index.qmd"))
     assert sorted(hrefs) == pages
 
 
@@ -521,18 +532,18 @@ def test_get_started_reads_in_order_and_every_page_is_on_the_site(site):
     config = yaml.safe_load((site / "_quarto.yml").read_text(encoding="utf-8"))
     section = config["website"]["sidebar"]["contents"][0]
     assert section["section"] == "Get started"
-    assert section["contents"][:4] == ["getting-started.md", "get-started/what-is-docforge.md",
-                                       "get-started/install.md", "get-started/quickstart.md"]
-    assert section["contents"][4] == {"section": "Concepts", "contents": [
-        "concepts/core.md", "concepts/document-types.md", "concepts/samples-and-cases.md", "concepts/stack.md"]}
-    assert section["contents"][-2:] == ["get-started/faq.md", "get-started/troubleshooting.md"]
-    # The top bar's menu lists the same pages in the same order (owner review, 2026-12-20).
+    groups = {(g.get("section") or ""): [i["href"] for i in g.get("contents", [g])] for g in section["contents"]}
+    assert groups == {
+        "": ["getting-started.md"],
+        "First steps": ["get-started/what-is-docforge.md", "get-started/install.md", "get-started/quickstart.md"],
+        "How it works": ["concepts/core.md", "concepts/document-types.md", "concepts/stack.md"],
+        "Help": ["get-started/faq.md", "get-started/troubleshooting.md"],
+    }
+    assert section["contents"][0]["text"] == "Overview"
+    # The top bar's menu lists the same pages in the same order, under the same headings.
     menu = config["website"]["navbar"]["right"][0]["menu"]
-    assert [i["text"] for i in menu] == ["Overview", "What is DocForge", "Install", "Quickstart", "---", "Concepts",
-                                         "The core", "Document types and profiles", "Samples and worked cases",
-                                         "Tech stack", "---", "FAQ", "Troubleshooting"]
-    flat = [*section["contents"][:4], *section["contents"][4]["contents"], *section["contents"][5:]]
-    assert [i["href"] for i in menu if "href" in i] == flat
+    assert [i["text"] for i in menu if "href" not in i and i["text"] != "---"] == ["First steps", "How it works", "Help"]
+    assert [i["href"] for i in menu if "href" in i] == [h for hrefs in groups.values() for h in hrefs]
     assert all((site / i["href"]).is_file() and i["icon"] for i in menu if "href" in i)
 
 
@@ -559,7 +570,7 @@ def test_related_types_stay_in_the_phase_and_leave_the_type_out():
 
 def test_the_packs_page_lays_the_pack_cards_three_by_three(site):
     page = (site / "concepts" / "packages.md").read_text(encoding="utf-8")
-    assert '<div class="df-cards df-cards-3">' in page
+    assert '<div class="site-shelf">' in page and 'class="site-card site-book' in page
 
 
 def test_every_docs_page_has_its_metadata_line_and_edit_links(site):

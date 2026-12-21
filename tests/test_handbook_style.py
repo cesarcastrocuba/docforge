@@ -172,3 +172,19 @@ def test_the_phone_drawer_of_a_page_without_sidebar_lists_every_menu():
             '<span class="dropdown-text">Install</span></a></li></ul></li>'
             '<li class="nav-item"><a class="nav-link" href="./examples.html"><span class="menu-text">Examples</span></a></li></ul>')
     assert drawer_menus(html) == [("Get started", [("Install", "./install.html")])]
+
+
+def test_the_phone_drawer_follows_the_bar_order():
+    from docforge.design.web import drawer_entries
+
+    html = ('<ul class="navbar-nav navbar-nav-scroll ms-auto"><li class="nav-item dropdown">'
+            '<a class="nav-link dropdown-toggle" href="#" id="nav-menu-a"><span class="menu-text">Get started</span>\n</a>'
+            '<ul class="dropdown-menu"><li><a class="dropdown-item" href="./install.html"><i class="bi"></i> '
+            '<span class="dropdown-text">Install</span></a></li></ul></li>'
+            '<li class="nav-item"><a class="nav-link" href="./examples.html"><span class="menu-text">Examples</span></a></li>'
+            '<li class="nav-item dropdown"><a class="nav-link dropdown-toggle" href="#" id="nav-menu-b">'
+            '<span class="menu-text">Reference</span></a><ul class="dropdown-menu"><li><a class="dropdown-item" '
+            'href="./glossary.html"><span class="dropdown-text">Glossary</span></a></li></ul></li></ul>')
+    assert drawer_entries(html) == [("Get started", [("Install", "./install.html")]),
+                                    ("", [("Examples", "./examples.html")]),
+                                    ("Reference", [("Glossary", "./glossary.html")])]

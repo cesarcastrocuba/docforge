@@ -8,6 +8,15 @@ shows them after the changes below, which are not released yet.
 
 ### Changed
 
+- Site naming (owner review, 2026-12-21): the core's page is "From draft to document"; Examples
+  holds one word per thing, Overview, Samples (a new page with every sample by pack, the core's
+  under "Core samples") and Worked cases, in the menu and in the sidebar.
+- Second site review (owner review, 2026-12-20): the phone drawer follows the bar's order (the
+  home) or opens on the sidebar's sections, with Source and the Forges under them and no link
+  twice; Get started's group is "How it works" and the page on samples and worked cases opens
+  the Examples section; Examples is a menu (Worked cases, Samples and worked cases); Get started
+  has groups (First steps, How it works, Help) in both menus and in the phone drawer; packs and
+  example sites use the platform Library's card (`site-shelf`, `site-book`).
 - Site review fixes (owner review, 2026-12-20): the phone drawer of the home lists every menu
   and the Forges; the collapsed bar keeps the theme switch beside search; Get started is the same
   in the sidebar and the top bar, with a Concepts group; All document types moves from Reference

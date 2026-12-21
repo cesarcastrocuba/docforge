@@ -114,12 +114,12 @@ def test_the_examples_page_names_each_site_by_its_package(tmp_path):
     assert header["title"] == "Examples" and len(header["description"]) <= 160
     # The section is the site's name: package, then "examples" (owner review, round 3).
     assert "## Architecture examples {#architecture}" in page
-    assert 'class="book df-card df-pack-architecture"' in page
-    assert '<a class="cover-link"' in page and 'class="df-cover"' not in page
+    assert 'class="site-card site-book df-pack-architecture"' in page and '<div class="site-shelf">' in page
+    assert '<a class="site-book-cover"' in page and 'class="df-cover"' not in page
     # The package link sits inside the card, not beside the section title.
-    card = page.split('class="book df-card', 1)[1].split("</article>", 1)[0]
-    assert 'href="packs/architecture/index.html">What the Architecture pack does</a>' in card
-    assert "Loans" in card and 'href="https://example.github.io/library/"' in card
+    card = page.split('class="site-card site-book', 1)[1].split("</article>", 1)[0]
+    assert 'href="packs/architecture/index.html">The Architecture pack</a>' in card
+    assert 'href="https://example.github.io/library/"' in card and 'class="site-chips"' in card
     assert "Career" in page.split("## Other packs", 1)[1]
 
 

@@ -253,7 +253,8 @@ def _sample_breadcrumb(sample: Sample, depth: str, title: str) -> str:
     """Where the sample sits, up to its type; the page's h1, just above, is the last step."""
     if sample.package == CORE:
         items = [
-            f'<li><a href="{depth}concepts/core.html">The core</a></li>',
+            f'<li><a href="{depth}samples/index.html">Samples</a></li>',
+            f'<li><a href="{depth}samples/index.html#core">{CORE_SAMPLES}</a></li>',
         ]
     else:
         pack = next((p for p in _packs() if p.name == sample.package), None)
@@ -357,40 +358,28 @@ def _samples_grid(samples: List[Sample], depth: int) -> str:
 
 
 def _pack_card(pack, reference, samples: List[Sample], depth: int = 0) -> str:
-    """A pack as a card, like a repository on the hub: a cover in its colour and its facts."""
-    from docforge.design.home import cover_card
+    """A pack as a card of the platform's Library: a cover in its colour, chips, title, one line
+    and the links (owner review, 2026-12-21)."""
+    from docforge.design.home import shelf_card
 
     types = list(pack.doc_types)
-    templates = sorted({t for name in types for t in templates_of(pack, name)})
     worked = [e for e in example_sites(pack.name)]
-    facts = [f"{len(types)} {'type' if len(types) == 1 else 'types'}"]
-    if templates:
-        facts.append(f"{len(templates)} {'template' if len(templates) == 1 else 'templates'}")
     count = sum(1 for s in samples if s.package == pack.name)
-    facts.append(f"{count} {'sample' if count == 1 else 'samples'}")
+    chips = [f"{len(types)} {'type' if len(types) == 1 else 'types'}", f"{count} {'sample' if count == 1 else 'samples'}"]
+    if worked:
+        chips.append(f"{len(worked)} worked {'case site' if len(worked) == 1 else 'case sites'}")
     up = "../" * depth
     page = f"{up}packs/{pack.name}/index.html"
-    # A compact card, as the platform's Library: chips, title, one line and the links (owner
-    # review, 2026-12-20). The type list and the templates stay on the pack's page.
-    chips = [facts[0], facts[-1]] + ([f"{len(worked)} worked {'case' if len(worked) == 1 else 'cases'}"] if worked else [])
-    links = [f'<a href="{page}">Overview</a>']
-    if worked:
-        links.append(f'<a href="{up}examples.html">Worked cases</a>')
-    body = (
-        f'<div class="df-chips">{"".join(f"<span>{escape(c)}</span>" for c in chips)}</div>'
-        f'<h3><a href="{page}">{escape(pack.display_title)}</a></h3>'
-        f"<p>{escape(pack.description or '')}</p>"
-        f'<div class="df-links">{"".join(links)}</div>'
-    )
+    links = [("Overview", page)] + ([("Worked cases", f"{up}examples.html")] if worked else [])
     colour = pack.site.colour if pack.site else None
-    return cover_card(href=page, kicker="Pack", title=pack.display_title, foot=facts[0], body=body,
-                      colour=colour, classes=f"df-pack-{pack.name} df-ficha")
+    return shelf_card(href=page, kicker="Pack", title=pack.display_title, heading=pack.display_title, chips=chips,
+                      text=pack.description or "", links=links, colour=colour, classes=f"df-pack-{pack.name}")
 
 
 def package_cards(samples: List[Sample], depth: int = 0) -> str:
     """Every pack as a card, in the hub's card grid."""
     reference = _reference()
-    return '<div class="df-cards df-cards-3">' + "".join(_pack_card(p, reference, samples, depth) for p in _packs()) + "</div>"
+    return '<div class="site-shelf">' + "".join(_pack_card(p, reference, samples, depth) for p in _packs()) + "</div>"
 
 
 def phase_slug(title: str) -> str:
@@ -801,22 +790,39 @@ def label_frontmatter(text: str) -> str:
 
 
 # The Get started section, in reading order (Forge Platform site alignment plan, F1).
-GET_STARTED: List[Tuple[str, str, str]] = [
-    ("getting-started.md", "Overview", "signpost"),
-    ("get-started/what-is-docforge.md", "What is DocForge", "info-circle"),
-    ("get-started/install.md", "Install", "download"),
-    ("get-started/quickstart.md", "Quickstart", "lightning"),
-    ("get-started/faq.md", "FAQ", "question-circle"),
-    ("get-started/troubleshooting.md", "Troubleshooting", "wrench"),
+Page = Tuple[str, str, str]
+GET_STARTED_GROUPS: List[Tuple[str, List[Page]]] = [
+    ("", [("getting-started.md", "Overview", "signpost")]),
+    ("First steps", [
+        ("get-started/what-is-docforge.md", "What is DocForge", "info-circle"),
+        ("get-started/install.md", "Install", "download"),
+        ("get-started/quickstart.md", "Quickstart", "lightning"),
+    ]),
+    ("How it works", [
+        ("concepts/core.md", "From draft to document", "cpu"),
+        ("concepts/document-types.md", "Document types and profiles", "file-earmark-text"),
+        ("concepts/stack.md", "Tech stack", "stack"),
+    ]),
+    ("Help", [
+        ("get-started/faq.md", "FAQ", "question-circle"),
+        ("get-started/troubleshooting.md", "Troubleshooting", "wrench"),
+    ]),
 ]
-CONCEPTS: List[Tuple[str, str, str]] = [
-    ("concepts/core.md", "The core", "cpu"),
-    ("concepts/document-types.md", "Document types and profiles", "file-earmark-text"),
-    ("concepts/samples-and-cases.md", "Samples and worked cases", "collection"),
-    ("concepts/stack.md", "Tech stack", "stack"),
+"""Get started in groups, read in order, the same in the sidebar and in the top bar's menu (owner
+review, 2026-12-21): the overview, then First steps, How it works and Help, as Project's groups.
+The page on samples and worked cases opens the Examples section, so Examples is not listed twice."""
+EXAMPLES_MENU: List[Page] = [
+    ("concepts/samples-and-cases.md", "Overview", "info-circle"),
+    ("samples/index.qmd", "Samples", "images"),
+    ("examples.qmd", "Worked cases", "collection"),
 ]
-"""Get started and its Concepts group, the same in the sidebar and in the top bar's menu (owner
-review, 2026-12-20): the concepts sit between Quickstart and FAQ."""
+"""The Examples menu, the same in the sidebar (owner review, 2026-12-21): one word per thing. A
+*sample* is one short document of a type, built on this site; a *worked case* is a site of its
+own with a whole scenario; *Examples* names only the section. The sidebar's Samples lists every
+sample by pack."""
+CORE_SAMPLES = "Core samples"
+"""The samples of the core, the first group of Samples (the core page itself is "From draft to
+document")."""
 
 GUIDE_GROUPS = (
     ("Writing", ["guides/long-documents.md", "guides/callouts.md", "guides/sources-and-citations.md",
@@ -848,14 +854,15 @@ def _sidebar(samples: Optional[List[Sample]] = None) -> List[Any]:
     """The sections of the navbar, in its order: Get started, Packs, Guides, Examples, Reference,
     Project (the common template of the forge sites, Forge Platform site alignment plan)."""
     have = lambda p: (DOCS / p).is_file()  # noqa: E731
-    start = [p for p, _, _ in GET_STARTED if have(p)]
-    concepts = [p for p, _, _ in CONCEPTS if have(p)]
-    split = start.index("get-started/faq.md") if "get-started/faq.md" in start else len(start)
+    # Each entry carries the menu's text, so the sidebar and the top bar name a page alike.
+    start: List[Any] = []
+    for title, pages in GET_STARTED_GROUPS:
+        entries: List[Any] = [{"href": p, "text": t} for p, t, _ in pages if have(p)]
+        start += entries if not title else ([{"section": title, "contents": entries}] if entries else [])
     contents: List[Any] = [
         {
             "section": "Get started",
-            "contents": [*start[:split], *([{"section": "Concepts", "contents": concepts}] if concepts else []),
-                         *start[split:]],
+            "contents": start,
         }
     ]
     packages: List[Any] = []
@@ -890,14 +897,38 @@ def _sidebar(samples: Optional[List[Sample]] = None) -> List[Any]:
 def _examples_section(samples: List[Sample]) -> Dict[str, Any]:
     """The Examples section: the worked cases, then every sample page by package, so a sample's
     page is marked in the sidebar like any other page (owner review, 2026-12-09)."""
-    titles = {p.name: p.display_title for p in _packs()}
-    groups: List[Any] = []
-    for package in [CORE, *titles]:
-        pages = [{"href": f"samples/{s.path}/index.qmd", "text": s.title}
-                 for s in sorted(samples, key=lambda s: s.title.lower()) if s.package == package]
-        if pages:
-            groups.append({"section": "The core" if package == CORE else titles[package], "contents": pages})
-    return {"section": "Examples", "contents": [{"href": "examples.qmd", "text": "Worked cases"}, *groups]}
+    groups = [{"section": title, "contents": [{"href": f"samples/{s.path}/index.qmd", "text": s.title} for s in group]}
+              for _, title, group in sample_groups(samples)]
+    contents: List[Any] = [{"href": published(p) or p, "text": t} for p, t, _ in EXAMPLES_MENU]
+    for entry in contents:
+        if entry["href"] == "samples/index.qmd":
+            entry.update(section=entry.pop("text"), contents=groups)
+    return {"section": "Examples", "contents": contents}
+
+
+def sample_groups(samples: List[Sample]) -> List[Tuple[str, str, List[Sample]]]:
+    """The samples by package, the core's first: (anchor, title, samples sorted by title)."""
+    titles = {CORE: CORE_SAMPLES, **{p.name: p.display_title for p in _packs()}}
+    groups = []
+    for package, title in titles.items():
+        group = sorted((s for s in samples if s.package == package), key=lambda s: s.title.lower())
+        if group:
+            groups.append((package, title, group))
+    return groups
+
+
+def samples_index(samples: List[Sample]) -> str:
+    """The Samples page: every sample, by package, as on each pack's page."""
+    parts = [
+        "---\ntitle: Samples\ndescription: One short invented document per type and template, built "
+        "with this release of DocForge, by pack.\npage-layout: full\n---\n\n"
+        "One short invented document per type and template, built with this release. For whole "
+        "scenarios with many documents, see the [worked cases](../examples.qmd); the "
+        f"[overview](../{published(SAMPLES_AND_CASES) or SAMPLES_AND_CASES}) explains the difference.\n"
+    ]
+    for anchor, title, group in sample_groups(samples):
+        parts.append(f"\n## {title} {{#{anchor}}}\n\n" + _html(_samples_grid(group, 1)))
+    return "\n".join(parts)
 
 
 def _site_paths(item: Any) -> Any:
@@ -911,12 +942,23 @@ def _site_paths(item: Any) -> Any:
     return item
 
 
+SAMPLES_AND_CASES = "concepts/samples-and-cases.md"
+
+
 def _get_started_menu() -> List[Dict[str, Any]]:
-    """The top bar's Get started menu: the sidebar's section, with Concepts as a group."""
-    item = lambda entry: {"text": entry[1], "href": entry[0], "icon": entry[2]}  # noqa: E731
-    split = next((i for i, e in enumerate(GET_STARTED) if e[0] == "get-started/faq.md"), len(GET_STARTED))
-    return [*map(item, GET_STARTED[:split]), {"text": "---"}, {"text": "Concepts"}, *map(item, CONCEPTS),
-            {"text": "---"}, *map(item, GET_STARTED[split:])]
+    """The top bar's Get started menu: the sidebar's section, its groups under headings."""
+    menu: List[Dict[str, Any]] = []
+    for title, pages in GET_STARTED_GROUPS:
+        if menu:
+            menu.append({"text": "---"})
+        if title:
+            menu.append({"text": title})
+        menu += [{"text": t, "href": p, "icon": i} for p, t, i in pages]
+    return menu
+
+
+def _examples_menu() -> List[Dict[str, Any]]:
+    return [{"text": t, "href": published(p) or p, "icon": i} for p, t, i in EXAMPLES_MENU]
 
 
 def site_config(samples: Optional[List[Sample]] = None, project: Optional[Dict[str, Any]] = None) -> str:
@@ -955,7 +997,7 @@ def site_config(samples: Optional[List[Sample]] = None, project: Optional[Dict[s
                     {"text": "Write a pack", "href": "packs/authoring.md", "icon": "puzzle"},
                 ],
             },
-            {"text": "Examples", "href": "examples.qmd", "icon": "collection"},
+            {"text": "Examples", "icon": "collection", "menu": _examples_menu()},
             {
                 "text": "Reference",
                 "icon": "journal-code",
@@ -1063,7 +1105,7 @@ def build_site(out: Path, log=print) -> Dict[str, int]:
         if relative == "concepts/core.md":
             core = [s for s in samples if s.package == CORE]
             if core:
-                after = ("\n## Samples of the core\n\nTwo invented documents that show what every pack "
+                after = (f"\n## {CORE_SAMPLES}\n\nTwo invented documents that show what every pack "
                          "shares: cover, contents, lists of figures and tables, glossary and annexes.\n"
                          + _html(_samples_grid(core, 1)))
         match = re.fullmatch(r"packs/([^/]+)/index\.md", relative)
@@ -1096,6 +1138,7 @@ def build_site(out: Path, log=print) -> Dict[str, int]:
         sample_qmd = sample_page(sample, out)
         if sample_qmd:
             pages[out / "samples" / sample.path / "index.qmd"] = sample_qmd
+    pages[out / "samples" / "index.qmd"] = samples_index(samples)
     pages[out / "types" / "index.qmd"] = types_index()
     pages[out / "404.qmd"] = NOT_FOUND
     # Roadmap, releases, status, changelog, decisions, security, licences and dependencies, from

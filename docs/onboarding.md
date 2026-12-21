@@ -29,7 +29,7 @@ them all.
 1. [Architecture](architecture.md): the layers and how a draft becomes a release.
 2. [Codebase guide](codebase-guide.md): where each thing lives and where to
    make a common change.
-3. [The core](concepts/core.md) and [Packs](concepts/packages.md): the
+3. [From draft to document](concepts/core.md) and [Packs](concepts/packages.md): the
    user's view of the same parts.
 4. `AGENTS.md`: the rules for agents, which are also good rules for people
    (writing rules, never inventing facts in samples).

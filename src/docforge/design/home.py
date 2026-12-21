@@ -40,6 +40,25 @@ def _cover_style(colour: Optional[str]) -> str:
     return f' style="--cover: {_text(colour)}; background: {_text(colour)}"' if colour else ""
 
 
+def shelf_card(*, href: str, kicker: str, title: str, heading: str, chips: Sequence[str], text: str,
+               links: Sequence[tuple[str, str]], colour: Optional[str] = None, classes: str = "") -> str:
+    """A card of the platform's Library (forge-platform ``library.html``): a book cover on the left
+    (a small label, the name at its foot), then the chips, the title, one line and the links. The
+    same card lists books, products, packs and example sites (owner review, 2026-12-21); cards sit
+    in a ``site-shelf`` grid. The classes are generic, so the card can move to DesignForge (F2)."""
+    chip_html = "".join(f'<span class="site-tag">{_text(c)}</span>' for c in chips if c)
+    link_html = "".join(f'<a href="{_text(h)}">{_text(t)}</a>' for t, h in links)
+    return (
+        f'<article class="site-card site-book{" " + classes if classes else ""}">'
+        f'<a class="site-book-cover" href="{_text(href)}"{_cover_style(colour)}>'
+        f"<small>{_text(kicker)}</small><strong>{_text(title)}</strong></a>"
+        f'<div class="site-book-body"><div class="site-chips">{chip_html}</div>'
+        f'<h3><a href="{_text(href)}">{_text(heading)}</a></h3>'
+        + (f"<p>{_text(text)}</p>" if text else "")
+        + f'<div class="site-book-links">{link_html}</div></div></article>'
+    )
+
+
 def cover_card(*, href: str, kicker: str, title: str, foot: str, body: str, colour: Optional[str] = None,
                classes: str = "", attrs: str = "") -> str:
     """A card with a cover on the left, on the Handbook Hub's ``card.html`` pattern.
