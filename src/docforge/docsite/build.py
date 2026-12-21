@@ -850,8 +850,8 @@ def _sidebar(samples: Optional[List[Sample]] = None) -> List[Any]:
     # Each entry carries the menu's text, so the sidebar and the top bar name a page alike.
     start: List[Any] = []
     for title, pages in GET_STARTED_GROUPS:
-        items = [{"href": p, "text": t} for p, t, _ in pages if have(p)]
-        start += items if not title else ([{"section": title, "contents": items}] if items else [])
+        entries: List[Any] = [{"href": p, "text": t} for p, t, _ in pages if have(p)]
+        start += entries if not title else ([{"section": title, "contents": entries}] if entries else [])
     contents: List[Any] = [
         {
             "section": "Get started",
