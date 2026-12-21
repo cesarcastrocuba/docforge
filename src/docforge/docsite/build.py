@@ -812,11 +812,11 @@ GET_STARTED: List[Tuple[str, str, str]] = [
 CONCEPTS: List[Tuple[str, str, str]] = [
     ("concepts/core.md", "The core", "cpu"),
     ("concepts/document-types.md", "Document types and profiles", "file-earmark-text"),
-    ("concepts/samples-and-cases.md", "Samples and worked cases", "collection"),
     ("concepts/stack.md", "Tech stack", "stack"),
 ]
-"""Get started and its Concepts group, the same in the sidebar and in the top bar's menu (owner
-review, 2026-12-20): the concepts sit between Quickstart and FAQ."""
+"""Get started and its "How it works" group, the same in the sidebar and in the top bar's menu
+(owner review, 2026-12-20): between Quickstart and FAQ. The page on samples and worked cases opens
+the Examples section, so Examples is not listed twice."""
 
 GUIDE_GROUPS = (
     ("Writing", ["guides/long-documents.md", "guides/callouts.md", "guides/sources-and-citations.md",
@@ -854,7 +854,7 @@ def _sidebar(samples: Optional[List[Sample]] = None) -> List[Any]:
     contents: List[Any] = [
         {
             "section": "Get started",
-            "contents": [*start[:split], *([{"section": "Concepts", "contents": concepts}] if concepts else []),
+            "contents": [*start[:split], *([{"section": HOW_IT_WORKS, "contents": concepts}] if concepts else []),
                          *start[split:]],
         }
     ]
@@ -897,7 +897,8 @@ def _examples_section(samples: List[Sample]) -> Dict[str, Any]:
                  for s in sorted(samples, key=lambda s: s.title.lower()) if s.package == package]
         if pages:
             groups.append({"section": "The core" if package == CORE else titles[package], "contents": pages})
-    return {"section": "Examples", "contents": [{"href": "examples.qmd", "text": "Worked cases"}, *groups]}
+    about = [published(SAMPLES_AND_CASES)] if published(SAMPLES_AND_CASES) else []
+    return {"section": "Examples", "contents": [{"href": "examples.qmd", "text": "Worked cases"}, *about, *groups]}
 
 
 def _site_paths(item: Any) -> Any:
@@ -911,11 +912,15 @@ def _site_paths(item: Any) -> Any:
     return item
 
 
+HOW_IT_WORKS = "How it works"
+SAMPLES_AND_CASES = "concepts/samples-and-cases.md"
+
+
 def _get_started_menu() -> List[Dict[str, Any]]:
-    """The top bar's Get started menu: the sidebar's section, with Concepts as a group."""
+    """The top bar's Get started menu: the sidebar's section, with "How it works" as a group."""
     item = lambda entry: {"text": entry[1], "href": entry[0], "icon": entry[2]}  # noqa: E731
     split = next((i for i, e in enumerate(GET_STARTED) if e[0] == "get-started/faq.md"), len(GET_STARTED))
-    return [*map(item, GET_STARTED[:split]), {"text": "---"}, {"text": "Concepts"}, *map(item, CONCEPTS),
+    return [*map(item, GET_STARTED[:split]), {"text": "---"}, {"text": HOW_IT_WORKS}, *map(item, CONCEPTS),
             {"text": "---"}, *map(item, GET_STARTED[split:])]
 
 

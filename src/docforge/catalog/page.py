@@ -9,6 +9,7 @@ network request.
 
 from __future__ import annotations
 
+import re
 from html import escape
 from importlib.metadata import PackageNotFoundError, version
 from typing import Any, Dict
@@ -46,33 +47,39 @@ def site_label(pack_title: str) -> str:
     return f"{pack_title} examples"
 
 
+def _cover_title(title: str) -> str:
+    """The short name on a small cover: "DocForge enterprise architecture examples" is
+    "Enterprise architecture"."""
+    short = re.sub(r"^DocForge\s+|\s+examples$", "", str(title), flags=re.I).strip() or str(title)
+    return short[:1].upper() + short[1:]
+
+
 def _card(entry: Dict[str, Any], pack, index: int, depth: str) -> str:
+    """An example site as a compact card ("ficha"), as the platform's Library and the pack cards:
+    a small cover, chips, title, one line and the links (owner review, 2026-12-20). The cases and
+    their document types are on the site itself."""
     from docforge.design.home import cover_card, cover_hue
 
     release = entry["release"]
     count = sum(len(case.get("documents", [])) for case in entry["cases"])
-    types = sorted({d["type"] for case in entry["cases"] for d in case.get("documents", [])})
-    tags = "".join(f'<span class="df-tag">{_esc(t)}</span>' for t in types)
+    cases = len(entry["cases"])
+    chips = [release["version"], f"{cases} {'case' if cases == 1 else 'cases'}",
+             f"{count} {'document' if count == 1 else 'documents'}", _licence(entry.get("licence", ""))]
     links = [f'<a href="{_esc(entry["site_url"])}">Open the site</a>']
     if entry.get("download"):
-        links.append(f'<a href="{_esc(entry["download"])}">Download all (zip)</a>')
+        links.append(f'<a href="{_esc(entry["download"])}">Download (zip)</a>')
     links.append(f'<a href="{_esc(entry["repository"])}">GitHub</a>')
     # Inside the card, not beside the section title (owner review, round 3).
-    links.append(f'<a href="{depth}packs/{_esc(pack.name)}/index.html">What the {_esc(pack.display_title)} pack does</a>')
-    cases = "".join(f"<li>{_esc(case['title'])}</li>" for case in entry["cases"])
+    links.append(f'<a href="{depth}packs/{_esc(pack.name)}/index.html">The {_esc(pack.display_title)} pack</a>')
     body = (
+        f'<div class="df-chips">{"".join(f"<span>{_esc(c)}</span>" for c in chips if c)}</div>'
         f'<h3><a href="{_esc(entry["site_url"])}">{_esc(entry["title"])}</a></h3>'
-        f'<div class="df-meta">{_esc(release["version"])} · {_esc(release.get("published_at", ""))} · '
-        f'DocForge {_esc(entry.get("docforge", ""))} · {_esc(_licence(entry.get("licence", "")))} · '
-        f'{len(entry["cases"])} cases · {count} documents</div>'
         f"<p>{_esc(entry['summary'])}</p>"
-        f'<details class="df-cases"><summary>The {len(entry["cases"])} cases</summary><ul>{cases}</ul></details>'
-        f'<div class="df-tags">{tags}</div>'
         f'<div class="df-links">{"".join(links)}</div>'
     )
     return cover_card(
-        href=entry["site_url"], kicker=site_label(pack.display_title), title=entry["title"],
-        foot=release["version"], body=body, colour=cover_hue(index), classes=f"df-pack-{pack.name}",
+        href=entry["site_url"], kicker="Examples", title=_cover_title(entry["title"]),
+        foot=release["version"], body=body, colour=cover_hue(index), classes=f"df-pack-{pack.name} df-ficha",
     )
 
 
@@ -93,7 +100,7 @@ def examples_page(catalog: Dict[str, Any], depth: str = "") -> str:
         members = [e for e in repositories if e["family"] == family]
         cards = "".join(_card(e, pack, repositories.index(e), depth) for e in members)
         parts.append(f"## {site_label(pack.display_title)} {{#{_esc(pack.name)}}}\n\n"
-                     f"```{{=html}}\n<div class=\"df-cards\">{cards}</div>\n```")
+                     f"```{{=html}}\n<div class=\"df-cards df-cards-3\">{cards}</div>\n```")
     if not repositories:
         parts.append("No example site has been released yet.")
     without = [p.display_title for p in load_packs() if not (p.family and p.family.id in present)]

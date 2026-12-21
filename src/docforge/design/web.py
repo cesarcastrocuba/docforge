@@ -160,25 +160,49 @@ def drawer_links(html: str) -> List[Tuple[str, str]]:
 _MENU = re.compile(r'<a class="nav-link dropdown-toggle"[^>]*>.*?<span class="menu-text">(.*?)</span>\s*</a>\s*'
                    r'<ul class="dropdown-menu[^"]*"[^>]*>(.*?)</ul>', re.S)
 _MENU_ITEM = re.compile(r'<a class="dropdown-item" href="([^"]+)"[^>]*>.*?<span class="dropdown-text">(.*?)</span>', re.S)
+_PLAIN = re.compile(r'<a class="nav-link(?! dropdown-toggle)[^"]*" href="([^"]+)"[^>]*>(.*?)</a>', re.S)
+
+Drawer = List[Tuple[str, List[Tuple[str, str]]]]
 
 
-def drawer_menus(html: str) -> List[Tuple[str, List[Tuple[str, str]]]]:
-    """The navbar's drop-down menus (Get started, Packs, ... Forges), each with its links, so the
-    phone drawer offers what the desktop bar does (owner review, 2026-12-20: on the home the
-    drawer showed only the plain links)."""
-    menus: List[Tuple[str, List[Tuple[str, str]]]] = []
+def drawer_entries(html: str) -> Drawer:
+    """The navbar's entries in its order, for the phone drawer: a drop-down menu is (label, its
+    links); a plain link (Examples, Source) is ("", [that link]). The drawer then reads as the
+    desktop bar does (owner review, 2026-12-20)."""
+    found: List[Tuple[int, str, List[Tuple[str, str]]]] = []
     for start, end, switcher in _lists(html):
         if switcher:
             continue
-        for label, body in _MENU.findall(html[start:end]):
-            items = [(site_chrome.plain_text(text), unescape(href)) for href, text in _MENU_ITEM.findall(body)]
+        segment = html[start:end]
+        menus = list(_MENU.finditer(segment))
+        for match in menus:
+            items = [(site_chrome.plain_text(t), unescape(h)) for h, t in _MENU_ITEM.findall(match.group(2))]
             if items:
-                menus.append((site_chrome.plain_text(label), items))
-    return menus
+                found.append((start + match.start(), site_chrome.plain_text(match.group(1)), items))
+        for match in _PLAIN.finditer(segment):
+            if any(m.start() <= match.start() < m.end() for m in menus):
+                continue
+            body = re.sub(r'<span class="(?:visually-hidden|star-count)"[^>]*>.*?</span>', "", match.group(2), flags=re.S)
+            text = site_chrome.plain_text(body)
+            if text and match.group(1) != "#":
+                found.append((start + match.start(), "", [(text, unescape(match.group(1)))]))
+    return [(label, items) for _, label, items in sorted(found, key=lambda f: f[0])]
 
 
-def _drawer_menus(menus: List[Tuple[str, List[Tuple[str, str]]]]) -> str:
-    return "".join(site_chrome.site_links(items, label, icons=False) for label, items in menus)
+def drawer_menus(html: str) -> Drawer:
+    """The navbar's drop-down menus only, each with its links."""
+    return [entry for entry in drawer_entries(html) if entry[0]]
+
+
+def _block(label: str, items: List[Tuple[str, str]]) -> str:
+    """One group of the drawer; a plain link has no label and keeps its icon (Source: GitHub)."""
+    if label:
+        return site_chrome.site_links(items, label, icons=False)
+    return site_chrome.site_links(items, "").replace('<p class="handbook-site-links-label"></p>', "", 1)
+
+
+def _is_source(entry: Tuple[str, List[Tuple[str, str]]]) -> bool:
+    return not entry[0] and entry[1][0][1].startswith("https://github.com/")
 
 
 def _plain_switcher(html: str) -> str:
@@ -236,11 +260,27 @@ def chrome_page(html: str) -> str:
         return html
     title = _site_title(html)
     links = drawer_links(html)
-    menus = drawer_menus(html)
+    entries = drawer_entries(html)
+    # The site's own entries in the bar's order, then the source and the other sites.
+    tail = [e for e in entries if _is_source(e) or e[0] == site_chrome.FAMILY_MENU]
+    own = [e for e in entries if e not in tail]
+    switcher = any(is_switcher for _, _, is_switcher in _lists(html))
     if 'id="quarto-sidebar"' in html and 'class="sidebar-menu-container"' in html:
-        # The sidebar already lists the site's own sections: the drawer adds the other sites.
-        menus = [m for m in menus if m[0] == site_chrome.FAMILY_MENU]
         html = pack_marks(site_chrome.apply_book_chrome(html))
+        # The sidebar lists the site's own sections, so the drawer opens on them; the bar's other
+        # links (Source; a case site's links to DocForge) and the Forges follow under them. A link
+        # the sidebar already has (Examples) is not repeated (owner review, 2026-12-20).
+        listed = set(re.findall(r'<a href="([^"]+)" class="sidebar-(?:item-text sidebar-)?link', html))
+        kept = [link for link in links if link[1] not in listed]
+        family = [e for e in tail if e[0] == site_chrome.FAMILY_MENU]
+        bottom = (site_chrome.site_links(kept, title) if kept else "") + "".join(_block(*e) for e in family)
+        html = _SITE_LINKS.sub("", html, count=1)
+        start = html.find('<nav id="quarto-sidebar"')
+        end = site_chrome._balanced(html, start, "nav") if start >= 0 else -1  # noqa: SLF001 - toolkit helper
+        if end > 0:
+            close = html.rfind("</nav>", start, end)
+            html = html[:close] + bottom + html[close:]
+        return _plain_switcher(_source_icon(_one_title(_site_hero(html))))
     else:
         home = _home_href(html) or "index.html"
         html = site_chrome.apply_portal_chrome(html, current=None, groups=(), order=(), site=links)
@@ -248,7 +288,8 @@ def chrome_page(html: str) -> str:
         # The portal bar names the Hub and links its index; here it is this site's home.
         html = html.replace('href="index.html" title="Handbook Hub">Handbook Hub</a>',
                             f'href="{home}" title="{escape(title)}">{escape(title)}</a>', 1)
-    html = _SITE_LINKS.sub(lambda m: site_chrome.site_links(links, title) + _drawer_menus(menus), html, count=1)
+    html = _SITE_LINKS.sub(lambda m: "".join(_block(*e) for e in own + tail) if entries and not switcher
+                           else site_chrome.site_links(links, title), html, count=1)
     return _plain_switcher(_source_icon(_one_title(_site_hero(html))))
 
 

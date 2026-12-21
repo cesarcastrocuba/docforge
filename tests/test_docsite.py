@@ -486,7 +486,9 @@ def test_every_sample_page_is_in_the_examples_section(site):
     examples = config["website"]["sidebar"]["contents"][3]
     assert examples["section"] == "Examples"
     assert examples["contents"][0]["href"] == "examples.qmd"
-    hrefs = [page["href"] for group in examples["contents"][1:] for page in group["contents"]]
+    # The page on samples and worked cases opens the section (it left Get started, 2026-12-20).
+    assert examples["contents"][1] == "concepts/samples-and-cases.md"
+    hrefs = [page["href"] for group in examples["contents"][2:] for page in group["contents"]]
     pages = sorted(p.relative_to(site).as_posix() for p in (site / "samples").rglob("index.qmd"))
     assert sorted(hrefs) == pages
 
@@ -523,14 +525,13 @@ def test_get_started_reads_in_order_and_every_page_is_on_the_site(site):
     assert section["section"] == "Get started"
     assert section["contents"][:4] == ["getting-started.md", "get-started/what-is-docforge.md",
                                        "get-started/install.md", "get-started/quickstart.md"]
-    assert section["contents"][4] == {"section": "Concepts", "contents": [
-        "concepts/core.md", "concepts/document-types.md", "concepts/samples-and-cases.md", "concepts/stack.md"]}
+    assert section["contents"][4] == {"section": "How it works", "contents": [
+        "concepts/core.md", "concepts/document-types.md", "concepts/stack.md"]}
     assert section["contents"][-2:] == ["get-started/faq.md", "get-started/troubleshooting.md"]
     # The top bar's menu lists the same pages in the same order (owner review, 2026-12-20).
     menu = config["website"]["navbar"]["right"][0]["menu"]
-    assert [i["text"] for i in menu] == ["Overview", "What is DocForge", "Install", "Quickstart", "---", "Concepts",
-                                         "The core", "Document types and profiles", "Samples and worked cases",
-                                         "Tech stack", "---", "FAQ", "Troubleshooting"]
+    assert [i["text"] for i in menu] == ["Overview", "What is DocForge", "Install", "Quickstart", "---", "How it works",
+                                         "The core", "Document types and profiles", "Tech stack", "---", "FAQ", "Troubleshooting"]
     flat = [*section["contents"][:4], *section["contents"][4]["contents"], *section["contents"][5:]]
     assert [i["href"] for i in menu if "href" in i] == flat
     assert all((site / i["href"]).is_file() and i["icon"] for i in menu if "href" in i)
