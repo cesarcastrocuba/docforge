@@ -55,32 +55,24 @@ def _cover_title(title: str) -> str:
 
 
 def _card(entry: Dict[str, Any], pack, index: int, depth: str) -> str:
-    """An example site as a compact card ("ficha"), as the platform's Library and the pack cards:
-    a small cover, chips, title, one line and the links (owner review, 2026-12-20). The cases and
-    their document types are on the site itself."""
-    from docforge.design.home import cover_card, cover_hue
+    """An example site as a card of the platform's Library: a cover, chips, title, one line and
+    the links (owner review, 2026-12-21). Its cases and document types are on the site itself."""
+    from docforge.design.home import cover_hue, shelf_card
 
     release = entry["release"]
     count = sum(len(case.get("documents", [])) for case in entry["cases"])
     cases = len(entry["cases"])
     chips = [release["version"], f"{cases} {'case' if cases == 1 else 'cases'}",
              f"{count} {'document' if count == 1 else 'documents'}", _licence(entry.get("licence", ""))]
-    links = [f'<a href="{_esc(entry["site_url"])}">Open the site</a>']
+    links = [("Open the site", entry["site_url"])]
     if entry.get("download"):
-        links.append(f'<a href="{_esc(entry["download"])}">Download (zip)</a>')
-    links.append(f'<a href="{_esc(entry["repository"])}">GitHub</a>')
+        links.append(("Download (zip)", entry["download"]))
+    links.append(("GitHub", entry["repository"]))
     # Inside the card, not beside the section title (owner review, round 3).
-    links.append(f'<a href="{depth}packs/{_esc(pack.name)}/index.html">The {_esc(pack.display_title)} pack</a>')
-    body = (
-        f'<div class="df-chips">{"".join(f"<span>{_esc(c)}</span>" for c in chips if c)}</div>'
-        f'<h3><a href="{_esc(entry["site_url"])}">{_esc(entry["title"])}</a></h3>'
-        f"<p>{_esc(entry['summary'])}</p>"
-        f'<div class="df-links">{"".join(links)}</div>'
-    )
-    return cover_card(
-        href=entry["site_url"], kicker="Examples", title=_cover_title(entry["title"]),
-        foot=release["version"], body=body, colour=cover_hue(index), classes=f"df-pack-{pack.name} df-ficha",
-    )
+    links.append((f"The {pack.display_title} pack", f"{depth}packs/{pack.name}/index.html"))
+    return shelf_card(href=entry["site_url"], kicker=f"Examples · {release['version']}",
+                      title=_cover_title(entry["title"]), heading=entry["title"], chips=chips,
+                      text=entry["summary"], links=links, colour=cover_hue(index), classes=f"df-pack-{pack.name}")
 
 
 def examples_page(catalog: Dict[str, Any], depth: str = "") -> str:
@@ -100,7 +92,7 @@ def examples_page(catalog: Dict[str, Any], depth: str = "") -> str:
         members = [e for e in repositories if e["family"] == family]
         cards = "".join(_card(e, pack, repositories.index(e), depth) for e in members)
         parts.append(f"## {site_label(pack.display_title)} {{#{_esc(pack.name)}}}\n\n"
-                     f"```{{=html}}\n<div class=\"df-cards df-cards-3\">{cards}</div>\n```")
+                     f"```{{=html}}\n<div class=\"site-shelf\">{cards}</div>\n```")
     if not repositories:
         parts.append("No example site has been released yet.")
     without = [p.display_title for p in load_packs() if not (p.family and p.family.id in present)]

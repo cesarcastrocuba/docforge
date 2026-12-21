@@ -176,9 +176,15 @@ def drawer_entries(html: str) -> Drawer:
         segment = html[start:end]
         menus = list(_MENU.finditer(segment))
         for match in menus:
-            items = [(site_chrome.plain_text(t), unescape(h)) for h, t in _MENU_ITEM.findall(match.group(2))]
-            if items:
-                found.append((start + match.start(), site_chrome.plain_text(match.group(1)), items))
+            label = site_chrome.plain_text(match.group(1))
+            # A menu's headings (Get started > First steps) become groups of their own.
+            parts = re.split(r'<li class="dropdown-header">(.*?)</li>', match.group(2), flags=re.S)
+            for index in range(0, len(parts), 2):
+                items = [(site_chrome.plain_text(t), unescape(h)) for h, t in _MENU_ITEM.findall(parts[index])]
+                heading = site_chrome.plain_text(parts[index - 1]) if index else ""
+                if items:
+                    name = f"{label} · {heading}" if heading else label
+                    found.append((start + match.start() + index, name, items))
         for match in _PLAIN.finditer(segment):
             if any(m.start() <= match.start() < m.end() for m in menus):
                 continue

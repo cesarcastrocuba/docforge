@@ -357,40 +357,28 @@ def _samples_grid(samples: List[Sample], depth: int) -> str:
 
 
 def _pack_card(pack, reference, samples: List[Sample], depth: int = 0) -> str:
-    """A pack as a card, like a repository on the hub: a cover in its colour and its facts."""
-    from docforge.design.home import cover_card
+    """A pack as a card of the platform's Library: a cover in its colour, chips, title, one line
+    and the links (owner review, 2026-12-21)."""
+    from docforge.design.home import shelf_card
 
     types = list(pack.doc_types)
-    templates = sorted({t for name in types for t in templates_of(pack, name)})
     worked = [e for e in example_sites(pack.name)]
-    facts = [f"{len(types)} {'type' if len(types) == 1 else 'types'}"]
-    if templates:
-        facts.append(f"{len(templates)} {'template' if len(templates) == 1 else 'templates'}")
     count = sum(1 for s in samples if s.package == pack.name)
-    facts.append(f"{count} {'sample' if count == 1 else 'samples'}")
+    chips = [f"{len(types)} {'type' if len(types) == 1 else 'types'}", f"{count} {'sample' if count == 1 else 'samples'}"]
+    if worked:
+        chips.append(f"{len(worked)} worked {'case site' if len(worked) == 1 else 'case sites'}")
     up = "../" * depth
     page = f"{up}packs/{pack.name}/index.html"
-    # A compact card, as the platform's Library: chips, title, one line and the links (owner
-    # review, 2026-12-20). The type list and the templates stay on the pack's page.
-    chips = [facts[0], facts[-1]] + ([f"{len(worked)} worked {'case' if len(worked) == 1 else 'cases'}"] if worked else [])
-    links = [f'<a href="{page}">Overview</a>']
-    if worked:
-        links.append(f'<a href="{up}examples.html">Worked cases</a>')
-    body = (
-        f'<div class="df-chips">{"".join(f"<span>{escape(c)}</span>" for c in chips)}</div>'
-        f'<h3><a href="{page}">{escape(pack.display_title)}</a></h3>'
-        f"<p>{escape(pack.description or '')}</p>"
-        f'<div class="df-links">{"".join(links)}</div>'
-    )
+    links = [("Overview", page)] + ([("Worked cases", f"{up}examples.html")] if worked else [])
     colour = pack.site.colour if pack.site else None
-    return cover_card(href=page, kicker="Pack", title=pack.display_title, foot=facts[0], body=body,
-                      colour=colour, classes=f"df-pack-{pack.name} df-ficha")
+    return shelf_card(href=page, kicker="Pack", title=pack.display_title, heading=pack.display_title, chips=chips,
+                      text=pack.description or "", links=links, colour=colour, classes=f"df-pack-{pack.name}")
 
 
 def package_cards(samples: List[Sample], depth: int = 0) -> str:
     """Every pack as a card, in the hub's card grid."""
     reference = _reference()
-    return '<div class="df-cards df-cards-3">' + "".join(_pack_card(p, reference, samples, depth) for p in _packs()) + "</div>"
+    return '<div class="site-shelf">' + "".join(_pack_card(p, reference, samples, depth) for p in _packs()) + "</div>"
 
 
 def phase_slug(title: str) -> str:
@@ -801,22 +789,33 @@ def label_frontmatter(text: str) -> str:
 
 
 # The Get started section, in reading order (Forge Platform site alignment plan, F1).
-GET_STARTED: List[Tuple[str, str, str]] = [
-    ("getting-started.md", "Overview", "signpost"),
-    ("get-started/what-is-docforge.md", "What is DocForge", "info-circle"),
-    ("get-started/install.md", "Install", "download"),
-    ("get-started/quickstart.md", "Quickstart", "lightning"),
-    ("get-started/faq.md", "FAQ", "question-circle"),
-    ("get-started/troubleshooting.md", "Troubleshooting", "wrench"),
+Page = Tuple[str, str, str]
+GET_STARTED_GROUPS: List[Tuple[str, List[Page]]] = [
+    ("", [("getting-started.md", "Overview", "signpost")]),
+    ("First steps", [
+        ("get-started/what-is-docforge.md", "What is DocForge", "info-circle"),
+        ("get-started/install.md", "Install", "download"),
+        ("get-started/quickstart.md", "Quickstart", "lightning"),
+    ]),
+    ("How it works", [
+        ("concepts/core.md", "The core", "cpu"),
+        ("concepts/document-types.md", "Document types and profiles", "file-earmark-text"),
+        ("concepts/stack.md", "Tech stack", "stack"),
+    ]),
+    ("Help", [
+        ("get-started/faq.md", "FAQ", "question-circle"),
+        ("get-started/troubleshooting.md", "Troubleshooting", "wrench"),
+    ]),
 ]
-CONCEPTS: List[Tuple[str, str, str]] = [
-    ("concepts/core.md", "The core", "cpu"),
-    ("concepts/document-types.md", "Document types and profiles", "file-earmark-text"),
-    ("concepts/stack.md", "Tech stack", "stack"),
+"""Get started in groups, read in order, the same in the sidebar and in the top bar's menu (owner
+review, 2026-12-21): the overview, then First steps, How it works and Help, as Project's groups.
+The page on samples and worked cases opens the Examples section, so Examples is not listed twice."""
+EXAMPLES_MENU: List[Page] = [
+    ("examples.qmd", "Worked cases", "collection"),
+    ("concepts/samples-and-cases.md", "Samples and worked cases", "images"),
 ]
-"""Get started and its "How it works" group, the same in the sidebar and in the top bar's menu
-(owner review, 2026-12-20): between Quickstart and FAQ. The page on samples and worked cases opens
-the Examples section, so Examples is not listed twice."""
+"""The Examples menu: the worked cases and the page on how samples and cases work. The sidebar
+lists the same pages, then every sample by pack."""
 
 GUIDE_GROUPS = (
     ("Writing", ["guides/long-documents.md", "guides/callouts.md", "guides/sources-and-citations.md",
@@ -849,14 +848,14 @@ def _sidebar(samples: Optional[List[Sample]] = None) -> List[Any]:
     Project (the common template of the forge sites, Forge Platform site alignment plan)."""
     have = lambda p: (DOCS / p).is_file()  # noqa: E731
     # Each entry carries the menu's text, so the sidebar and the top bar name a page alike.
-    start = [{"href": p, "text": t} for p, t, _ in GET_STARTED if have(p)]
-    concepts = [{"href": p, "text": t} for p, t, _ in CONCEPTS if have(p)]
-    split = next((i for i, e in enumerate(start) if e["href"] == "get-started/faq.md"), len(start))
+    start: List[Any] = []
+    for title, pages in GET_STARTED_GROUPS:
+        items = [{"href": p, "text": t} for p, t, _ in pages if have(p)]
+        start += items if not title else ([{"section": title, "contents": items}] if items else [])
     contents: List[Any] = [
         {
             "section": "Get started",
-            "contents": [*start[:split], *([{"section": HOW_IT_WORKS, "contents": concepts}] if concepts else []),
-                         *start[split:]],
+            "contents": start,
         }
     ]
     packages: List[Any] = []
@@ -898,7 +897,7 @@ def _examples_section(samples: List[Sample]) -> Dict[str, Any]:
                  for s in sorted(samples, key=lambda s: s.title.lower()) if s.package == package]
         if pages:
             groups.append({"section": "The core" if package == CORE else titles[package], "contents": pages})
-    about = [published(SAMPLES_AND_CASES)] if published(SAMPLES_AND_CASES) else []
+    about = [{"href": published(SAMPLES_AND_CASES), "text": "Samples and worked cases"}] if published(SAMPLES_AND_CASES) else []
     return {"section": "Examples", "contents": [{"href": "examples.qmd", "text": "Worked cases"}, *about, *groups]}
 
 
@@ -913,16 +912,23 @@ def _site_paths(item: Any) -> Any:
     return item
 
 
-HOW_IT_WORKS = "How it works"
 SAMPLES_AND_CASES = "concepts/samples-and-cases.md"
 
 
 def _get_started_menu() -> List[Dict[str, Any]]:
-    """The top bar's Get started menu: the sidebar's section, with "How it works" as a group."""
-    item = lambda entry: {"text": entry[1], "href": entry[0], "icon": entry[2]}  # noqa: E731
-    split = next((i for i, e in enumerate(GET_STARTED) if e[0] == "get-started/faq.md"), len(GET_STARTED))
-    return [*map(item, GET_STARTED[:split]), {"text": "---"}, {"text": HOW_IT_WORKS}, *map(item, CONCEPTS),
-            {"text": "---"}, *map(item, GET_STARTED[split:])]
+    """The top bar's Get started menu: the sidebar's section, its groups under headings."""
+    menu: List[Dict[str, Any]] = []
+    for title, pages in GET_STARTED_GROUPS:
+        if menu:
+            menu.append({"text": "---"})
+        if title:
+            menu.append({"text": title})
+        menu += [{"text": t, "href": p, "icon": i} for p, t, i in pages]
+    return menu
+
+
+def _examples_menu() -> List[Dict[str, Any]]:
+    return [{"text": t, "href": published(p) or p, "icon": i} for p, t, i in EXAMPLES_MENU]
 
 
 def site_config(samples: Optional[List[Sample]] = None, project: Optional[Dict[str, Any]] = None) -> str:
@@ -961,7 +967,7 @@ def site_config(samples: Optional[List[Sample]] = None, project: Optional[Dict[s
                     {"text": "Write a pack", "href": "packs/authoring.md", "icon": "puzzle"},
                 ],
             },
-            {"text": "Examples", "href": "examples.qmd", "icon": "collection"},
+            {"text": "Examples", "icon": "collection", "menu": _examples_menu()},
             {
                 "text": "Reference",
                 "icon": "journal-code",

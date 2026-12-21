@@ -11,8 +11,9 @@ shows them after the changes below, which are not released yet.
 - Second site review (owner review, 2026-12-20): the phone drawer follows the bar's order (the
   home) or opens on the sidebar's sections, with Source and the Forges under them and no link
   twice; Get started's group is "How it works" and the page on samples and worked cases opens
-  the Examples section; the Examples page shows each example site as a compact card, as the
-  packs; a compact card keeps its cover and chips side by side and its text across the card.
+  the Examples section; Examples is a menu (Worked cases, Samples and worked cases); Get started
+  has groups (First steps, How it works, Help) in both menus and in the phone drawer; packs and
+  example sites use the platform Library's card (`site-shelf`, `site-book`).
 - Site review fixes (owner review, 2026-12-20): the phone drawer of the home lists every menu
   and the Forges; the collapsed bar keeps the theme switch beside search; Get started is the same
   in the sidebar and the top bar, with a Concepts group; All document types moves from Reference
