@@ -8,6 +8,8 @@ shows them after the changes below, which are not released yet.
 
 ### Changed
 
+- DesignForge pinned at v0.16.1 (owner review, 2026-12-21): up to 991.98 px wide the site shows
+  the phone bar and the left drawer, not Quarto's drop-down menu and its second breadcrumb bar.
 - The site is built on the common template of the forge sites (`DOC-DEC-002`, Forge Platform site
   alignment plan, phase F2): `_quarto.yml` comes from CoreForge's `coreforge.quartosite` (the top
   bar and the sidebar from the same sections), the Project pages from `coreforge.projectsite`, and
