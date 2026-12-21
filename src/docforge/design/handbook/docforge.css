@@ -288,3 +288,18 @@ div.callout.callout-caution { border-left-color: var(--callout-caution-accent); 
 .site-book-body p { margin: 0; font-size: .92rem; line-height: 1.5; color: var(--muted); }
 .site-book-links { margin-top: auto; display: flex; flex-wrap: wrap; gap: .4rem 1rem; font-size: .9rem; font-weight: 600; }
 .site-book .site-chips { gap: .35rem; }
+
+/* Phone drawer (owner review, 2026-12-21): it scrolls when its links outgrow the screen, and a
+   menu's headings (Get started > First steps, How it works, Help) are sub-groups under the
+   menu's name instead of repeating it. */
+@media (max-width: 767.98px) {
+  .handbook-guide-sidebar { overflow-y: auto; overscroll-behavior: contain; }
+  .handbook-site-links:has(+ .df-drawer-sub:not(.df-drawer-first)) { margin-bottom: 0; padding-bottom: 0; border-bottom: 0; }
+  .handbook-site-links.df-drawer-sub { padding-left: .75rem; }
+  .df-drawer-sub .handbook-site-links-label { color: var(--heading); text-transform: none; letter-spacing: 0;
+    font-size: var(--text-sm); font-weight: 600; margin-top: .25rem; }
+}
+@media (max-width: 767.98px) {
+  .df-drawer-sub .df-drawer-menu { margin: 0 0 .25rem -.75rem; color: var(--muted); text-transform: uppercase;
+    letter-spacing: .08em; font-size: var(--text-xs); font-weight: 500; }
+}

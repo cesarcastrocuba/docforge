@@ -188,3 +188,25 @@ def test_the_phone_drawer_follows_the_bar_order():
     assert drawer_entries(html) == [("Get started", [("Install", "./install.html")]),
                                     ("", [("Examples", "./examples.html")]),
                                     ("Reference", [("Glossary", "./glossary.html")])]
+
+
+def test_a_menu_heading_is_a_sub_group_of_the_drawer():
+    from docforge.design.web import _block
+
+    top = _block("Get started", [("Overview", "./index.html")])
+    sub = _block("Get started · First steps", [("Install", "./install.html")])
+    assert '<p class="handbook-site-links-label">Get started</p>' in top
+    assert sub.startswith('<div class="handbook-site-links df-drawer-sub"><p class="handbook-site-links-label">First steps</p>')
+    assert "Get started" not in sub
+
+
+def test_the_phone_drawer_scrolls():
+    css = (Path(__file__).resolve().parents[1] / "src/docforge/design/handbook/docforge.css").read_text(encoding="utf-8")
+    assert ".handbook-guide-sidebar { overflow-y: auto;" in css
+
+
+def test_a_menu_that_opens_on_a_heading_is_named_once_in_the_drawer():
+    from docforge.design.web import _blocks
+
+    html = _blocks([("Project · Status", [("Status", "./s.html")]), ("Project · Changes", [("Releases", "./r.html")])])
+    assert html.count(">Project</p>") == 1 and html.index(">Project</p>") < html.index(">Status</p>")
