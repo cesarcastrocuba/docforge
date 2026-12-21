@@ -33,7 +33,7 @@ dependencies = [
     # The Handbook look and site chrome: tokens, stylesheets, scripts, fonts, header, sidebar
     # and bars (CF-DEC-005, DF-DEC-002), reused, never copied.
     # DesignForge tag v0.4.1 at cdae3d0b947494f027c8ebcd860365548dbcf1a9 (common footer, DF-DEC-003).
-    "designforge @ git+https://github.com/cesarcastrocuba/designforge@b323ee170cdd3267cb9328ed15a238354e95645e", # v0.16.0
+    "designforge @ git+https://github.com/cesarcastrocuba/designforge@59cdaf239589c806fcc7f2677a96c1c5acbb4633", # v0.16.1
     # Diagrams: DiagramForge, which left DocForge with its history (DG-DEC-001).
     # DiagramForge tag v0.4.0 at c9d01d97ae41a38ffedd84b83c6781fb512fb6fd.
     "diagramforge[docx,pptx,pdf] @ git+https://github.com/cesarcastrocuba/diagramforge.git@35ee54944650a7c819488332f499c8ec435e9142", # v0.7.0
