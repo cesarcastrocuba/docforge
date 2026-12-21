@@ -848,9 +848,10 @@ def _sidebar(samples: Optional[List[Sample]] = None) -> List[Any]:
     """The sections of the navbar, in its order: Get started, Packs, Guides, Examples, Reference,
     Project (the common template of the forge sites, Forge Platform site alignment plan)."""
     have = lambda p: (DOCS / p).is_file()  # noqa: E731
-    start = [p for p, _, _ in GET_STARTED if have(p)]
-    concepts = [p for p, _, _ in CONCEPTS if have(p)]
-    split = start.index("get-started/faq.md") if "get-started/faq.md" in start else len(start)
+    # Each entry carries the menu's text, so the sidebar and the top bar name a page alike.
+    start = [{"href": p, "text": t} for p, t, _ in GET_STARTED if have(p)]
+    concepts = [{"href": p, "text": t} for p, t, _ in CONCEPTS if have(p)]
+    split = next((i for i, e in enumerate(start) if e["href"] == "get-started/faq.md"), len(start))
     contents: List[Any] = [
         {
             "section": "Get started",

@@ -523,17 +523,20 @@ def test_get_started_reads_in_order_and_every_page_is_on_the_site(site):
     config = yaml.safe_load((site / "_quarto.yml").read_text(encoding="utf-8"))
     section = config["website"]["sidebar"]["contents"][0]
     assert section["section"] == "Get started"
-    assert section["contents"][:4] == ["getting-started.md", "get-started/what-is-docforge.md",
-                                       "get-started/install.md", "get-started/quickstart.md"]
-    assert section["contents"][4] == {"section": "How it works", "contents": [
-        "concepts/core.md", "concepts/document-types.md", "concepts/stack.md"]}
-    assert section["contents"][-2:] == ["get-started/faq.md", "get-started/troubleshooting.md"]
+    hrefs = lambda items: [i["href"] for i in items]  # noqa: E731
+    assert hrefs(section["contents"][:4]) == ["getting-started.md", "get-started/what-is-docforge.md",
+                                              "get-started/install.md", "get-started/quickstart.md"]
+    group = section["contents"][4]
+    assert group["section"] == "How it works" and hrefs(group["contents"]) == [
+        "concepts/core.md", "concepts/document-types.md", "concepts/stack.md"]
+    assert hrefs(section["contents"][-2:]) == ["get-started/faq.md", "get-started/troubleshooting.md"]
+    assert section["contents"][0]["text"] == "Overview"
     # The top bar's menu lists the same pages in the same order (owner review, 2026-12-20).
     menu = config["website"]["navbar"]["right"][0]["menu"]
     assert [i["text"] for i in menu] == ["Overview", "What is DocForge", "Install", "Quickstart", "---", "How it works",
                                          "The core", "Document types and profiles", "Tech stack", "---", "FAQ", "Troubleshooting"]
     flat = [*section["contents"][:4], *section["contents"][4]["contents"], *section["contents"][5:]]
-    assert [i["href"] for i in menu if "href" in i] == flat
+    assert [(i["text"], i["href"]) for i in menu if "href" in i] == [(i["text"], i["href"]) for i in flat]
     assert all((site / i["href"]).is_file() and i["icon"] for i in menu if "href" in i)
 
 
