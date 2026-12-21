@@ -191,22 +191,24 @@ def test_the_phone_drawer_follows_the_bar_order():
 
 
 def test_a_menu_heading_is_a_sub_group_of_the_drawer():
-    from docforge.design.web import _block
+    from docforge.design.web import drawer_block
 
-    top = _block("Get started", [("Overview", "./index.html")])
-    sub = _block("Get started · First steps", [("Install", "./install.html")])
+    top = drawer_block("Get started", [("Overview", "./index.html")])
+    sub = drawer_block("Get started · First steps", [("Install", "./install.html")])
     assert '<p class="handbook-site-links-label">Get started</p>' in top
-    assert sub.startswith('<div class="handbook-site-links df-drawer-sub"><p class="handbook-site-links-label">First steps</p>')
+    assert sub.startswith('<div class="handbook-site-links site-drawer-sub"><p class="handbook-site-links-label">First steps</p>')
     assert "Get started" not in sub
 
 
 def test_the_phone_drawer_scrolls():
-    css = (Path(__file__).resolve().parents[1] / "src/docforge/design/handbook/docforge.css").read_text(encoding="utf-8")
-    assert ".handbook-guide-sidebar { overflow-y: auto;" in css
+    from designforge.sitetheme import quartosite_css
+
+    # The common template's stylesheet (DesignForge DF-DEC-014), which DocForge's site loads.
+    assert ".handbook-guide-sidebar { overflow-y: auto;" in quartosite_css()
 
 
 def test_a_menu_that_opens_on_a_heading_is_named_once_in_the_drawer():
-    from docforge.design.web import _blocks
+    from docforge.design.web import drawer_blocks
 
-    html = _blocks([("Project · Status", [("Status", "./s.html")]), ("Project · Changes", [("Releases", "./r.html")])])
+    html = drawer_blocks([("Project · Status", [("Status", "./s.html")]), ("Project · Changes", [("Releases", "./r.html")])])
     assert html.count(">Project</p>") == 1 and html.index(">Project</p>") < html.index(">Status</p>")

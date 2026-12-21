@@ -72,7 +72,7 @@ def _card(entry: Dict[str, Any], pack, index: int, depth: str) -> str:
     links.append((f"The {pack.display_title} pack", f"{depth}packs/{pack.name}/index.html"))
     return shelf_card(href=entry["site_url"], kicker=f"Examples · {release['version']}",
                       title=_cover_title(entry["title"]), heading=entry["title"], chips=chips,
-                      text=entry["summary"], links=links, colour=cover_hue(index), classes=f"df-pack-{pack.name}")
+                      text_line=entry["summary"], links=links, colour=cover_hue(index), classes=f"df-pack-{pack.name}")
 
 
 def examples_page(catalog: Dict[str, Any], depth: str = "") -> str:

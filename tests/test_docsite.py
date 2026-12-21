@@ -575,6 +575,6 @@ def test_the_packs_page_lays_the_pack_cards_three_by_three(site):
 
 def test_every_docs_page_has_its_metadata_line_and_edit_links(site):
     page = (site / "glossary.md").read_text(encoding="utf-8")
-    assert '<div class="df-pagemeta">' in page and "min read" in page
+    assert '<div class="site-pagemeta">' in page and "min read" in page
     assert "/edit/main/docs/glossary.md" in page and "Report an issue" in page
-    assert page.index("df-pagemeta") < page.index("df-pagetools")
+    assert page.index("site-pagemeta") < page.index("site-pagetools")

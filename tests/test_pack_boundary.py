@@ -20,10 +20,6 @@ CORE_PACK = "generic"
 
 # file (relative to src/docforge) -> names it may still use, and why.
 EXCEPTIONS: Dict[str, Tuple[Set[str], str]] = {
-    "docsite/project.py": (
-        {"roadmap"},
-        "the platform's roadmap (roadmap.json, the site's Roadmap page), not the architecture type",
-    ),
     "api.py": (
         {"proposal"},
         "names the profile check flags (checks.ats, checks.proposal, ...), a core capability",
