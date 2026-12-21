@@ -8,6 +8,9 @@ shows them after the changes below, which are not released yet.
 
 ### Changed
 
+- Phone drawer (owner review, 2026-12-21): it scrolls to its last link (it stopped at Guides), and
+  a menu's headings are sub-groups under the menu's name, written once (Get started, then First
+  steps, How it works, Help; Project, then Status, Changes, Contribute, Policies).
 - Site naming (owner review, 2026-12-21): the core's page is "From draft to document"; Examples
   holds one word per thing, Overview, Samples (a new page with every sample by pack, the core's
   under "Core samples") and Worked cases, in the menu and in the sidebar.

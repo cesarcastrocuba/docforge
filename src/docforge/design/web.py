@@ -200,8 +200,31 @@ def drawer_menus(html: str) -> Drawer:
     return [entry for entry in drawer_entries(html) if entry[0]]
 
 
+def _blocks(entries: Drawer) -> str:
+    """The drawer's groups in order. A menu that opens on a heading (Project > Status) still gets
+    its name once, above its first sub-group."""
+    html, previous = [], ""
+    for label, items in entries:
+        menu, _, heading = label.partition(" · ")
+        block = _block(label, items)
+        if heading and menu != previous:
+            block = block.replace("df-drawer-sub", "df-drawer-sub df-drawer-first", 1)
+            block = block.replace('<p class="handbook-site-links-label">',
+                                  f'<p class="handbook-site-links-label df-drawer-menu">{escape(menu)}</p>'
+                                  '<p class="handbook-site-links-label">', 1)
+        html.append(block)
+        previous = menu
+    return "".join(html)
+
+
 def _block(label: str, items: List[Tuple[str, str]]) -> str:
-    """One group of the drawer; a plain link has no label and keeps its icon (Source: GitHub)."""
+    """One group of the drawer; a plain link has no label and keeps its icon (Source: GitHub). A
+    menu's heading group ("Get started · First steps") is a sub-group under the menu's name, which
+    is written once (owner review, 2026-12-21)."""
+    menu, _, heading = label.partition(" · ")
+    if heading:
+        block = site_chrome.site_links(items, heading, icons=False)
+        return block.replace('<div class="handbook-site-links">', '<div class="handbook-site-links df-drawer-sub">', 1)
     if label:
         return site_chrome.site_links(items, label, icons=False)
     return site_chrome.site_links(items, "").replace('<p class="handbook-site-links-label"></p>', "", 1)
@@ -279,7 +302,7 @@ def chrome_page(html: str) -> str:
         listed = set(re.findall(r'<a href="([^"]+)" class="sidebar-(?:item-text sidebar-)?link', html))
         kept = [link for link in links if link[1] not in listed]
         family = [e for e in tail if e[0] == site_chrome.FAMILY_MENU]
-        bottom = (site_chrome.site_links(kept, title) if kept else "") + "".join(_block(*e) for e in family)
+        bottom = (site_chrome.site_links(kept, title) if kept else "") + _blocks(family)
         html = _SITE_LINKS.sub("", html, count=1)
         start = html.find('<nav id="quarto-sidebar"')
         end = site_chrome._balanced(html, start, "nav") if start >= 0 else -1  # noqa: SLF001 - toolkit helper
@@ -294,7 +317,7 @@ def chrome_page(html: str) -> str:
         # The portal bar names the Hub and links its index; here it is this site's home.
         html = html.replace('href="index.html" title="Handbook Hub">Handbook Hub</a>',
                             f'href="{home}" title="{escape(title)}">{escape(title)}</a>', 1)
-    html = _SITE_LINKS.sub(lambda m: "".join(_block(*e) for e in own + tail) if entries and not switcher
+    html = _SITE_LINKS.sub(lambda m: _blocks(own + tail) if entries and not switcher
                            else site_chrome.site_links(links, title), html, count=1)
     return _plain_switcher(_source_icon(_one_title(_site_hero(html))))
 
