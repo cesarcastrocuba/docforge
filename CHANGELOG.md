@@ -8,6 +8,8 @@ shows them after the changes below, which are not released yet.
 
 ### Changed
 
+- DesignForge pinned at v0.16.2 (owner review, 2026-12-22): the feature cards on a home take the full
+  width and a code block without a language reads in the dark scheme.
 - DesignForge pinned at v0.16.1 (owner review, 2026-12-21): up to 991.98 px wide the site shows
   the phone bar and the left drawer, not Quarto's drop-down menu and its second breadcrumb bar.
 - The site is built on the common template of the forge sites (`DOC-DEC-002`, Forge Platform site
