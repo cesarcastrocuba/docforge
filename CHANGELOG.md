@@ -8,6 +8,9 @@ shows them after the changes below, which are not released yet.
 
 ### Changed
 
+- CoreForge pinned at v0.25.1 (package and workflows). The code checks ignore CVE-2026-137940
+  (Pillow 13.0.0 ImageMath divide or modulo by -1; no fixed release; DocForge does not use ImageMath),
+  as DiagramForge does.
 - DesignForge pinned at v0.16.2 (owner review, 2026-12-22): the feature cards on a home take the full
   width and a code block without a language reads in the dark scheme.
 - DesignForge pinned at v0.16.1 (owner review, 2026-12-21): up to 991.98 px wide the site shows
