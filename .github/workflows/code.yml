@@ -19,9 +19,11 @@ jobs:
   code:
     permissions:
       contents: read
-    uses: cesarcastrocuba/coreforge/.github/workflows/reusable-code.yml@9a8b6f8beb50cc2f9a27d4426dd9d634081d0d5a # v0.24.0
+    uses: cesarcastrocuba/coreforge/.github/workflows/reusable-code.yml@fada6cd1b808cfe817b47dd1435ab69821d89518 # v0.25.1
     with:
       enforce: true
+      audit-ignore: |
+        CVE-2026-137940=Pillow 13.0.0 ImageMath divide/modulo by -1; no fixed release, ImageMath unused
       install: python -m pip install -e ".[dev]"
       ruff-select: E4,E7,E9,F,B,I
       ruff-paths: src tests scripts
