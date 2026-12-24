@@ -38,7 +38,7 @@ document_control:
     - version: "1.1.0"
       date: "2026-12-15"
       author: "Housing office"
-      changes: "Second test, order hidden from the case workers, conditions of the board"
+      changes: "Second test, reason shown beside each group, conditions of the board"
 contact:
   name: "Housing office"
   email: "housing@example.com"

@@ -83,28 +83,6 @@
             margin: 4px 0 10px 0;
             line-height: 1.25;
         }
-        .mandate-details {
-            display: table;
-            width: 100%;
-            margin-top: 8px;
-            font-size: var(--df-size-8-8);
-            color: var(--df-muted);
-            border-collapse: collapse;
-        }
-        .mandate-details-row {
-            display: table-row;
-        }
-        .mandate-details-label {
-            display: table-cell;
-            font-weight: 600;
-            width: 110px;
-            padding: 2px 0;
-            color: var(--df-text);
-        }
-        .mandate-details-value {
-            display: table-cell;
-            padding: 2px 0;
-        }
         h1, h2, h3, h4, h5, h6 {
             font-family: var(--df-display-family);
             color: var(--df-heading);
@@ -173,20 +151,12 @@
 <body>
     <header class="mandate-header">
         <div class="mandate-meta-top">
-            <span class="mandate-number">{{ "Mandato de agente" if is_spanish else "Agent mandate" }}{% if frontmatter.mandate_id %} {{ frontmatter.mandate_id }}{% endif %}{% if frontmatter.version %} · {{ frontmatter.version }}{% endif %}</span>
+            <span class="mandate-number">{{ "Mandato de agente" if is_spanish else "Agent mandate" }}{% if frontmatter.mandate_id %} {{ frontmatter.mandate_id }}{% endif %}{% if frontmatter.version %} · {{ frontmatter.version }}{% endif %}{% if frontmatter.date %} · {{ frontmatter.date }}{% endif %}</span>
             {% if frontmatter.status %}
             <span class="mandate-badge mandate-status-accepted">{{ frontmatter.status }}</span>
             {% endif %}
         </div>
         <h1 class="mandate-title">{{ frontmatter.title }}</h1>
-        {% if frontmatter.date %}
-        <div class="mandate-details">
-            <div class="mandate-details-row">
-                <span class="mandate-details-label">{{ "Fecha" if is_spanish else "Date" }}:</span>
-                <span class="mandate-details-value">{{ frontmatter.date }}</span>
-            </div>
-        </div>
-        {% endif %}
     </header>
 
     <main class="mandate-body">

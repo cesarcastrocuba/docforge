@@ -29,6 +29,8 @@ The agent reads about 900 invoices a week. It releases those that match and prep
 
 <!-- mandate-card -->
 
+<!-- standards -->
+
 # Permitted Actions {#sec-permitted_actions}
 
 <!-- mandate-actions -->
@@ -58,5 +60,3 @@ Each of the three roles may stop the agent without asking first. Released invoic
 # Validity and Withdrawal {#sec-validity_and_withdrawal}
 
 The mandate holds for six months. It ends early when the model or a tool changes, until the 400 test invoices have been run again. It falls back to proposals only when the weekly sample of 50 invoices finds more than one wrong release. The owner decides on a renewal with the figures of the period.
-
-<!-- standards -->

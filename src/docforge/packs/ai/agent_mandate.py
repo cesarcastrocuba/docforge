@@ -88,7 +88,7 @@ class AgentMandateFields(CoverMetaMixin, BaseModel):
     CARD_FIELDS: ClassVar[Tuple[Tuple[str, str, str], ...]] = (
         ("agent", "Agente", "Agent"),
         ("task", "Tarea", "Task"),
-        ("principal", "Actúa en nombre de", "Acts on behalf of"),
+        ("principal", "En nombre de", "On behalf of"),
         ("owner", "Responsable", "Owner"),
         ("identity", "Identidad", "Identity"),
         ("off_switch", "Quién puede detenerlo", "Who can stop it"),
