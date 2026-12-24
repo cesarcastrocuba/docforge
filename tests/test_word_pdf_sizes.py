@@ -23,6 +23,7 @@ TYPES = [
     ("security", name)
     for name in ("threat-model", "control-matrix", "security-requirements", "detection-spec",
                  "ir-playbook", "exercise-plan", "incident-report", "disclosure-policy")
+] + [("ai", name) for name in ("ai-impact-assessment", "agent-mandate")
 ] + [("generic", "generic"), ("proposal", "proposal")]
 
 

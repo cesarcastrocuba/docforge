@@ -4,7 +4,7 @@ A document type is a profile: a YAML file that says what a document of that kind
 must contain, how it looks and which checks it runs. A draft picks its type with
 `doc_type` in its frontmatter; without one it is `generic`.
 
-DocForge ships 43 types in six packs. A project can add its own types or
+DocForge ships 51 types in eight packs. A project can add its own types or
 change a built-in one without touching the code.
 
 ## What a profile decides
@@ -30,6 +30,7 @@ page of the Reference menu lists them all by pack.
 | --- | --- | --- |
 | [Architecture](../packs/architecture/index.md) | 30 | The documents of an architecture practice, from the vision of an initiative to the postmortem of an incident, each following the public standard its profession uses |
 | [Security](../packs/security/index.md) | 8 | The documents of a security practice, from the threat model and the control matrix to the detection, the playbook, the exercise and the incident report |
+| [AI](../packs/ai/index.md) | 2 | What an AI system does to people, assessed before its use, and what an AI agent may do, for whom and within which limits |
 | [Learning](../packs/learning/index.md) | 6 | Flashcards, a quiz, a study guide, a briefing, an executive summary and an infographic built from a handbook's study data (`handbookforge study`), quoting the edition and citing each section |
 | [Career](../packs/curriculum/index.md) | `curriculum`, `cover_letter` | A CV and a cover letter, checked for evidence, ATS reading order, style and language |
 | [Presentations](../packs/presentation/index.md) | `presentation` | Slides in PowerPoint and PDF, with layouts, speaker notes, variants and overflow checks |
@@ -83,6 +84,13 @@ page of the Reference menu lists them all by pack.
 | `exercise-plan` | HSEEP 2020 objectives and MSEL, with NIST SP 800-84 |
 | `incident-report` | NIST SP 800-61 Rev. 3, with the NIS2 Article 23 and GDPR Articles 33–34 deadlines |
 | `disclosure-policy` | ISO/IEC 29147:2018 and 30111:2019, RFC 9116 `security.txt` and CRA Article 14 |
+
+## The AI types and their standards
+
+| Type | Standard it follows |
+| --- | --- |
+| `ai-impact-assessment` | ISO/IEC 42005:2025, clause 6, with the points of AI Act Article 27(1) |
+| `agent-mandate` | The IMDA Model AI Governance Framework for Agentic AI 1.5 and the OWASP Top 10 for Agentic Applications for 2026 |
 
 Following a standard means using its structure and vocabulary; it is not a
 certification of conformance.

@@ -1,0 +1,4 @@
+change,read_by,consequence,measure,owner
+Released invoices,Cash planning of the finance department,Payments leave earlier than planned,Difference between planned and actual payments,Head of treasury
+Questions to suppliers,Suppliers and the buyers they call,Buyers receive calls about messages they do not know,Calls to buyers about invoices,Head of purchasing
+Proposed corrections of orders,Order agent of the warehouse,A wrong correction changes the next order,Corrections withdrawn in a week,Head of purchasing

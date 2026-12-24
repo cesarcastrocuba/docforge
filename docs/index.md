@@ -15,6 +15,7 @@ the Career pack.
 | --- | --- | --- | --- |
 | [Architecture](packs/architecture/index.md) | `architecture` | Architects who hand documents to a review board, a delivery team or a client | 30: ADR, SAD, RFC, roadmap, risk register and more |
 | [Security](packs/security/index.md) | `security` | Security architects, engineers and incident responders | 8: threat model, control matrix, detection spec, IR playbook, incident report and more |
+| [AI](packs/ai/index.md) | `ai` | Owners of AI uses, AI governance boards and architects | 2: AI system impact assessment and agent mandate |
 | [Learning](packs/learning/index.md) | `learning` | Readers and trainers studying a handbook | 6: flashcards, quiz, study guide, briefing, executive summary and infographic built from a book's study data |
 | [Career](packs/curriculum/index.md) | `curriculum` | One person applying to one job offer | CV, cover letter |
 | [Presentations](packs/presentation/index.md) | `presentation` | Anyone presenting to stakeholders | Slide deck |

@@ -29,7 +29,7 @@ Line counts are rounded and show where the weight of the code is.
 
 | Area | Lines | Main modules |
 | --- | --- | --- |
-| `packs/` | 16,300 | `__init__.py` (registry and discovery) and six packs: `architecture` (30 types, one module each), `security` (8 types), `curriculum`, `presentation`, `proposal`, `generic` |
+| `packs/` | 16,300 | `__init__.py` (registry and discovery) and eight packs: `architecture` (30 types, one module each), `security` (8 types), `ai` (2 types), `learning` (6 types), `curriculum`, `presentation`, `proposal`, `generic` |
 | `renderers/` | 10,200 | `base.py` (draft parsing, shared helpers), `docx_renderer.py`, `pdf_renderer.py`, `pptx_renderer.py`, `text_exports.py`, `txt_renderer.py`, `registry.py` |
 | top-level modules | 8,800 | `api.py`, `data.py`, `deck.py`, `sources.py`, `provenance.py`, `delivery.py`, `scaffold.py`, `importing*.py`, `callouts.py`, `build_state.py`, `lock.py`, `doctor.py` |
 | `validate/` | 3,900 | `checker.py` (the gate), `deck.py`, `ats.py`, `evidence.py`, `lint.py`, `proposal.py`, `voice.py`, `language.py` |

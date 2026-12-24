@@ -1,0 +1,9 @@
+id,measure,kind,owner,status,due,evidence
+M-01,"No score and no rejection: the system proposes one of three groups with its reason",avoid,Head of the housing office,tested,,"Test report T-2, 4 December 2026"
+M-02,"A fixed list of 60 words and phrases sends an application to the urgent group whatever the model says",technical,Application manager,tested,,"Test report T-2: missed cases fell from 6 to 3 of 300"
+M-03,"Weekly sample of 100 applications from the two other groups",organisational,Team lead,in-place,,"Reports of weeks 45 to 49"
+M-04,"Forms in simple language and in five languages",organisational,Communication office,planned,2027-02-15,
+M-05,"Nothing in the incomplete group stays unopened for more than ten working days; the queue moves it up",technical,Application manager,tested,,"Test report T-3, 9 December 2026"
+M-06,"Health details are visible to the case worker of the application only",technical,Data protection officer,in-place,,"DPIA-112, section 4"
+M-07,"Ten planted errors a week, discussed in the team",oversight,Team lead,in-place,,"Reports of weeks 45 to 49"
+M-08,"Appointments without a form, also at the advice centre",organisational,Head of the housing office,planned,2027-02-28,

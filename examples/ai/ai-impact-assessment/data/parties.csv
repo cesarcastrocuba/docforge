@@ -1,0 +1,7 @@
+id,group,relation,size,vulnerable,contest
+P-01,Applicants for social housing,subject,"About 9,800 a year",yes,"Complaint at the counter, by telephone or through the advice centre"
+P-02,Applicants who write in simple or broken language,subject,"About 2,100 a year",yes,"Help desk in five languages, and the advice centre"
+P-03,Case workers of the housing office,user,14,no,"Move any application with one click; monthly team meeting"
+P-04,Family members named in the application,indirect,"About 17,000 a year, 6,000 of them children",yes,Through the applicant or the advice centre
+P-05,People who cannot fill in the form,excluded,"Unknown; 640 were helped at the counter in 2025",yes,Appointment at the counter without a form
+P-06,Residents of the city,society,"410,000",no,Yearly public report and the city council

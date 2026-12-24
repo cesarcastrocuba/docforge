@@ -1,0 +1,31 @@
+pack_api: 1
+name: ai
+version: 1.0.0
+description: Impact assessments of AI systems and the mandates of AI agents
+doc_types:
+  - ai-impact-assessment
+  - agent-mandate
+default_doc_type: ai-impact-assessment
+resources: resources/ai
+family:
+  id: ai
+  title: AI
+  repositories: true
+  new_command: true
+site:
+  title: AI
+  colour: "#5B3E96"
+  icon: cpu
+  phases:
+    - title: Assess
+      summary: What an AI system does to people, for better and for worse, before the decision to use it.
+      types: [ai-impact-assessment]
+    - title: Authorise
+      summary: What an AI agent may do, for whom, within which limits and until when.
+      types: [agent-mandate]
+  roles:
+    ai-impact-assessment: Owner of the AI use, with the AI risk function
+    agent-mandate: Business owner of the agent
+  order:
+    - ai-impact-assessment
+    - agent-mandate

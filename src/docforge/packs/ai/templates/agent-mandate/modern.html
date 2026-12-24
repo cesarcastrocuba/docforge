@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="{{ frontmatter.language or 'en' }}">
+<head>
+    <meta charset="UTF-8">
+    {% if author %}<meta name="author" content="{{ author }}">{% endif %}
+    <title>{{ frontmatter.title }}</title>
+    <style>
+        {{ brand_css | safe }}
+        @page {
+            size: A4;
+            margin: 15mm 16mm 15mm 16mm;
+            @bottom-right {
+                content: counter(page) " / " counter(pages);
+                font-family: var(--df-text-family);
+                font-size: var(--df-size-7-5);
+                color: var(--df-muted-soft);
+            }
+        }
+        @page diagram-landscape {
+            size: {{ landscape_page_size }};
+            margin: 15mm 16mm 15mm 16mm;
+            @bottom-right {
+                content: counter(page) " / " counter(pages);
+                font-family: var(--df-text-family);
+                font-size: var(--df-size-7-5);
+                color: var(--df-muted-soft);
+            }
+        }
+        figure.diagram { margin: 12pt 0; text-align: center; break-inside: avoid; page-break-inside: avoid; }
+        figure.diagram svg { max-width: 100%; max-height: {{ portrait_figure_height }}; height: auto; }
+        figure.diagram.landscape { page: diagram-landscape; }
+        .landscape-block {
+            page: diagram-landscape;
+            break-before: page;
+            break-after: page;
+        }
+        .landscape-block > :first-child { margin-top: 0; }
+        .landscape-block figure.diagram { break-before: auto; break-after: auto; }
+        .landscape-block figure.diagram svg { max-height: {{ landscape_figure_height }}; }
+        body {
+            font-family: var(--df-text-family);
+            color: var(--df-text);
+            line-height: 1.45;
+            font-size: var(--df-size-10);
+            margin: 0;
+            padding: 0;
+        }
+        header.mandate-header {
+            border-bottom: 2px solid var(--df-heading);
+            padding-bottom: 8px;
+            margin-bottom: 10px;
+        }
+        .mandate-meta-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+        .mandate-number {
+            font-size: var(--df-size-11);
+            font-weight: 700;
+            color: var(--df-accent);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .mandate-badge {
+            display: inline-block;
+            font-size: var(--df-size-8);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 3px 10px;
+            border-radius: 4px;
+            color: var(--df-on-solid);
+        }
+        .mandate-status-accepted {
+            background-color: var(--df-executive);
+        }
+        h1.mandate-title {
+            font-family: var(--df-display-family);
+            font-size: var(--df-size-18);
+            color: var(--df-heading);
+            margin: 4px 0 10px 0;
+            line-height: 1.25;
+        }
+        h1, h2, h3, h4, h5, h6 {
+            font-family: var(--df-display-family);
+            color: var(--df-heading);
+            page-break-after: avoid;
+            break-after: avoid;
+        }
+        h1 {
+            font-size: var(--df-size-13);
+            border-bottom: 1px solid var(--df-rule);
+            padding-bottom: 3px;
+            margin-top: 12px;
+            margin-bottom: 6px;
+        }
+        h2 {
+            font-size: var(--df-size-11);
+            margin-top: 14px;
+            margin-bottom: 6px;
+        }
+        h3 {
+            font-size: var(--df-size-10-5);
+            margin-top: 10px;
+            margin-bottom: 4px;
+        }
+        p {
+            margin: 0 0 8px 0;
+        }
+        ul, ol {
+            margin: 0 0 10px 0;
+            padding-left: 20px;
+        }
+        li {
+            margin-bottom: 3px;
+        }
+        code {
+            font-family: var(--df-code-family);
+            font-size: 0.9em;
+            background-color: var(--df-code);
+            padding: 1px 4px;
+            border-radius: 2px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 8px 0;
+            font-size: var(--df-size-9);
+        }
+        th, td {
+            border: 1px solid var(--df-border);
+            padding: 4px 7px;
+            text-align: left;
+        }
+        th {
+            background-color: var(--df-surface);
+            font-weight: 600;
+            color: var(--df-heading);
+        }
+        a {
+            color: var(--df-accent);
+            text-decoration: none;
+        }
+        a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <header class="mandate-header">
+        <div class="mandate-meta-top">
+            <span class="mandate-number">{{ "Mandato de agente" if is_spanish else "Agent mandate" }}{% if frontmatter.mandate_id %} {{ frontmatter.mandate_id }}{% endif %}{% if frontmatter.version %} · {{ frontmatter.version }}{% endif %}{% if frontmatter.date %} · {{ frontmatter.date }}{% endif %}</span>
+            {% if frontmatter.status %}
+            <span class="mandate-badge mandate-status-accepted">{{ frontmatter.status }}</span>
+            {% endif %}
+        </div>
+        <h1 class="mandate-title">{{ frontmatter.title }}</h1>
+    </header>
+
+    <main class="mandate-body">
+        {{ body_html | safe }}
+    </main>
+</body>
+</html>

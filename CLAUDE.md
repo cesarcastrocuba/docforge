@@ -41,6 +41,12 @@ When creating or modifying presentations:
 2. Fill in the sections and the data files named in the frontmatter (`data.threats`, `data.controls`, `data.requirements`, `data.cases`, `data.steps`, `data.objectives`, `data.injects`, `data.timeline`, `data.notifications`, `data.timelines`) with real facts from the user or their sources, never invented ones. Standards ids are checked: ATT&CK technique ids, ISO/IEC 27001:2022 Annex A ids, CSF 2.0 subcategories, ASVS ids, NIS2 and GDPR notification deadlines, RFC 9116 fields.
 3. Build, then validate, then publish the folder. See [docs/packs/security/index.md](docs/packs/security/index.md).
 
+## Fast Workflow for AI Documents
+
+1. Scaffold with `uv run docforge new <slug> --type <type>`. Types (pack `ai`): `ai-impact-assessment`, `agent-mandate`.
+2. Fill in the sections and the data files named in the frontmatter (`data.parties`, `data.impacts`, `data.measures`; `data.actions`, `data.limits`, `data.effects`) with real facts from the user or their sources, never invented ones. A test, an interview or an exercise that has not taken place is written as planned.
+3. Build, then validate, then publish the folder. See [docs/packs/ai/index.md](docs/packs/ai/index.md).
+
 ## Fast Workflow for Study Material (`learning`)
 
 1. In the book, write the edition's study data: `handbookforge study --edition <version> -o study.json`.

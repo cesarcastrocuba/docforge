@@ -1,10 +1,20 @@
 # Changelog
 
-Notable changes to DocForge. Each release's notes are on its
-[GitHub release](https://github.com/cesarcastrocuba/docforge/releases); the site's Changelog page
-shows them after the changes below, which are not released yet.
+Notable changes to DocForge, from 0.13.0 on. The notes of every release, earlier ones included, are
+on its [GitHub release](https://github.com/cesarcastrocuba/docforge/releases).
 
-## Unreleased
+## [Unreleased]
+
+## [0.13.0] - 2026-12-24
+
+### Added
+
+- Pack `ai` with two document types. `ai-impact-assessment` follows clause 6 of ISO/IEC 42005:2025
+  and shows where the document answers each point of AI Act Article 27(1); it generates the tables
+  of affected parties, benefits and harms, and measures, and checks that every serious harm has a
+  measure that does not depend on attention alone. `agent-mandate` states in two or three pages what
+  an AI agent may do, its limits per case, customer and period, who can stop it and until when; it
+  checks that limits are enforced outside the model.
 
 ### Changed
 
