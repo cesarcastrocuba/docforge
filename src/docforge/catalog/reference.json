@@ -1,5 +1,6 @@
 {
   "families": {
+    "ai": "AI",
     "architecture": "Architecture",
     "career": "Career",
     "learning": "Learning",
@@ -67,6 +68,434 @@
           "code": "section_order",
           "level": "error",
           "when": "The MADR sections appear in the order above."
+        }
+      ]
+    },
+    "agent-mandate": {
+      "family": "ai",
+      "title": "Agent Mandate",
+      "purpose": "A mandate is the written authorisation of an AI agent: what it may do, for whom, within which limits and until when. The business owner signs it, the technical rights are derived from it, and it stays short enough to be read, two or three pages.",
+      "sections": [
+        {
+          "title": "Task and Principal",
+          "required": true
+        },
+        {
+          "title": "Permitted Actions",
+          "required": true
+        },
+        {
+          "title": "Limits",
+          "required": true
+        },
+        {
+          "title": "Prohibited Actions",
+          "required": true
+        },
+        {
+          "title": "Handover and Approval",
+          "required": true
+        },
+        {
+          "title": "Effects on Others",
+          "required": false
+        },
+        {
+          "title": "Off Switch and Fallback",
+          "required": true
+        },
+        {
+          "title": "Validity and Withdrawal",
+          "required": true
+        }
+      ],
+      "standards": [
+        {
+          "name": "Model AI Governance Framework for Agentic AI, version 1.5 (IMDA, 2026)",
+          "url": "https://www.imda.gov.sg/resources/press-releases-factsheets-and-speeches/factsheets/2026/updated-model-ai-governance-framework-for-agentic-ai"
+        },
+        {
+          "name": "OWASP Top 10 for Agentic Applications for 2026",
+          "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+        }
+      ],
+      "checks": [
+        {
+          "code": "mandate_identity_missing",
+          "level": "error",
+          "when": "No `identity`: the agent's actions cannot be told apart from a person's"
+        },
+        {
+          "code": "mandate_off_switch_missing",
+          "level": "error",
+          "when": "No `off_switch`: nobody knows who may stop it"
+        },
+        {
+          "code": "mandate_fallback_missing",
+          "level": "warning",
+          "when": "No `fallback` for the time the agent is stopped"
+        },
+        {
+          "code": "mandate_validity_missing",
+          "level": "error",
+          "when": "No `valid_until`"
+        },
+        {
+          "code": "mandate_validity_past",
+          "level": "error",
+          "when": "`valid_until` is not after `valid_from`"
+        },
+        {
+          "code": "mandate_validity_long",
+          "level": "warning",
+          "when": "The mandate lasts more than about a year"
+        },
+        {
+          "code": "mandate_data",
+          "level": "error",
+          "when": "A data file cannot be read"
+        },
+        {
+          "code": "mandate_actions_missing",
+          "level": "warning",
+          "when": "No actions are declared"
+        },
+        {
+          "code": "mandate_action_id_missing",
+          "level": "error",
+          "when": "An action has no id"
+        },
+        {
+          "code": "mandate_action_missing",
+          "level": "error",
+          "when": "An action does not say what the agent does"
+        },
+        {
+          "code": "mandate_action_duplicate",
+          "level": "error",
+          "when": "An action id repeats"
+        },
+        {
+          "code": "mandate_authority_invalid",
+          "level": "error",
+          "when": "An action's authority is unknown"
+        },
+        {
+          "code": "mandate_approver_missing",
+          "level": "error",
+          "when": "An action after approval names no approver"
+        },
+        {
+          "code": "mandate_irreversible_alone",
+          "level": "warning",
+          "when": "An action taken without a person is not marked reversible"
+        },
+        {
+          "code": "mandate_limit_missing",
+          "level": "error",
+          "when": "An action within limits has no limit"
+        },
+        {
+          "code": "mandate_total_missing",
+          "level": "warning",
+          "when": "An action is limited per case only, so many small cases add up"
+        },
+        {
+          "code": "mandate_prohibited_missing",
+          "level": "warning",
+          "when": "No action is prohibited"
+        },
+        {
+          "code": "mandate_limit_id_missing",
+          "level": "error",
+          "when": "A limit has no id"
+        },
+        {
+          "code": "mandate_limit_duplicate",
+          "level": "error",
+          "when": "A limit id repeats"
+        },
+        {
+          "code": "mandate_limit_action_unknown",
+          "level": "error",
+          "when": "A limit names no action, or one that is not declared"
+        },
+        {
+          "code": "mandate_limit_scope_invalid",
+          "level": "error",
+          "when": "A limit's `per` is unknown"
+        },
+        {
+          "code": "mandate_limit_value_invalid",
+          "level": "error",
+          "when": "A limit's value is not a number"
+        },
+        {
+          "code": "mandate_enforcement_missing",
+          "level": "error",
+          "when": "A limit does not say where it is enforced"
+        },
+        {
+          "code": "mandate_enforced_by_model",
+          "level": "error",
+          "when": "A limit is enforced by the model, the agent or its instructions"
+        },
+        {
+          "code": "mandate_limit_outcome_missing",
+          "level": "warning",
+          "when": "A limit does not say what happens when it is reached"
+        },
+        {
+          "code": "mandate_effects_missing",
+          "level": "warning",
+          "when": "The agent acts and `data.effects` is empty"
+        },
+        {
+          "code": "mandate_effect_unread",
+          "level": "warning",
+          "when": "An effect does not say who reads it"
+        }
+      ]
+    },
+    "ai-impact-assessment": {
+      "family": "ai",
+      "title": "AI System Impact Assessment",
+      "purpose": "An impact assessment asks what an AI system does to individuals, groups and society, benefits and harms alike, whether or not the organisation is damaged. It is written before the decision to use the system, when the design can still change, and it ends with a decision that has a name, conditions and an end date.",
+      "sections": [
+        {
+          "title": "Summary and Decision",
+          "required": true
+        },
+        {
+          "title": "System and Intended Use",
+          "required": true
+        },
+        {
+          "title": "Data and Model",
+          "required": true
+        },
+        {
+          "title": "Deployment Environment",
+          "required": true
+        },
+        {
+          "title": "Affected Parties",
+          "required": true
+        },
+        {
+          "title": "Benefits and Harms",
+          "required": true
+        },
+        {
+          "title": "Failures and Foreseeable Misuse",
+          "required": true
+        },
+        {
+          "title": "Human Oversight",
+          "required": true
+        },
+        {
+          "title": "Measures, Governance and Complaints",
+          "required": true
+        },
+        {
+          "title": "Fundamental Rights",
+          "required": false
+        },
+        {
+          "title": "Residual Impact and Approval",
+          "required": true
+        },
+        {
+          "title": "Monitoring and Review",
+          "required": true
+        }
+      ],
+      "standards": [
+        {
+          "name": "ISO/IEC 42005:2025 (clause 6)",
+          "url": "https://www.iso.org/standard/42005"
+        },
+        {
+          "name": "Regulation (EU) 2024/1689 (AI Act), Article 27",
+          "url": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj"
+        }
+      ],
+      "checks": [
+        {
+          "code": "impact_data",
+          "level": "error",
+          "when": "A data file cannot be read"
+        },
+        {
+          "code": "impact_rows_missing",
+          "level": "warning",
+          "when": "No parties or no impacts are declared"
+        },
+        {
+          "code": "impact_party_id_missing",
+          "level": "error",
+          "when": "A party has no id"
+        },
+        {
+          "code": "impact_party_duplicate",
+          "level": "error",
+          "when": "A party id repeats"
+        },
+        {
+          "code": "impact_id_missing",
+          "level": "error",
+          "when": "An impact has no id"
+        },
+        {
+          "code": "impact_duplicate",
+          "level": "error",
+          "when": "An impact id repeats"
+        },
+        {
+          "code": "impact_measure_id_missing",
+          "level": "error",
+          "when": "A measure has no id"
+        },
+        {
+          "code": "impact_measure_duplicate",
+          "level": "error",
+          "when": "A measure id repeats"
+        },
+        {
+          "code": "impact_relation_invalid",
+          "level": "error",
+          "when": "A party's relation is unknown"
+        },
+        {
+          "code": "impact_party_unassessed",
+          "level": "warning",
+          "when": "A party is declared and no impact names it"
+        },
+        {
+          "code": "impact_category_invalid",
+          "level": "error",
+          "when": "An impact's category is unknown"
+        },
+        {
+          "code": "impact_effect_invalid",
+          "level": "error",
+          "when": "An impact is neither a benefit nor a harm"
+        },
+        {
+          "code": "impact_severity_invalid",
+          "level": "error",
+          "when": "An impact's severity is unknown"
+        },
+        {
+          "code": "impact_likelihood_invalid",
+          "level": "error",
+          "when": "An impact's likelihood is unknown"
+        },
+        {
+          "code": "impact_party_missing",
+          "level": "error",
+          "when": "An impact names no party"
+        },
+        {
+          "code": "impact_party_unknown",
+          "level": "error",
+          "when": "An impact names a party that is not declared"
+        },
+        {
+          "code": "impact_measure_unknown",
+          "level": "error",
+          "when": "An impact names a measure that is not declared"
+        },
+        {
+          "code": "impact_evidence_missing",
+          "level": "warning",
+          "when": "An impact has no evidence"
+        },
+        {
+          "code": "impact_one_sided",
+          "level": "warning",
+          "when": "The impacts hold no benefit or no harm"
+        },
+        {
+          "code": "impact_harm_untreated",
+          "level": "error",
+          "when": "A serious or severe harm has no measure"
+        },
+        {
+          "code": "impact_attention_only",
+          "level": "warning",
+          "when": "Every measure of a serious or severe harm depends on oversight or information"
+        },
+        {
+          "code": "impact_residual_invalid",
+          "level": "error",
+          "when": "A harm does not say what remains after its measures"
+        },
+        {
+          "code": "impact_residual_higher",
+          "level": "error",
+          "when": "A harm is worse after its measures than before"
+        },
+        {
+          "code": "impact_measure_kind_invalid",
+          "level": "error",
+          "when": "A measure's kind is unknown"
+        },
+        {
+          "code": "impact_measure_status_invalid",
+          "level": "error",
+          "when": "A measure's status is unknown"
+        },
+        {
+          "code": "impact_measure_owner_missing",
+          "level": "error",
+          "when": "A measure has no owner"
+        },
+        {
+          "code": "impact_test_unproven",
+          "level": "error",
+          "when": "A measure is called tested and names no result"
+        },
+        {
+          "code": "impact_measure_due_missing",
+          "level": "warning",
+          "when": "A planned measure has no due date"
+        },
+        {
+          "code": "impact_decider_missing",
+          "level": "error",
+          "when": "The use is approved and `decided_by` is empty"
+        },
+        {
+          "code": "impact_severe_accepted",
+          "level": "error",
+          "when": "The use is approved and a harm stays severe"
+        },
+        {
+          "code": "impact_validity_missing",
+          "level": "error",
+          "when": "The use is approved without `valid_until`"
+        },
+        {
+          "code": "impact_validity_past",
+          "level": "error",
+          "when": "`valid_until` is not after the document date"
+        },
+        {
+          "code": "impact_validity_long",
+          "level": "warning",
+          "when": "The approval lasts more than about a year"
+        },
+        {
+          "code": "impact_fria_incomplete",
+          "level": "error",
+          "when": "`fria` is required and `period` or `frequency` is empty"
+        },
+        {
+          "code": "impact_fria_unmapped",
+          "level": "warning",
+          "when": "`fria` is required and the draft has no `<!-- fria-map -->`"
         }
       ]
     },

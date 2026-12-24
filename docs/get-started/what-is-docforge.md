@@ -5,7 +5,7 @@ document against the rules of its type, and publishes immutable versions that re
 byte. It runs on your machine, needs no network to build, and works from the command line, from
 Python or through an MCP server for coding agents.
 
-## One core, seven packs
+## One core, eight packs
 
 The **core** builds, checks and publishes any document: cover, document control, contents, lists
 of figures and tables, numbered captions, glossary, annexes, diagrams, data-bound tables, checked
@@ -17,6 +17,7 @@ an ADR belongs to the Architecture pack, a CV to the Career pack.
 | --- | --- | --- |
 | [Architecture](../packs/architecture/index.md) | Architects who hand documents to a review board, a delivery team or a client | 30, each following a published standard: ADR (MADR 4.0.0), SAD (arc42), RFC, roadmap, risk register and more |
 | [Security](../packs/security/index.md) | Security architects, engineers and incident responders | 8: threat model, control matrix, detection spec, IR playbook, incident report and more |
+| [AI](../packs/ai/index.md) | Owners of AI uses, AI governance boards and architects | 2: AI system impact assessment (ISO/IEC 42005, AI Act Article 27) and agent mandate |
 | [Learning](../packs/learning/index.md) | Readers and trainers studying a handbook | 6, built from a book's study data with no AI: flashcards, quiz, study guide, briefing, executive summary, infographic |
 | [Career](../packs/curriculum/index.md) | One person applying to one job offer | CV and cover letter, with evidence and ATS checks |
 | [Presentations](../packs/presentation/index.md) | Anyone presenting to stakeholders | Slide decks with ten layouts and full, share and condensed variants |

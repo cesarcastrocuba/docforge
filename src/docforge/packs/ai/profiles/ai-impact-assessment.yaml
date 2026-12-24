@@ -1,0 +1,212 @@
+required_frontmatter:
+  - title
+  - system
+  - owner
+letter: false
+signature: false
+recipient: false
+cover_page: true
+table_of_contents: true
+toc_depth: 3
+list_of_figures: true
+list_of_tables: true
+caption_numbering: chapter
+section_numbering: true
+display_title:
+  es: "Evaluación de Impacto de un Sistema de IA"
+  en: "AI System Impact Assessment"
+file_label:
+  es: "IMPACTO IA"
+  en: "AI IMPACT"
+default_template: modern
+sections_check: true
+section_order: loose
+checks:
+  ats: false
+  evidence: false
+  lint: false
+  language: false
+  proposal: false
+  deck: false
+sections:
+  - id: summary_and_decision
+    title: {es: "Resumen y Decisión", en: "Summary and Decision"}
+    required: true
+    hint: {es: "En una página: el uso, los daños y beneficios que cuentan, la decisión, quién la tomó y sus condiciones.", en: "On one page: the use, the harms and benefits that matter, the decision, who took it and its conditions."}
+  - id: system_and_use
+    title: {es: "Sistema y Uso Previsto", en: "System and Intended Use"}
+    required: true
+    hint: {es: "Qué hace el sistema, en qué proceso, sus usos previstos y los que quedan fuera, y las alternativas, incluida no usar IA.", en: "What the system does, in which process, its intended and unintended uses, and the alternatives, no AI included."}
+  - id: data_and_model
+    title: {es: "Datos y Modelo", en: "Data and Model"}
+    required: true
+    hint: {es: "De dónde salen los datos y el modelo, qué se sabe de su calidad y qué información dio el proveedor.", en: "Where the data and the model come from, what is known about their quality and what the provider disclosed."}
+  - id: deployment_environment
+    title: {es: "Entorno de Despliegue", en: "Deployment Environment"}
+    required: true
+    hint: {es: "Dónde, en qué idiomas, con qué frecuencia y durante cuánto tiempo se usa, y qué lo limita.", en: "Where, in which languages, how often and for how long it is used, and what constrains it."}
+  - id: affected_parties
+    title: {es: "Partes Afectadas", en: "Affected Parties"}
+    required: true
+    hint: {es: "Quién usa el sistema, sobre quién decide y a quién deja fuera, y qué dijeron esas personas.", en: "Who uses the system, whom it is about and whom it leaves out, and what these people said."}
+  - id: benefits_and_harms
+    title: {es: "Beneficios y Daños", en: "Benefits and Harms"}
+    required: true
+    hint: {es: "Los impactos en personas y sociedad con gravedad, probabilidad y evidencia, generados desde data.impacts.", en: "The impacts on people and society with severity, likelihood and evidence, generated from data.impacts."}
+  - id: failures_and_misuse
+    title: {es: "Fallos y Uso Indebido Previsible", en: "Failures and Foreseeable Misuse"}
+    required: true
+    hint: {es: "Cómo falla el sistema y cómo podría usarse para lo que no se evaluó.", en: "How the system fails and how it could be used for something it was not assessed for."}
+  - id: human_oversight
+    title: {es: "Supervisión Humana", en: "Human Oversight"}
+    required: true
+    hint: {es: "Quién supervisa, con qué tiempo, información y autoridad, y cómo se mide que lo hace.", en: "Who oversees, with what time, information and authority, and how it is measured that they do."}
+  - id: measures
+    title: {es: "Medidas, Gobernanza y Reclamaciones", en: "Measures, Governance and Complaints"}
+    required: true
+    hint: {es: "Las medidas con responsable y prueba, y qué se hace si un riesgo se materializa, reclamaciones incluidas.", en: "The measures with owner and test, and what is done when a risk materialises, complaints included."}
+  - id: fundamental_rights
+    title: {es: "Derechos Fundamentales", en: "Fundamental Rights"}
+    required: false
+    hint: {es: "Si aplica el artículo 27 del Reglamento de IA y dónde responde el documento a cada punto.", en: "Whether Article 27 of the AI Act applies and where the document answers each of its points."}
+  - id: residual_impact
+    title: {es: "Impacto Residual y Aprobación", en: "Residual Impact and Approval"}
+    required: true
+    hint: {es: "Qué daño permanece, en una frase, quién lo acepta, hasta cuándo y con qué condiciones.", en: "Which harm remains, in one sentence, who accepts it, until when and on which conditions."}
+  - id: monitoring_and_review
+    title: {es: "Seguimiento y Revisión", en: "Monitoring and Review"}
+    required: true
+    hint: {es: "La medida de cada supuesto de la aprobación, el valor que detiene el uso y la próxima revisión.", en: "The measure of each assumption of the approval, the value that stops the use and the next review."}
+contact_keys:
+  - location
+  - phone
+  - email
+  - linkedin
+  - github
+ats_contact_keys:
+  - location
+  - phone
+  - email
+  - linkedin
+  - github
+required_contacts: []
+docx:
+  margin_inches: 0.75
+  styles:
+    title:
+      size: 26.0
+      bold: true
+      color: "#1A365D"
+      before: 0
+      after: 4.0
+    subtitle:
+      size: 13.0
+      bold: true
+      color: "#2B6CB0"
+      before: 0
+      after: 6.0
+    contact:
+      size: 9.0
+      color: "#4A5568"
+      before: 0
+      after: 8.0
+    h1:
+      size: 15.0
+      bold: true
+      color: "#1A365D"
+      before: 12.0
+      after: 4.0
+      keep_with_next: true
+      word_style: "Heading 1"
+    h2:
+      size: 12.0
+      bold: true
+      color: "#1A365D"
+      before: 10.0
+      after: 3.0
+      keep_with_next: true
+      word_style: "Heading 2"
+    h3:
+      size: 11.0
+      bold: true
+      color: "#1A202C"
+      before: 8.0
+      after: 2.0
+      keep_with_next: true
+      word_style: "Heading 3"
+    h4:
+      size: 10.0
+      bold: true
+      color: "#1A202C"
+      before: 6.0
+      after: 2.0
+      keep_with_next: true
+      word_style: "Heading 4"
+    h5:
+      size: 9.5
+      bold: true
+      color: "#2D3748"
+      before: 4.0
+      after: 2.0
+      keep_with_next: true
+      word_style: "Heading 5"
+    h6:
+      size: 9.0
+      bold: true
+      color: "#2D3748"
+      before: 4.0
+      after: 2.0
+      keep_with_next: true
+      word_style: "Heading 6"
+    body:
+      size: 10.0
+      color: "#2D3748"
+      before: 0
+      after: 4.0
+      line_spacing: 1.15
+    list_item:
+      size: 10.0
+      color: "#2D3748"
+      before: 0
+      after: 2.0
+      line_spacing: 1.15
+    table_header:
+      size: 8.0
+      bold: true
+      color: "#1A365D"
+      before: 2.0
+      after: 2.0
+    table_cell:
+      size: 8.0
+      color: "#2D3748"
+      before: 1.0
+      after: 1.0
+    recipient:
+      size: 10.0
+      color: "#4A5568"
+      before: 0
+      after: 2.0
+    recipient_role:
+      size: 10.0
+      bold: true
+      color: "#1A365D"
+      before: 0
+      after: 6.0
+    closing:
+      size: 10.0
+      color: "#2D3748"
+      before: 12.0
+      after: 24.0
+    signature:
+      size: 10.0
+      bold: true
+      color: "#1A365D"
+      before: 0
+      after: 0
+  themes:
+    modern: {}
+standards:
+  - name: "ISO/IEC 42005:2025 (clause 6)"
+    url: "https://www.iso.org/standard/42005"
+  - name: "Regulation (EU) 2024/1689 (AI Act), Article 27"
+    url: "https://eur-lex.europa.eu/eli/reg/2024/1689/oj"

@@ -1,0 +1,10 @@
+id,party,category,effect,impact,severity,likelihood,reversible,evidence,measures,residual
+I-01,P-01 P-04,health-safety,benefit,An urgent application is read in three days and not in eleven weeks,serious,likely,yes,"Trial of November 2026, 412 applications",,
+I-02,P-01,autonomy,benefit,The reply says at once which document is missing,noticeable,frequent,yes,"Trial of November 2026, 138 replies",,
+I-03,P-01 P-04,health-safety,harm,An urgent application is placed in another group and read too late,severe,possible,no,"Test of 2,000 applications: 6 of 300 urgent ones missed",M-01 M-02 M-03,serious
+I-04,P-02,fairness,harm,Urgency is missed more often in simple or broken language,serious,likely,yes,"Same test: 5 of 80 missed, against 1 of 220 for the others",M-02 M-04,noticeable
+I-05,P-01,dignity,harm,The incomplete group is treated as a rejection and never opened,serious,possible,yes,"Conversation with the advice centre; not observed in the trial",M-03 M-05,slight
+I-06,P-01 P-04,privacy,harm,Health and family details reach people who do not need them,serious,rare,no,"Data protection impact assessment DPIA-112",M-06,noticeable
+I-07,P-03,autonomy,harm,Case workers follow the proposal without reading,noticeable,likely,yes,"41 of 50 planted errors were found in the trial",M-05 M-07,noticeable
+I-08,P-05,opportunity,harm,People who cannot fill in the form fall further behind,serious,possible,yes,"640 people were helped at the counter in 2025",M-08,noticeable
+I-09,P-06,society,benefit,The city knows for the first time how many urgent cases it has,slight,frequent,yes,"Weekly report of the trial",,

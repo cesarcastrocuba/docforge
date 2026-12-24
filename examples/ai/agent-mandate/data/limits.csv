@@ -1,0 +1,5 @@
+id,actions,per,value,unit,enforced_by,when_reached
+L-01,A-02,case,"5,000",EUR,Payment gateway,The invoice goes to an employee
+L-02,A-02,day,"60,000",EUR,Payment gateway,All further releases of the day wait for the shift lead
+L-03,A-02,week,"15,000",EUR for one supplier,Payment gateway,The supplier's invoices go to an employee
+L-04,A-04,week,2,messages for one invoice,Mail gateway,An employee calls the supplier

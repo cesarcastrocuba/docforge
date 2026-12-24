@@ -80,7 +80,7 @@ def baseline_module():
 
 def test_builtin_packs_declare_the_document_types():
     packs = {pack.name: pack for pack in load_packs()}
-    assert sorted(packs) == ["architecture", "curriculum", "generic", "learning", "presentation", "proposal", "security"]
+    assert sorted(packs) == ["ai", "architecture", "curriculum", "generic", "learning", "presentation", "proposal", "security"]
     assert packs["curriculum"].doc_types == ("curriculum", "cover_letter")
     assert packs["presentation"].doc_types == ("presentation",)
     assert packs["proposal"].doc_types == ("proposal",)
@@ -243,6 +243,7 @@ def test_api_packs_returns_the_same_registry():
 
     assert result.ok
     assert {entry["name"] for entry in result.context["packs"]} == {
+        "ai",
         "architecture",
         "curriculum",
         "generic",

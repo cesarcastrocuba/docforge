@@ -6,6 +6,15 @@ shows them after the changes below, which are not released yet.
 
 ## Unreleased
 
+### Added
+
+- Pack `ai` with two document types. `ai-impact-assessment` follows clause 6 of ISO/IEC 42005:2025
+  and shows where the document answers each point of AI Act Article 27(1); it generates the tables
+  of affected parties, benefits and harms, and measures, and checks that every serious harm has a
+  measure that does not depend on attention alone. `agent-mandate` states in two or three pages what
+  an AI agent may do, its limits per case, customer and period, who can stop it and until when; it
+  checks that limits are enforced outside the model.
+
 ### Changed
 
 - CoreForge pinned at v0.25.1 (package and workflows). The code checks ignore CVE-2026-137940

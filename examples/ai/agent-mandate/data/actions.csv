@@ -1,0 +1,9 @@
+id,action,system,authority,reversible,approver
+A-01,"Read invoices, orders and delivery notes",Purchasing system,informs,yes,
+A-02,Release an invoice that matches its order and delivery note,Payment gateway,within-limits,yes,Accounts payable employee
+A-03,Release an invoice with a difference of up to 2%,Payment gateway,after-approval,yes,Accounts payable employee
+A-04,Ask the supplier for a missing document,Mail,within-limits,yes,Accounts payable employee
+A-05,Propose a correction of the order,Purchasing system,recommends,yes,Buyer
+A-06,Change the bank details of a supplier,Supplier register,prohibited,,
+A-07,Pay an invoice or change its due date,Payment gateway,prohibited,,
+A-08,Agree on prices or terms with a supplier,Mail,prohibited,,

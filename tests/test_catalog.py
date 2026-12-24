@@ -90,11 +90,14 @@ def test_every_architecture_type_has_a_purpose_sections_and_standards():
     architecture = [name for name, item in types.items() if item["family"] == "architecture"]
     security = [name for name, item in types.items() if item["family"] == "security"]
     assert len(architecture) == 30
+    ai = [name for name, item in types.items() if item["family"] == "ai"]
     assert len(security) == 8
-    for name in architecture + security:
+    assert len(ai) == 2
+    for name in architecture + security + ai:
         item = types[name]
         assert item["purpose"] and item["sections"] and item["standards"], name
     assert any(check["code"] == "adr_option_chosen" for check in types["adr"]["checks"])
+    assert any(check["code"] == "mandate_enforced_by_model" for check in types["agent-mandate"]["checks"])
     assert any(check["code"] == "control_id_invalid" for check in types["control-matrix"]["checks"])
 
 
