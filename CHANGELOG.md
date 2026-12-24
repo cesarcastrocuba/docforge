@@ -1,10 +1,11 @@
 # Changelog
 
-Notable changes to DocForge. Each release's notes are on its
-[GitHub release](https://github.com/cesarcastrocuba/docforge/releases); the site's Changelog page
-shows them after the changes below, which are not released yet.
+Notable changes to DocForge, from 0.13.0 on. The notes of every release, earlier ones included, are
+on its [GitHub release](https://github.com/cesarcastrocuba/docforge/releases).
 
-## Unreleased
+## [Unreleased]
+
+## [0.13.0] - 2026-12-24
 
 ### Added
 
