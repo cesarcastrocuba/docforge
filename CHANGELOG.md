@@ -5,6 +5,8 @@ on its [GitHub release](https://github.com/cesarcastrocuba/docforge/releases).
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-26
+
 ### Changed
 
 - Tables in PDF and Word get column widths that follow their text; before, Word made all columns
