@@ -234,7 +234,7 @@ class PdfRenderer(BaseRenderer):
 
             # Half the width for a two-column body, which has no landscape tables either.
             text_width = geometry.portrait_text_width
-            landscape_width = geometry.landscape_text_width
+            landscape_width: float | None = geometry.landscape_text_width
             if ir.frontmatter.template == "two-column":
                 text_width, landscape_width = text_width / 2, None
             template_css = template_path.read_text(encoding="utf-8")
