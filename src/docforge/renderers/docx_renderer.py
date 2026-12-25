@@ -52,6 +52,7 @@ from docforge.renderers.base import (
     is_spanish,
     language_tag,
     markdown_to_html,
+    wants_list,
     zip_entry_datetime,
 )
 from docforge.renderers.package_meta import (
@@ -59,6 +60,12 @@ from docforge.renderers.package_meta import (
     finalize_office_package,
 )
 from docforge.sources import document_markdown
+from docforge.tables import (
+    DENSE_COLUMNS,
+    column_shares,
+    turn_wide_tables,
+    type_size,
+)
 
 FONT = docx_values()["body_font"]
 CODE_FONT = docx_values()["code_font"]
@@ -670,6 +677,11 @@ class _DocxBuilder:
         alone at the bottom of the portrait page before the diagram.
         """
         figure = next((child for child in node if child.tag == "figure"), None)
+        if figure is None and any(child.tag == "table" for child in node):
+            self._begin_landscape_run()
+            for child in node:
+                self._render_block_now(child)
+            return
         if figure is None:
             self._close_landscape_run()
             self._render_container(node)
@@ -972,12 +984,17 @@ class _DocxBuilder:
             return
         table = self.doc.add_table(rows=len(rows), cols=max(len(row) for row in rows))
         table.alignment = WD_TABLE_ALIGNMENT.CENTER
-        if self.table_width is not None:
-            column_width = self.table_width // len(table.columns)
-            for column in table.columns:
-                column.width = column_width
-                for cell in column.cells:
-                    cell.width = column_width
+        section = self.doc.sections[-1]
+        width = self.table_width or section.page_width - section.left_margin - section.right_margin
+        size = self.styles["table_cell"].size
+        shares = column_shares(node, width / EMU_PER_PT, size)
+        scale = type_size(node, width / EMU_PER_PT, size) / size
+        if shares is None and self.table_width is not None:
+            shares = [1 / len(table.columns)] * len(table.columns)
+        for column, share in zip(table.columns, shares or [], strict=False):
+            column.width = int(width * share)
+            for cell in column.cells:
+                cell.width = column.width
 
         if self.is_proposal and any(style.name == "Table Grid" for style in self.doc.styles):
             table.style = "Table Grid"
@@ -993,6 +1010,9 @@ class _DocxBuilder:
             spec = self.styles["table_header" if is_header else "table_cell"]
             if self.is_proposal and is_header:
                 spec = replace(spec, color=_rgb(docx_values()["on_solid"]))
+
+            if scale != 1:
+                spec = replace(spec, size=spec.size * scale)
 
             for col_index, cell_node in enumerate(row):
                 cell = table.cell(row_index, col_index)
@@ -1012,6 +1032,10 @@ class _DocxBuilder:
 
         caption_el = node.find("caption")
         if caption_el is not None:
+            # The caption follows the table: its last row stays on the caption's page.
+            for cell in table.rows[-1].cells:
+                for paragraph in cell.paragraphs:
+                    paragraph.paragraph_format.keep_with_next = True
             spec = self.styles["body"]
             p_cap = self.new_paragraph(spec)
             p_cap.alignment = WD_ALIGN_PARAGRAPH.LEFT
@@ -1094,7 +1118,8 @@ def _handbook_table(table, header: bool) -> None:
             borders.append(_border(side, border, 4))
     _put(properties, borders, _TBLPR_ORDER)
     margins = OxmlElement("w:tblCellMar")
-    for side, value in (("top", 120), ("left", 140), ("bottom", 120), ("right", 140)):
+    sides = 80 if len(table.columns) >= DENSE_COLUMNS else 140
+    for side, value in (("top", 120), ("left", sides), ("bottom", 120), ("right", sides)):
         margin = OxmlElement("w:" + side)
         margin.set(qn("w:w"), str(value))
         margin.set(qn("w:type"), "dxa")
@@ -1225,8 +1250,8 @@ class DocxRenderer(BaseRenderer):
             is_proposal = profile.cover_page or profile.table_of_contents or profile.section_numbering
             has_cover_page = bool(profile.cover_page or fm.cover_page)
             has_toc = bool(profile.table_of_contents or fm.table_of_contents or fm.toc)
-            has_lof = bool(profile.list_of_figures or fm.list_of_figures)
-            has_lot = bool(profile.list_of_tables or fm.list_of_tables)
+            has_lof = wants_list(fm.list_of_figures, profile.list_of_figures)
+            has_lot = wants_list(fm.list_of_tables, profile.list_of_tables)
             has_doc_control = bool(fm.document_control)
             has_glossary = bool(fm.glossary or profile.glossary)
             is_longdoc = (
@@ -1303,8 +1328,9 @@ class DocxRenderer(BaseRenderer):
                         builder, ir, profile, ldoc_context.toc_items, toc_depth=toc_depth
                     )
 
+                # The lists follow the table of contents on the same page when they fit.
                 if has_lof and ldoc_context.lof_items:
-                    if has_cover_page or has_doc_control or has_toc:
+                    if (has_cover_page or has_doc_control) and not has_toc:
                         builder.doc.add_page_break()
                     lof_title = "Índice de figuras" if is_spanish(fm) else "List of Figures"
                     lof_entries = self._add_list_of_captions(
@@ -1312,7 +1338,8 @@ class DocxRenderer(BaseRenderer):
                     )
 
                 if has_lot and ldoc_context.lot_items:
-                    if has_cover_page or has_doc_control or has_toc or has_lof:
+                    listed = has_toc or (has_lof and bool(ldoc_context.lof_items))
+                    if (has_cover_page or has_doc_control) and not listed:
                         builder.doc.add_page_break()
                     lot_title = "Índice de tablas" if is_spanish(fm) else "List of Tables"
                     lot_entries = self._add_list_of_captions(
@@ -1343,6 +1370,12 @@ class DocxRenderer(BaseRenderer):
                     ) // 2
 
                 root = lxml_html.fragment_fromstring(proc_html, create_parent="div")
+                if fm.template != "two-column":
+                    turn_wide_tables(
+                        root,
+                        section_text_width(builder.doc.sections[-1]),
+                        styles["table_cell"].size,
+                    )
             else:
                 self._add_header(builder, ir, profile)
                 root = lxml_html.fragment_fromstring(raw_html, create_parent="div")
@@ -1780,6 +1813,31 @@ class DocxRenderer(BaseRenderer):
                 return index + 1
         return None
 
+    def _first_body_page(self, pages: List[str], entries: List[Tuple[Any, Any, Any]], is_es: bool) -> int:
+        """Index of the page after the table of contents and the lists of figures and tables."""
+        titles = (
+            ("Índice", "Índice de figuras", "Índice de tablas")
+            if is_es
+            else ("Table of Contents", "List of Figures", "List of Tables")
+        )
+        headings = {self._normalize_toc_text(title) for title in titles}
+        page_lines = [{self._normalize_toc_text(line) for line in text.splitlines()} for text in pages]
+        front = [
+            index
+            for index, text in enumerate(pages)
+            if page_lines[index] & headings or len(re.findall(r"\.{4,}", text)) >= 3
+        ]
+        start = max(front) + 1 if front else 1
+        # A list longer than a page goes on without its title: the body begins where the first
+        # heading of the table of contents is printed again.
+        first = next((item for _, item, _ in entries if hasattr(item, "level")), None)
+        if first is not None:
+            title = self._normalize_toc_text(first.title)
+            for index in range(start, len(pages)):
+                if any(line.startswith(title) for line in page_lines[index]):
+                    return index
+        return start
+
     @staticmethod
     def _toc_tab_position_twips(doc) -> int:
         try:
@@ -1833,15 +1891,7 @@ class DocxRenderer(BaseRenderer):
                 "The TOC field will fill them in Word."
             ]
 
-        toc_heading = "Índice" if is_spanish(ir.frontmatter) else "Table of Contents"
-        normalized_heading = self._normalize_toc_text(toc_heading)
-        toc_pages = [
-            index
-            for index, text in enumerate(pages)
-            if normalized_heading in self._normalize_toc_text(text)
-            or len(re.findall(r"\.{4,}", text)) >= 3
-        ]
-        start = max(toc_pages) + 1 if toc_pages else 1
+        start = self._first_body_page(pages, entries, is_spanish(ir.frontmatter))
 
         page_map: Dict[str, int] = {}
         missing: List[str] = []

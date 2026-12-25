@@ -23,9 +23,11 @@ from docforge.renderers.base import (
     markdown_to_html,
     resolve_template,
     restore_svg_attributes,
+    wants_list,
 )
 from docforge.renderers.package_meta import finalize_pdf
 from docforge.sources import document_markdown
+from docforge.tables import PRINT_TABLES_CSS, lay_out_tables
 
 
 def set_pdf_metadata(ir: DocumentIR, output_path: Path, date) -> None:
@@ -108,6 +110,17 @@ def without_local_links(html: str) -> str:
 
     return _LINK_HREF.sub(keep, html)
 
+_TABLE_SIZE = re.compile(r"\n\s*(?:table|th, td)\s*\{[^}]*font-size:\s*var\(--df-size-([\d-]+)\)")
+
+
+def table_type_size(template_css: str) -> float:
+    """The type size, in points, that a template gives its tables."""
+    from docforge.design import current_tokens
+
+    named = _TABLE_SIZE.findall(template_css) or ["9"]
+    return float(named[-1].replace("-", ".")) * current_tokens().type.body_size_pt / 10
+
+
 class PdfRenderer(BaseRenderer):
     """Renders DocumentIR to styled PDF using WeasyPrint and Jinja2 templates."""
 
@@ -131,8 +144,8 @@ class PdfRenderer(BaseRenderer):
             is_proposal = profile.cover_page or profile.table_of_contents or profile.section_numbering
             has_cover_page = bool(profile.cover_page or ir.frontmatter.cover_page)
             has_toc = bool(profile.table_of_contents or ir.frontmatter.table_of_contents or ir.frontmatter.toc)
-            has_lof = bool(profile.list_of_figures or ir.frontmatter.list_of_figures)
-            has_lot = bool(profile.list_of_tables or ir.frontmatter.list_of_tables)
+            has_lof = wants_list(ir.frontmatter.list_of_figures, profile.list_of_figures)
+            has_lot = wants_list(ir.frontmatter.list_of_tables, profile.list_of_tables)
             has_doc_control = bool(ir.frontmatter.document_control)
             has_glossary = bool(ir.frontmatter.glossary or profile.glossary)
             is_longdoc = (
@@ -219,6 +232,18 @@ class PdfRenderer(BaseRenderer):
             if ir.frontmatter.template == "two-column":
                 body_html = wrap_two_column_body(body_html)
 
+            # Half the width for a two-column body, which has no landscape tables either.
+            text_width = geometry.portrait_text_width
+            landscape_width = geometry.landscape_text_width
+            if ir.frontmatter.template == "two-column":
+                text_width, landscape_width = text_width / 2, None
+            template_css = template_path.read_text(encoding="utf-8")
+            if "@page diagram-landscape" not in template_css:
+                landscape_width = None
+            body_html = lay_out_tables(
+                body_html, text_width, landscape_width, table_type_size(template_css)
+            )
+
             env = jinja2.Environment(
                 loader=jinja2.FileSystemLoader(str(template_path.parent)),
                 autoescape=jinja2.select_autoescape(["html", "xml"])
@@ -265,8 +290,8 @@ class PdfRenderer(BaseRenderer):
             iso_date = date.strftime("%Y-%m-%dT%H:%M:%SZ")
 
             rendered_html = template.render(**render_kwargs)
-            components = handbook_components_css()
-            if components and "</head>" in rendered_html:
+            components = handbook_components_css() + PRINT_TABLES_CSS
+            if "</head>" in rendered_html:
                 # After the template's own rules, so its specific classes still win.
                 rendered_html = rendered_html.replace("</head>", f"<style>{components}</style>\n</head>", 1)
             if '<meta name="dcterms.created"' not in rendered_html:

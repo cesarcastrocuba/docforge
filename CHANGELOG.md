@@ -5,6 +5,24 @@ on its [GitHub release](https://github.com/cesarcastrocuba/docforge/releases).
 
 ## [Unreleased]
 
+### Changed
+
+- Tables in PDF and Word get column widths that follow their text; before, Word made all columns
+  equal and the PDF gave a rating as much room as a paragraph. A table with eight or more columns
+  that is too wide for the page, such as the threat table, goes on a landscape page. **The pages of
+  every document with such tables change.**
+- Long tables may continue on the next page instead of leaving the rest of a page empty; a row is
+  never split and the caption stays with the table. Short tables are not split.
+- The table of contents and the lists of figures and tables share a page when they fit.
+- The threat table names each element as the data-flow diagram does, not by its internal id.
+
+### Fixed
+
+- `@fig-`, `@tbl-` and `@sec-` references are resolved in the HTML and plain-text outputs, and
+  their figures and tables are numbered.
+- `list_of_figures: false` and `list_of_tables: false` in a draft are respected.
+- The lists of figures and tables in Word show the right page numbers.
+
 ## [0.13.0] - 2026-12-24
 
 ### Added

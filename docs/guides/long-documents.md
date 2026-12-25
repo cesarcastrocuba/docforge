@@ -92,10 +92,24 @@ The Markdown export (`build --formats md`) is read on GitHub, which does not
 know Pandoc captions. There a table caption moves above its table as
 `**Table N.** Caption`, with an anchor for its id, and `@tbl-...` becomes a
 link to it. Tables are numbered through the whole document in that export, even
-with `caption_numbering: chapter`.
+with `caption_numbering: chapter`. The HTML page and the plain text resolve
+references to diagrams, tables and sections in the same way, with the same numbers.
 In the same export `@fig-...` and `@sec-...` become links to the figure and
 the section (each gets an anchor), and a deck's speaker notes fold under a
 "Speaker notes" summary.
+
+## Tables in PDF and Word
+
+DocForge sets the column widths of a table whose text has to wrap: each column gets at least its
+longest word, and the rest goes where the text is. In the same outputs:
+
+- A table with eight or more columns that leaves too little room for its text goes on a landscape
+  page of its own, together with its heading and a short introduction. A short one stays in place,
+  in slightly smaller type if its words need it. A two-column document has no landscape tables.
+- A long table may continue on the next page, with its header repeated. A row is never split.
+- The table of contents and the lists of figures and tables follow each other on the same page
+  when they fit. `list_of_figures: false` or `list_of_tables: false` in the draft leaves out a list
+  that its document type prints.
 
 ## Annexes
 

@@ -119,6 +119,11 @@ def restore_svg_attributes(html_text: str) -> str:
     )
 
 
+def wants_list(draft: Optional[bool], profile: bool) -> bool:
+    """Is a list of figures or tables printed? What the draft says wins over its document type."""
+    return bool(profile if draft is None else draft)
+
+
 def landscape_figure(node) -> bool:
     """Is this node a diagram figure that needs its own landscape page?"""
     if not isinstance(node.tag, str) or node.tag != "figure":

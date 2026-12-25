@@ -46,6 +46,11 @@ _SECTION_REF = re.compile(r"(?<![\[\w@])@(sec-[A-Za-z0-9][A-Za-z0-9_-]*)")
 _FIGURE_REF = re.compile(r"(?<![\[\w@])@(fig-[A-Za-z0-9][A-Za-z0-9_-]*)")
 
 
+_DIAGRAM_FIGURE = re.compile(
+    r'(<figure\b[^>]*data-diagram-index[^>]*>)(.*?)<figcaption>(.*?)</figcaption>', re.DOTALL
+)
+
+
 @dataclass
 class ExportedFigure:
     """One diagram written as a file for a Markdown or Quarto export."""
@@ -221,17 +226,20 @@ def _without_attributes(text: str) -> str:
     return "\n".join(out) + ("\n" if text.endswith("\n") else "")
 
 
-def prepared_body(ir: DocumentIR, notes: bool = True, flavour: str = "md", anchors: bool = False) -> str:
+def prepared_body(
+    ir: DocumentIR, notes: bool = True, flavour: str = "md", anchors: bool = False, ids: bool = False
+) -> str:
     """The body every text export starts from, without DocForge-only markup.
 
     With ``anchors`` a heading's ``{#sec-...}`` id stays as an HTML anchor above it, so a
-    Markdown reader can follow a section reference.
+    Markdown reader can follow a section reference. With ``ids`` it stays as written, for
+    ``numbered_html``.
     """
     text = source_markdown(ir)
     text = _COMMENT.sub("", text)
     if anchors:
         text = _ID_HEADING.sub(lambda m: f'<a id="{m.group(3)}"></a>\n\n{m.group(1)}', text)
-    text = _HEADING_ATTRS.sub(r"\1", text)
+    text = _HEADING_ATTRS.sub(lambda m: m.group(0) if ids and _ID_HEADING.match(m.group(0)) else m.group(1), text)
     text = _without_attributes(text)
     if is_deck(ir):
         text = _deck_sections(text, notes, flavour)
@@ -395,6 +403,43 @@ def cross_references(text: str, figures: List[ExportedFigure], language: str = "
             line = _SECTION_REF.sub(section, _FIGURE_REF.sub(figure, line))
         out.append(line)
     return "\n".join(out) + ("\n" if text.endswith("\n") else "")
+
+
+def numbered_html(text: str, fm: Any) -> str:
+    """Draft Markdown as HTML with numbered captions and resolved ``@fig-``, ``@tbl-`` and ``@sec-``.
+
+    The HTML page and the plain text number figures and tables as the Markdown export does.
+    ``text`` still has its headings' ``{#sec-...}`` ids.
+    """
+    from diagramforge.model import DiagramError, find_diagram_blocks, parse_diagram
+
+    language = fm.language or "en"
+    text = _ID_HEADING.sub(lambda m: f'<a id="{m.group(3)}"></a>\n\n{m.group(1)}', text)
+    text = table_captions(text, language)
+    figures: List[ExportedFigure] = []
+    for block in find_diagram_blocks(text):
+        try:
+            diagram = parse_diagram(block.source)
+        except DiagramError:
+            continue  # markdown_to_html reports it
+        if getattr(diagram, "type", None) != "infra-model":
+            number = len(figures) + 1
+            figures.append(ExportedFigure(number, "", "", "", "", _figure_id(diagram, number)))
+    text = cross_references(text, figures, language)
+    rendered = markdown_to_html(text, diagram_style=fm.diagram_style, icon_theme=fm.icon_theme)
+    word = "Figura" if language.startswith("es") else "Figure"
+    remaining = iter(figures)
+
+    def number_figure(match: re.Match) -> str:
+        figure = next(remaining, None)
+        if figure is None:
+            return match.group(0)
+        opening = re.sub(r'\sid="[^"]*"', "", match.group(1))
+        caption = match.group(3)
+        label = f"{word} {figure.index}. {caption}" if caption else f"{word} {figure.index}"
+        return f'{opening[:-1]} id="{figure.figure_id}">{match.group(2)}<figcaption>{label}</figcaption>'
+
+    return _DIAGRAM_FIGURE.sub(number_figure, rendered)
 
 
 def _md_figure(figure: ExportedFigure, files: str, diagrams: str, language: str = "en") -> str:
@@ -685,11 +730,11 @@ def html_page(ir: DocumentIR, notes: bool = True) -> str:
 
     fm = ir.frontmatter
     tokens = current_tokens()
-    body = prepared_body(ir, notes)
+    body = prepared_body(ir, notes, ids=True)
     # The page title is printed once, from the front matter.
     if not is_deck(ir):
         body = without_title_heading(body, fm.title or "")
-    rendered = markdown_to_html(body, diagram_style=fm.diagram_style, icon_theme=fm.icon_theme)
+    rendered = numbered_html(body, fm)
     rendered, headings = _with_heading_ids(rendered)
     toc = ""
     if len(headings) >= TOC_MIN_HEADINGS:
