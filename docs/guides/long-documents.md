@@ -111,6 +111,10 @@ longest word, and the rest goes where the text is. In the same outputs:
   when they fit. `list_of_figures: false` or `list_of_tables: false` in the draft leaves out a list
   that its document type prints.
 
+A document type whose pages were approved as they are can keep its tables as they were: with
+`table_layout: template` in its profile, a table takes the widths and page breaks of its template
+in PDF, and of Word in Word (`DOC-DEC-003`). The default is `table_layout: fitted`.
+
 ## Annexes
 
 A level-1 heading `# Anexos`, `# Annexes`, `# Appendices` or `# Apéndices`

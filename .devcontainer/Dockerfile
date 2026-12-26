@@ -12,6 +12,7 @@ RUN apt-get update && export DEBIAN_FRONTEND=noninteractive \
         shared-mime-info \
         libreoffice-writer-nogui \
         libreoffice-impress-nogui \
+        libreoffice-calc-nogui \
         fonts-liberation \
         fonts-dejavu-core \
         hunspell-en-us \

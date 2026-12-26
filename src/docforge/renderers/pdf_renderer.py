@@ -240,9 +240,10 @@ class PdfRenderer(BaseRenderer):
             template_css = template_path.read_text(encoding="utf-8")
             if "@page diagram-landscape" not in template_css:
                 landscape_width = None
-            body_html = lay_out_tables(
-                body_html, text_width, landscape_width, table_type_size(template_css)
-            )
+            if profile.fits_tables:
+                body_html = lay_out_tables(
+                    body_html, text_width, landscape_width, table_type_size(template_css)
+                )
 
             env = jinja2.Environment(
                 loader=jinja2.FileSystemLoader(str(template_path.parent)),
@@ -290,7 +291,9 @@ class PdfRenderer(BaseRenderer):
             iso_date = date.strftime("%Y-%m-%dT%H:%M:%SZ")
 
             rendered_html = template.render(**render_kwargs)
-            components = handbook_components_css() + PRINT_TABLES_CSS
+            components = handbook_components_css()
+            if profile.fits_tables:
+                components += PRINT_TABLES_CSS
             if "</head>" in rendered_html:
                 # After the template's own rules, so its specific classes still win.
                 rendered_html = rendered_html.replace("</head>", f"<style>{components}</style>\n</head>", 1)

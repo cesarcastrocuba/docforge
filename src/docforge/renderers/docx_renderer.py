@@ -297,6 +297,7 @@ class _DocxBuilder:
         styles: Dict[str, BlockStyle],
         keep_role_date_with_next: bool,
         is_proposal: bool = False,
+        fits_tables: bool = True,
         draft_dir: Optional[Path] = None,
         diagrams: Optional[List[Diagram]] = None,
         diagram_style: Optional[str] = None,
@@ -307,6 +308,7 @@ class _DocxBuilder:
         self.styles = styles
         self.keep_role_date_with_next = keep_role_date_with_next
         self.is_proposal = is_proposal
+        self.fits_tables = fits_tables
         self.draft_dir = draft_dir
         self.diagrams = diagrams or []
         self.diagram_style = diagram_style
@@ -987,9 +989,11 @@ class _DocxBuilder:
         section = self.doc.sections[-1]
         width = self.table_width or section.page_width - section.left_margin - section.right_margin
         size = self.styles["table_cell"].size
-        fitted = type_size(node, width / EMU_PER_PT, size, whole_names=True)
-        scale = fitted / size
-        shares = column_shares(node, width / EMU_PER_PT, fitted, whole_names=True)
+        scale, shares = 1.0, None
+        if self.fits_tables:
+            fitted = type_size(node, width / EMU_PER_PT, size, whole_names=True)
+            scale = fitted / size
+            shares = column_shares(node, width / EMU_PER_PT, fitted, whole_names=True)
         if shares is None and self.table_width is not None:
             shares = [1 / len(table.columns)] * len(table.columns)
         for column, share in zip(table.columns, shares or [], strict=False):
@@ -1029,12 +1033,12 @@ class _DocxBuilder:
                 self.format_paragraph(paragraph, spec)
                 self.fill_inline(paragraph, cell_node, spec)
 
-        _handbook_table(table, header=True)
+        _handbook_table(table, header=True, fitted=self.fits_tables)
 
         caption_el = node.find("caption")
         if caption_el is not None:
             # The caption follows the table: its last row stays on the caption's page.
-            for cell in table.rows[-1].cells:
+            for cell in table.rows[-1].cells if self.fits_tables else ():
                 for paragraph in cell.paragraphs:
                     paragraph.paragraph_format.keep_with_next = True
             spec = self.styles["body"]
@@ -1101,7 +1105,7 @@ def _shade(fill: str):
     return node
 
 
-def _handbook_table(table, header: bool) -> None:
+def _handbook_table(table, header: bool, fitted: bool = True) -> None:
     """The Handbook table: a teal header, surface rows and 0.5 pt horizontal rules only."""
     from docforge.design import handbook_components
 
@@ -1119,7 +1123,7 @@ def _handbook_table(table, header: bool) -> None:
             borders.append(_border(side, border, 4))
     _put(properties, borders, _TBLPR_ORDER)
     margins = OxmlElement("w:tblCellMar")
-    sides = 80 if len(table.columns) >= DENSE_COLUMNS else 140
+    sides = 80 if fitted and len(table.columns) >= DENSE_COLUMNS else 140
     for side, value in (("top", 120), ("left", sides), ("bottom", 120), ("right", sides)):
         margin = OxmlElement("w:" + side)
         margin.set(qn("w:w"), str(value))
@@ -1297,6 +1301,7 @@ class DocxRenderer(BaseRenderer):
                 styles,
                 profile.keep_role_date_with_next,
                 is_proposal=is_proposal or is_longdoc,
+                fits_tables=profile.fits_tables,
                 draft_dir=draft_dir,
                 diagrams=diagrams,
                 diagram_style=fm.diagram_style,
@@ -1371,7 +1376,7 @@ class DocxRenderer(BaseRenderer):
                     ) // 2
 
                 root = lxml_html.fragment_fromstring(proc_html, create_parent="div")
-                if fm.template != "two-column":
+                if profile.fits_tables and fm.template != "two-column":
                     turn_wide_tables(
                         root,
                         section_text_width(builder.doc.sections[-1]),

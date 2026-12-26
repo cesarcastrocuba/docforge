@@ -181,6 +181,11 @@ class ProfileSpec(BaseModel):
     standard_fonts: bool = False
     ats_sections_and_jobs: bool = False
 
+    # ``fitted`` gives each column of a wrapped table the width its text needs and turns a table
+    # that is too wide; ``template`` leaves every table as the template and Word set it, for a
+    # document whose pages were approved as they are.
+    table_layout: Literal["fitted", "template"] = "fitted"
+
     base_docx: Optional[str] = None
     base_pptx: Optional[str] = None
     cover_page: bool = False
@@ -271,6 +276,10 @@ class DocumentProfile:
     @property
     def tagged_pdf(self) -> bool:
         return self.spec.tagged_pdf
+
+    @property
+    def fits_tables(self) -> bool:
+        return self.spec.table_layout == "fitted"
 
     @property
     def ats_sections_and_jobs(self) -> bool:
