@@ -47,6 +47,7 @@ FORMATS = [
     ("pptx", "read", ["py:pptx"], "docforge import --type presentation"),
     ("csv", "read", [], "data files"),
     ("xlsx", "read", ["py:openpyxl"], "data files (extra: xlsx)"),
+    ("xlsx", "write", ["py:xlsxwriter"], "docforge.workbook, for programs (extra: xlsx)"),
     ("drawio, puml, mmd, d2", "read", [], "docforge diagram import"),
     ("diagram svg", "read", [], "diagram import (source back, or approximate)"),
     ("diagram pdf", "read", ["pdftocairo", "pdftotext"], "diagram import (approximate)"),

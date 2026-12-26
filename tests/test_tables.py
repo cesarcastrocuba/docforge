@@ -193,3 +193,60 @@ def test_a_short_table_with_slightly_wide_words_gets_smaller_type():
 def test_the_draft_decides_about_its_lists():
     assert wants_list(None, True) and wants_list(True, False)
     assert not wants_list(False, True) and not wants_list(None, False)
+
+
+def _printed(folder, layout: str):
+    """A document of a project whose profile asks for ``layout``: its PDF pages and Word file."""
+    import docx
+    import pypdf
+    from support import builtin_templates
+
+    from docforge.renderers.base import parse_draft_markdown
+    from docforge.renderers.docx_renderer import DocxRenderer
+    from docforge.renderers.pdf_renderer import PdfRenderer
+
+    (folder / "profiles").mkdir(parents=True)
+    profile = "" if layout == "default" else f"table_layout: {layout}\n"
+    (folder / "profiles" / "generic.yaml").write_text(
+        profile + "section_numbering: true\n", encoding="utf-8"
+    )
+    (folder / "workspace").mkdir()
+    rows = [[f"Column {letter}" for letter in "ABCDEFGHIJ"], ["---"] * 10]
+    rows += [["Medium", SENTENCE] * 5] * 6
+    wide = "\n".join(f"| {' | '.join(row)} |" for row in rows)
+    two = f"| Class | Condition |\n| --- | --- |\n| 1 | {SENTENCE * 4} |"
+    draft = folder / "workspace" / "draft.md"
+    draft.write_text(
+        "---\ntitle: Tables\ndoc_type: generic\nlanguage: en\n---\n\n"
+        f"## Two\n\n{two}\n\n## Wide\n\n{wide}\n",
+        encoding="utf-8",
+    )
+    ir = parse_draft_markdown(draft)
+    for renderer, name in ((PdfRenderer(), "draft.pdf"), (DocxRenderer(), "draft.docx")):
+        result = renderer.render(ir, folder / name, builtin_templates())
+        assert result.success, result.error_message
+    return pypdf.PdfReader(folder / "draft.pdf").pages, docx.Document(folder / "draft.docx")
+
+
+def test_a_profile_may_leave_its_tables_as_the_template_sets_them(tmp_path):
+    fitted, fitted_word = _printed(tmp_path / "a", "default")
+    left, left_word = _printed(tmp_path / "b", "template")
+
+    def turned(pages) -> int:
+        return sum(page.mediabox.width > page.mediabox.height for page in pages)
+
+    def widths(document) -> set:
+        return {column.width for column in document.tables[0].columns}
+
+    assert turned(fitted) and not turned(left)
+    assert len(fitted_word.sections) > len(left_word.sections)
+    assert (len(widths(fitted_word)), len(widths(left_word))) == (2, 1)
+
+
+def test_an_unknown_table_layout_is_refused(tmp_path):
+    from docforge.profiles import ProfileError, load_profiles
+
+    (tmp_path / "profiles").mkdir()
+    (tmp_path / "profiles" / "generic.yaml").write_text("table_layout: wide\n", encoding="utf-8")
+    with pytest.raises(ProfileError, match="table_layout"):
+        load_profiles(tmp_path)

@@ -365,7 +365,7 @@ pptx = [
 
 [[package]]
 name = "docforge"
-version = "0.14.0"
+version = "0.15.0"
 source = { editable = "." }
 dependencies = [
     { name = "coreforge" },
@@ -395,6 +395,7 @@ dev = [
     { name = "types-markdown" },
     { name = "types-openpyxl" },
     { name = "types-pyyaml" },
+    { name = "xlsxwriter" },
 ]
 mcp = [
     { name = "mcp" },
@@ -405,6 +406,7 @@ vision = [
 ]
 xlsx = [
     { name = "openpyxl" },
+    { name = "xlsxwriter" },
 ]
 
 [package.metadata]
@@ -436,6 +438,8 @@ requires-dist = [
     { name = "types-openpyxl", marker = "extra == 'dev'" },
     { name = "types-pyyaml", marker = "extra == 'dev'" },
     { name = "weasyprint", specifier = ">=61.0" },
+    { name = "xlsxwriter", marker = "extra == 'dev'", specifier = ">=3.2.0" },
+    { name = "xlsxwriter", marker = "extra == 'xlsx'", specifier = ">=3.2.0" },
 ]
 provides-extras = ["mcp", "vision", "xlsx", "dev"]
 

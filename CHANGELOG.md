@@ -5,6 +5,18 @@ on its [GitHub release](https://github.com/cesarcastrocuba/docforge/releases).
 
 ## [Unreleased]
 
+## [0.15.0] - Unreleased
+
+### Added
+
+- `docforge.workbook`: Excel workbooks with live formulas for programs. Sheets are described row by
+  row (texts, numbers, formulas with their result, links between sheets, names for cells, looks and
+  highlights) and `workbook_bytes` gives the same `.xlsx` for the same input. A text is never read
+  as a formula. The `xlsx` extra now installs XlsxWriter too (`DOC-DEC-003`).
+- `table_layout: template` in a profile keeps the tables of its documents as the template and Word
+  set them, without the fitted columns, landscape tables and page breaks of 0.14.0. The default,
+  `fitted`, changes nothing.
+
 ## [0.14.0] - 2026-12-26
 
 ### Changed

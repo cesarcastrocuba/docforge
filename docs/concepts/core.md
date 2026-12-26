@@ -49,6 +49,7 @@ type or override part of a built-in one. See [Document types](document-types.md)
 | PDF | WeasyPrint | Embedded fonts; tagged when the profile asks for it (`tagged_pdf`) |
 | PowerPoint (`.pptx`) | python-pptx | PDF of a deck through LibreOffice |
 | HTML | Jinja2 | Accessible standalone page |
+| Excel (`.xlsx`) | XlsxWriter (`xlsx` extra) | A Python API for programs, not a format of a draft: see [Workbooks](../guides/workbooks.md) |
 | Markdown, Quarto, text | built in | Diagrams as Mermaid or images |
 
 `uv run docforge doctor` shows which formats this machine can write.

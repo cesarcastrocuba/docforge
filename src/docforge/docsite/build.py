@@ -826,7 +826,8 @@ document")."""
 
 GUIDE_GROUPS = (
     ("Writing", ["guides/long-documents.md", "guides/callouts.md", "guides/sources-and-citations.md",
-                 "guides/data-bound-documents.md", "guides/brand-tokens.md", "guides/import-and-convert.md"]),
+                 "guides/data-bound-documents.md", "guides/workbooks.md", "guides/brand-tokens.md",
+                 "guides/import-and-convert.md"]),
     ("Publishing", ["guides/sharing.md", "guides/releases-and-provenance.md", "guides/example-sites.md",
                     "guides/viewer.md", "guides/initiatives.md"]),
     ("Automation", ["automation/index.qmd", "automation/agents.md", "automation/json-output.md", "automation/mcp.md"]),
