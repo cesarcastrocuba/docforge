@@ -343,8 +343,8 @@ dependencies = [
 
 [[package]]
 name = "diagramforge"
-version = "0.10.0"
-source = { git = "https://github.com/cesarcastrocuba/diagramforge.git?rev=7ebf425c70378f69cf01cdfba55b84956d5c2978#7ebf425c70378f69cf01cdfba55b84956d5c2978" }
+version = "0.11.0"
+source = { git = "https://github.com/cesarcastrocuba/diagramforge.git?rev=cb2a61d3fbbd93637c427eb544754b893b7fbb03#cb2a61d3fbbd93637c427eb544754b893b7fbb03" }
 dependencies = [
     { name = "lxml" },
     { name = "pydantic" },
@@ -413,7 +413,7 @@ xlsx = [
 requires-dist = [
     { name = "coreforge", git = "https://github.com/cesarcastrocuba/coreforge?rev=8d8420804419ab9f254071bcb0aebefc74145d6c" },
     { name = "designforge", git = "https://github.com/cesarcastrocuba/designforge?rev=09aa957e6fbb7197fb54ceb9e0413ebf7c4419ab" },
-    { name = "diagramforge", extras = ["docx", "pptx", "pdf"], git = "https://github.com/cesarcastrocuba/diagramforge.git?rev=7ebf425c70378f69cf01cdfba55b84956d5c2978" },
+    { name = "diagramforge", extras = ["docx", "pptx", "pdf"], git = "https://github.com/cesarcastrocuba/diagramforge.git?rev=cb2a61d3fbbd93637c427eb544754b893b7fbb03" },
     { name = "jinja2", specifier = ">=3.1.3" },
     { name = "jsonschema", specifier = ">=4.23" },
     { name = "lxml", specifier = ">=5.0.0" },
