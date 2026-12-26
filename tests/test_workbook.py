@@ -132,12 +132,15 @@ def test_libreoffice_calculates_the_same(tmp_path):
     """Saved without the results, so only the formulas can give them again."""
     content = workbook_bytes(BOOK)
     opened(content).save(tmp_path / "book.xlsx")
-    subprocess.run(
+    done = subprocess.run(
         ["soffice", f"-env:UserInstallation={(tmp_path / 'profile').as_uri()}", "--headless",
          "--convert-to", "xlsx:Calc MS Excel 2007 XML", "--outdir", str(tmp_path / "again"),
          str(tmp_path / "book.xlsx")],
-        check=True, capture_output=True, timeout=180,
+        check=True, capture_output=True, text=True, timeout=180,
     )
-    again = openpyxl.load_workbook(tmp_path / "again" / "book.xlsx", data_only=True)
+    written = tmp_path / "again" / "book.xlsx"
+    # Without Calc, LibreOffice writes nothing and still ends well.
+    assert written.is_file(), f"Is LibreOffice Calc installed? {done.stdout}{done.stderr}"
+    again = openpyxl.load_workbook(written, data_only=True)
     assert again["Year 1"]["B4"].value == 30
     assert (again["Summary"]["B3"].value, again["Summary"]["C3"].value) == (30, "OK")
