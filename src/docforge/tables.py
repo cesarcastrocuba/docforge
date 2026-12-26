@@ -35,8 +35,14 @@ DENSE_PADDING = 8.0
 DENSE_COLUMNS = 7
 # A longer word (a path, an address) may be broken instead of widening its column.
 LONGEST_WORD = 22.0
-# Code is set in a wider face than text, and headers in bold.
-CODE_FACTOR = 1.3
+# A name in code of more letters than this may continue on the next line after one of its parts.
+LONGEST_CODE = 16
+# Word cannot do that, so there a column is widened for a whole name, up to this limit.
+LONGEST_NAME = 38.0
+# Every letter of code has the same width, and its box has a margin. Headers are bold.
+CODE_LETTER = 1.08
+WORD_CODE_LETTER = 1.12  # Word sets code in the size of the text
+CODE_SLACK = 1.6
 HEADER_FACTOR = 1.12
 # Above this many lines a table may be split between two rows instead of moving to a new page.
 SPLIT_LINES = 24
@@ -53,6 +59,7 @@ IDENTIFIER_LENGTH = 10
 TABLE_CLASS = "df-table"
 DENSE_CLASS = "df-dense"
 SPLIT_CLASS = "df-split"
+CODE_PART_CLASS = "df-code-part"
 
 # Placed after a template's own rules. The table of contents and the lists of figures and tables
 # follow each other, and only the body starts a new page.
@@ -66,6 +73,7 @@ table {{ break-inside: avoid; page-break-inside: avoid; }}
 tr {{ break-inside: avoid; page-break-inside: avoid; }}
 table caption {{ break-before: avoid; page-break-before: avoid; }}
 table.{TABLE_CLASS} {{ table-layout: fixed; }}
+.{CODE_PART_CLASS} {{ display: inline-block; }}
 table.{TABLE_CLASS} th, table.{TABLE_CLASS} td {{ overflow-wrap: anywhere; }}
 table.{DENSE_CLASS} th, table.{DENSE_CLASS} td {{ padding-left: 4pt; padding-right: 4pt; }}
 table.{DENSE_CLASS} th, table.{DENSE_CLASS} td {{ font-size: inherit; }}
@@ -73,16 +81,23 @@ table.{DENSE_CLASS} th, table.{DENSE_CLASS} td {{ font-size: inherit; }}
 """
 
 _WORD_BREAK = re.compile(r"[\-–—/]+")
+# A name in code, such as ordering.attempts.review_threshold, breaks after one of its parts.
+_CODE_BREAK = re.compile(r"(?<=[._(/:,\-])(?=\w)|(?<=[a-z0-9])(?=[A-Z])")
 
 
-def _advance(text: str) -> float:
+def _advance(text: str, code: bool = False) -> float:
+    if code:
+        return len(text) * CODE_LETTER
     return sum(_LETTER_WIDTHS.get(letter, _OTHER_LETTER) for letter in text)
 
 
-def _unbroken(text: str) -> List[str]:
+def _unbroken(text: str, code: bool = False) -> List[str]:
     """The pieces of a text that must not be split over two lines."""
     pieces: List[str] = []
     for word in text.split():
+        if code and len(word) > LONGEST_CODE:
+            pieces += _CODE_BREAK.split(word)
+            continue
         pieces += [word] if len(word) <= IDENTIFIER_LENGTH else _WORD_BREAK.split(word)
     return pieces
 
@@ -92,7 +107,7 @@ class _Cell:
 
     __slots__ = ("length", "word")
 
-    def __init__(self, node: Any, header: bool) -> None:
+    def __init__(self, node: Any, header: bool, whole_names: bool) -> None:
         factor = HEADER_FACTOR if header else 1.0
         length = word = 0.0
         for text in node.xpath(".//text()"):
@@ -103,13 +118,32 @@ class _Cell:
             while holder is not None and holder is not node:
                 in_code = in_code or holder.tag == "code"
                 holder = holder.getparent()
-            scale = factor * (CODE_FACTOR if in_code else 1.0)
-            length += _advance(text.strip("\n")) * scale
-            word = max(
-                [word] + [(_advance(part) + WORD_SLACK) * scale for part in _unbroken(text)]
-            )
-        self.word = min(word, LONGEST_WORD)
+            slack = CODE_SLACK if in_code and not whole_names else WORD_SLACK
+            length += (_advance(text.strip("\n"), in_code) + (slack if in_code else 0)) * factor
+            pieces = text.split() if in_code and whole_names else _unbroken(text, in_code)
+            limit = LONGEST_NAME if in_code and whole_names else LONGEST_WORD
+            wider = WORD_CODE_LETTER / CODE_LETTER if in_code and whole_names else 1.0
+            widths = [_advance(part, in_code) * wider + slack for part in pieces]
+            word = max([word, *(min(width * factor, limit) for width in widths)])
+        self.word = word
         self.length = max(length, self.word)
+
+
+def _let_code_break(table: Any) -> None:
+    """Set a long name in code as parts that stay whole and may go on separate lines."""
+    for code in table.iter("code"):
+        words = (code.text or "").split(" ")
+        if len(code) or all(len(word) <= LONGEST_CODE for word in words):
+            continue
+        code.text = None
+        for index, word in enumerate(words):
+            pieces = _CODE_BREAK.split(word) if len(word) > LONGEST_CODE else [word]
+            for piece in pieces:
+                part = lxml_html.Element("span", {"class": CODE_PART_CLASS})
+                part.text = piece
+                code.append(part)
+            if index < len(words) - 1:
+                code[-1].tail = " "
 
 
 def table_rows(table: Any) -> Optional[List[List[Any]]]:
@@ -123,8 +157,8 @@ def table_rows(table: Any) -> Optional[List[List[Any]]]:
     return rows
 
 
-def _measure(rows: Sequence[Sequence[Any]]) -> List[List[_Cell]]:
-    return [[_Cell(cell, cell.tag == "th") for cell in row] for row in rows]
+def _measure(rows: Sequence[Sequence[Any]], whole_names: bool = False) -> List[List[_Cell]]:
+    return [[_Cell(cell, cell.tag == "th", whole_names) for cell in row] for row in rows]
 
 
 def _type(columns: int, size: float) -> float:
@@ -170,10 +204,13 @@ def _characters(cells: Sequence[Sequence[_Cell]], capacity: float) -> List[float
     return [fixed[c] for c in columns]
 
 
-def column_shares(table: Any, width: float, size: float = DENSE_TYPE) -> Optional[List[float]]:
+def column_shares(
+    table: Any, width: float, size: float = DENSE_TYPE, whole_names: bool = False
+) -> Optional[List[float]]:
     """The share of the width each column of an HTML table gets, or None to leave it alone.
 
     ``width`` is the width of the text on the page and ``size`` that of the table's type, in points.
+    With ``whole_names``, a long name in code gets a column wide enough for all of it.
     """
     rows = table_rows(table)
     if rows is None:
@@ -182,7 +219,9 @@ def column_shares(table: Any, width: float, size: float = DENSE_TYPE) -> Optiona
     padding = DENSE_PADDING if count >= DENSE_COLUMNS else CELL_PADDING
     points = [
         characters * _type(count, size) * CHARACTER_WIDTH + padding
-        for characters in _characters(_measure(rows), _capacity(count, width, size))
+        for characters in _characters(
+            _measure(rows, whole_names), _capacity(count, width, size)
+        )
     ]
     return [value / sum(points) for value in points]
 
@@ -204,13 +243,17 @@ def _short(cells: Sequence[Sequence[_Cell]], capacity: float) -> bool:
     return fits and _lines(cells, _characters(cells, capacity)) <= SPLIT_LINES
 
 
-def type_size(table: Any, width: float, size: float) -> float:
+def type_size(table: Any, width: float, size: float, whole_names: bool = False) -> float:
     """The type size of a table: smaller with many columns, so that no word is broken."""
     rows = table_rows(table)
-    if rows is None or len(rows[0]) < DENSE_COLUMNS:
+    if rows is None:
         return size
-    cells, capacity = _measure(rows), _capacity(len(rows[0]), width, size)
-    small = _longest_words(cells) > capacity and _short(cells, capacity)
+    dense = len(rows[0]) >= DENSE_COLUMNS
+    if not dense and not whole_names:
+        return size
+    cells, capacity = _measure(rows, whole_names), _capacity(len(rows[0]), width, size)
+    fits = _short(cells, capacity) if dense else _longest_words(cells) <= capacity / SMALL_TYPE
+    small = fits and _longest_words(cells) > capacity
     return _type(len(rows[0]), size) * (SMALL_TYPE if small else 1.0)
 
 
@@ -277,6 +320,7 @@ def lay_out_tables(
             caption = table.find("caption")
             table.insert(0 if caption is None else table.index(caption) + 1, group)
             classes.append(TABLE_CLASS)
+            _let_code_break(table)
             if count >= DENSE_COLUMNS:
                 classes.append(DENSE_CLASS)
                 table.set("style", f"font-size: {type_size(table, available, size):.2f}pt")

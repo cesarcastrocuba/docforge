@@ -58,6 +58,25 @@ def test_an_endless_word_does_not_take_the_table():
     assert shares[1] > 0.15
 
 
+def test_a_long_name_in_code_breaks_between_its_parts():
+    name = "<code>ordering.attempts.review_threshold</code>"
+    result = lay_out_tables(table(["Parameter", "Effect"], [name, SENTENCE * 3]), PORTRAIT)
+    parts = [part.text for part in parsed(result).iter("span")]
+    assert parts == ["ordering.", "attempts.", "review_", "threshold"]
+    assert parsed(result).find(".//code").text_content() == "ordering.attempts.review_threshold"
+    short = table(["Parameter", "Effect"], ["<code>order.id</code>", SENTENCE * 3])
+    assert "<span" not in lay_out_tables(short, PORTRAIT)
+
+
+def test_word_columns_fit_a_whole_name_in_code():
+    name = "ordering.attempts.review_threshold"
+    markup = table(["Parameter", "Effect"], [f"<code>{name}</code>", SENTENCE * 3])
+    parts = column_shares(parsed(markup)[0], PORTRAIT)
+    whole = column_shares(parsed(markup)[0], PORTRAIT, whole_names=True)
+    assert whole[0] > parts[0]
+    assert whole[0] * PORTRAIT > len(name) * 4.3
+
+
 def test_merged_cells_are_left_alone():
     markup = '<table><tr><td colspan="2">a</td></tr><tr><td>b</td><td>c</td></tr></table>'
     assert column_shares(parsed(markup)[0], PORTRAIT) is None

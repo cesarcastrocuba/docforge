@@ -15,6 +15,8 @@ on its [GitHub release](https://github.com/cesarcastrocuba/docforge/releases).
   every document with such tables change.**
 - Long tables may continue on the next page instead of leaving the rest of a page empty; a row is
   never split and the caption stays with the table. Short tables are not split.
+- A long name in code inside a table, such as `ordering.attempts.review_threshold`, continues on
+  the next line after one of its parts in PDF, and gets a wider column in Word.
 - The table of contents and the lists of figures and tables share a page when they fit.
 - The threat table names each element as the data-flow diagram does, not by its internal id.
 

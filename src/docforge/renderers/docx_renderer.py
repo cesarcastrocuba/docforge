@@ -987,8 +987,9 @@ class _DocxBuilder:
         section = self.doc.sections[-1]
         width = self.table_width or section.page_width - section.left_margin - section.right_margin
         size = self.styles["table_cell"].size
-        shares = column_shares(node, width / EMU_PER_PT, size)
-        scale = type_size(node, width / EMU_PER_PT, size) / size
+        fitted = type_size(node, width / EMU_PER_PT, size, whole_names=True)
+        scale = fitted / size
+        shares = column_shares(node, width / EMU_PER_PT, fitted, whole_names=True)
         if shares is None and self.table_width is not None:
             shares = [1 / len(table.columns)] * len(table.columns)
         for column, share in zip(table.columns, shares or [], strict=False):
