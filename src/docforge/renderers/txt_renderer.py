@@ -7,7 +7,8 @@ from lxml import html
 from docforge.models.document import RenderResult
 from docforge.profiles import profile_for
 from docforge.project import find_project_root
-from docforge.renderers.base import BaseRenderer, closing_text, markdown_to_html
+from docforge.renderers.base import BaseRenderer, closing_text
+from docforge.renderers.text_exports import numbered_html
 from docforge.sources import document_markdown
 
 
@@ -20,11 +21,8 @@ def _inline(node) -> str:
     return ''.join(pieces)
 
 
-def plain_body(markdown: str, diagram_style: str | None = None, icon_theme=None) -> str:
-    root = html.fragment_fromstring(
-        markdown_to_html(markdown, diagram_style=diagram_style, icon_theme=icon_theme),
-        create_parent='div',
-    )
+def plain_body(markdown: str, fm) -> str:
+    root = html.fragment_fromstring(numbered_html(markdown, fm), create_parent='div')
     blocks = []
 
     def walk(node, depth=0):
@@ -78,7 +76,7 @@ def plain_document(ir) -> str:
             ]
         )
     root = find_project_root(ir.source_file.parent) if ir.source_file else None
-    lines.extend(['', plain_body(document_markdown(ir, root), fm.diagram_style, fm.icon_theme)])
+    lines.extend(['', plain_body(document_markdown(ir, root), fm)])
     if profile.signature:
         lines.extend(['', closing_text(fm, profile), '', fm.title])
     return '\n'.join(lines).strip() + '\n'

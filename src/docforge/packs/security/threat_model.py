@@ -134,8 +134,13 @@ def _sorted_threats(rows: Sequence[Dict[str, str]]) -> List[Dict[str, str]]:
     )
 
 
-def threat_table(rows: Sequence[Dict[str, str]], language: str = "en") -> str:
-    """The threat table, sorted by computed risk and then id."""
+def threat_table(
+    rows: Sequence[Dict[str, str]], language: str = "en", labels: Optional[Dict[str, str]] = None
+) -> str:
+    """The threat table, sorted by computed risk and then id.
+
+    ``labels`` names the elements as the data-flow diagram shows them; without it their ids stand.
+    """
     spanish = _spanish(language)
     headers = (
         [
@@ -171,7 +176,7 @@ def threat_table(rows: Sequence[Dict[str, str]], language: str = "en") -> str:
         body.append(
             [
                 _text(row.get("id")),
-                _text(row.get("element")),
+                (labels or {}).get(_text(row.get("element")), _text(row.get("element"))),
                 stride,
                 _text(row.get("title")),
                 _label(_LEVEL_LABELS, row.get("likelihood"), language),
@@ -231,7 +236,7 @@ def expand_threat_model_tables(
     language = _text(getattr(frontmatter, "language", "")) or "en"
     rows = load_threats(frontmatter, draft_path, root)
     if rows:
-        threats = threat_table(rows, language) + "\n" + _caption(
+        threats = threat_table(rows, language, _dataflow_labels(markdown)) + "\n" + _caption(
             language, "tbl-threats", "Threats and computed risk", "Amenazas y riesgo calculado"
         )
         matrix = risk_matrix(rows, language) + "\n" + _caption(
@@ -248,6 +253,20 @@ def expand_threat_model_tables(
         )
         threats = matrix = note
     return markdown.replace(THREAT_MARKER, threats).replace(MATRIX_MARKER, matrix)
+
+
+def _dataflow_labels(markdown: str) -> Dict[str, str]:
+    """Element id to label, over every data-flow diagram of the document."""
+    labels: Dict[str, str] = {}
+    for block in find_diagram_blocks(markdown):
+        try:
+            diagram = parse_diagram(block.source)
+        except DiagramError:
+            continue
+        if getattr(diagram, "type", None) == "dataflow":
+            for element in getattr(diagram, "elements", None) or []:
+                labels[str(element.id)] = str(getattr(element, "label", None) or element.id).replace("|", "/")
+    return labels
 
 
 def _dataflow_element_ids(markdown: str) -> Optional[set[str]]:
