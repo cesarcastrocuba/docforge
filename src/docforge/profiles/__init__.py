@@ -17,6 +17,7 @@ from typing import Any, Dict, List, Literal, Optional, Tuple
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
 
+from docforge.configuration import parse_configuration
 from docforge.models.document import DocumentIR
 from docforge.packs import (
     SOURCE_BUILTIN,
@@ -376,7 +377,7 @@ class DocumentProfile:
 
 def _read_yaml(path: Path) -> Dict[str, Any]:
     try:
-        data = yaml.safe_load(path.read_text(encoding="utf-8"))
+        data = parse_configuration(path.read_text(encoding="utf-8"))
     except OSError as error:
         raise ProfileError(f"Cannot read profile {path}: {error}") from error
     except yaml.YAMLError as error:
