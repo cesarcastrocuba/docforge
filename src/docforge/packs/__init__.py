@@ -30,6 +30,7 @@ from pydantic import (
     field_validator,
 )
 
+from docforge.configuration import parse_configuration
 from docforge.models.document import DocumentFrontmatter
 
 BUILTIN_PACK_DIR = Path(__file__).resolve().parent
@@ -259,7 +260,7 @@ class Pack:
 
 def _read_manifest(path: Path) -> Dict[str, Any]:
     try:
-        data = yaml.safe_load(path.read_text(encoding="utf-8"))
+        data = parse_configuration(path.read_text(encoding="utf-8"))
     except OSError as error:
         raise PackError(f"Cannot read pack manifest {path}: {error}") from error
     except yaml.YAMLError as error:

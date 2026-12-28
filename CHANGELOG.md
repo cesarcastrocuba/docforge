@@ -5,6 +5,11 @@ on its [GitHub release](https://github.com/cesarcastrocuba/docforge/releases).
 
 ## [Unreleased]
 
+### Changed
+
+- Documents build faster: DocForge parses each profile and pack manifest once, not several times in
+  every build. An edited file is still read as it is now.
+
 ## [0.15.0] - Unreleased
 
 ### Added
