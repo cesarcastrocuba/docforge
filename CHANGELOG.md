@@ -5,6 +5,15 @@ on its [GitHub release](https://github.com/cesarcastrocuba/docforge/releases).
 
 ## [Unreleased]
 
+## [0.15.2] - 2026-12-29
+
+### Fixed
+
+- A case site that CoreForge's registry does not list yet keeps its own address. Its
+  `cases-index.json`, home page and repository link used to take the first site of its package
+  (the solutions architecture cases), so books linked their worked examples to pages that do not
+  exist. The site now uses the `site_url` of its `catalog-entry.json`.
+
 ## [0.15.1] - 2026-12-28
 
 ### Changed
