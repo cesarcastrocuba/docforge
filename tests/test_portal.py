@@ -85,6 +85,30 @@ def test_each_example_repository_finds_its_own_site(tmp_path):
         assert site_url_of(repo) == f"https://cesarcastrocuba.github.io/{name}/"
 
 
+def test_a_case_site_missing_from_the_registry_keeps_its_own_address(tmp_path):
+    """An unlisted site must not borrow the address of the first site of its package."""
+    import json
+
+    from docforge.site.build import cases_index, site_url_of
+
+    name = "docforge-not-in-the-registry"
+    repo = tmp_path / name
+    repo.mkdir()
+    own = f"https://cesarcastrocuba.github.io/{name}/"
+    (repo / "catalog-entry.json").write_text(
+        json.dumps({"title": "Unlisted cases", "family": "architecture", "site_url": own}), encoding="utf-8")
+    assert site_url_of(repo) == own
+    assert cases_index(repo, [], None)["site_url"] == own
+
+    # A checkout under another folder name still finds a listed site by its address.
+    listed = "https://cesarcastrocuba.github.io/docforge-software-architecture/"
+    other = tmp_path / "checkout"
+    other.mkdir()
+    (other / "catalog-entry.json").write_text(
+        json.dumps({"family": "architecture", "site_url": listed}), encoding="utf-8")
+    assert site_url_of(other) == listed
+
+
 def test_a_licence_is_printed_only_when_the_repository_has_one(tmp_path):
     assert licence_fact(tmp_path) is None
     (tmp_path / "LICENSE").write_text("MIT License\n\nCopyright", encoding="utf-8")

@@ -1041,12 +1041,38 @@ def _pack_of_family(family: str) -> str:
     return next((p.name for p in load_packs() if p.family and p.family.id == family), "")
 
 
+def _unlisted_site(site_url: str) -> dict:
+    """A site the registry does not list yet, described by its own ``site_url`` alone.
+
+    A GitHub Pages address ``https://<owner>.github.io/<name>/`` also gives the repository; any
+    other address gives only the URL. No read branch is assumed.
+    """
+    found = {"url": site_url}
+    match = re.match(r"^https://([A-Za-z0-9-]+)\.github\.io/([A-Za-z0-9._-]+)/?$", site_url)
+    if match:
+        found["name"] = match.group(2)
+        found["repository"] = f"https://github.com/{match.group(1)}/{match.group(2)}"
+    return found
+
+
 def _listed_site(repo: Path, entry: dict) -> dict:
-    """This repository's entry in the registry's sites: by folder name, else the first site of its package."""
+    """This repository's entry in the registry's sites.
+
+    By folder name first; else the registry entry with the ``site_url`` of ``catalog-entry.json``;
+    else, for a site the registry does not list yet, that ``site_url`` itself. Only a repository
+    with no ``site_url`` of its own falls back to the first site of its package, so an unlisted site
+    never publishes another site's address.
+    """
     from docforge.design.portal import example_sites
 
     known = {e["name"]: e for e in example_sites()}
-    return known.get(repo.resolve().name) or next(iter(example_sites(_pack_of_family(entry.get("family", "")))), {})
+    if repo.resolve().name in known:
+        return known[repo.resolve().name]
+    site_url = str(entry.get("site_url", "") or "")
+    if site_url:
+        same = next((e for e in known.values() if e.get("url", "").rstrip("/") == site_url.rstrip("/")), None)
+        return same or _unlisted_site(site_url)
+    return next(iter(example_sites(_pack_of_family(entry.get("family", "")))), {})
 
 
 def site_url_of(repo: Path) -> str:
