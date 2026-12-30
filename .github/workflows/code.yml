@@ -19,7 +19,7 @@ jobs:
   code:
     permissions:
       contents: read
-    uses: cesarcastrocuba/coreforge/.github/workflows/reusable-code.yml@72f10657c5fbaedad0778dea702e0861aec70c67 # v0.25.3
+    uses: cesarcastrocuba/coreforge/.github/workflows/reusable-code.yml@1bdb39e9c0501011e3117ad0e34add2dd257ca49 # v0.27.0
     with:
       enforce: true
       audit-ignore: |
