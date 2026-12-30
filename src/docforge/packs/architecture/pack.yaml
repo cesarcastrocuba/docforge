@@ -43,6 +43,8 @@ family:
   title: Architecture
   repositories: true
   new_command: true
+  # DiagramForge 0.12.0 split deployment and ER diagrams into their own packs (PLAT-DEC-014).
+  diagram_packs: [architecture, infrastructure, data]
 site:
   title: Architecture
   colour: "#0B5D5F"

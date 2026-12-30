@@ -5,6 +5,22 @@ on its [GitHub release](https://github.com/cesarcastrocuba/docforge/releases).
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-30
+
+### Changed
+
+- DiagramForge 0.12.1: 45 diagram types in six packs (0.12.0, with the units key beside the chart from 0.12.1). Documents gain the new types (bar charts,
+  durations, responsibility matrices, fishbones, decision trees, pipelines, use cases, event flows,
+  IAM access maps, network maps, account hierarchies, lineage, star schemas and six infographic
+  types). Three types draw differently when a document is rebuilt: `pyramid` (a real triangle),
+  `units` (stacked columns, same YAML) and the decision branches of `swimlane`.
+- A document of the `architecture` pack draws the `architecture`, `infrastructure` and `data`
+  diagram packs (`PLAT-DEC-014`): `deployment` and `er-diagram` moved to the last two, so the
+  pack pages and `docforge site coverage` keep counting them for architecture case sites. A pack
+  names them in `family.diagram_packs` of its `pack.yaml`.
+- `docforge site coverage` now expects the new diagram types too: a case site that does not draw
+  one lists it under `pending` in its `coverage.yaml`, as with `mindmap` in 0.10.0.
+
 ## [0.15.2] - 2026-12-29
 
 ### Fixed

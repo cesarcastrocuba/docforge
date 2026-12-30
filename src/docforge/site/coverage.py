@@ -23,7 +23,7 @@ import json
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Dict, List, Optional, Set
+from typing import Dict, List, Optional, Set, Tuple
 
 import yaml
 
@@ -35,6 +35,21 @@ _FENCE = re.compile(r"^```diagram[^\n]*\n(.*?)^```", re.MULTILINE | re.DOTALL)
 _ICON = re.compile(r"\bicon:\s*['\"]?([a-z0-9]+)/")
 
 
+def diagram_packs_of(family: str) -> Tuple[str, ...]:
+    """The DiagramForge packs a document family draws: ``generic``, then those its pack declares.
+
+    A pack's ``family.diagram_packs`` names them; without it, the diagram pack named like the
+    family (``PLAT-DEC-009``, ``PLAT-DEC-014``).
+    """
+    from docforge.packs import load_packs
+
+    for pack in load_packs():
+        spec = pack.family
+        if spec is not None and family in (spec.id, pack.name) and spec.diagram_packs:
+            return ("generic", *spec.diagram_packs)
+    return ("generic", family)
+
+
 def _diagram_types(family: Optional[str] = None) -> List[str]:
     from diagramforge.extended5 import EXTENDED_TYPES
     from diagramforge.model import DIAGRAM_TYPES
@@ -44,7 +59,7 @@ def _diagram_types(family: Optional[str] = None) -> List[str]:
     packs = {pack.name: pack.types for pack in PACKS}
     if family is None or family not in packs:
         return [*every, "infra-model"]
-    wanted = {*packs.get("generic", ()), *packs[family]}
+    wanted = {kind for name in diagram_packs_of(family) for kind in packs.get(name, ())}
     kinds = [kind for kind in every if kind in wanted]
     # An infrastructure model is drawn as deployment views.
     return [*kinds, "infra-model"] if "deployment" in kinds else kinds

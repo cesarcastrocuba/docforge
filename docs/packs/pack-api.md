@@ -55,11 +55,14 @@ family:
   title: Architecture
   repositories: true   # example repositories may use this family
   new_command: true    # the type page suggests `docforge new <slug> --type <type>`
+  diagram_packs: [architecture, infrastructure, data]
 ```
 
 The catalog groups repositories by family in the order the packs load. `docforge site
 init --family` and the catalog schema accept the families with
-`repositories: true`.
+`repositories: true`. `diagram_packs` names the DiagramForge packs the family's documents draw
+besides `generic`, on the pack page and in `docforge site coverage`; without it, the diagram pack
+named like the family (`PLAT-DEC-014`).
 
 ### `site`
 

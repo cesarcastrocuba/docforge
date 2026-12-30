@@ -32,9 +32,9 @@ def test_units_is_registered_as_a_diagram_type():
     assert scene.caption.endswith("Pods per cloud at each cutover step")
     assert scene.boxes  # 20 squares, a rule and a key swatch
     assert scene.legend is not None
-    assert scene.legend.items[0].label == "= one pod (illustrative)"
+    assert scene.legend.items[-1].label == "= one pod (illustrative)"  # after one swatch per series
     # The key square is an outlined unit, not a filled series colour.
-    key = scene.legend.items[0].swatch
+    key = scene.legend.items[-1].swatch
     assert key is not None
     assert key.fill.lower() == default_tokens().color_value("canvas").lower()  # the paper colour
     assert key.stroke.lower() != key.fill.lower()
