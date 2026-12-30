@@ -9,7 +9,7 @@ on its [GitHub release](https://github.com/cesarcastrocuba/docforge/releases).
 
 ### Changed
 
-- DiagramForge 0.12.0: 45 diagram types in six packs. Documents gain the new types (bar charts,
+- DiagramForge 0.12.1: 45 diagram types in six packs (0.12.0, with the units key beside the chart from 0.12.1). Documents gain the new types (bar charts,
   durations, responsibility matrices, fishbones, decision trees, pipelines, use cases, event flows,
   IAM access maps, network maps, account hierarchies, lineage, star schemas and six infographic
   types). Three types draw differently when a document is rebuilt: `pyramid` (a real triangle),
