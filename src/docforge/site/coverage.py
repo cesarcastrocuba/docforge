@@ -35,16 +35,19 @@ _FENCE = re.compile(r"^```diagram[^\n]*\n(.*?)^```", re.MULTILINE | re.DOTALL)
 _ICON = re.compile(r"\bicon:\s*['\"]?([a-z0-9]+)/")
 
 
-# The diagram packs a document pack draws from, besides ``generic``: its namesake, and for
-# architecture the infrastructure and data packs that DiagramForge 0.12.0 split from it.
-FAMILY_DIAGRAM_PACKS: Dict[str, Tuple[str, ...]] = {
-    "architecture": ("architecture", "infrastructure", "data"),
-}
-
-
 def diagram_packs_of(family: str) -> Tuple[str, ...]:
-    """The DiagramForge packs a document family draws: ``generic`` first, then its own."""
-    return ("generic", *FAMILY_DIAGRAM_PACKS.get(family, (family,)))
+    """The DiagramForge packs a document family draws: ``generic``, then those its pack declares.
+
+    A pack's ``family.diagram_packs`` names them; without it, the diagram pack named like the
+    family (``PLAT-DEC-009``, ``PLAT-DEC-014``).
+    """
+    from docforge.packs import load_packs
+
+    for pack in load_packs():
+        spec = pack.family
+        if spec is not None and family in (spec.id, pack.name) and spec.diagram_packs:
+            return ("generic", *spec.diagram_packs)
+    return ("generic", family)
 
 
 def _diagram_types(family: Optional[str] = None) -> List[str]:

@@ -88,6 +88,10 @@ class FamilySpec(BaseModel):
     title: str = Field(..., min_length=1)
     repositories: bool = Field(False, description="Example repositories may use this family")
     new_command: bool = Field(False, description="The hub suggests `docforge new` for its types")
+    diagram_packs: List[str] = Field(
+        default_factory=list,
+        description="DiagramForge packs its documents draw besides generic; empty means the one named like the family",
+    )
 
 
 class PhaseSpec(BaseModel):

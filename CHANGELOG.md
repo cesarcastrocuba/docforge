@@ -16,7 +16,8 @@ on its [GitHub release](https://github.com/cesarcastrocuba/docforge/releases).
   `units` (stacked columns, same YAML) and the decision branches of `swimlane`.
 - A document of the `architecture` pack draws the `architecture`, `infrastructure` and `data`
   diagram packs (`PLAT-DEC-014`): `deployment` and `er-diagram` moved to the last two, so the
-  pack pages and `docforge site coverage` keep counting them for architecture case sites.
+  pack pages and `docforge site coverage` keep counting them for architecture case sites. A pack
+  names them in `family.diagram_packs` of its `pack.yaml`.
 - `docforge site coverage` now expects the new diagram types too: a case site that does not draw
   one lists it under `pending` in its `coverage.yaml`, as with `mindmap` in 0.10.0.
 
