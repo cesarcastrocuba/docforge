@@ -572,19 +572,23 @@ def diagram_kinds_paragraph(pack_name: str) -> str:
     """The diagram kinds a pack's documents draw, read from the installed DiagramForge's packs.
 
     DocForge and DiagramForge name their packs alike (``generic``, ``architecture``, ``security``):
-    a document of a pack draws the generic kinds and those of the diagram pack of the same name.
+    a document of a pack draws the generic kinds and those of the diagram pack of the same name
+    (for architecture, also the infrastructure and data packs).
     """
     from diagramforge.packs import PACKS as ALL_PACKS
+
+    from docforge.site.coverage import diagram_packs_of
 
     PACKS = {pack.name: pack for pack in ALL_PACKS}
 
     def title(name: str) -> str:
         return f"[{name}]({DIAGRAMFORGE_SITE}pack-{name}.html)"
 
-    names = [name for name in ("generic", pack_name) if name in PACKS]
+    names = [name for name in diagram_packs_of(pack_name) if name in PACKS]
     kinds = [kind for name in names for kind in PACKS[name].types]
     listed = ", ".join(f"`{kind}`" for kind in kinds)
-    packs = " and ".join(title(name) for name in names)
+    links = [title(name) for name in names]
+    packs = links[0] if len(links) == 1 else ", ".join(links[:-1]) + " and " + links[-1]
     # Cloud styles draw deployment diagrams, so they come with the pack that has them.
     cloud = (", plus cloud styles for AWS, Azure, Google Cloud and Kubernetes"
              if "deployment" in kinds else "")

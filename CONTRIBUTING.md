@@ -62,10 +62,10 @@ the Documentation check fails when they drift (`PLAT-DEC-008`).
 
 | Product | Version |
 | --- | --- |
-| DocForge (this repository) | 0.15.2 |
+| DocForge (this repository) | 0.16.0 |
 | CoreForge | v0.25.3 |
 | DesignForge | v0.20.0 |
-| DiagramForge | v0.11.0 |
+| DiagramForge | v0.12.0 |
 <!-- coreforge:versions:end -->
 
 <!-- coreforge:links:begin -->
