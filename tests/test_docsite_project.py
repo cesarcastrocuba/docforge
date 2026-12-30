@@ -81,12 +81,15 @@ def test_the_pages_show_the_gathered_facts(tmp_path):
                          "project/licences.qmd", "reference/dependencies.qmd"}
     for page in text.values():
         assert yaml.safe_load(page.split("---\n")[1])["title"]
-    assert "| Pack pages | DocForge, this site | Open. |" in text["project/roadmap.qmd"]
+    # The platform's roadmap look (CoreForge 0.26.0): an open row is a card, its repositories under it.
+    assert '<h3>Pack pages</h3><p class="site-note">DocForge, this site</p>' in text["project/roadmap.qmd"]
     assert "Books" not in text["project/roadmap.qmd"]
-    assert "[v0.12.0](https://github.com/x/docforge/releases/tag/v0.12.0) | 2026-12-18 |" in text["project/releases.qmd"]
+    # A release date keeps to one line (non-breaking hyphens, CoreForge 0.26.0).
+    assert "[v0.12.0](https://github.com/x/docforge/releases/tag/v0.12.0) | 2026\u201112\u201118 |" in text["project/releases.qmd"]
     status = text["project/status.qmd"]
     assert f"| Version in `main` | {project.version()} |" in status and "| Commits on `main` since v0.12.0 | 3 |" in status
-    assert "[passing](https://r/1)" in status and "[#100]" in status
+    # The workflows are health lights (CoreForge 0.26.0).
+    assert '<a href="https://r/1">CI</a> passing' in status and "[#100]" in status
     assert "newer release: v9.0.0" in status
     # Release notes keep their text, their headings below the page's own.
     assert "### Notes" in text["project/changelog.qmd"] and "A 404 page." in text["project/changelog.qmd"]
@@ -152,6 +155,6 @@ def test_roadmap_rows_link_to_the_platform_site():
                 "[DF](https://example.org/x.md))",
         "repositories": "DocForge", "column": "Done", "state": "Done 2026-12-17"}]}}
     page = ps.roadmap_page(project.PROJECT, facts)
-    assert f"[Delivery]({project.PLATFORM}delivery.html#a-pull-request)" in page
-    assert f"[Testing]({project.PLATFORM}testing.html)" in page
-    assert "[DF](https://example.org/x.md)" in page
+    assert f'<a href="{project.PLATFORM}delivery.html#a-pull-request">Delivery</a>' in page
+    assert f'<a href="{project.PLATFORM}testing.html">Testing</a>' in page
+    assert '<a href="https://example.org/x.md">DF</a>' in page
