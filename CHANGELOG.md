@@ -9,7 +9,7 @@ on its [GitHub release](https://github.com/cesarcastrocuba/docforge/releases).
 
 ### Changed
 
-- DiagramForge 0.14.0 (after 0.13.0): relation labels sit beside their arrow without a white panel wherever there is room, and a frame's name with no line under it loses its panel (`DG-DEC-017`). Every document diagram with relation labels draws differently when rebuilt; the diagram golden and the pack baseline are regenerated. 0.13.0 adds the `book` look for book figures and cards; documents keep their colours.
+- DiagramForge 0.14.0 (after 0.13.0): relation labels sit beside their arrow without a white panel wherever there is room, and a frame's name with no line under it loses its panel (`DG-DEC-017`). Every document diagram with relation labels draws differently when rebuilt; the diagram golden is regenerated. 0.13.0 adds the `book` look for book figures and cards; documents keep their colours.
 
 ### Added
 
