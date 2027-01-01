@@ -67,7 +67,7 @@ def test_release_workflow_calls_docforge_reusable_release_at_the_lock_commit(tmp
     job = workflow["jobs"]["release"]
     assert job["uses"] == f"cesarcastrocuba/docforge/.github/workflows/reusable-cases-release.yml@{sha}"
     assert job["with"]["tag"] == "${{ inputs.tag || github.ref_name }}"
-    assert job["permissions"] == {"contents": "write", "pages": "write", "id-token": "write"}
+    assert job["permissions"] == {"contents": "write", "pages": "write", "id-token": "write", "attestations": "write"}
     assert "tag" in workflow[True]["workflow_dispatch"]["inputs"]
     ci = yaml.safe_load((tmp_path / "r" / ".github" / "workflows" / "ci.yml").read_text())
     steps = ci["jobs"]["documents"]["steps"]
@@ -121,6 +121,24 @@ def test_lock_pin_moves_the_release_workflow_too(tmp_path):
     assert f"reusable-cases-release.yml@{sha} # v9.8.7\n" in text
     assert "b" * 40 not in text
 
+
+
+def test_lock_pin_grants_the_origin_seal_to_an_older_caller(tmp_path):
+    # DOC-DEC-004: a caller written before 0.17.0 lacks attestations: write; the pin adds it once.
+    from docforge.lock import pin_lock
+
+    repo = tmp_path / "r"
+    init_repo(repo, ref="b" * 40)
+    path = repo / ".github" / "workflows" / "release.yml"
+    old = "\n".join(line for line in path.read_text().splitlines() if "attestations:" not in line) + "\n"
+    path.write_text(old)
+    pin_lock(repo, "v9.8.7", sha="c" * 40)
+    pin_lock(repo, "v9.8.8", sha="d" * 40)
+    text = path.read_text()
+    assert text.count("attestations: write") == 1
+    job = yaml.safe_load(text)["jobs"]["release"]
+    assert job["permissions"]["attestations"] == "write"
+    assert job["permissions"]["id-token"] == "write"
 
 def test_read_edition_writes_documents_and_readmes(built, tmp_path):
     from docforge.site.read_edition import ReadEditionError, site_url, write_edition
@@ -469,3 +487,17 @@ def test_a_document_page_has_no_page_viewer(built):
     assert not list((repo / "site" / "bakery").glob("*.viewer"))
     page = next((repo / "site" / "bakery").glob("*.qmd")).read_text(encoding="utf-8")
     assert "df-view-pages" not in page
+
+def test_reusable_release_seals_every_download_before_attaching_it():
+    # DOC-DEC-004: an origin seal (GitHub build-provenance attestation) for every download.
+    path = Path(__file__).resolve().parents[1] / ".github" / "workflows" / "reusable-cases-release.yml"
+    job = yaml.safe_load(path.read_text())["jobs"]["release"]
+    assert job["permissions"]["id-token"] == "write"
+    assert job["permissions"]["attestations"] == "write"
+    names = [step.get("name") for step in job["steps"]]
+    seal = names.index("Seal the origin of every download")
+    assert names.index("Build documents, downloads and pages") < seal
+    assert names[seal + 1] == "Attach the downloads to the release"
+    step = job["steps"][seal]
+    assert step["uses"].startswith("actions/attest@")
+    assert step["with"]["subject-path"] == "site/downloads/*"

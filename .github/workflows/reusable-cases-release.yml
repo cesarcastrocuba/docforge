@@ -36,6 +36,8 @@ jobs:
     name: Build and release
     permissions:
       contents: write # tag, release assets and the read branch
+      id-token: write # sign the origin seal (Sigstore)
+      attestations: write # store the origin seal of every download
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     env:
@@ -94,6 +96,14 @@ jobs:
         run: |
           quarto render
           docforge site audit _site
+      # Origin seal (DOC-DEC-004): a GitHub build-provenance attestation for every download, so a
+      # reader can check with `gh attestation verify FILE --repo OWNER/REPO` that the file was built
+      # by this workflow from this repository and has not changed. The caller grants
+      # `id-token: write` and `attestations: write`.
+      - name: Seal the origin of every download
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: site/downloads/*
       - name: Attach the downloads to the release
         env:
           GH_TOKEN: ${{ github.token }}

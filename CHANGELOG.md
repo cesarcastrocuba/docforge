@@ -5,6 +5,14 @@ on its [GitHub release](https://github.com/cesarcastrocuba/docforge/releases).
 
 ## [Unreleased]
 
+### Added
+
+- Origin seal for case sites (`DOC-DEC-004`): `reusable-cases-release.yml` signs a GitHub
+  build-provenance attestation for every download before attaching it to the release; a reader
+  checks a file with `gh attestation verify FILE --repo OWNER/REPO`. **Callers must grant
+  `attestations: write`** beside `id-token: write` in their release job; `docforge lock pin` adds
+  the line, and `docforge init-repo` writes it.
+
 ## [0.16.0] - 2026-12-30
 
 ### Changed
