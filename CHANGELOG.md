@@ -5,6 +5,12 @@ on its [GitHub release](https://github.com/cesarcastrocuba/docforge/releases).
 
 ## [Unreleased]
 
+## [0.17.0] - 2027-01-01
+
+### Changed
+
+- DiagramForge 0.14.0 (after 0.13.0): relation labels sit beside their arrow without a white panel wherever there is room, and a frame's name with no line under it loses its panel (`DG-DEC-017`). Every document diagram with relation labels draws differently when rebuilt; the diagram golden is regenerated. 0.13.0 adds the `book` look for book figures and cards; documents keep their colours.
+
 ### Added
 
 - Origin seal for case sites (`DOC-DEC-004`): `reusable-cases-release.yml` signs a GitHub
