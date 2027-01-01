@@ -5,7 +5,7 @@
       "fixture": "cover_letter",
       "formats": {
         "docx": "b893308c0a1fbf2ce1a1c90d49f29fbe5fd235d4b458952d0ebfd69dd30cb8a3",
-        "pdf": "d1a5cf7f730fc191982b926755e89c81e4675feeec2ed2ad986882b9244a1ab4"
+        "pdf": "9de3051b02e2d62ce7c4216356282feb00c5e7e490bb5c98a1fd002cf2a4015c"
       }
     },
     "curriculum": {
@@ -13,7 +13,7 @@
       "fixture": "curriculum",
       "formats": {
         "docx": "d5150b10eaf2e2cbf573dfb90a9e3212ae5f9d2956a175f1e35e2042ecab0e82",
-        "pdf": "31625d8be1e655d34cabb2096ff3ee6dd81565898c12d37eb4921fa95a05484b"
+        "pdf": "daa84c9f452bb3724041e7c51c543621245f4058f32b59c36764a1cffda4dc56"
       }
     },
     "generic": {
@@ -21,7 +21,7 @@
       "fixture": "generic",
       "formats": {
         "docx": "62fc5adf38808be0a99f54503e873e741eb5795caf31e008daead430617564e9",
-        "pdf": "9f243b924ac1d3f4d3df450c4b45171fbc0745986fd71810f53de10266d483a8"
+        "pdf": "67edfd5f725d8220a4c1ff025e25d9f4ba2e32b695e960257bcc053fb20465ed"
       }
     },
     "presentation": {
@@ -37,7 +37,7 @@
       "fixture": "proposal-modern",
       "formats": {
         "docx": "d5777e9ab8d6b4bbe0c00cd8d77e7e2e393a6256fb7c7f2bd76d4554ae8ba962",
-        "pdf": "25fb0ea704dc66d8d454883c6e90ad3d872749423cc7496bab7c8c4121b0cf2c"
+        "pdf": "0348f34b5fd27b9e76536de3b6fb7c7c55c52a8b77fff00abfafdcb3c18b8deb"
       }
     },
     "proposal-two-column": {
@@ -45,7 +45,7 @@
       "fixture": "proposal-two-column",
       "formats": {
         "docx": "0f8f2ec3fa971814c3cfedb180068f9f1056d8af6c0a0f422acce65cba05076f",
-        "pdf": "e16bc6db310a40c58a11c2bf5e6b6178b2c9a1f4cc43bc2961a9e07576f135b3"
+        "pdf": "f963fe89816750abea178130ab0862852be7f95dc97d8fcb10a38cdd2c7e769e"
       }
     }
   },

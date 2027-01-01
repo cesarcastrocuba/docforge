@@ -28,17 +28,14 @@
 <text x="354.4" y="224.6" font-size="9.0" text-anchor="middle" fill="#FFFFFF">[Software System]</text>
 <text x="354.4" y="235.9" font-size="9.0" text-anchor="middle" fill="#FFFFFF">Receives the daily invoices</text>
 <circle cx="100.0" cy="34.0" r="14.0" fill="#08427B" stroke="#08427B" stroke-width="1"/>
-<rect x="47.4" y="126.0" width="105.2" height="20.0" fill="#FFFFFF"/>
-<text x="100.0" y="135.0" font-size="8.0" text-anchor="middle" fill="#444444">Sends order payments to</text>
-<text x="100.0" y="143.4" font-size="6.4" text-anchor="middle" fill="#444444">[HTTPS]</text>
-<rect x="62.8" y="285.0" width="74.4" height="20.0" fill="#FFFFFF"/>
-<text x="100.0" y="294.0" font-size="8.0" text-anchor="middle" fill="#444444">Reads and writes</text>
-<text x="100.0" y="302.4" font-size="6.4" text-anchor="middle" fill="#444444">[JDBC]</text>
-<rect x="210.0" y="205.0" width="52.4" height="30.0" fill="#FFFFFF"/>
-<text x="236.2" y="214.0" font-size="8.0" text-anchor="middle" fill="#444444">Sends</text>
-<text x="236.2" y="224.0" font-size="8.0" text-anchor="middle" fill="#444444">invoices to</text>
-<text x="236.2" y="232.4" font-size="6.4" text-anchor="middle" fill="#444444">[HTTPS/JSON]</text>
-<rect x="6.0" y="421.8" width="88.2" height="23.2" fill="#FFFFFF"/>
+<text x="155.6" y="132.0" font-size="8.0" text-anchor="middle" fill="#444444">Sends order payments to</text>
+<text x="155.6" y="140.4" font-size="6.4" text-anchor="middle" fill="#444444">[HTTPS]</text>
+<text x="140.2" y="294.0" font-size="8.0" text-anchor="middle" fill="#444444">Reads and writes</text>
+<text x="140.2" y="302.4" font-size="6.4" text-anchor="middle" fill="#444444">[JDBC]</text>
+<text x="238.5" y="191.0" font-size="8.0" text-anchor="middle" fill="#444444">Sends</text>
+<text x="238.5" y="201.0" font-size="8.0" text-anchor="middle" fill="#444444">invoices to</text>
+<text x="238.5" y="209.4" font-size="6.4" text-anchor="middle" fill="#444444">[HTTPS/JSON]</text>
+<rect x="6.0" y="421.8" width="88.2" height="23.2" fill="none"/>
 <text x="8.0" y="434.0" font-size="9.0" text-anchor="start" fill="#444444">Payments platform</text>
 <text x="8.0" y="444.0" font-size="8.0" text-anchor="start" fill="#444444">[Software System]</text>
 <g class="diagram-legend">
