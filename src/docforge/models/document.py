@@ -27,6 +27,10 @@ class DocumentFrontmatter(BaseModel):
         None,
         description="Default visual theme for every diagram in the draft; a diagram's own style wins",
     )
+    print_look: Optional[Literal["book"]] = Field(
+        None,
+        description="Look of the diagrams in the PDF and Word files: 'book' prints them in the books' sober look; the web and the deck keep their colours",
+    )
     icon_theme: Optional[Union[str, List[str]]] = Field(
         None,
         description="Default icon pack (or priority list) for diagram technology names",

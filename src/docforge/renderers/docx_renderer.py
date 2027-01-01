@@ -52,6 +52,7 @@ from docforge.renderers.base import (
     is_spanish,
     language_tag,
     markdown_to_html,
+    print_scene,
     wants_list,
     zip_entry_datetime,
 )
@@ -302,6 +303,7 @@ class _DocxBuilder:
         diagrams: Optional[List[Diagram]] = None,
         diagram_style: Optional[str] = None,
         icon_theme=None,
+        print_look: Optional[str] = None,
     ):
         self.table_width: Optional[int] = None
         self.doc = doc
@@ -313,6 +315,7 @@ class _DocxBuilder:
         self.diagrams = diagrams or []
         self.diagram_style = diagram_style
         self.icon_theme = icon_theme
+        self.print_look = print_look
         self.diagram_ids = DiagramIds()
         self.quote_depth = 0
         # The callout kind of each open blockquote, None for a plain quote.
@@ -662,8 +665,10 @@ class _DocxBuilder:
 
     def _wants_landscape(self, node) -> bool:
         diagram = self._diagram_scene(node)
-        scene = build_scene(
-            diagram, caption=False, style=self.diagram_style, icon_theme=self.icon_theme
+        scene = print_scene(
+            build_scene(diagram, caption=False, style=self.diagram_style, icon_theme=self.icon_theme),
+            self.print_look,
+            diagram.type,
         )
         return (
             resolve_orientation(
@@ -715,8 +720,10 @@ class _DocxBuilder:
 
         self._close_landscape_run()
         diagram = self._diagram_scene(node)
-        scene = build_scene(
-            diagram, caption=False, style=self.diagram_style, icon_theme=self.icon_theme
+        scene = print_scene(
+            build_scene(diagram, caption=False, style=self.diagram_style, icon_theme=self.icon_theme),
+            self.print_look,
+            diagram.type,
         )
         self._draw_diagram(node, diagram, scene, self.diagram_width_pt())
 
@@ -730,8 +737,10 @@ class _DocxBuilder:
 
     def _draw_landscape_figure(self, node) -> None:
         diagram = self._diagram_scene(node)
-        scene = build_scene(
-            diagram, caption=False, style=self.diagram_style, icon_theme=self.icon_theme
+        scene = print_scene(
+            build_scene(diagram, caption=False, style=self.diagram_style, icon_theme=self.icon_theme),
+            self.print_look,
+            diagram.type,
         )
         section = self.doc.sections[-1]
         # A landscape page is shorter: the drawing is fitted to its text height,
@@ -1306,6 +1315,7 @@ class DocxRenderer(BaseRenderer):
                 diagrams=diagrams,
                 diagram_style=fm.diagram_style,
                 icon_theme=fm.icon_theme,
+                print_look=fm.print_look,
             )
 
             toc_entries: List[Tuple[Any, Any, Any]] = []

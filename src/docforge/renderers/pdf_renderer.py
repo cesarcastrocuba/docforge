@@ -196,6 +196,7 @@ class PdfRenderer(BaseRenderer):
                 geometry,
                 diagram_style=ir.frontmatter.diagram_style,
                 icon_theme=ir.frontmatter.icon_theme,
+                print_look=ir.frontmatter.print_look,
             )
             toc_items = []
             lof_items = []

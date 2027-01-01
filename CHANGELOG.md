@@ -7,6 +7,8 @@ on its [GitHub release](https://github.com/cesarcastrocuba/docforge/releases).
 
 ### Added
 
+- `print_look: book` in a draft's frontmatter prints its diagrams in the books' sober look in the PDF and Word files (DiagramForge `DG-DEC-016`); the web page, the HTML export and the deck keep their colours. Needs DiagramForge with `bookfigure.document_scene`.
+
 - Origin seal for case sites (`DOC-DEC-004`): `reusable-cases-release.yml` signs a GitHub
   build-provenance attestation for every download before attaching it to the release; a reader
   checks a file with `gh attestation verify FILE --repo OWNER/REPO`. **Callers must grant

@@ -67,6 +67,7 @@ def _diagram_figure(
     geometry: PaperGeometry = DEFAULT_GEOMETRY,
     diagram_style: Optional[str] = None,
     icon_theme=None,
+    print_look: Optional[str] = None,
 ) -> str:
     """Validate one diagram block and turn it into a figure with inline SVG.
 
@@ -74,7 +75,8 @@ def _diagram_figure(
     in the portrait text width gets the landscape class, which the templates
     send to their named ``diagram-landscape`` page. ``diagram_style`` is the
     draft's ``diagram_style`` default; a diagram's own ``style`` still wins.
-    ``icon_theme`` is the draft's icon theme default.
+    ``icon_theme`` is the draft's icon theme default. ``print_look`` ``book`` recolours the
+    figure in the books' sober look (PDF and Word only; the web keeps its colours).
     """
     try:
         diagram = parse_diagram(block.source)
@@ -93,7 +95,11 @@ def _diagram_figure(
         detail = "; ".join(problem.message for problem in problems)
         raise DraftError(f"Diagram {block.index + 1} (line {block.line}): {detail}")
 
-    scene = build_scene(diagram, caption=False, style=diagram_style, icon_theme=icon_theme)
+    scene = print_scene(
+        build_scene(diagram, caption=False, style=diagram_style, icon_theme=icon_theme),
+        print_look,
+        diagram.type,
+    )
     svg = scene_to_svg(scene)
     title = diagram.title or ""
     caption_text = diagram_caption(diagram)
@@ -110,6 +116,15 @@ def _diagram_figure(
     if diagram_id:
         attributes += f' id="{html.escape(diagram_id)}"'
     return f"<figure{attributes}>{svg}{caption}</figure>"
+
+
+def print_scene(scene, print_look: Optional[str] = None, diagram_type: str = ""):
+    """A diagram scene in the draft's print look: ``book`` is the books' sober look (DG-DEC-016)."""
+    if print_look == "book":
+        from diagramforge.bookfigure import document_scene
+
+        return document_scene(scene, diagram_type)
+    return scene
 
 
 def restore_svg_attributes(html_text: str) -> str:
@@ -193,6 +208,7 @@ def markdown_to_html(
     geometry: PaperGeometry = DEFAULT_GEOMETRY,
     diagram_style: Optional[str] = None,
     icon_theme=None,
+    print_look: Optional[str] = None,
 ) -> str:
     """Convert draft Markdown to HTML. Every renderer goes through this parser.
 
@@ -200,6 +216,7 @@ def markdown_to_html(
     page says so in its figure class; without it the A4 fallback is used.
     ``diagram_style`` is the draft's ``diagram_style`` default; a diagram with
     its own ``style`` still wins. ``icon_theme`` is the draft's icon theme.
+    ``print_look`` is the draft's ``print_look``, passed by the PDF renderer only.
     """
     from docforge.callouts import expand_callouts
 
@@ -215,7 +232,7 @@ def markdown_to_html(
         pieces.append(text[cursor : block.start])
         token = f"@@DOCFORGE_DIAGRAM_{block.index}@@"
         pieces.append(f"\n\n{token}\n\n")
-        figures.append(_diagram_figure(block, geometry, diagram_style, icon_theme))
+        figures.append(_diagram_figure(block, geometry, diagram_style, icon_theme, print_look))
         cursor = block.end
     pieces.append(text[cursor:])
 
