@@ -238,7 +238,8 @@ jobs:
     permissions:
       contents: write # tag, release assets and the read branch
       pages: write # deploy the site
-      id-token: write # deploy-pages proves the run's identity
+      id-token: write # deploy-pages and the origin seal prove the run's identity
+      attestations: write # store the origin seal of every download
     uses: cesarcastrocuba/docforge/.github/workflows/reusable-cases-release.yml@<full commit SHA> # vX.Y.Z
     with:
       tag: ${{ inputs.tag || github.ref_name }}
@@ -252,6 +253,14 @@ deploys the site. The GitHub edition is `docforge site read-edition . OUTPUT
 the links between documents work on github.com, and a README per case and for
 the repository. The CI workflow writes it too, so a case that cannot be read on
 GitHub fails before the release.
+
+Before the downloads are attached, the release seals each of them with a GitHub
+build-provenance attestation (DocForge 0.17.0, `DOC-DEC-004`): the seal records the
+repository, workflow and commit that built the file, so a reader can check a
+downloaded document with `gh attestation verify FILE --repo OWNER/REPO`. It needs
+no key; the run's identity signs it, which is why the caller grants
+`attestations: write` beside `id-token: write` (`docforge lock pin` adds the line
+to a caller that lacks it).
 
 The CI workflow's "Site build" job runs the release's site steps on every pull
 request, without the tag, the uploads and the deployment: `docforge site build`

@@ -112,6 +112,7 @@ def pin_lock(repo: Path, tag: str, source: Optional[str] = None, sha: Optional[s
     return path
 
 
+_ID_TOKEN = re.compile(r"^([ \t]+)id-token:\s*write[^\n]*", re.MULTILINE)
 _RELEASE_USES = re.compile(r"(uses:\s*[\w.-]+/[\w.-]+/\.github/workflows/reusable-cases-release\.yml@)\S+(?:[ \t]+#[^\n]*)?")
 
 
@@ -119,13 +120,21 @@ def pin_release_workflow(repo: Path, sha: str, tag: str) -> Optional[Path]:
     """Point the release workflow's call of DocForge's reusable release at ``sha`` (``# tag``).
 
     The example repository's release runs DocForge's ``reusable-cases-release.yml`` pinned by the
-    same commit as ``docforge.lock``; a repository without that call is left alone.
+    same commit as ``docforge.lock``; a repository without that call is left alone. A caller that
+    grants ``id-token: write`` but not ``attestations: write`` gets the latter, which the release's
+    origin seal needs.
     """
     path = Path(repo) / ".github" / "workflows" / "release.yml"
     if not path.is_file():
         return None
     text = path.read_text(encoding="utf-8")
     updated = _RELEASE_USES.sub(lambda match: f"{match.group(1)}{sha} # {tag}", text)
+    if updated != text and "attestations:" not in updated:
+        # From 0.17.0 the reusable release seals every download (DOC-DEC-004); a called workflow
+        # cannot hold a permission its caller does not grant, so the pin adds it.
+        updated = _ID_TOKEN.sub(
+            lambda match: f"{match.group(0)}\n{match.group(1)}attestations: write # store the origin seal of every download",
+            updated, count=1)
     if updated == text:
         return None
     path.write_text(updated, encoding="utf-8")

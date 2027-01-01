@@ -267,7 +267,8 @@ jobs:
     permissions:
       contents: write # tag, release assets and the read branch
       pages: write # deploy the site
-      id-token: write # deploy-pages proves the run's identity
+      id-token: write # deploy-pages and the origin seal prove the run's identity
+      attestations: write # store the origin seal of every download
     uses: {workflow}@{ref} # v{version}
     with:
       tag: ${{{{ inputs.tag || github.ref_name }}}}
